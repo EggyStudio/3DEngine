@@ -22,6 +22,20 @@ internal sealed partial class GlobalIlluminationRenderer
     /// <summary>The split cascades' store, or none where the probes are not split.</summary>
     internal GpuSplitStore? Split => _split;
 
+    /// <summary>
+    /// Whether the window's surfaces are gathered, by the split cascades where the layout is split
+    /// and the device makes their stage (split), by the module's gather where gi.surface asks and
+    /// the device makes its stage (gathersSurfaces), and else not, the grid's probes lighting the
+    /// window as <see cref="GlobalIlluminationSettings.Layout"/>'s remarks say they do under the
+    /// split layout on a device that makes no split stage.
+    /// </summary>
+    /// <remarks>
+    /// The split layout on such a device took the module's gather, which gi.surface had not asked
+    /// for, and the tests of the grid's light there read the gather's past their bounds.
+    /// </remarks>
+    internal static bool GathersWindow(GlobalIlluminationSettings? settings, bool split, bool gathersSurfaces) =>
+        split || settings is { SurfaceGather: true } && gathersSurfaces;
+
     // Lights the window's surfaces by the module's gather after the world's probes are traced and
     // merged, or runs its split cascades over the window where the layout is split, the grid's
     // probes lighting what their rays meet, each pixel's point read from the window's depth
@@ -38,7 +52,7 @@ internal sealed partial class GlobalIlluminationRenderer
         // does not yet hold the scene meets none of it, so the store is made once the field is
         // whole, the grid's probes lighting the window until then.
         var waits = split && _split is null && renderWorld.TryGet<SceneFieldRenderer>()?.Plan is not { Whole: true };
-        if (_gi is not null && SurfaceGatherOn(renderWorld) && (split || stages.GathersSurfaces) && !waits && renderWorld.TryGet<WindowDepth>() is { } depth
+        if (_gi is not null && SurfaceGatherOn(renderWorld) && GathersWindow(settings, split, stages.GathersSurfaces) && !waits && renderWorld.TryGet<WindowDepth>() is { } depth
             && renderWorld.TryGet<WindowView>() is { } window && renderWorld.TryGet<SwapchainTarget>() is { } swapchain
             && Matrix4x4.Invert(window.Unjittered, out var inverse))
         {

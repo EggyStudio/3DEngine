@@ -42,7 +42,11 @@ public sealed class NeedsVulkanFactAttribute : FactAttribute
     /// <inheritdoc cref="SplitOnTheCpu"/>
     public bool SplitAtWindowSize { get => _split; set => Skip ??= (_split = value) ? SplitOnTheCpu.Skip() : null; }
 
+    /// <inheritdoc cref="SplitThroughTheField"/>
+    public bool SplitAlongMeshes { get => _meshes; set => Skip ??= (_meshes = value) ? SplitThroughTheField.Skip() : null; }
+
     private bool _split;
+    private bool _meshes;
 }
 
 /// <summary>
@@ -101,6 +105,21 @@ internal static class SplitOnTheCpu
         : null;
 }
 
+/// <summary>
+/// The skip of a drawing test that reads what the split cascades' rays meet of the window's
+/// meshes, which <c>SplitAlongMeshes</c> sets, on a device that makes a split stage and traces no
+/// rays from a shader, as MoltenVK does, where the split's rays march the scene field and their
+/// hits by a wall's foot take the grid's probes' bounce as the hits on the wall above it do, so the
+/// foot read against the wall tells nothing of the probes under the floor.
+/// </summary>
+internal static class SplitThroughTheField
+{
+    public static string? Skip() => Probes.Adapter.Value is { FaultsSplitTrace: false } adapter && !Probes.RayQuery.Value
+        ? $"The Vulkan device here, {adapter.Name}, traces no rays from a shader, so the split cascades' rays march the scene field, "
+          + "whose hits by a wall's foot take the grid's probes' bounce as the hits on the wall above it do, and the foot reads within a level of the wall."
+        : null;
+}
+
 /// <summary>Skipped as <see cref="NeedsVulkanFactAttribute"/> is, and where the device traces no rays from a shader.</summary>
 public sealed class NeedsRayQueryFactAttribute : FactAttribute
 {
@@ -136,6 +155,11 @@ public sealed class NeedsSplitTraceFactAttribute : FactAttribute
             Skip = $"The Vulkan device here, {adapter.Name} of Mesa {adapter.Driver}, ends the process in the split cascades' kernel, "
                    + "its compiled shader reading a buffer's descriptor through a null address, as lavapipe before Mesa 26.3 does.";
     }
+
+    /// <inheritdoc cref="SplitOnTheCpu"/>
+    public bool SplitAtWindowSize { get => _split; set => Skip ??= (_split = value) ? SplitOnTheCpu.Skip() : null; }
+
+    private bool _split;
 }
 
 /// <summary>Skipped as <see cref="NeedsSplitTraceFactAttribute"/> is, for a theory.</summary>

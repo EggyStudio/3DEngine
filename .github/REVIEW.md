@@ -1853,3 +1853,63 @@ settings file is left in the session's config folder. Of the two, `live.reload` 
 run from its own project's build folder while its setting's default is off, so a reset of all turns
 a development run's live reload off, as `reset live.reload` alone does. The other reads the same in
 `list` before and after. Both are named here and left as they are in this commit.
+159. Verdict 145, 75847d10's run on macOS and Linux. Each failing test was read on the RTX 4070
+with the device's rays switched off for the macOS device, and with them and the split stage
+switched off for the Linux one, by scratch lines that stay out of the commit, and each failed there
+at its job's figures.
+Linux. Lavapipe of Mesa 25.2.8 makes no split stage, and under the split default the window took
+the module's gather, which gi.surface had not asked for, since `GatherSurfaces` ran it wherever
+the device makes its stage once `SurfaceGatherOn` held, and the split layout sets that. The tests
+of the grid's light there read the gather's. `GlobalIlluminationRenderer.GathersWindow` runs the
+module's gather where gi.surface asks alone, so the grid's probes light the window as the layout's
+remarks say. Of the 11 tests of the two Linux jobs' failures, 10 fail here with both switches
+before it, the double-sided sheets' room at 0.1221 and 0.1228, the camera slide at 0.2885, the
+rough wall's foot at 88.2 against 69.4, the thin rooms' corner at 2.035, the corridor's far end at
+1.0010 and the rest as the jobs read them, and all 11 pass after it, none skipped.
+`Split_The_Layout_On_A_Device_That_Makes_No_Split_Stage_Gathers_No_Surface` fails with the switch
+as it was. The glow lights far from the origin and their smoothness, the coarser cascades in halves
+and the shipped shader cache are none of the jobs' failures. Each job was ended at its 105 minutes
+(exit code -9), and these are in its lists of the slowest tests that ended and the last test to
+end. Read on their own here with both switches they pass, the shipped cache in 1 m 31 s and the
+other four in 6 s at most.
+macOS. The Apple Paravirtual device traces no rays from a shader, so the split's rays march the
+scene field, and two faults of that march made the three leaks.
+The module's `traceFieldSheets` ends a march after `MarchSteps` steps, 64, and the engine read a
+march so ended as a ray that left the field, since its end at the coarsest cascade's interval lies
+past every cascade, so a ray in a closed room took the sky. `CountedSteps` counts a march's steps,
+and a march cut short ends as `RayCapped` where its last step stood, as the module's own march ends
+a ray it caps. The rough wall's foot goes from 172.06 to 160.27 against the wall's 161.06 by that
+alone, the corner and the penumbra as they were.
+`The_Foot_Of_A_Rough_Wall_Takes_None_Of_The_Sky_Through_The_Split_s_March_Of_The_Field` reads it
+on every device that makes a split stage, the device's rays left off by `RaysOff` and the grid's
+bounce at the split's hits at zero by `SetBounceGain(0)`, so no probe brings the sky in. The
+foot reads 50.04 under the sky at 64 and 49.58 under none, 1.009 of it against a bound of 1.05, and
+89.2 against 49.6, 1.80, with the capped march read as leaving. It skips on lavapipe of Mesa 26.3
+through `SplitAtWindowSize`, which `NeedsSplitTraceFact` takes as `NeedsVulkanFact` does, and on
+lavapipe of Mesa 25.2.8, which makes no split stage, by `NeedsSplitTraceFact`'s own cause.
+The march began a whole field cell along the ray at least (b43c619f), and passed a wall that stood
+within a cell of where the ray began, so the floor behind the glow's wall took the lamp's light and
+the thin room's corner the lamp's outside it. From half a cell the penumbra reads 0.00705 of the
+peak against its 0.02 where it read 0.585, and the corner 1.147 against its 1.4 where it read
+1.625. From the module's own start both pass and the foot reads 162.2 against 161.1. The two tests
+read the half cell on the macOS device, where they failed at 75847d10, and with the device's rays
+they read the meshes as before, 0.00500 and 1.131.
+With both mends the rough wall's foot reads 160.73 against the wall's 161.04, 0.3 under it, where
+at 75847d10 the macOS job read the foot 0.4 over what the desk read with its rays off. So
+`The_Foot_Of_A_Rough_Wall_Reflects_None_Of_The_Sky_The_Probes_Under_Its_Floor_See` skips where the
+split marches the field, through `SplitAlongMeshes` on `NeedsVulkanFact` (`SplitThroughTheField`),
+on a device that makes a split stage and traces no rays from a shader, the cause named. With the
+grid's bounce at the split's hits left out the foot reads 47 to 53 against the wall's 58 to 68
+under the sky at 64 and at 0 alike, and in a closed room of slabs a unit thick it reads 159.6
+against the wall's 161.0, so on that path the sky comes to the foot through the grid's bounce at
+the field's hits about the corner as it comes to the wall, and not through the probes under a thin
+floor alone. The field hit's normal snapped to its axis moves the foot by under 0.2. With the
+device's rays the foot reads 175.0 against 178.0. Lavapipe of Mesa 25.2.8 runs it on the grid and
+Windows skips it as before through `SplitAtWindowSize`.
+With the device's rays all of `GlobalIlluminationTests.Split_*`, `SplitStoreTests` and the three
+pass, and with them off the foot skips and the rest pass, the floor at Low gathering the sky within
+its 0.015 from half a cell as from a whole one.
+The whole suite passes with the device's rays off on the RTX 4070 in one process, on the mend
+before the second foot test was written, 2,517 cases passed, none failed and 56 skipped, in 19
+minutes and in 18 shuffled. The whole suite passes on the RTX 4070 in one process, 2,611 cases
+passed, none failed and 1 skipped of 2,612, in 27 minutes and in 27 shuffled.

@@ -199,12 +199,28 @@ float3 depthNormal(float2 uv, float3 fromEye)
     return dot(n, -fromEye) < 0.0 ? -n : n;
 }
 
+// The count of a march's steps through the field and where its last one stood, which tells a march
+// the module's MarchSteps cut short of its end from one that left the field.
+struct CountedSteps : IMarchSteps
+{
+    float t;
+    int taken;
+    [mutating]
+    void at(float at, float d)
+    {
+        t = at;
+        taken++;
+    }
+}
+
 // A part of a point's ray, or a ray by which a point or a probe sees a probe about it, the first of
 // the window's meshes it meets where the device traces rays and else the first surface of the field
 // it marches to, the face shaded by its own normal, color and gloss or by the field's, its indirect
 // light from the world's probes' bounce. Through the meshes a part that meets none passes, as the
 // coarsest cascade's sky stands past its last interval. Through the field a part that meets none
-// and ends past every cascade of the field has left the world, the field's march not saying where.
+// and ends past every cascade of the field has left the world, the field's march not saying where,
+// and a part whose march the module's count of steps cuts short of its end ends where its last step
+// stood (RayCapped), as the module's own march ends a ray it caps.
 struct WindowHits : IRayHits
 {
     ProbeRay along(float3 from, float3 way, float start, float end)
@@ -230,9 +246,15 @@ struct WindowHits : IRayHits
         }
 #else
         // The field's march meets the surface a ray leaves within a band of the field's own about
-        // it, which the module's start off the surface does not know, so the march begins one of
-        // the field's cells along the way at least.
-        float t = traceFieldSheets(SheetVolume(sceneField, fieldSecond), fieldInfo, origin, way, max(start, fieldCell(fieldInfo, origin)), end);
+        // it, which the module's start off the surface does not know, so the march begins half a
+        // cell of the field along the way at least. From a whole cell along it passed a wall that
+        // stood within a cell of where the ray began, and the floor behind the wall took the light
+        // of the lamp the wall hid from it.
+        CountedSteps steps;
+        steps.t = -1.0;
+        steps.taken = 0;
+        float t = traceFieldSheets(FieldOf<SheetVolume>(SheetVolume(sceneField, fieldSecond), fieldInfo), origin, way,
+            max(start, 0.5 * fieldCell(fieldInfo, origin)), end, steps);
         if (t >= 0.0)
         {
             float3 n;
@@ -240,6 +262,13 @@ struct WindowHits : IRayHits
             ray.t = t;
             ray.light = shadeProbeHitN(sceneField, SheetVolume(sceneField, fieldSecond), fieldInfo, fieldInfo, fieldAlbedo, fieldFaces, fieldGlow, lights,
                 bounced, bouncedAtSurface, bounced, origin + way * t, way, view.trace.y, view.trace.z, view.trace.w, true, float3(1.0), FieldSun(), own, n);
+        }
+        // A march cut short within the field is no ray that left it, and read as one it lit the
+        // foot of a closed room's wall with the sky.
+        else if (steps.taken >= MarchSteps)
+        {
+            ray.ended = RayCapped;
+            ray.t = steps.t;
         }
         else if (fieldCascade(fieldInfo, origin + way * end, 0.0) < 0)
             ray.ended = RayLeft;

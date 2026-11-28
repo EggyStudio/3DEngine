@@ -323,4 +323,23 @@ public sealed partial class GlobalIlluminationTests
         System.Runtime.InteropServices.MemoryMarshal.Cast<byte, float>(ages.AsSpan(header.Length)).ToArray().Should()
             .Equal([3f, 40, 40, -1, -1, 20], "the ages' rows run from the bottom");
     }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void Split_The_Layout_On_A_Device_That_Makes_No_Split_Stage_Gathers_No_Surface()
+    {
+        // The split layout, unset, on a device that makes the module's gather and no split stage,
+        // as lavapipe before Mesa 26.3 does, leaves the window to the grid's probes, and the
+        // module's gather runs where gi.surface asks for it alone.
+        var unset = new GlobalIlluminationSettings();
+        unset.Layout.Should().Be(ProbeLayout.Split);
+        GlobalIlluminationRenderer.GathersWindow(unset, split: false, gathersSurfaces: true).Should()
+            .BeFalse("the grid's probes light the window where the device makes no split stage");
+        GlobalIlluminationRenderer.GathersWindow(unset, split: true, gathersSurfaces: true).Should().BeTrue("the split cascades gather it");
+        GlobalIlluminationRenderer.GathersWindow(new GlobalIlluminationSettings { SurfaceGather = true }, split: false, gathersSurfaces: true).Should()
+            .BeTrue("gi.surface asks for the module's gather");
+        GlobalIlluminationRenderer.GathersWindow(new GlobalIlluminationSettings { SurfaceGather = true }, split: false, gathersSurfaces: false).Should()
+            .BeFalse("the device makes no stage of the module's gather");
+        GlobalIlluminationRenderer.GathersWindow(null, split: false, gathersSurfaces: true).Should().BeFalse("no settings ask for a gather");
+    }
 }
