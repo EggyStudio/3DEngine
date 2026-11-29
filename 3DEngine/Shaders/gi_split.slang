@@ -64,7 +64,9 @@ RWStructuredBuffer<Atomic<uint>> uints;
 RWStructuredBuffer<float4> lightOwn;
 
 // rgb: the light each pixel's point takes over pi, as gi_surface.slang writes it for the model
-// pass, or -1 where the depth holds no surface or the store holds no probe about the point. a: 0.
+// pass, or -1 where the depth holds no surface or the store holds no probe about the point. a: the
+// point's distance from the eye, by which the model pass tells the gather of its own surface at an
+// edge (windowGathered in windowgather.slang), or -1 where the depth holds no surface.
 [[vk::binding(14, 0)]] [format("rgba16f")]
 RWTexture2D<float4> gathered;
 
@@ -162,9 +164,12 @@ struct DepthPoints : IVisiblePoints
         return given.w > 0.5 ? normalize(given.xyz) : depthNormal(uv, fromEyeAt(uv, depthOf(index)));
     }
 
+    // The point's distance from the eye, which the gather keeps beside its light.
+    float distanceAt(uint index) { return length(fromEyeAt(uvOf(index), depthOf(index))); }
+
     // The split gather keeps the light the point takes, the irradiance, as the dense gather does,
     // and the model pass reads it over pi.
-    void keepTaken(uint index, float3 taken) { gathered[pixelOf(index)] = float4(taken / Pi, 0.0); }
+    void keepTaken(uint index, float3 taken) { gathered[pixelOf(index)] = float4(taken / Pi, distanceAt(index)); }
 }
 
 ScreenCamera camera()
@@ -326,8 +331,10 @@ void computeMain(uint3 id : SV_DispatchThreadID)
         mergeSplitCascade(store, kept, sky, at, shape, cascade, index);
     else if (pass == 7u && pixel)
     {
-        if (!points.seenAt(index) || !splitHolds(at, shape, points.placeAt(index)))
+        if (!points.seenAt(index))
             gathered[points.pixelOf(index)] = float4(-1.0);
+        else if (!splitHolds(at, shape, points.placeAt(index)))
+            gathered[points.pixelOf(index)] = float4(float3(-1.0), points.distanceAt(index));
         else
             gatherSurface(store, kept, at, shape, points, index);
     }

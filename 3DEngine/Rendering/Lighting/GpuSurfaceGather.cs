@@ -23,7 +23,8 @@ internal sealed unsafe class GpuSurfaceGather : IDisposable
 
     /// <summary>
     /// The light each pixel's point takes over pi in rgb, -1 where the depth holds no surface or no
-    /// level of probes stands about the point, and the share of the sky in it in alpha.
+    /// level of probes stands about the point, and the point's distance from the eye in alpha, -1
+    /// where the depth holds no surface.
     /// </summary>
     public IImage Light { get; }
 

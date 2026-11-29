@@ -1913,3 +1913,51 @@ The whole suite passes with the device's rays off on the RTX 4070 in one process
 before the second foot test was written, 2,517 cases passed, none failed and 56 skipped, in 19
 minutes and in 18 shuffled. The whole suite passes on the RTX 4070 in one process, 2,611 cases
 passed, none failed and 1 skipped of 2,612, in 27 minutes and in 27 shuffled.
+160. Item 325, the engine's share. The split's points come from the window's depth, drawn at half
+the window's size, so the four pixels of each of its texels take the point and the normal at the
+texel's middle. Where that middle shows the surface behind a silhouette, the model pass lit the near
+surface's pixels in the texel with the far surface's gather, the lines of specks along the gallery's
+columns, the lamp's chain and the walls' upright edges. Counted as the lit pixels under a fifth of
+the reference in the mean of three frames of view 1, the door and the gallery, beside the pixels
+over twice it, the head reads 944/2,230/2,748 and 942/2,233/2,787 on a second run, over twice
+14,567/42,976/13,404 and 14,558/43,992/13,469.
+The depth at the window's full size (`ao.size full`) reads 798/3,138/3,609, over twice
+14,335/37,715/10,077, and 823/1,239/3,322 with the module's sight weights of item 30 beside it. Of
+the head's specks of its second run it takes away 359/1,045/1,520 and adds 215/1,950/2,342. The
+added ones are a lattice of dotted specks over the stone walls and the columns, whose normals lie
+116 to 132 degrees off their face's middle normal (the quartiles) at half size and full alike, a
+cause not yet read. Its depth pass takes 0.365 ms against 0.201 and the split's gather 14.057 ms
+against 13.530 at 1080p on the RTX 4070.
+The other means the hand gives at an edge is the pick this commit makes. The split's gather and the
+module's gather keep each point's distance from the eye in alpha, where the module's gather kept the
+share of the sky in it, which nothing read. The model pass reads the gather of the texel its pixel's
+middle falls in where that gather's distance lies near the distance the fragment's plane lies at
+under the texel's middle, within the bound `screenTexelLike` weighs a screen probe's distance by,
+and else the gather of the nearest of the eight texels around that does, and else its own. It reads
+824/2,221/2,034, over twice 14,177/44,786/13,094, and an earlier form of it read 827/2,217/2,052 and
+831/2,184/1,964. Of the head's specks it takes away 147/53/757 and adds 27/44/43, and of its second
+run 145/49/801 and 27/37/48, the ones taken away the gallery's lines along the columns, the chain
+and the left walls' edges and view 1's columns' edges. The door's count moves within what its runs
+spread. The gather takes 13.301 ms and the earlier form's 13.300 against the head's 13.530 and
+13.222, the model pass's `hdr_scene` 6.000 ms and 5.688 against 6.219 and 6.303, and the depth pass
+0.201 ms against 0.201 and 0.200, all within what the runs spread. The pick is the choice, with
+fewer specks than the head in view 1 and the gallery and than the full depth in the door and the
+gallery, at no cost past what the runs spread. `2026-11-29-item-325-views-pick.webp` shows the three
+views with the pick beside the reference, their difference, and their specks against the head's
+first run with the counts under each.
+The full depth takes away specks the pick keeps, 234/1,044/912 of them, among them the gallery's
+door frame's left edge at its right and part of a band along its right wall's foot several pixels
+wide, a band each option keeps part of, so its cause is no edge's. The gallery's top tie rods keep
+their specks under both. These causes are not yet read.
+`Split_A_Pixel_Along_A_Pillar_s_Edge_Reads_The_Gather_Of_The_Pillar_And_Not_Of_The_Floor_Behind_It`
+reads a black pillar on a black floor under a sky of 1 from above, the gathered light alone, the
+first pixel inside each upright edge of its front on each row against the front's middle on the row.
+Without the pick 14 of its 78 edge pixels read over 1.1 of the middle, the most 1.226, and with it
+the most reads 1.005 against a bound of 1.1, and 1.005 as well with the device's rays off, so the
+split's rays march the field as on the macOS device. It skips where `NeedsSplitTraceFact` and
+`SplitAtWindowSize` skip. The pick lies in `windowgather.slang`, so `modelpass.slang` stays within
+the 800 lines of N 1.3.
+The whole suite passes on the RTX 4070 in one process, 2,612 cases passed, none failed and 1 skipped
+of 2,613, in 29 minutes and in 28 shuffled. An earlier run in order ended at its memory limit after
+8 minutes at 4,101 MB, its cases passing when run again in parts, where this run held 3,259 MB at
+most and the shuffled one 2,825, and the runs at 13df9598 3,045 to 3,553.

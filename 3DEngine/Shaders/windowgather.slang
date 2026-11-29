@@ -1,0 +1,57 @@
+// The light the RadianceCascades module's gather took at the point of the window's depth a
+// fragment's pixel shows, as the model pass reads it (surfaceGatheredAt in modelpass.slang).
+module windowgather;
+
+import lightset;
+import modelvertex;
+
+// Whether a pixel's gather (surfaceGathered) stands on the fragment's own surface, its point's
+// distance from the eye near the distance the fragment's plane lies at under the middle of the
+// depth's texel it was taken at, within the bound screenTexelLike in modelpass.slang weighs a
+// screen probe's distance by.
+bool gatheredHere(ModelVertexOutput input, float4 gathered, float2 middle, float2 place, float3 acrossOne, float3 downOne)
+{
+    float2 toTexel = middle - place;
+    float expected = length(input.toEye - acrossOne * toTexel.x - downOne * toTexel.y);
+    return gathered.a >= 0.0 && exp(-abs(gathered.a - expected) / (0.02 * length(input.toEye) + 0.05)) >= 0.25;
+}
+
+// The light the module's gather took at the point of the window's depth the pixel at place shows
+// (gi_surface.slang, gi_split.slang), or -1 where it took none. Each pixel's gather stands at the
+// middle of the depth's texel its own middle falls in, which at the depth's half size may show the
+// surface behind where the pixel lies at an edge, so a pixel whose gather stands on another
+// surface reads the nearest of the eight texels around whose gather stands on its own, and its
+// own where none does. A pixel along a column's edge would take the light of the wall behind it
+// otherwise, a line of specks a pixel wide down the edge.
+public float3 windowGathered(ModelVertexOutput input, float2 place)
+{
+    uint width, height, across, down;
+    surfaceGathered.GetDimensions(width, height);
+    reflectDepth.GetDimensions(across, down);
+    int2 at = clamp(int2(place), int2(0), int2(int(width), int(height)) - 1);
+    float4 own = surfaceGathered.Load(int3(at, 0));
+    // The depth's texels to a pixel along each axis, and the texel the pixel's middle falls in.
+    float2 scale = float2(float(across), float(down)) / float2(float(width), float(height));
+    int2 texel = int2(floor((float2(at) + 0.5) * scale));
+    float3 acrossOne = worldAcross(input), downOne = worldDown(input);
+    if (gatheredHere(input, own, (float2(texel) + 0.5) / scale, place, acrossOne, downOne))
+        return own.rgb;
+    float nearest = 1e9;
+    float3 found = own.rgb;
+    for (int y = -1; y <= 1; y++)
+        for (int x = -1; x <= 1; x++)
+        {
+            float2 middle = (float2(texel + int2(x, y)) + 0.5) / scale;
+            int2 there = int2(floor(middle));
+            if ((x == 0 && y == 0) || any(there < int2(0)) || there.x >= int(width) || there.y >= int(height))
+                continue;
+            float4 gathered = surfaceGathered.Load(int3(there, 0));
+            float far = dot(middle - place, middle - place);
+            if (far < nearest && gathered.x >= 0.0 && gatheredHere(input, gathered, middle, place, acrossOne, downOne))
+            {
+                nearest = far;
+                found = gathered.rgb;
+            }
+        }
+    return found;
+}

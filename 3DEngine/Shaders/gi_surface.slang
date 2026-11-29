@@ -70,8 +70,9 @@ Texture3D<float> sky3;
 Texture3D<float> sky4;
 
 // rgb: the light each pixel's point takes over pi, as the model pass reads the probes' faces, or -1
-// where the depth holds no surface or the point lies past every level of probes. a: the share of
-// the sky in it.
+// where the depth holds no surface or the point lies past every level of probes. a: the point's
+// distance from the eye, by which the model pass tells the gather of its own surface at an edge
+// (windowGathered in windowgather.slang), or -1 where the depth holds no surface.
 [[vk::binding(20, 0)]] [format("rgba16f")]
 RWTexture2D<float4> gathered;
 
@@ -237,13 +238,18 @@ struct WindowPoints : ISurfaceSkyPoints
         return depthNormal(uv, fromEyeAt(uv, depth.SampleLevel(uv, 0).r));
     }
 
-    void keepTaken(uint index, float3 taken) { gathered[pixelOf(index)] = float4(taken / Pi, 0.0); }
-
-    void keepSkyShare(uint index, float share)
+    // The point's distance from the eye, which the gather keeps beside its light.
+    float distanceAt(uint index)
     {
-        uint2 at = pixelOf(index);
-        gathered[at] = float4(gathered[at].rgb, share);
+        float2 uv = uvOf(index);
+        return length(fromEyeAt(uv, depth.SampleLevel(uv, 0).r));
     }
+
+    void keepTaken(uint index, float3 taken) { gathered[pixelOf(index)] = float4(taken / Pi, distanceAt(index)); }
+
+    // The share of the sky in the light is let go, since nothing reads it and alpha holds the
+    // point's distance.
+    void keepSkyShare(uint index, float share) {}
 }
 
 // The field as gatherSurface takes it, which its gather from the probes' merged light never reads.
@@ -310,7 +316,7 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     float d = depth.SampleLevel(uv, 0).r;
     if (d >= 1.0 || !held(levels, screenWorld(camera(), uv, d)))
     {
-        gathered[points.pixelOf(index)] = float4(-1.0);
+        gathered[points.pixelOf(index)] = d >= 1.0 ? float4(-1.0) : float4(float3(-1.0), points.distanceAt(index));
         return;
     }
     UnreadField field;

@@ -227,8 +227,8 @@ public Texture3D bouncedAtSurface;
 // rgb: the light each of the window's pixels' points takes from the world's probes over pi, as the
 // RadianceCascades module gathers a surface point (gi_surface.slang), or -1 where the depth holds
 // no surface or no level of probes stands about the point, which a pixel reads in place of its
-// probes' faces where gi.surface asks, or a texel of -1 where it does not. a: the share of the
-// sky in it.
+// probes' faces where gi.surface asks, or a texel of -1 where it does not. a: the point's distance
+// from the eye, or -1 where the depth holds no surface.
 [[vk::binding(42, 1)]]
 public Texture2D surfaceGathered;
 

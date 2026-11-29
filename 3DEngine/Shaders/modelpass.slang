@@ -33,6 +33,7 @@ __exported import modelvertex;
 import lights;
 import scenefield;
 import gi;
+import windowgather;
 
 [[vk::binding(1, 0)]]
 public Sampler2D boundTexture;
@@ -94,14 +95,9 @@ public float2 screenPlace(ModelVertexOutput input)
 }
 
 // The light the module's gather took at the point of the window's depth a fragment's pixel shows
-// (gi_surface.slang), or -1 where it took none.
-public float3 surfaceGatheredAt(ModelVertexOutput input)
-{
-    uint width, height;
-    surfaceGathered.GetDimensions(width, height);
-    int2 at = clamp(int2(screenPlace(input)), int2(0), int2(int(width), int(height)) - 1);
-    return surfaceGathered.Load(int3(at, 0)).rgb;
-}
+// (gi_surface.slang, gi_split.slang), its own surface's at an edge (windowGathered in
+// windowgather.slang), or -1 where it took none.
+public float3 surfaceGatheredAt(ModelVertexOutput input) { return windowGathered(input, screenPlace(input)); }
 
 // The four screen probes around the pixel a fragment is at, as screenProbesHere finds them, where
 // each is, how much each counts for indirect light, 0 for one that holds no light or stands
