@@ -10,7 +10,7 @@ namespace Engine.Tests.Rendering;
 // gi.split_agree asks, and with them keeping the mean of their last rays.
 public sealed partial class BounceRoomsTests
 {
-    [NeedsGpuFact(Skip = "An open fault of the module, its item 31, the bounce following a change within frames. The hits of the "
+    [NeedsGpuFact(Skip = "An open fault of the module, the bounce following a change within frames. The hits of the "
         + "split's rays take their bounce from the store's own light, each way the mean of its last rays, which follows the switch "
         + "over more frames than this test reads. This test is its failing case.")]
     [Trait("Category", "Render")]

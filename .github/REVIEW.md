@@ -624,6 +624,23 @@ changes.
     Sheets reread at the end, the suite on the three systems, the memory and the frame's time before
     and after.
 
+328. **The field's cascades hold still about a fixed point as the eye steps.** Found by the module's
+    readings of 2026-11-30 and 2026-12-01 on the corridor walk at an engine's configuration. The
+    field's cascades are placed about the eye, so as the eye crosses a cascade's edge the cell a
+    place lies in goes from one size to the next and a ray's march through it meets a surface at a
+    different distance; between two eyes a quarter unit apart about a thousand ways of each of the
+    two finest cascades changed their sight by over a tenth with the field alone changed, most of
+    them gaps whose cell went from 0.25 to 0.5. The whole walk stepped 0.042 at worst against its
+    bound of 0.012 with the field live and 0.007 with the field held at the first eye's placement,
+    and the split layout's own step stayed under its bound with the field held still, so the step
+    left past the rays' noise is the engine's. The change is in the engine, after items 327 and 322:
+    the field's cascades take their places on a world grid of their own cell, each moving by whole
+    cells as the eye leaves its reach, so a fixed place keeps its cell until the eye is a cascade's
+    reach away, and a march reads the finest cascade whose cell holds the place as it does. Read on
+    the corridor walk with the field live against held, the worst step and the 99th part, the ways
+    whose sight changes between two eyes a quarter unit apart counted by cascade, the field's build
+    and march times before and after, and the host's three views at the pin unchanged.
+
 ## Verdicts
 
 Verdicts 144 and 145 are settled at 02:52 on 2026-11-29, the build run on `13df9598` green on every
@@ -681,6 +698,20 @@ job.
     test skipping on a device without the split stage with that cause named, or reading the split
     where the device has it, no bound widened. Settled at 02:52 on 2026-11-29, the run of 13df9598,
     46201363740, green on every job, Linux in 105 minutes.
+
+146. **The build on `6179d33d` is red in macos (1) on 2026-12-01.** The run started at 20:56. Of its
+    first half's four groups, RenderOriginTests fails two cases of one cause, the room with a
+    mirror, a probe and soft shadows far from the world's origin at (1140736, 285696) and its pair,
+    reading 50 texels apart by more than one against the bound of 16 that holds the sun's shadow
+    edges alone, and GlobalIlluminationTests ends at its time limit of 40 minutes on the runner's
+    CPU device with 117 passed, 22 skipped and 151 without a result, its last test the emissive bar
+    held still and its slowest the camera's slide at 1 m 30 s. The other seven test jobs are green,
+    windows (1) last at 23:14 after 2 h 18 m, its first group the GI tests' halves 1 and 4, so the
+    whole run is red by macos (1) alone. The mend is one commit in which the moved-origin room is
+    read on the runner's device with the shadows' phase, its bound restated from the reading or the
+    cause found where the split's shading moved the shadow's edge, and the GI group's macOS half is
+    brought under its limit by its tests' own times from the digest, no limit raised. Its run is
+    read again on that commit.
 
 ## Decisions
 
@@ -982,3 +1013,42 @@ and its table), `docs/command-line.md` (176 to 216), `docs/modeling.md` and
 The seams come first, each its own commit with its readings, 1, 2's first two and 4, then 3 by the
 owner's word, then the removal in one commit with its tests and documents as Decision 127 set. The
 three reflections wait on the module's answer.
+163. Verdict 146's mend. The room with a mirror far from the origin reads apart by the split store's
+pace after the lamp moves, not by the sun's shadow edges. With the sun's shadows off, at Low and the
+test's frames, lavapipe reads the room at (4096, 1024), (71680, 17408) and (1140736, 285696) apart
+from the room at the origin by more than 1 at 8, 48 and 42 pixels, at most 1.65, 1.98 and 1.96, all
+of them in one patch of the back wall the moved lamp lights, the far room darker, where the RTX 4070
+reads 0 at each. The store's keys repeat every 4,096 units (`GpuSplitStore.Repeat`), its origin is
+the frame's rounded to whole repeats (`OriginAgainst`), and `gi_split.slang` takes every place and
+the eye against it (lines 174, 266 and 365), so the keys are already relative to the store's origin.
+At whole repeats, (73728, 16384) and (1142784, 286720), the room with its shadows off reads 0 apart
+on both devices, the same frame as at the origin. At (71680, 17408) lavapipe reads no pixel over 1
+with the lamp held still, at most 0.88, nor 30 frames after the lamp moves, at most 0.61. Half a
+repeat out the coarse cascades' keys differ from the origin's, cascade 5's along x and cascades 4
+and 5 along z, so their probes take other slots of the table, and on a device that draws on its CPU
+the store's light follows the lamp's move at another pace there, the module's item 38. With the
+shadows on, the room at whole repeats reads apart at 5, 6 and 3 pixels at (4096, 0), (73728, 16384)
+and (1142784, 286720), at most 4.80, 4.72 and 3.26 on lavapipe and 5.74, 4.61 and 3.26 on the RTX
+4070, the shadow edges alone. The test runs at those three places under its bound of 16 and holds
+the three between whole repeats under a skip that names the store's pace, (4096, 1024) among them,
+since its z is a quarter repeat and it reads the patch too, 16 pixels with the shadows on. Lavapipe
+of Mesa 26.3 skips the test whole here, as the split at a window's size on a CPU device, so its
+readings are the scratch's at the test's frames.
+The macOS suite runs on three runners, global illumination's class in two processes by its methods
+(`GlobalIlluminationTests/2`). Over the 99 of its 110 methods macOS gave a time, 2,334 s, the
+dealing gives the first process 1,152 s and 5 methods with no time and the second 1,182 s and 6, so
+21 to 31 minutes a process, the low end with those methods at the class's mean of 24 s and the high
+end at the class's growth on Windows, 2.54 times its time at dd285ce8. The first job runs the first
+of them, the render origin's and the scene field's, 34 to 44 minutes before its games' 11, the third
+the second of them, Graphics and the Rendering part's second, 43 to 53 minutes, and the second every
+other part, 45 minutes, each with its setup of about 3 minutes within its 75. The longest process is
+the Rendering part's first, 34 minutes at 6179d33d.
+Windows (1) ran 2 h 18 m of its 160 minutes, its suite 7,460 s against 3,715 at dd285ce8. Its
+global illumination halves 1 and 4 took 6,301 s against 2,646, about 53 minutes each of their 70,
+and 2,604 MB at most against 1,337, while Core took 555 s against 518, Graphics 354 against 300 and
+the scene field 242 against 244, so the split's tests alone grew. Its slowest are
+`Split_A_Floor_Under_An_Even_Sky_…` at 6 m 10 s against 2 m 23 s, `A_Cascade_Of_Eight_Probes_…` at
+6 m 7 s against 3 m 17 s, `Split_Is_The_Default_Layout_…` at 6 m 5 s against 2 m 7 s and
+`Leaving_The_Screen_Probes_…` at 6 m 2 s against 2 m 40 s. Windows (2)'s halves 2 and 3 took 4,748
+s against 1,696, `The_Gather_By_Pixel_…` at 4 m 51 s against 1 m 37 s and `A_Lit_Board_Outside_…`
+at High at 4 m 22 s against 1 m 55 s.

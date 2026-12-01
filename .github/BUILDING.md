@@ -41,20 +41,22 @@ parts took 66 minutes. The Linux job keeps Mesa's cache from run to run, restore
 and saved after it whether the suite passed or not, keyed by the processor's model and a checksum of
 its flags (`build/processor.sh`), since lavapipe compiles for the instructions of the processor it
 runs on. The macOS jobs run the suite in its parts too, each held to the script's 40 minutes, dealt
-to two runners, the first taking global illumination's, the render origin's and the scene field's
-classes and Graphics and the second every part but those, so each part ends well within the 40
-minutes. The script writes what the suite prints to `3DEngine.Tests/TestResults/output.txt` and ends
-with a page of at most 200 lines, also written to `TestResults/digest.md`, which holds the counts,
-the failures by cause, the most frequent first, each with its message, its first frames and some of
-its tests, and the lines the output repeated most. A process that is lost, by a crash, a hang, its
-time or its memory, is said first on the page, with the tests it was in, the times of its slowest
-tests and its last lines, and the suite runs again in parts, a process for each area of thirty tests
-or more and one for the rest, so a part that is lost costs only its own tests. Only the parts
-holding a test the whole run gave no result run again, the rest counted as the whole run printed
-them, so a run lost near its end does not start over. A run whose every test has a result and none
-failed passes where a process was lost to its time limit alone, the loss said in a notice, and fails
-where one was lost to a crash, a hang or its memory, whatever the parts gave after. `python3
-build/test.py Rendering` runs one part, and `--parts` all of them.
+to three runners, global illumination's class in two processes of its own, the first runner taking
+the first of them and the render origin's and the scene field's classes, the third the second of
+them, Graphics and the Rendering part's second, and the second every part but those, so each part
+ends well within the 40 minutes and each job within its own. The script writes what the suite prints
+to `3DEngine.Tests/TestResults/output.txt` and ends with a page of at most 200 lines, also written
+to `TestResults/digest.md`, which holds the counts, the failures by cause, the most frequent first,
+each with its message, its first frames and some of its tests, and the lines the output repeated
+most. A process that is lost, by a crash, a hang, its time or its memory, is said first on the page,
+with the tests it was in, the times of its slowest tests and its last lines, and the suite runs
+again in parts, a process for each area of thirty tests or more and one for the rest, so a part that
+is lost costs only its own tests. Only the parts holding a test the whole run gave no result run
+again, the rest counted as the whole run printed them, so a run lost near its end does not start
+over. A run whose every test has a result and none failed passes where a process was lost to its
+time limit alone, the loss said in a notice, and fails where one was lost to a crash, a hang or its
+memory, whatever the parts gave after. `python3 build/test.py Rendering` runs one part, and
+`--parts` all of them.
 
 `E3D_SCHEDULE_SHUFFLE_SEED` set to a whole number shuffles the order each stage of an app runs its
 systems in, once as the app starts, and the app's log says the seed. A stage runs its systems in the
