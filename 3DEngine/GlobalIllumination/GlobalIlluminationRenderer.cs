@@ -37,6 +37,9 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
     private static readonly ILogger Logger = Log.Category("Engine.GlobalIllumination");
 
     private GpuIllumination? _gi;
+    // The lights the probes' rays and the split cascades' light what they meet by, made with the
+    // probes and let go with them.
+    private GpuGiLights? _lights;
     private GpuScreenProbes? _screen;
     // Whether the window's screen probes stand for the glow lights alone.
     private bool _screenGlowOnly;
@@ -92,6 +95,9 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
 
     /// <summary>The probes being traced, or null where light does not bounce.</summary>
     internal GpuIllumination? Probes => _gi;
+
+    /// <summary>The lights the frame's passes read, or null where light does not bounce.</summary>
+    internal GpuGiLights? GiLights => _lights;
 
     /// <summary>Whether each cascade traced half its probes the last frame (<see cref="GlobalIlluminationStages.Halved"/>), which gi.state says.</summary>
     internal IReadOnlyList<bool> Halved => _halved;
@@ -181,6 +187,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
             var making = Stopwatch.GetTimestamp();
             _gi = GlobalIlluminationStages.Of(device).CreateGlobalIllumination(lit.GridSide(cascades), TexelsFor(wanted, cascades, far), far,
                 cycle: wanted == GlobalIllumination.High && device.CanQueryRays);
+            _lights = GlobalIlluminationStages.Of(device).CreateLights();
             _made = (field.Field, wanted, cascades, sides);
             Logger.Info($"Global illumination's probes made at {wanted}, {cascades} cascades of {sides} probes a side in a grid of {_gi.Probes}, "
                 + $"in {Stopwatch.GetElapsedTime(making).TotalMilliseconds:0} ms.");
@@ -295,11 +302,13 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         for (int c = 0; c < cascades; c++)
             _halved[c] = GlobalIlluminationStages.Halved(c, cascades, far ? cascades - 2 : -1, switches.FollowOff ? null : lying, spread);
         PlaceLights(lights, origin, sunShadow?.Origin ?? origin);
-        _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordGlobalIllumination(renderContext.CommandBuffer, _gi, field.Field, view, sampler, sunMap, sunSampler, lights, intervals, ProbeSpacing,
+        _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordLights(renderContext.CommandBuffer, _lights!, field.Field, lights, _fieldRebuilt,
+            origin.Against(_fieldChanged.Min), origin.Against(_fieldChanged.Max))));
+        _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordGlobalIllumination(renderContext.CommandBuffer, _gi, field.Field, view, sampler, sunMap, sunSampler, _lights!, intervals, ProbeSpacing,
             switches.MergeOff, switches.Alone, switches.Shown is BounceView.Rays or BounceView.Merged, _frame, switches.FollowOff ? null : lying,
             far ? cascades - 2 : -1, _lightThrough, plan is { Whole: true }, farPart, switches.MeshesTraced || moving ? _rays : null, shifts, CarriedShare, CarriedSince, CarriedPhase,
-            (moving ? 1u : 0) | (switches.MeshesTraced ? 2u : 0) | (switches.OwnFieldMarched ? 4u : 0) | (switches.OwnPlaceOff ? 0 : 8u) | (switches.FootprintOff ? 16u : 0), spread, _fieldRebuilt,
-            origin.Against(_fieldChanged.Min), origin.Against(_fieldChanged.Max), lit.ShellParts)));
+            (moving ? 1u : 0) | (switches.MeshesTraced ? 2u : 0) | (switches.OwnFieldMarched ? 4u : 0) | (switches.OwnPlaceOff ? 0 : 8u) | (switches.FootprintOff ? 16u : 0), spread,
+            lit.ShellParts)));
 
         // The screen's probes, where the window has a depth to stand them on, the first interval
         // theirs. Put in at Low, they stand for the glow lights alone while some are lit, each
@@ -327,7 +336,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
             var bytes = ViewBytes(window.Unjittered, inverse, window.Eye, seen, _screen, depth.Extent, swapchain.Extent, jitter, _lastScreen, origin,
                 renderWorld.TryGet<GlobalIlluminationSettings>());
             var screenCascades = ScreenCascades(renderWorld, device, !glowOnly && gather == 0, width, height, tile, view, sampler);
-            _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordScreenProbes(renderContext.CommandBuffer, _gi, _screen, field.Field, depth.View, depth.Sampler, bytes, _glowCount > 0,
+            _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordScreenProbes(renderContext.CommandBuffer, _gi, _lights!, _screen, field.Field, depth.View, depth.Sampler, bytes, _glowCount > 0,
                 renderWorld.TryGet<GlobalIlluminationSettings>()?.LoggedScreenProbe ?? -1, glowOnly,
                 renderWorld.TryGet<GlobalIlluminationSettings>()?.LoggedScreenProbeNotANumber ?? false, _lightThrough, GatherRays(renderWorld), screenCascades)));
             _lastScreen = (window.Unjittered, window.Eye, seen);
@@ -341,7 +350,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         }
 
         GatherSurfaces(renderContext, renderWorld, device, field.Field, view, sampler);
-        renderWorld.Set(new IlluminationBinding(_gi, field.Field, _screen, renderWorld.TryGet<WindowDepth>(), _history, _rays, _glowCount, _surface));
+        renderWorld.Set(new IlluminationBinding(_gi, _lights!, field.Field, _screen, renderWorld.TryGet<WindowDepth>(), _history, _rays, _glowCount, _surface));
     }
 
     /// <summary>
@@ -357,7 +366,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
     /// </remarks>
     public void DrawTarget(RenderContext renderContext, RenderWorld renderWorld, int id, Extent2D size, Matrix4x4 camera)
     {
-        if (_gi is null || renderContext.Device is not GraphicsDevice device || renderWorld.TryGet<SceneFieldBinding>() is not { On: true } field
+        if (_gi is null || _lights is null || renderContext.Device is not GraphicsDevice device || renderWorld.TryGet<SceneFieldBinding>() is not { On: true } field
             || renderWorld.TryGet<GlobalIlluminationSettings>() is not { } settings
             || renderWorld.TryGet<TargetOcclusion>()?.Depths.GetValueOrDefault(id) is not { } depth
             || !Matrix4x4.Invert(camera, out var inverse)) return;
@@ -369,7 +378,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         if (!ScreenProbesOn(renderWorld) && !glowOnly)
         {
             if (_targets.Remove(id, out var left)) _retired.Add((_frame, left));
-            targets.ByTarget[id] = new IlluminationBinding(_gi, field.Field, null, depth, GlowLights: _glowCount);
+            targets.ByTarget[id] = new IlluminationBinding(_gi, _lights, field.Field, null, depth, GlowLights: _glowCount);
             return;
         }
         var tile = TileAt(settings.Quality, renderWorld.TryGet<SwapchainTarget>()?.Extent.Height ?? size.Height);
@@ -390,10 +399,10 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         var at = seen?.Eye ?? new Vector3(eye.X, eye.Y, eye.Z) / eye.W;
         var jitter = JitterAt(_frame, tile);
         var bytes = ViewBytes(camera, inverse, at, seen, state.Screen, depth.Extent, size, jitter, state.Last, renderWorld.TryGet<RenderOrigin>(), settings);
-        _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordScreenProbes(renderContext.CommandBuffer, _gi, state.Screen, field.Field, depth.View, depth.Sampler, bytes, _glowCount > 0,
+        _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordScreenProbes(renderContext.CommandBuffer, _gi, _lights, state.Screen, field.Field, depth.View, depth.Sampler, bytes, _glowCount > 0,
             glowOnly: glowOnly, lightThrough: _lightThrough, rays: GatherRays(renderWorld))));
         state.Last = (camera, at, seen);
-        targets.ByTarget[id] = new IlluminationBinding(_gi, field.Field, state.Screen, depth, GlowLights: _glowCount);
+        targets.ByTarget[id] = new IlluminationBinding(_gi, _lights, field.Field, state.Screen, depth, GlowLights: _glowCount);
     }
 
     /// <summary>
@@ -561,7 +570,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
             entries[i].PositionAndKind = origin.Against(entries[i].PositionAndKind);
         var corners = MemoryMarshal.Cast<byte, Vector4>(lights.AsSpan(64 + 16 * 64, MostCascades * 16));
         for (int c = 0; c < corners.Length; c++) corners[c] = origin.Against(corners[c]);
-        var sun = lights.AsSpan(GpuIllumination.SunMapOffset, GpuIllumination.SunMapBytes);
+        var sun = lights.AsSpan(GpuGiLights.SunMapOffset, GpuGiLights.SunMapBytes);
         var counted = (int)MemoryMarshal.Cast<byte, float>(sun)[68];
         for (int c = 0; c < counted; c++)
             MemoryMarshal.Write(sun[(c * 64)..], origin.Moved(MemoryMarshal.Read<Matrix4x4>(sun[(c * 64)..]), shadowOrigin));
@@ -601,7 +610,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
 
     private byte[] Lights(RenderWorld renderWorld, bool environment, FrameShadow? sunShadow)
     {
-        var bytes = new byte[GpuIllumination.LightsBytes];
+        var bytes = new byte[GpuGiLights.LightsBytes];
         var floats = MemoryMarshal.Cast<byte, float>(bytes.AsSpan());
         var all = renderWorld.TryGet<RenderLights>()?.All ?? [];
         var sun = SunOf(renderWorld);
@@ -628,11 +637,11 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         // The sun's map is read for its own light alone, so a shadow drawn for another light is not.
         if (sunShadow is { } drawn && drawn.Light == sun)
         {
-            var mapped = MemoryMarshal.Cast<byte, float>(bytes.AsSpan(GpuIllumination.SunMapOffset, GpuIllumination.SunMapBytes));
+            var mapped = MemoryMarshal.Cast<byte, float>(bytes.AsSpan(GpuGiLights.SunMapOffset, GpuGiLights.SunMapBytes));
             var counted = Math.Min(drawn.Cascades.Count, 4);
             for (int c = 0; c < counted; c++)
             {
-                MemoryMarshal.Write(bytes.AsSpan(GpuIllumination.SunMapOffset + c * 64), drawn.Cascades[c].ViewProjection);
+                MemoryMarshal.Write(bytes.AsSpan(GpuGiLights.SunMapOffset + c * 64), drawn.Cascades[c].ViewProjection);
                 mapped[64 + c] = drawn.Cascades[c].Texel;
             }
             (mapped[68], mapped[69]) = (counted, 1f / (2 * drawn.TileSize));
@@ -662,6 +671,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
     private void Release()
     {
         if (_gi is not null) _retired.Add((_frame, _gi));
+        if (_lights is not null) _retired.Add((_frame, _lights));
         if (_screen is not null) _retired.Add((_frame, _screen));
         if (_history is not null) _retired.Add((_frame, _history));
         if (_rays is not null) _retired.Add((_frame, _rays));
@@ -670,7 +680,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         RetireSplit();
         foreach (var state in _targets.Values) _retired.Add((_frame, state));
         _targets.Clear();
-        (_gi, _screen, _history, _rays, _lastScreen, _surface) = (null, null, null, null, null, null);
+        (_gi, _lights, _screen, _history, _rays, _lastScreen, _surface) = (null, null, null, null, null, null, null);
         _origins = [];
         HistoryView = null;
     }
@@ -681,6 +691,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         foreach (var (_, disposable) in _retired) disposable.Dispose();
         _retired.Clear();
         _gi?.Dispose();
+        _lights?.Dispose();
         _screen?.Dispose();
         _history?.Dispose();
         _rays?.Dispose();

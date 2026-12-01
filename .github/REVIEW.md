@@ -1052,3 +1052,20 @@ the scene field 242 against 244, so the split's tests alone grew. Its slowest ar
 `Leaving_The_Screen_Probes_…` at 6 m 2 s against 2 m 40 s. Windows (2)'s halves 2 and 3 took 4,748
 s against 1,696, `The_Gather_By_Pixel_…` at 4 m 51 s against 1 m 37 s and `A_Lit_Board_Outside_…`
 at High at 4 m 22 s against 1 m 55 s.
+164. Item 327's first seam, 41e927a1 amended with its sheet, `2026-12-02-item-327-views-seam1.webp`.
+With the seam view 1 reads 1.03 of the reference and its far doorway 1.38, against the pin's 1.03
+and 1.39, the door's wall 1.02 at both and the gallery's near wall 1.14 against 1.15, its lit blocks
+off from the pin's by 0.004 to 0.007 at their median where a second run at the pin is off from its
+first by 0.001 to 0.006. Each figure is the mean of three captures with 8 frames waited between
+them, which the gather's causes read beside each set 32 to 44 frames apart, and the sheet gives each
+capture's frame. The door wall's right sixths swing between runs of one tree, each run's three
+frames within 0.03 of each other. Over five runs at the pin the top one reads 1.82, 1.23, 1.25, 1.25
+and 1.23 and the bottom one 1.16, 1.04, 1.36, 1.05 and 1.32, and over seven with the seam 1.87,
+1.32, 1.33, 1.23, 1.31, 1.26 and 1.27 and 1.93, 1.34, 1.07, 1.04, 1.05, 1.07 and 1.28. The swing
+lies in the store's light. The wall's probes are taken once in each run, 371 to 381 frames before
+the door's first capture, and held unchanged to its last with none younger than 16 frames, and the
+gather takes them by the same weights in every run, their means within 0.002. Between two runs at
+the pin 247 of the bottom sixth's 262 pixels have the same weights to a thousandth and carry 0.96 of
+its change of 1.29 times, and between two with the seam 259 carry all of its 1.21 times. The light
+one take of the wall's probes holds differs from run to run by up to 0.9 of the reference in a
+sixth, and as the store's it goes to the module under item 34.

@@ -33,16 +33,16 @@ Sampler3D fieldGlow;
 [[vk::binding(5, 0)]]
 ConstantBuffer<GiLights> lights;
 
-// The light the field's cells bounce back, and their light at the surface, which the shading of a
-// face a ray meets takes at a share of zero, the store's probes giving it its bounce (litBy).
+// The rays' sums along each way, laid out by the store's shape (splitSums), the light's and the
+// rays' (StoreSums).
 [[vk::binding(6, 0)]]
-Sampler3D bounced;
+RWStructuredBuffer<Atomic<uint>> sumsLight;
 
 [[vk::binding(7, 0)]]
-Sampler3D bouncedAtSurface;
+RWStructuredBuffer<Atomic<uint>> sumsRays;
 
-// The window's camera and its eye, its depth's size and the window's, and the world's probes as a
-// face's shading reads them (GlobalIlluminationRenderer.ViewBytes).
+// The window's camera and its eye, and its depth's size and the window's
+// (GlobalIlluminationRenderer.ViewBytes).
 [[vk::binding(8, 0)]]
 ConstantBuffer<ScreenView> view;
 
@@ -56,8 +56,7 @@ Texture3D<float4> fieldSecond;
 Texture3D<uint> fieldFaces;
 
 // The store's uints and its light, laid out by its shape (splitUints, splitLights), the probes'
-// own light here and the merged at binding 16 (StoreLightHalves), and the rays' sums at the two
-// bindings after the boxes of changes (StoreSums).
+// own light here and the merged at binding 16 (StoreLightHalves).
 [[vk::binding(12, 0)]]
 RWStructuredBuffer<Atomic<uint>> uints;
 
@@ -109,22 +108,6 @@ struct SplitChangeBoxes
 [[vk::binding(18, 0)]]
 #endif
 ConstantBuffer<SplitChangeBoxes> changed;
-
-// The rays' sums along each way, laid out by the store's shape (splitSums), the light's after the
-// boxes of changes and the rays' after them (StoreSums).
-#if defined(RAY_QUERY)
-[[vk::binding(22, 0)]]
-#else
-[[vk::binding(19, 0)]]
-#endif
-RWStructuredBuffer<Atomic<uint>> sumsLight;
-
-#if defined(RAY_QUERY)
-[[vk::binding(23, 0)]]
-#else
-[[vk::binding(20, 0)]]
-#endif
-RWStructuredBuffer<Atomic<uint>> sumsRays;
 
 // The frame's changes as the store's light takes them, each way whose rays may cross a box letting
 // what it kept go (keepSplitLight).
@@ -256,9 +239,9 @@ struct WindowHits : IRayHits
     bool asks;
 
     // The light a hit at the frame's place p on a face facing n of a paint and a gloss sends back
-    // along way, its own and what it reflects by reflectedShare of the light the store's probes
-    // give it (splitHitLight), the grid's bounce at zero, the probe it reads that light from asked
-    // for the frame after where it asks (askHitProbe).
+    // along way, its own (hitOwnLight) and what it reflects by reflectedShare of the light the
+    // store's probes give it (splitHitLight), the probe it reads that light from asked for the
+    // frame after where it asks (askHitProbe).
     float3 litBy(float3 own, float3 p, float3 n, float3 paint, float2 gloss, float3 way)
     {
         StoreUints store = { uints };
@@ -279,7 +262,6 @@ struct WindowHits : IRayHits
         ray.t = end;
         ray.carried = 1.0;
         ray.light = float3(0.0);
-        float3 own;
 #if defined(RAY_QUERY)
         float3 n, color;
         float2 gloss;
@@ -291,8 +273,7 @@ struct WindowHits : IRayHits
             if (lit)
             {
                 float3 p = origin + way * ray.t;
-                shadeProbeHitAt(sceneField, fieldInfo, fieldInfo, fieldAlbedo, fieldGlow, lights, bounced, bouncedAtSurface, p, n, color, gloss, way,
-                    view.trace.y, view.trace.z, view.trace.w, float3(0.0), MeshSun(), own);
+                float3 own = hitOwnLight(sceneField, fieldInfo, fieldAlbedo, fieldGlow, lights, p, n, color, gloss, way, MeshSun());
                 ray.light = litBy(own, p, n, color, gloss, way);
             }
         }
@@ -313,11 +294,11 @@ struct WindowHits : IRayHits
             ray.t = t;
             if (lit)
             {
-                float3 p = origin + way * t, n;
-                shadeProbeHitN(sceneField, SheetVolume(sceneField, fieldSecond), fieldInfo, fieldInfo, fieldAlbedo, fieldFaces, fieldGlow, lights,
-                    bounced, bouncedAtSurface, bounced, p, way, view.trace.y, view.trace.z, view.trace.w, true, float3(0.0), FieldSun(), own, n);
+                float3 p = origin + way * t;
+                float3 n = fieldNormalSheet(SheetVolume(sceneField, fieldSecond), fieldInfo, p);
                 float2 gloss;
                 float3 paint = surfaceFacing(fieldFaces, fieldAlbedo, fieldInfo, p, n, gloss);
+                float3 own = hitOwnLight(sceneField, fieldInfo, fieldAlbedo, fieldGlow, lights, p, n, paint, gloss, way, FieldSun());
                 ray.light = litBy(own, p, n, paint, gloss, way);
             }
         }

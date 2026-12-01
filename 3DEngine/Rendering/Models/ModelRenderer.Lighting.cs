@@ -269,7 +269,7 @@ internal sealed partial class ModelRenderer
             device.UpdateDescriptorSet(set, null, Lit(bounced.Probes.WaysView, bounced.Probes.Sampler, BouncedWaysBinding));
             if (LightsHolds(BouncedAtSurfaceBinding))
                 device.UpdateDescriptorSet(set, null, Lit(bounced.Probes.CubesAtShared ?? bounced.Probes.CubesView, bounced.Probes.Sampler, BouncedAtSurfaceBinding));
-            device.UpdateDescriptorSet(set, new UniformBufferBinding(bounced.Probes.Lights, ReflectLightsBinding, 0, GpuIllumination.LightsBytes), null);
+            device.UpdateDescriptorSet(set, new UniformBufferBinding(bounced.Lights.Lights, ReflectLightsBinding, 0, GpuGiLights.LightsBytes), null);
         }
         else
         {
@@ -279,7 +279,7 @@ internal sealed partial class ModelRenderer
             {
                 // Written as no lights at all, the glow lights' count among them, since memory a
                 // buffer is made in holds what was there before.
-                _noGiLights = device.CreateBuffer(new BufferDesc(GpuIllumination.LightsBytes, BufferUsage.Uniform, CpuAccessMode.Write));
+                _noGiLights = device.CreateBuffer(new BufferDesc(GpuGiLights.LightsBytes, BufferUsage.Uniform, CpuAccessMode.Write));
                 device.Map(_noGiLights).Clear();
                 device.Unmap(_noGiLights);
             }
@@ -289,7 +289,7 @@ internal sealed partial class ModelRenderer
             device.UpdateDescriptorSet(set, null, Lit(none.View, none.Sampler, BouncedWaysBinding));
             if (LightsHolds(BouncedAtSurfaceBinding))
                 device.UpdateDescriptorSet(set, null, Lit(none.View, none.Sampler, BouncedAtSurfaceBinding));
-            device.UpdateDescriptorSet(set, new UniformBufferBinding(_noGiLights, ReflectLightsBinding, 0, GpuIllumination.LightsBytes), null);
+            device.UpdateDescriptorSet(set, new UniformBufferBinding(_noGiLights, ReflectLightsBinding, 0, GpuGiLights.LightsBytes), null);
         }
         device.UpdateDescriptorSet(set, new UniformBufferBinding(field.Info, BouncedFieldBinding, 0, GpuSceneField.InfoBytes), null);
         device.UpdateDescriptorSet(set, null, Lit(field.View, field.Sampler, ReflectFieldBinding));

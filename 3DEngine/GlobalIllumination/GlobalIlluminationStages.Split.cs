@@ -34,7 +34,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
 
     /// <summary>
     /// Records a frame of the RadianceCascades module's split cascades over the window
-    /// (<c>gi_split.slang</c>) after the world's probes are merged, in the order its passes run,
+    /// (<c>gi_split.slang</c>) after the frame's lights are written, in the order its passes run,
     /// the store's probes asked for by the points of <paramref name="depth"/> the eye sees, a ray
     /// traced from each point, the rays' light kept and merged from the coarsest cascade down, and
     /// gathered onto each pixel of <paramref name="surface"/>, left ready for the model pass to
@@ -48,7 +48,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
     /// made, and else the field.
     /// </summary>
     /// <returns>What the recording holds, to free once no frame in flight reads it.</returns>
-    public IDisposable RecordSplitGather(ICommandBuffer commandBuffer, GpuIllumination gi, GpuSurfaceGather surface, GpuSplitStore store, GpuSceneField field,
+    public IDisposable RecordSplitGather(ICommandBuffer commandBuffer, GpuGiLights lights, GpuSurfaceGather surface, GpuSplitStore store, GpuSceneField field,
         IImageView depth, ISampler depthSampler, IImageView normals, ReadOnlySpan<byte> view, IImageView environment, ISampler environmentSampler,
         GpuRayScene? rays, Vector3 origin, ReadOnlySpan<byte> changes, bool agree = false)
     {
@@ -75,9 +75,9 @@ internal sealed unsafe partial class GlobalIlluminationStages
         run.Buffer(set, 2, VkDescriptorType.UniformBuffer, field.Info);
         run.Image(set, 3, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)field.AlbedoView).View, field.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
         run.Image(set, 4, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)field.GlowView).View, field.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
-        run.Buffer(set, 5, VkDescriptorType.UniformBuffer, gi.Lights);
-        run.Image(set, 6, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)gi.CubesView).View, gi.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
-        run.Image(set, 7, VkDescriptorType.CombinedImageSampler, gi.CubesAtView, gi.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
+        run.Buffer(set, 5, VkDescriptorType.UniformBuffer, lights.Lights);
+        run.Buffer(set, 6, VkDescriptorType.StorageBuffer, store.SumsLight);
+        run.Buffer(set, 7, VkDescriptorType.StorageBuffer, store.SumsRays);
         run.Buffer(set, 8, VkDescriptorType.UniformBuffer, surface.View);
         run.Image(set, 9, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)environment).View, environmentSampler, VkImageLayout.ShaderReadOnlyOptimal);
         run.Image(set, 10, VkDescriptorType.SampledImage, ((VulkanImageView)field.SecondView).View, null, VkImageLayout.ShaderReadOnlyOptimal);
@@ -87,8 +87,6 @@ internal sealed unsafe partial class GlobalIlluminationStages
         run.Buffer(set, 16, VkDescriptorType.StorageBuffer, store.Merged);
         run.Image(set, 17, VkDescriptorType.SampledImage, ((VulkanImageView)normals).View, null, VkImageLayout.ShaderReadOnlyOptimal);
         run.Buffer(set, (uint)(meshes ? RayScreenFirst + 3 : RayScreenFirst), VkDescriptorType.UniformBuffer, store.Changes);
-        run.Buffer(set, (uint)(meshes ? RayScreenFirst + 4 : RayScreenFirst + 1), VkDescriptorType.StorageBuffer, store.SumsLight);
-        run.Buffer(set, (uint)(meshes ? RayScreenFirst + 5 : RayScreenFirst + 2), VkDescriptorType.StorageBuffer, store.SumsRays);
         run.Image(set, 14, VkDescriptorType.StorageImage, ((VulkanImageView)surface.LightView).View, null, VkImageLayout.General);
         // The gathered light stands in for the causes where the surface holds none, the pass that
         // writes them not dispatched.

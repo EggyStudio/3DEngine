@@ -24,7 +24,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
     /// within the frame and keeping nothing of the frame before.
     /// </remarks>
     /// <returns>What the recording holds, to free once no frame in flight reads it.</returns>
-    public IDisposable RecordScreenProbes(ICommandBuffer commandBuffer, GpuIllumination gi, GpuScreenProbes screen, GpuSceneField field,
+    public IDisposable RecordScreenProbes(ICommandBuffer commandBuffer, GpuIllumination gi, GpuGiLights lights, GpuScreenProbes screen, GpuSceneField field,
         IImageView depth, ISampler depthSampler, ReadOnlySpan<byte> view, bool glowLights, int loggedProbe = -1, bool glowOnly = false,
         bool loggedNotANumber = false, bool lightThrough = false, GpuRayScene? rays = null, ScreenCascadeTrace? cascades = null)
     {
@@ -76,7 +76,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
             run.Buffer(set, 2, VkDescriptorType.UniformBuffer, field.Info);
             run.Image(set, 3, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)field.AlbedoView).View, field.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
             run.Image(set, 4, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)field.GlowView).View, field.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
-            run.Buffer(set, 5, VkDescriptorType.UniformBuffer, gi.Lights);
+            run.Buffer(set, 5, VkDescriptorType.UniformBuffer, lights.Lights);
             run.Image(set, 6, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)gi.CubesView).View, gi.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
             run.Image(set, At(20), VkDescriptorType.CombinedImageSampler, gi.CubesAtView, gi.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
             run.Image(set, 7, VkDescriptorType.SampledImage, gi.Merged[0].View, null, VkImageLayout.General);
@@ -114,7 +114,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
         MarkGlobalIllumination(commandBuffer, "gi_screen");
         if (traced is { } trace)
         {
-            RecordScreenCascades(run, gi, screen, field, depth, depthSampler, trace);
+            RecordScreenCascades(run, gi, lights, screen, field, depth, depthSampler, trace);
             MarkGlobalIllumination(commandBuffer, "gi_screen_cascades");
         }
 
@@ -171,7 +171,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
             run.Image(lit, 0, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)depth).View, depthSampler, VkImageLayout.ShaderReadOnlyOptimal);
             run.Image(lit, 1, VkDescriptorType.SampledImage, ((VulkanImageView)screen.GeometryView).View, null, VkImageLayout.General);
             run.Buffer(lit, 2, VkDescriptorType.UniformBuffer, screen.View);
-            run.Buffer(lit, 3, VkDescriptorType.UniformBuffer, gi.Lights);
+            run.Buffer(lit, 3, VkDescriptorType.UniformBuffer, lights.Lights);
             run.Buffer(lit, 4, VkDescriptorType.UniformBuffer, field.Info);
             run.Buffer(lit, 5, VkDescriptorType.StorageBuffer, screen.GlowSeen);
             run.Image(lit, 6, VkDescriptorType.StorageImage, ((VulkanImageView)glow.LightView).View, null, VkImageLayout.General);

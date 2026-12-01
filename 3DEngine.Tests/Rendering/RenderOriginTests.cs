@@ -661,7 +661,7 @@ public sealed class RenderOriginTests : IDisposable
         // Global illumination's lights with one lamp, a point light of the color and place given.
         static byte[] Lights(Vector3 lamp, float intensity = 4)
         {
-            var bytes = new byte[GpuIllumination.LightsBytes];
+            var bytes = new byte[GpuGiLights.LightsBytes];
             var floats = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, float>(bytes.AsSpan());
             floats[12] = 1;
             (floats[16], floats[17], floats[18], floats[19]) = (lamp.X, lamp.Y, lamp.Z, (float)LightKind.Point);

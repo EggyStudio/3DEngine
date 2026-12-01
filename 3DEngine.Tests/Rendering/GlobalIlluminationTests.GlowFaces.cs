@@ -89,19 +89,19 @@ public sealed partial class GlobalIlluminationTests
         }
     }
 
-    private static (GraphicsDevice Device, GpuIllumination Gi) LitBy()
+    private static (GraphicsDevice Device, GpuGiLights Lights) LitBy()
     {
         var renderer = GetApp().World.Resource<Engine.Renderer>();
-        return ((GraphicsDevice)renderer.Context.Graphics!, renderer.RenderWorld.TryGet<GlobalIlluminationRenderer>()!.Probes!);
+        return ((GraphicsDevice)renderer.Context.Graphics!, renderer.RenderWorld.TryGet<GlobalIlluminationRenderer>()!.GiLights!);
     }
 
     // What the lights and the faces kept hold after the frame drawn last, asked for now and read once
     // the frames that follow have finished with them.
     private static (ShaderReadbackTicket Lights, ShaderReadbackTicket Kept) AskPlaces()
     {
-        var (device, gi) = LitBy();
-        return (device.ReadBack(gi.Lights, GlowLights.Offset, GlowLights.Head + GlowLights.Most * GlowLights.Bytes),
-            device.ReadBack(gi.GlowFaces!, 0, GlowLights.Most * 4));
+        var (device, lights) = LitBy();
+        return (device.ReadBack(lights.Lights, GlowLights.Offset, GlowLights.Head + GlowLights.Most * GlowLights.Bytes),
+            device.ReadBack(lights.GlowFaces, 0, GlowLights.Most * 4));
     }
 
     // Each glow light place as glow_faces.slang left it: its middle, the faces it emits from, none

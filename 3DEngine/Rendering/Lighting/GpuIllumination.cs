@@ -6,7 +6,7 @@ namespace Engine;
 /// The light probes of global illumination on the GPU, for each cascade an image of what each
 /// probe's rays brought back and one of that merged with the cascades above, a tile of octahedron
 /// texels a probe, and for every cascade the six faces of the light each probe receives, which the
-/// model pass reads, with a uniform buffer of the lights the rays' surfaces are lit by.
+/// model pass reads, the rays' surfaces lit by the lights of <see cref="GpuGiLights"/>.
 /// </summary>
 /// <remarks>
 /// The images of rays, merges and distances stay in the general layout, written and read by the
@@ -19,7 +19,7 @@ internal sealed class GpuIllumination : IDisposable
     private readonly Action _dispose;
 
     internal GpuIllumination(int probes, int[] texels, (VkImage Image, VkImageView View)[] radiance, (VkImage Image, VkImageView View)[] merged,
-        VkImage cubes, IImageView cubesView, ISampler sampler, IBuffer lights, Action dispose,
+        VkImage cubes, IImageView cubesView, ISampler sampler, Action dispose,
         (VkImage Image, VkImageView View)[] distances, VkImage reach, IImageView reachView,
         VkImageView partial, VkImageView held, (VkImage Image, VkImageView View)[] mergedSky, VkImage skies, IImageView skiesView,
         VkImage ways, IImageView waysView)
@@ -41,7 +41,6 @@ internal sealed class GpuIllumination : IDisposable
         Cubes = cubes;
         CubesView = cubesView;
         Sampler = sampler;
-        Lights = lights;
         _dispose = dispose;
     }
 
@@ -65,28 +64,6 @@ internal sealed class GpuIllumination : IDisposable
 
     /// <summary>A sampler that blends between probes, clamped at the edges.</summary>
     public ISampler Sampler { get; }
-
-    /// <summary>The lights, as <c>gi.slang</c>'s <c>GiLights</c>.</summary>
-    public IBuffer Lights { get; }
-
-    /// <summary>Each glow light place's faces as last decided, as <c>glow_faces.slang</c> keeps them.</summary>
-    public IBuffer? GlowFaces { get; init; }
-
-    /// <summary>
-    /// The bytes of <see cref="Lights"/>: the sun, the sky and the counts, sixteen lights, four
-    /// cascades' corners of the frame before, the glow lights (<see cref="GlowLights"/>), and the
-    /// sun's shadow map's cascades the frame before (<see cref="SunMapOffset"/>).
-    /// </summary>
-    public const int LightsBytes = SunMapOffset + SunMapBytes;
-
-    /// <summary>
-    /// Where in <see cref="Lights"/> the sun's shadow map's cascades lie, four view-projections, each
-    /// cascade's texel in world units, and how many cascades with the map's texel in uv.
-    /// </summary>
-    public const int SunMapOffset = GlowLights.Offset + GlowLights.Size;
-
-    /// <summary>The bytes of the sun's shadow map's cascades in <see cref="Lights"/>.</summary>
-    public const int SunMapBytes = 4 * 64 + 2 * 16;
 
     /// <summary>
     /// How far each probe's rays reached along sixteen by sixteen directions, every cascade, before a

@@ -530,10 +530,23 @@ float3 glossyHit<V : IVolume, Sun : ISunShadow>(V field, SceneFieldInfo info, Sc
         bounced = bouncedSeenAtBoth(field, info, gathered, cubes, cubesAt, p, n, m, probes, spacing, cascades, alongMirror);
     else
         bounced = bouncedHitAtBoth(cubes, cubesAt, reach, gathered, p, n, m, probes, spacing, cascades, alongMirror);
-    own = directReflected(field, info, lights, p, n, v, diffuse, f0, gloss.x, widen, sun)
+    own = hitOwnLight(field, info, albedo, glow, lights, p, n, paint, gloss, way, sun, widen);
+    return own + (diffuse * (1.0 - share) * bounced + share * alongMirror) / Pi * (lights.counts.z * kept);
+}
+
+// What a hit of a paint and a gloss sends back along a ray from way of the light reaching it
+// straight from the sun, the lights and the glow lights, with its own glow but a glow light's, as
+// glossyHit lights it before the light bounced to it, which the split cascades take from the
+// store's own probes (litBy in gi_split.slang).
+public float3 hitOwnLight<V : IVolume, Sun : ISunShadow>(V field, SceneFieldInfo info, V albedo, V glow, GiLights lights, float3 p, float3 n,
+    float3 paint, float2 gloss, float3 way, Sun sun, float widen = 0.0)
+{
+    float3 v = -way;
+    float3 f0 = lerp(float3(0.04), paint, gloss.y);
+    float3 diffuse = paint * (1.0 - gloss.y);
+    return directReflected(field, info, lights, p, n, v, diffuse, f0, gloss.x, widen, sun)
         - hiddenLampReflected(field, info, lights, p, n, v, diffuse, f0, gloss.x, widen)
         + reflectedShare(paint, gloss, dot(n, v)) * glowLightsAt(field, info, lights, p, n, 1, false, way) / Pi + surfaceGlowUncarried(glow, albedo, info, p);
-    return own + (diffuse * (1.0 - share) * bounced + share * alongMirror) / Pi * (lights.counts.z * kept);
 }
 
 // The same at a face whose normal is given, its color the field's facing it, as the screen's

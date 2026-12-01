@@ -149,15 +149,15 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
                     VkDescriptorType.UniformBuffer, VkDescriptorType.CombinedImageSampler, .. Enumerable.Repeat(VkDescriptorType.SampledImage, 6),
                     VkDescriptorType.AccelerationStructureKHR, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer], 16)));
             // The module's split cascades over the window (gi_split.slang), the depth, the field's
-            // distance, info, albedo and glow, the lights, the probes' faces and their light at
-            // surfaces, the view, the light from all around, the field's second sheets and faces,
-            // the store's uints and its probes' own light, the light it gathers, what each pixel's
+            // distance, info, albedo and glow, the lights, the rays' sums of the light and of the
+            // rays, the view, the light from all around, the field's second sheets and faces, the
+            // store's uints and its probes' own light, the light it gathers, what each pixel's
             // gather is read by, the store's merged light and the surfaces' normals, the boxes the
-            // frame changed and the rays' sums of the light and of the rays after them, and in the
-            // build with the device's rays the ray scene before those three.
+            // frame changed after them, and in the build with the device's rays the ray scene
+            // before the boxes.
             VkDescriptorType[] split = [VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler, VkDescriptorType.UniformBuffer,
                 VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler, VkDescriptorType.UniformBuffer,
-                VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler, VkDescriptorType.UniformBuffer,
+                VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.UniformBuffer,
                 VkDescriptorType.CombinedImageSampler, VkDescriptorType.SampledImage, VkDescriptorType.SampledImage, VkDescriptorType.StorageBuffer,
                 VkDescriptorType.StorageBuffer, VkDescriptorType.StorageImage, VkDescriptorType.StorageImage, VkDescriptorType.StorageBuffer,
                 VkDescriptorType.SampledImage];
@@ -165,12 +165,10 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
             // probes light the window under the split layout too.
             var splits = !device.AdapterInfo.FaultsSplitTrace;
             if (splits && spirv.Length > SplitStage && spirv[SplitStage] is { Length: > 0 } fieldSplit)
-                made.Add((SplitStage, () => device.MakeComputeStage(fieldSplit, [.. split, VkDescriptorType.UniformBuffer,
-                    VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer], SplitPushBytes)));
+                made.Add((SplitStage, () => device.MakeComputeStage(fieldSplit, [.. split, VkDescriptorType.UniformBuffer], SplitPushBytes)));
             if (splits && spirv.Length > RaySplitStage && spirv[RaySplitStage] is { Length: > 0 } raySplit && device.CanQueryRays)
                 made.Add((RaySplitStage, () => device.MakeComputeStage(raySplit, [.. split, VkDescriptorType.AccelerationStructureKHR,
-                    VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.UniformBuffer,
-                    VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer], SplitPushBytes)));
+                    VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.UniformBuffer], SplitPushBytes)));
             made.Add((AmbientStage, () => device.MakeComputeStage(ambient, [VkDescriptorType.SampledImage, VkDescriptorType.StorageImage,
                 VkDescriptorType.SampledImage, VkDescriptorType.StorageImage, VkDescriptorType.SampledImage, VkDescriptorType.StorageImage,
                 VkDescriptorType.SampledImage, VkDescriptorType.StorageImage, VkDescriptorType.StorageImage, VkDescriptorType.StorageImage,
@@ -264,8 +262,6 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
         var rayReach = device.ProbeImage(GpuIllumination.ReachTexels * p, GpuIllumination.ReachTexels * p, rayReachDepth, VkFormat.R16Sfloat);
         var (skies, skiesMemory, skiesView) = device.ProbeImage(6 * p, p, p * (uint)texels.Length, VkFormat.R16Sfloat);
         var (ways, waysMemory, waysView) = device.ProbeImage(GpuIllumination.WaysTexels * p, GpuIllumination.WaysTexels * p, p * (uint)texels.Length);
-        var lights = device.CreateBuffer(new BufferDesc(GpuIllumination.LightsBytes, BufferUsage.Uniform | BufferUsage.Storage | BufferUsage.TransferDst | BufferUsage.TransferSrc));
-        var glowFaces = device.CreateBuffer(new BufferDesc(GlowLights.Most * 4, BufferUsage.Storage | BufferUsage.TransferDst | BufferUsage.TransferSrc));
 
         var cmd = device.BeginSingleTimeCommands();
         var whole = ColorLevels(0, 1);
@@ -286,9 +282,6 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
         var far = new VkClearColorValue(10000f, 0f, 0f, 0f);
         device.Api.vkCmdClearColorImage(cmd, reach, VkImageLayout.General, &far, 1, &whole);
         device.Api.vkCmdClearColorImage(cmd, rayReach.Item1, VkImageLayout.General, &far, 1, &whole);
-        device.Api.vkCmdFillBuffer(cmd, ((VulkanBuffer)lights).Buffer, 0, Vulkan.VK_WHOLE_SIZE, 0);
-        // No glow light's faces decided yet.
-        device.Api.vkCmdFillBuffer(cmd, ((VulkanBuffer)glowFaces).Buffer, 0, Vulkan.VK_WHOLE_SIZE, 0);
         device.PipelineBarrier(cmd, [
             .. all.Where(image => image != cubes && image != cubesAt && image != reach && image != skies && image != ways).Select(image => ImageBarrier(image, ColorLevels(0, 1), VkImageLayout.General, VkImageLayout.General,
                 VkPipelineStageFlags2.Transfer, VkAccessFlags2.TransferWrite, VkPipelineStageFlags2.ComputeShader, VkAccessFlags2.ShaderRead | VkAccessFlags2.ShaderWrite)),
@@ -318,11 +311,9 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
         var sampler = device.CreateSampler(new SamplerDesc(SamplerFilter.Linear, SamplerFilter.Linear,
             SamplerAddressMode.ClampToEdge, SamplerAddressMode.ClampToEdge, SamplerAddressMode.ClampToEdge));
         return new GpuIllumination(probes, [.. texels], [.. radiance.Select(i => (i.Item1, i.Item3))], [.. merged.Select(i => (i.Item1, i.Item3))],
-            cubes, new VulkanImageView(device, owner, cubesView), sampler, lights, () =>
+            cubes, new VulkanImageView(device, owner, cubesView), sampler, () =>
             {
                 sampler.Dispose();
-                lights.Dispose();
-                glowFaces.Dispose();
                 device.Api.vkDestroyImageView(cubesView);
                 owner.Dispose();
                 device.Api.vkDestroyImageView(reachView);
@@ -342,7 +333,7 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
                 }
             }, [.. distances.Select(i => (i.Item1, i.Item3))], reach, new VulkanImageView(device, reachOwner, reachView),
             partialView, heldView, [.. mergedSky.Select(i => (i.Item1, i.Item3))], skies, new VulkanImageView(device, skiesOwner, skiesView),
-            ways, new VulkanImageView(device, waysOwner, waysView)) { Far = farCascade, GlowFaces = glowFaces, CubesAt = cubesAt, CubesAtView = cubesAtView,
+            ways, new VulkanImageView(device, waysOwner, waysView)) { Far = farCascade, CubesAt = cubesAt, CubesAtView = cubesAtView,
                 CubesAtShared = new VulkanImageView(device, reachOwner, cubesAtView), RayReach = rayReach.Item3,
                 HitNormals = [.. hitNormals.Select(i => (i.Item1, i.Item3))], CyclePartialBefore = [.. cyclePartialBefore.Select(i => (i.Item1, i.Item3))],
                 CyclePartial = [.. cyclePartial.Select(i => (i.Item1, i.Item3))], CycleFull = [.. cycleFull.Select(i => (i.Item1, i.Item3))],
@@ -367,7 +358,7 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
     /// <param name="environmentSampler">Its sampler.</param>
     /// <param name="sunMap">The window's shadow map as the frame before drew it, or a white texture where <paramref name="lights"/> holds none of its cascades.</param>
     /// <param name="sunSampler">Its sampler.</param>
-    /// <param name="lights">The lights, <see cref="GpuIllumination.LightsBytes"/> of them.</param>
+    /// <param name="lights">The lights, written this frame (<see cref="RecordLights"/>).</param>
     /// <param name="intervals">Where each cascade's rays start and end.</param>
     /// <param name="spacing">The probes' spacing in cells of their field cascade.</param>
     /// <param name="mergeOff">Whether each cascade keeps its own rays' light, taking nothing from the cascade above.</param>
@@ -390,55 +381,25 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
     /// by the field from there, 16 where a still probe's ray reads the sun at its hit alone.
     /// </param>
     /// <param name="spread">Whether the cascades past the first trace half their probes a frame while they lie still (<see cref="Halved"/>).</param>
-    /// <param name="fieldBuilt">The cascades a build of the frame changed, a bit a cascade, none where no build did.</param>
-    /// <param name="changedLow">The least corner of the box the frame's builds changed, against the frame's origin.</param>
-    /// <param name="changedHigh">The most corner of that box.</param>
     /// <param name="shellParts">
     /// The turns the probes past each cascade's inner eight a side trace in, or 0 for every frame.
     /// </param>
     /// <param name="carriedPhase">Where a carried probe's cycle of sixteen frames stands, counted from the last change, so the first whole cycle is gathered in the sixteen frames after it.</param>
     /// <returns>What the recording holds, to free once no frame in flight reads it.</returns>
     public IDisposable RecordGlobalIllumination(ICommandBuffer commandBuffer, GpuIllumination gi, GpuSceneField field, IImageView environment,
-        ISampler environmentSampler, IImageView sunMap, ISampler sunSampler, ReadOnlySpan<byte> lights, IReadOnlyList<(float Start, float End)> intervals, float spacing,
+        ISampler environmentSampler, IImageView sunMap, ISampler sunSampler, GpuGiLights lights, IReadOnlyList<(float Start, float End)> intervals, float spacing,
         bool mergeOff = false, int alone = -1, bool viewed = false, long frame = 0, IReadOnlyList<bool>? lying = null, int lastCounted = -1, bool lightThrough = false,
         bool fieldWhole = false, int farPart = -1, GpuRayScene? rays = null, IReadOnlyList<(int X, int Y, int Z)?>? shifts = null, float carriedShare = 1, uint carriedSince = 0, uint carriedPhase = 0, uint traceFlags = 0, bool spread = false,
-        uint fieldBuilt = 0, System.Numerics.Vector3 changedLow = default, System.Numerics.Vector3 changedHigh = default, int shellParts = 0)
+        int shellParts = 0)
     {
         // Traced through the meshes where asked and the build for the frame was made, crossing what
         // lets light through where the frame holds any.
         var meshed = lightThrough ? RayCrossStage : RayTraceStage;
         var traced = rays is not null && GiStages[meshed].Pipeline.Handle != 0;
         var trace = traced ? meshed : lightThrough ? TraceStage : SolidTraceStage;
-        var faces = GiStages[GlowFacesStage].Pipeline.Handle != 0 && gi.GlowFaces is not null;
-        var run = new ProbeRun(this, device, commandBuffer,
-            [(trace, gi.Cascades), (MergeStage, gi.Cascades), (AmbientStage, gi.Cascades), .. faces ? [(GlowFacesStage, 1)] : Array.Empty<(int, int)>()]);
+        var run = new ProbeRun(this, device, commandBuffer, [(trace, gi.Cascades), (MergeStage, gi.Cascades), (AmbientStage, gi.Cascades)]);
         var cmd = run.Commands;
         var readers = VkPipelineStageFlags2.VertexShader | VkPipelineStageFlags2.FragmentShader | VkPipelineStageFlags2.ComputeShader;
-        device.MemoryBarrier(cmd, readers, VkAccessFlags2.UniformRead, VkPipelineStageFlags2.Transfer, VkAccessFlags2.TransferWrite);
-        var bytes = lights[..(Math.Min(lights.Length, GpuIllumination.LightsBytes) & ~3)];
-        fixed (byte* data = bytes)
-            device.Api.vkCmdUpdateBuffer(cmd, ((VulkanBuffer)gi.Lights).Buffer, 0, (ulong)bytes.Length, data);
-        // Each glow light's faces read open or closed in the field, written into the lights before
-        // any pass reads them.
-        if (faces)
-        {
-            device.MemoryBarrier(cmd, VkPipelineStageFlags2.Transfer, VkAccessFlags2.TransferWrite,
-                VkPipelineStageFlags2.ComputeShader, VkAccessFlags2.ShaderRead | VkAccessFlags2.ShaderWrite);
-            var set = run.Set(GlowFacesStage);
-            run.Image(set, 0, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)field.View).View, field.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
-            run.Buffer(set, 1, VkDescriptorType.UniformBuffer, field.Info);
-            run.Buffer(set, 2, VkDescriptorType.StorageBuffer, gi.Lights);
-            run.Buffer(set, 3, VkDescriptorType.StorageBuffer, gi.GlowFaces!);
-            var push = new GlowFacesPush
-            {
-                At = GlowLights.Offset, Bytes = GlowLights.Bytes, Built = fieldBuilt,
-                ChangedLow = new System.Numerics.Vector4(changedLow, 0), ChangedHigh = new System.Numerics.Vector4(changedHigh, 0),
-            };
-            run.Dispatch(GlowFacesStage, set, MemoryMarshal.AsBytes(new ReadOnlySpan<GlowFacesPush>(in push)), GlowLights.Most);
-            device.MemoryBarrier(cmd, VkPipelineStageFlags2.ComputeShader, VkAccessFlags2.ShaderWrite,
-                VkPipelineStageFlags2.VertexShader | VkPipelineStageFlags2.FragmentShader | VkPipelineStageFlags2.ComputeShader, VkAccessFlags2.UniformRead);
-            MarkGlobalIllumination(commandBuffer, "gi_glow_faces");
-        }
         // The lights are written, and the merges and faces of the frame before are read, before the
         // rays, a view's reads of them in the frame before's window pass too while one is shown.
         var before = VkPipelineStageFlags2.Transfer | VkPipelineStageFlags2.ComputeShader | (viewed ? VkPipelineStageFlags2.FragmentShader : 0);
@@ -457,7 +418,7 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
             run.Buffer(set, 1, VkDescriptorType.UniformBuffer, field.Info);
             run.Image(set, 2, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)field.AlbedoView).View, field.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
             run.Image(set, 3, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)field.GlowView).View, field.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
-            run.Buffer(set, 4, VkDescriptorType.UniformBuffer, gi.Lights);
+            run.Buffer(set, 4, VkDescriptorType.UniformBuffer, lights.Lights);
             run.Image(set, 5, VkDescriptorType.StorageImage, gi.Radiance[c].View, null, VkImageLayout.General);
             run.Image(set, 6, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)gi.CubesView).View, gi.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
             run.Image(set, 7, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)environment).View, environmentSampler, VkImageLayout.ShaderReadOnlyOptimal);

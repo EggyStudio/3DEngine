@@ -69,7 +69,7 @@ internal sealed partial class GlobalIlluminationRenderer
             if (split)
             {
                 _split ??= GpuSplitStore.Create(device, SplitShape);
-                _retired.Add((_frame, stages.RecordSplitGather(renderContext.CommandBuffer, _gi, _surface, _split, field, depth.View, depth.Sampler, depth.Normals, bytes,
+                _retired.Add((_frame, stages.RecordSplitGather(renderContext.CommandBuffer, _lights!, _surface, _split, field, depth.View, depth.Sampler, depth.Normals, bytes,
                     environment, environmentSampler, _rays, GpuSplitStore.OriginAgainst(SplitShape, origin),
                     GpuSplitStore.ChangesOf(SplitChanges(renderWorld, origin), GpuSplitStore.OriginAgainst(SplitShape, origin)), settings!.SplitAgree)));
             }

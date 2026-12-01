@@ -15,8 +15,8 @@ public sealed class GlobalIlluminationLampsTests
     [Fact]
     public void Twenty_Lamps_Leave_The_Bytes_After_The_Lamps_As_Sixteen_Do()
     {
-        var sixteen = new byte[GpuIllumination.LightsBytes];
-        var twenty = new byte[GpuIllumination.LightsBytes];
+        var sixteen = new byte[GpuGiLights.LightsBytes];
+        var twenty = new byte[GpuGiLights.LightsBytes];
         GlobalIlluminationRenderer.WriteLamps(sixteen, [.. Enumerable.Range(0, 16).Select(i => Lamp(i))]).Should().Be(16);
         GlobalIlluminationRenderer.WriteLamps(twenty, [.. Enumerable.Range(0, 20).Select(i => Lamp(i))])
             .Should().Be(16, "the kernels' array holds sixteen lamps");
@@ -29,7 +29,7 @@ public sealed class GlobalIlluminationLampsTests
     [Fact]
     public void The_Lamps_Kept_Are_Those_Among_The_Sixteen_Lights_The_Model_Pass_Lights()
     {
-        var bytes = new byte[GpuIllumination.LightsBytes];
+        var bytes = new byte[GpuGiLights.LightsBytes];
         RenderLight[] lights = [Lamp(0, LightKind.Directional), Lamp(1, LightKind.Ambient), .. Enumerable.Range(2, 18).Select(i => Lamp(i, i % 3 == 0 ? LightKind.Spot : LightKind.Point))];
         // The sun and the sky take two of the model pass's sixteen, so fourteen lamps are lit and
         // bounce, the eighteen's first fourteen, and the four past them neither.

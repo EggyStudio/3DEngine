@@ -20,7 +20,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
     /// last first, each reading the one after it, the first writing the light arriving at the
     /// screen's probes' surfaces in place of the screen pass's rays.
     /// </summary>
-    private void RecordScreenCascades(ProbeRun run, GpuIllumination gi, GpuScreenProbes screen, GpuSceneField field, IImageView depth, ISampler depthSampler,
+    private void RecordScreenCascades(ProbeRun run, GpuIllumination gi, GpuGiLights lights, GpuScreenProbes screen, GpuSceneField field, IImageView depth, ISampler depthSampler,
         ScreenCascadeTrace trace)
     {
         var cmd = run.Commands;
@@ -33,7 +33,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
         run.Buffer(set, 2, VkDescriptorType.UniformBuffer, field.Info);
         run.Image(set, 3, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)field.AlbedoView).View, field.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
         run.Image(set, 4, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)field.GlowView).View, field.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
-        run.Buffer(set, 5, VkDescriptorType.UniformBuffer, gi.Lights);
+        run.Buffer(set, 5, VkDescriptorType.UniformBuffer, lights.Lights);
         run.Image(set, 6, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)gi.CubesView).View, gi.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
         run.Image(set, 7, VkDescriptorType.CombinedImageSampler, gi.CubesAtView, gi.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
         run.Image(set, 8, VkDescriptorType.StorageImage, ((VulkanImageView)screen.IrradianceView).View, null, VkImageLayout.General);
