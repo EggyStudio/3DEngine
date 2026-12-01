@@ -7,14 +7,15 @@ using static Engine.GraphicsDevice;
 namespace Engine;
 
 /// <summary>
-/// The RadianceCascades module's split cascades' store on the device, its uints and its light laid
-/// out by <see cref="Shape"/>, empty when made and kept from frame to frame, which
+/// The RadianceCascades module's split cascades' store on the device, its uints, its rays' sums and
+/// its light laid out by <see cref="Shape"/>, empty when made and kept from frame to frame, which
 /// <c>gi_split.slang</c> keeps the window's probes in where <c>gi.layout split</c> asks.
 /// </summary>
 internal sealed class GpuSplitStore : IDisposable
 {
-    private GpuSplitStore(SplitStoreShape shape, IBuffer uints, IBuffer light, IBuffer merged, IBuffer changes) =>
-        (Shape, Uints, Light, Merged, Changes) = (shape, uints, light, merged, changes);
+    private GpuSplitStore(SplitStoreShape shape, IBuffer uints, IBuffer sumsLight, IBuffer sumsRays, IBuffer light, IBuffer merged,
+        IBuffer changes) =>
+        (Shape, Uints, SumsLight, SumsRays, Light, Merged, Changes) = (shape, uints, sumsLight, sumsRays, light, merged, changes);
 
     /// <summary>
     /// The most boxes of changes a frame gives the store, a frame of more giving the box around
@@ -40,9 +41,22 @@ internal sealed class GpuSplitStore : IDisposable
     public SplitStoreShape Shape { get; }
 
     /// <summary>
-    /// The store's uints, its counts, table, pools, free lists and the rays' sums.
+    /// The store's uints, its counts, table, pools and free lists.
     /// </summary>
     public IBuffer Uints { get; }
+
+    /// <summary>
+    /// The light the frame's rays add to each probe's ways, <see cref="SplitStoreShape.SumUints"/>
+    /// uints a way, the first half of the sums the module lays out.
+    /// </summary>
+    public IBuffer SumsLight { get; }
+
+    /// <summary>
+    /// The share the frame's rays let through along each probe's ways, their count and the squares
+    /// of the light its frames brought, laid out as <see cref="SumsLight"/> is, the second half of
+    /// the sums, kept apart so each half binds within <see cref="LeastStorageRange"/>.
+    /// </summary>
+    public IBuffer SumsRays { get; }
 
     /// <summary>
     /// The store's light its probes keep along their ways, a float4 a way, the first half of the
@@ -88,10 +102,11 @@ internal sealed class GpuSplitStore : IDisposable
     }
 
     /// <summary>
-    /// The bytes of the store's buffers of <paramref name="shape"/>, its uints, its own light and
-    /// its merged light, as <see cref="Create"/> makes them.
+    /// The bytes of the store's buffers of <paramref name="shape"/>, its uints, its light's sums
+    /// and its rays', its own light and its merged light, as <see cref="Create"/> makes them.
     /// </summary>
-    public static ulong[] Bytes(SplitStoreShape shape) => [4UL * (ulong)shape.Uints, 16UL * (ulong)shape.OwnLights, 16UL * (ulong)shape.OwnLights];
+    public static ulong[] Bytes(SplitStoreShape shape) =>
+        [4UL * (ulong)shape.Uints, 4UL * (ulong)shape.Sums, 4UL * (ulong)shape.Sums, 16UL * (ulong)shape.OwnLights, 16UL * (ulong)shape.OwnLights];
 
     /// <summary>
     /// The span along each axis over which every probe's key repeats, 512 of the coarsest
@@ -123,7 +138,8 @@ internal sealed class GpuSplitStore : IDisposable
     {
         var bytes = Bytes(shape);
         var buffers = new IBuffer[bytes.Length];
-        string[] names = ["Split cascades' uints", "Split cascades' own light", "Split cascades' merged light"];
+        string[] names = ["Split cascades' uints", "Split cascades' light sums", "Split cascades' rays' sums", "Split cascades' own light",
+            "Split cascades' merged light"];
         var cmd = device.BeginSingleTimeCommands();
         for (int i = 0; i < buffers.Length; i++)
         {
@@ -136,7 +152,7 @@ internal sealed class GpuSplitStore : IDisposable
         device.EndSingleTimeCommands(cmd);
         var changes = device.CreateBuffer(new BufferDesc(ChangesBytes, BufferUsage.Uniform | BufferUsage.TransferDst));
         device.Name(changes, "Split cascades' changes");
-        return new GpuSplitStore(shape, buffers[0], buffers[1], buffers[2], changes);
+        return new GpuSplitStore(shape, buffers[0], buffers[1], buffers[2], buffers[3], buffers[4], changes);
     }
 
     /// <inheritdoc />
@@ -145,6 +161,8 @@ internal sealed class GpuSplitStore : IDisposable
         Changes.Dispose();
         Merged.Dispose();
         Light.Dispose();
+        SumsRays.Dispose();
+        SumsLight.Dispose();
         Uints.Dispose();
     }
 }

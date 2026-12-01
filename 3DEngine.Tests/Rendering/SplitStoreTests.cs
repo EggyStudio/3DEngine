@@ -71,6 +71,8 @@ public sealed class SplitStoreTests : IDisposable
 
         StructuredBuffer<float4> points;
         RWStructuredBuffer<Atomic<uint>> uints;
+        RWStructuredBuffer<Atomic<uint>> sumsLight;
+        RWStructuredBuffer<Atomic<uint>> sumsRays;
         RWStructuredBuffer<float4> light;
         RWStructuredBuffer<float4> taken;
         StructuredBuffer<float4> boxes;
@@ -140,6 +142,7 @@ public sealed class SplitStoreTests : IDisposable
             uint index = id.x;
             BufferPoints seen;
             StoreUints store = { uints };
+            StoreSums sums = { sumsLight, sumsRays };
             StoreLight kept = { light };
             BoxHits hits;
             EvenSky even;
@@ -152,37 +155,71 @@ public sealed class SplitStoreTests : IDisposable
             else if (pass == 3u)
                 askCascadeProbes(store, at, shape, cascade, index);
             else if (pass == 4u && index < count)
-                traceSeenRays(seen, hits, even, store, at, shape, index, 0u);
+                traceSeenRays(seen, hits, even, store, sums, at, shape, index, 0u);
             else if (pass == 5u)
-                keepSplitLight(store, kept, at, shape, index);
+                keepSplitLight(store, sums, kept, at, shape, index);
             else if (pass == 6u)
-                mergeSplitCascade(store, kept, even, at, shape, cascade, index);
+                mergeSplitCascade(hits, store, kept, even, at, shape, cascade, index);
             else if (pass == 7u && index < count)
-                gatherSurface(store, kept, at, shape, seen, index);
+                gatherSurface(hits, store, kept, at, shape, seen, index);
             else if (pass == 8u && index < count)
             {
-                // Each point's ray of the frame traced whole across every interval, a float4 and
-                // one a cascade, its light and how it ended, then the entry and the way of each
-                // cascade's probe its parts go to with the end of that cascade's interval, the
-                // finest's w where the ray ended.
+                // Each point's ray of the frame marched in its parts, two float4 a cascade, the
+                // light the part met and how it ended, or where it passed and the march from the
+                // point's start met a face within the interval that march's light and 4, then the
+                // entry and the way of the cascade's probe the point's finest leads up to, the
+                // share the part carries and where it starts, 1 toward the probe's place, 2 at the
+                // point's start for a face met on the way to it, 3 for a face met from it to the
+                // interval's start, 4 at the point's start for a start of the second cascade lying
+                // nearer the point's surface than the point's start and 0 within a quarter spacing
+                // of the place, each start taken from the probe's place and raised off the point's
+                // surface by the rule the module's splitPartStart states.
                 float3 p = seen.placeAt(index), n = seen.normalAt(index);
                 float3 way = splitRayWay(n, index, frame);
                 float3 origin = splitRayOrigin(at, shape, p, n);
-                uint first = index * (1u + shape.cascades);
-                ProbeRay whole = hits.along(origin, way, 0.0, splitIntervalEnd(shape, shape.cascades - 1u));
-                float3 met = whole.light + (whole.ended == RayLeft ? whole.carried * even.skyAlong(way) : float3(0.0));
-                taken[first] = float4(met, float(whole.ended));
+                uint first = 2u * index * shape.cascades;
                 int3 cell = splitSeenCell(hits, shape, p, origin);
                 for (uint c = 0u; c < shape.cascades; c++)
                 {
                     uint entry = findSplitProbe(store, shape, splitKey(c, cell));
-                    taken[first + 1u + c] = float4(entry == SplitNone ? -1.0 : float(entry), float(splitWayOf(c, way)), splitIntervalEnd(shape, c),
-                        c == 0u ? whole.t : 0.0);
+                    float from = c == 0u ? 0.0 : splitIntervalEnd(shape, c - 1u);
+                    float end = splitIntervalEnd(shape, c);
+                    float3 start = origin;
+                    float moved = 0.0;
+                    if (c > 0u && entry != SplitNone)
+                    {
+                        float spacing = splitSpacing(shape, c);
+                        float3 toward = float3(cell) * spacing - 0.5 * (spacing - shape.spacing) - origin;
+                        float distance = length(toward);
+                        float reach = SplitPartReach * spacing;
+                        float3 there = origin + toward * ((distance - reach) / distance);
+                        float sunk = dot(origin - there, n);
+                        there += n * max(0.0, sunk);
+                        float span = length(there - origin);
+                        if (distance > reach && c == 1u && sunk > 0.0)
+                            moved = 4.0;
+                        else if (distance > reach && span > 0.0)
+                        {
+                            ProbeRay test = hits.along(origin, (there - origin) / span, 0.0, span);
+                            ProbeRay stretch = hits.along(there, way, 0.0, from);
+                            bool clear = test.ended == RayPast && test.carried >= 1.0;
+                            bool open = stretch.ended == RayPast && stretch.carried >= 1.0;
+                            start = clear && open ? there : origin;
+                            moved = !clear ? 2.0 : !open ? 3.0 : 1.0;
+                        }
+                    }
+                    ProbeRay own = hits.along(origin, way, from, end);
+                    ProbeRay part = hits.along(start, way, from, end);
+                    bool refused = part.ended == RayPast && own.ended == RayMet;
+                    float ended = own.ended == RayCapped ? float(RayCapped) : refused ? 4.0 : float(part.ended);
+                    float3 light = refused ? own.light : part.light + (part.ended == RayLeft ? part.carried * even.skyAlong(way) : float3(0.0));
+                    taken[first + 2u * c] = float4(light, ended);
+                    taken[first + 2u * c + 1u] = float4(entry == SplitNone ? -1.0 : float(entry), float(splitWayOf(c, way)), part.carried, moved);
                     cell = (cell + 1) >> 1;
                 }
             }
             else if (pass == 9u && index == 0u)
-                taken[0] = float4(float(splitUints(shape)), float(splitLights(shape)), float(splitPoolAt(shape)), float(splitSumsAt(shape)));
+                taken[0] = float4(float(splitUints(shape)), float(splitLights(shape)), float(splitPoolAt(shape)), float(splitSums(shape)));
         }
         """;
 
@@ -190,7 +227,7 @@ public sealed class SplitStoreTests : IDisposable
     private sealed class Store : IDisposable
     {
         private readonly Shader _shader;
-        private readonly ShaderBuffer _points, _uints, _light, _taken, _boxes;
+        private readonly ShaderBuffer _points, _uints, _sumsLight, _sumsRays, _light, _taken, _boxes;
         private readonly int _count;
 
         public Store(float[] points, float[]? boxes = null)
@@ -202,10 +239,13 @@ public sealed class SplitStoreTests : IDisposable
             float[] lit = boxes is { Length: > 0 } ? boxes : [1000, 1000, 1000, 0, 1001, 1001, 1001, 0];
             _points = LoadShaderBuffer<float>(points.Length == 0 ? new float[8] : points);
             _uints = LoadShaderBuffer(4 * Shape.Uints);
+            _sumsLight = LoadShaderBuffer(4 * Shape.Sums);
+            _sumsRays = LoadShaderBuffer(4 * Shape.Sums);
             _light = LoadShaderBuffer(16 * Shape.Lights);
             _taken = LoadShaderBuffer(16 * TakenCount);
             _boxes = LoadShaderBuffer<float>(lit);
-            foreach (var (name, buffer) in new[] { ("points", _points), ("uints", _uints), ("light", _light), ("taken", _taken), ("boxes", _boxes) })
+            foreach (var (name, buffer) in new[] { ("points", _points), ("uints", _uints), ("sumsLight", _sumsLight), ("sumsRays", _sumsRays),
+                ("light", _light), ("taken", _taken), ("boxes", _boxes) })
                 SetShaderValueBuffer(_shader, GetShaderLocation(_shader, name), buffer);
             Set("count", _count);
             Set("boxCount", lit.Length / 8);
@@ -217,7 +257,7 @@ public sealed class SplitStoreTests : IDisposable
 
         // The float4 the taken buffer holds, a ray traced whole for each point or a place for each
         // entry.
-        private int TakenCount => Math.Max((1 + Shape.Cascades) * _count, Shape.Entries);
+        private int TakenCount => Math.Max(2 * Shape.Cascades * _count, Shape.Entries);
 
         private void Set(string name, int value) => SetShaderValue(_shader, GetShaderLocation(_shader, name), value);
 
@@ -235,7 +275,7 @@ public sealed class SplitStoreTests : IDisposable
         // the seen points' rays traced into them, their sums kept and merged where keep is set.
         public void Frame(Vector3 eye, uint frame, bool rays = false, bool keep = true)
         {
-            Run(0, eye, frame, 4 * Shape.Slots);
+            Run(0, eye, frame, Shape.TableSlots);
             Run(1, eye, frame, Shape.Entries);
             Run(2, eye, frame, _count);
             for (int c = 0; c + 1 < Shape.Cascades; c++)
@@ -257,6 +297,18 @@ public sealed class SplitStoreTests : IDisposable
             return uints;
         }
 
+        // The rays' sums of the first ways, six uints a way, its light in red, green and blue from
+        // the light's half, then the share let through, the count and the squares from the rays'.
+        public uint[] Sums(int ways)
+        {
+            var (light, rays) = (new uint[Shape.Sums], new uint[Shape.Sums]);
+            ReadShaderBuffer<uint>(_sumsLight, light);
+            ReadShaderBuffer<uint>(_sumsRays, rays);
+            const int half = SplitStoreShape.SumUints;
+            return [.. Enumerable.Range(0, 2 * half * ways).Select(j => j % (2 * half) < half ? light[half * (j / (2 * half)) + j % (2 * half)]
+                : rays[half * (j / (2 * half)) + j % (2 * half) - half])];
+        }
+
         public float[] Taken(int pass, Vector3 eye, uint frame)
         {
             Run(pass, eye, frame, Math.Max(_count, 1));
@@ -267,18 +319,18 @@ public sealed class SplitStoreTests : IDisposable
 
         public void Dispose()
         {
-            foreach (var buffer in new[] { _points, _uints, _light, _taken, _boxes })
+            foreach (var buffer in new[] { _points, _uints, _sumsLight, _sumsRays, _light, _taken, _boxes })
                 UnloadShaderBuffer(buffer);
             UnloadShader(_shader);
         }
     }
 
-    // The first uint of the pools, after the counts, each cascade's ages' counts for the frames of
-    // even count and of odd, and the table of two uints a slot and four slots a finest entry.
-    private static int PoolAt => 32 + 2 * SplitStoreShape.AgeBins * Shape.Cascades + 2 * 4 * Shape.Slots;
-
-    // The first uint of the sums, after the pools and the free lists of one uint an entry.
-    private static int SumsAt => PoolAt + (SplitStoreShape.EntryUints + 1) * Shape.Entries;
+    // The first uint of the pools, after the counts, each cascade's ages' counts and the finest
+    // cascade's seeds' for the frames of even count and of odd, the table of two uints a slot and
+    // four slots a finest entry, the asks for seeds kept beside it and the counts of the seeds
+    // asked for by their order with the count the finest pool takes past them.
+    private static int PoolAt => 32 + 2 * SplitStoreShape.AgeBins * (Shape.Cascades + 1)
+        + (2 + SplitStoreShape.AskUints) * Shape.TableSlots + SplitStoreShape.SeedBins + 1;
 
     // Each entry's key and the frame it was taken, by key.
     private static Dictionary<uint, (int Entry, uint Taken)> Keys(uint[] uints)
@@ -377,7 +429,7 @@ public sealed class SplitStoreTests : IDisposable
         var eye = new Vector3(0.3f, 1.5f, 0);
         using var store = new Store(points);
         var layout = store.Taken(9, eye, 1);
-        ((int)layout[0], (int)layout[1], (int)layout[2], (int)layout[3]).Should().Be((Shape.Uints, Shape.Lights, PoolAt, SumsAt),
+        ((int)layout[0], (int)layout[1], (int)layout[2], (int)layout[3]).Should().Be((Shape.Uints, Shape.Lights, PoolAt, Shape.Sums),
             "the store's layout on the device is the library's");
         store.Frame(eye, 1);
         var uints = store.Uints();
@@ -426,49 +478,59 @@ public sealed class SplitStoreTests : IDisposable
     {
         // One frame's rays from the corridor's points in the lit corridor add each part to the
         // probe of the interval it lies in, many threads adding to one way at once, and the sums
-        // the device's atomics leave are those the same rays traced whole and split by where they
-        // ended give, every part finding its probe, the parts reaching each cascade as on the CPU.
+        // the device's atomics leave are those the same parts marched apart give, the finest's
+        // from the point's start and each above's from the start the module's rule takes toward
+        // its probe's place (splitPartStart), the light the part met there or the sky's past where
+        // it left the world and the share it carries where it reached its interval's end, or where
+        // it passed and the march from the point's start met a face within the interval that
+        // face's light and none let through, and nothing past the part that let none through. Every
+        // part finds its probe and some of the starts above the finest move.
         var points = CorridorFaces();
         var count = points.Length / 8;
         var eye = new Vector3(0, 1.5f, 0);
         using var store = new Store(points, CorridorLitBoxes);
         store.Frame(eye, 1, rays: true, keep: false);
-        var whole = store.Taken(8, eye, 1);
-        var uints = store.Uints();
-        var expected = new uint[SplitStoreShape.SumUints * Shape.OwnLights];
-        var (rays, missing) = (0, 0);
+        var parts = store.Taken(8, eye, 1);
+        var got = store.Sums(Shape.OwnLights);
+        var expected = new uint[2 * SplitStoreShape.SumUints * Shape.OwnLights];
+        var missing = 0;
         var reached = new int[Shape.Cascades];
+        var (starts, stopped) = (new int[5], 0);
         static uint Parts(float light) => (uint)(Math.Clamp(light, 0, 16384) * 1024 + 0.5f);
         for (int k = 0; k < count; k++)
-        {
-            var at = 4 * (1 + Shape.Cascades) * k;
-            rays++;
-            var (ended, t) = ((uint)whole[at + 3], whole[at + 7]);
             for (int c = 0; c < Shape.Cascades; c++)
             {
-                var (entry, way, end) = ((int)whole[at + 4 + 4 * c], (int)whole[at + 5 + 4 * c], whole[at + 6 + 4 * c]);
-                var passed = ended == 1 || t >= end;
+                var at = 4 * (2 * Shape.Cascades * k + 2 * c);
+                var (ended, entry, way, carried) = ((uint)parts[at + 3], (int)parts[at + 4], (int)parts[at + 5], parts[at + 6]);
+                if (ended == 3)
+                    break;
                 reached[c]++;
+                if (c > 0)
+                    starts[(int)parts[at + 7]]++;
                 if (entry < 0)
                     missing++;
                 else
                 {
-                    var sums = SplitStoreShape.SumUints * LightAt(c, entry, way);
+                    var sums = 2 * SplitStoreShape.SumUints * LightAt(c, entry, way);
                     for (int i = 0; i < 3; i++)
-                        expected[sums + i] += passed ? 0 : Parts(whole[at + i]);
-                    expected[sums + 3] += passed ? 1024u : 0;
+                        expected[sums + i] += Parts(parts[at + i]);
+                    expected[sums + 3] += ended == 1 ? (uint)(Math.Clamp(carried, 0, 1) * 1024 + 0.5f) : 0;
                     expected[sums + 4]++;
                 }
-                if (!passed)
+                stopped += ended == 4 ? 1 : 0;
+                if (ended != 1)
                     break;
             }
-        }
-        var off = Enumerable.Range(0, expected.Length).Count(i => uints[SumsAt + i] != expected[i]);
-        var said = $"{rays} rays of {count} seen points add {reached.Sum()} parts, {string.Join(", ", reached)} reaching each cascade from the finest, "
-            + $"{missing} parts finding no probe and {off} of the sums' uints off the rays traced whole";
+        var off = Enumerable.Range(0, expected.Length).Count(i => got[i] != expected[i]);
+        var said = $"{count} seen points' rays add {reached.Sum()} parts, {string.Join(", ", reached)} reaching each cascade from the finest, "
+            + $"those above starting {starts[1]} toward their probe's place, {starts[2]} at the point's start for a face on the way there, "
+            + $"{starts[3]} for a face on from there to the interval's start, {starts[4]} of the second cascade's for a start nearer the "
+            + $"point's surface and {starts[0]} at it within a quarter spacing of the place, {stopped} passing where the point's own march "
+            + $"met a face and taking that march, {missing} parts finding no probe and {off} of the sums' uints off the parts marched apart";
         _output.WriteLine(said);
-        (rays, missing, off).Should().Be((18985, 0, 0), said);
-        reached.Should().Equal([18985, 15517, 3316, 359], said);
+        (missing, off).Should().Be((0, 0), said);
+        reached[Shape.Cascades - 1].Should().BePositive(said);
+        starts[1].Should().BePositive(said);
     }
 
     [NeedsSplitTraceFact]

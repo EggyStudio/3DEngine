@@ -153,8 +153,8 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
             // surfaces, the view, the light from all around, the field's second sheets and faces,
             // the store's uints and its probes' own light, the light it gathers, what each pixel's
             // gather is read by, the store's merged light and the surfaces' normals, the boxes the
-            // frame changed after them, and in the build with the device's rays the ray scene
-            // before those boxes.
+            // frame changed and the rays' sums of the light and of the rays after them, and in the
+            // build with the device's rays the ray scene before those three.
             VkDescriptorType[] split = [VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler, VkDescriptorType.UniformBuffer,
                 VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler, VkDescriptorType.UniformBuffer,
                 VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler, VkDescriptorType.UniformBuffer,
@@ -165,10 +165,12 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
             // probes light the window under the split layout too.
             var splits = !device.AdapterInfo.FaultsSplitTrace;
             if (splits && spirv.Length > SplitStage && spirv[SplitStage] is { Length: > 0 } fieldSplit)
-                made.Add((SplitStage, () => device.MakeComputeStage(fieldSplit, [.. split, VkDescriptorType.UniformBuffer], SplitPushBytes)));
+                made.Add((SplitStage, () => device.MakeComputeStage(fieldSplit, [.. split, VkDescriptorType.UniformBuffer,
+                    VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer], SplitPushBytes)));
             if (splits && spirv.Length > RaySplitStage && spirv[RaySplitStage] is { Length: > 0 } raySplit && device.CanQueryRays)
                 made.Add((RaySplitStage, () => device.MakeComputeStage(raySplit, [.. split, VkDescriptorType.AccelerationStructureKHR,
-                    VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.UniformBuffer], SplitPushBytes)));
+                    VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.UniformBuffer,
+                    VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer], SplitPushBytes)));
             made.Add((AmbientStage, () => device.MakeComputeStage(ambient, [VkDescriptorType.SampledImage, VkDescriptorType.StorageImage,
                 VkDescriptorType.SampledImage, VkDescriptorType.StorageImage, VkDescriptorType.SampledImage, VkDescriptorType.StorageImage,
                 VkDescriptorType.SampledImage, VkDescriptorType.StorageImage, VkDescriptorType.StorageImage, VkDescriptorType.StorageImage,

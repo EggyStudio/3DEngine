@@ -38,7 +38,8 @@ public sealed partial class GlobalIlluminationTests
     {
         // Lavapipe holds the least range Vulkan lets a device bind a storage buffer over, which the
         // store's light taken whole at the engine's shape is larger than, so its probes' own light
-        // and the merged stand apart, each half the light the module lays out.
+        // and the merged stand apart, each half the light the module lays out, and the rays' sums
+        // stand apart from the uints in the two halves the module lays them out in.
         var shape = GlobalIlluminationRenderer.SplitShape;
         var bytes = GpuSplitStore.Bytes(shape);
         bytes.Should().AllSatisfy(b => b.Should().BeLessThanOrEqualTo(GpuSplitStore.LeastStorageRange));

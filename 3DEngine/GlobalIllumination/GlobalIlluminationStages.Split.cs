@@ -87,6 +87,8 @@ internal sealed unsafe partial class GlobalIlluminationStages
         run.Buffer(set, 16, VkDescriptorType.StorageBuffer, store.Merged);
         run.Image(set, 17, VkDescriptorType.SampledImage, ((VulkanImageView)normals).View, null, VkImageLayout.ShaderReadOnlyOptimal);
         run.Buffer(set, (uint)(meshes ? RayScreenFirst + 3 : RayScreenFirst), VkDescriptorType.UniformBuffer, store.Changes);
+        run.Buffer(set, (uint)(meshes ? RayScreenFirst + 4 : RayScreenFirst + 1), VkDescriptorType.StorageBuffer, store.SumsLight);
+        run.Buffer(set, (uint)(meshes ? RayScreenFirst + 5 : RayScreenFirst + 2), VkDescriptorType.StorageBuffer, store.SumsRays);
         run.Image(set, 14, VkDescriptorType.StorageImage, ((VulkanImageView)surface.LightView).View, null, VkImageLayout.General);
         // The gathered light stands in for the causes where the surface holds none, the pass that
         // writes them not dispatched.
@@ -116,7 +118,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
                 VkAccessFlags2.ShaderRead | VkAccessFlags2.ShaderWrite);
         }
         // Each pass timed apart where gi.passes asks, the cascades' asks and merges each as one.
-        Pass(0, 0, 4L * shape.Slots);
+        Pass(0, 0, shape.TableSlots);
         MarkGlobalIllumination(commandBuffer, "gi_split_clear");
         Pass(1, 0, shape.Entries);
         MarkGlobalIllumination(commandBuffer, "gi_split_keep");
@@ -127,6 +129,11 @@ internal sealed unsafe partial class GlobalIlluminationStages
         MarkGlobalIllumination(commandBuffer, "gi_split_ask_cascades");
         Pass(4, 0, points);
         MarkGlobalIllumination(commandBuffer, "gi_split_trace");
+        Pass(10, 0, shape.TableSlots);
+        Pass(11, 0, shape.TableSlots);
+        MarkGlobalIllumination(commandBuffer, "gi_split_seed_asks");
+        Pass(9, 0, shape.CascadeLights(0));
+        MarkGlobalIllumination(commandBuffer, "gi_split_seeds");
         Pass(5, 0, shape.OwnLights);
         MarkGlobalIllumination(commandBuffer, "gi_split_light");
         for (int c = shape.Cascades - 1; c >= 0; c--)

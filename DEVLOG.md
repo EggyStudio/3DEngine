@@ -6,6 +6,82 @@ under `.github/assets/readings` as WebP files named by their day, each on the da
 the notes written beside them as Markdown files named the same way. A line under Done names the item
 of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
+## 2026-11-29
+
+![](.github/assets/readings/2026-11-29-item-325-views-pick.webp)
+scenes_sponza offscreen at 800 by 450, metered, with gi.specular off and gi.screen off, on white
+under its title with each panel titled, view 1, the door and the gallery as their frames at the
+reference's exposure lit by the RadianceCascades module's split cascades of its bf355c1 as the
+default layout with the model pass reading the gather of each pixel's own surface at an edge, beside
+the path-traced reference, their difference by block of 10 pixels in red where the split holds more
+light and blue where less, and the frame in gray with the pixels the reference lights above a
+fiftieth of its mean that it lights under a fifth of the reference, yellow where the head's frame
+alone does, magenta where this frame alone does and red where both do, with the counts against the
+head's under each row, and under the rows the split gather's and the model pass's times against the
+head's and the counts of the depth at the window's full size.
+
+## 2026-11-28
+
+![](.github/assets/readings/2026-11-28-item-318-door-default.webp)
+scenes_sponza offscreen at 800 by 450 at the door with the screen probes off, on white under its
+title with each panel titled, the left wall boxed in its six parts with the bounce at zero and
+settled, each pixel lit by the RadianceCascades module's split cascades of its bf355c1 as the
+default layout, beside the path-traced reference and their difference by block of 10 pixels in red
+where the split holds more light and blue where less, each part's light over the reference's written
+under its picture.
+
+![](.github/assets/readings/2026-11-28-item-318-views-default.webp)
+scenes_sponza offscreen at 800 by 450, metered, with gi.specular off and gi.screen off, on white
+under its title with each panel titled, view 1, the door and the gallery as their frames at the
+reference's exposure lit by the RadianceCascades module's split cascades of its bf355c1 as the
+default layout, beside the path-traced reference and their difference by block of 10 pixels in red
+where the split holds more light and blue where less, each with its boxes and their light over the
+reference's under it and the count of the pixels the reference lights above a fiftieth of its mean
+that it lights under a fifth of the reference, and under the rows the split store's memory and the
+corridor test's walk at High and Low.
+
+## 2026-11-26
+
+![](.github/assets/readings/2026-11-26-item-317-still-points.webp)
+The corridor test's walk at High and Low and scenes_sponza offscreen at 800 by 450 with the screen
+probes, the surfaces' colors and specular light off, on white under its title with each panel
+titled, a fixed point's light over its mean as the field's middle walks six units in steps of 0.03,
+a band at a fiftieth either side and each cascade's end and the start of its outer band marked where
+they pass the point, for the corridor's floor at z -8 at High and Low, its left wall at z -18 at
+High and the gallery's wall at x 4.7.
+
+![](.github/assets/readings/2026-11-26-item-317-thin-walls.webp)
+The corridor test's walk at High and Low and scenes_sponza offscreen at 800 by 450 as before, with a
+spot of a cascade above the first that its own cascade's cells read as open placed by the finest
+cascade holding it, on white under its title with each panel titled, a fixed point's light over its
+mean as the field's middle walks six units in steps of 0.03, a band at a fiftieth either side and
+each cascade's end and the start of its outer band marked where they pass the point, for the
+corridor's floor at z -8 at High and Low, its left wall at z -18 at High and the gallery's wall at x
+4.7.
+
+![](.github/assets/readings/2026-11-26-item-318-door-split.webp)
+scenes_sponza offscreen at 800 by 450 at the door with the screen probes off, on white under its
+title with each panel titled, the left wall boxed in its six parts with the bounce at zero and
+settled, each pixel lit by the grid's probes with gi.layout dense and by the RadianceCascades
+module's split cascades of its 40e1a90 with gi.layout split, each pixel gathering about the normal
+the model pass shades it with, beside the path-traced reference, each part's light over the
+reference's written under its picture.
+
+![](.github/assets/readings/2026-11-26-item-318-views-split.webp)
+scenes_sponza offscreen at 800 by 450, metered, with gi.specular off and gi.screen off, on white
+under its title with each panel titled, view 1, the door and the gallery as their frames at the
+reference's exposure lit by the grid's probes with gi.layout dense and by the RadianceCascades
+module's split cascades of its 40e1a90 with gi.layout split, each pixel gathering about the normal
+the model pass shades it with, beside the path-traced reference, each with its boxes and their light
+over the reference's under it and the count of the pixels the reference lights above a fiftieth of
+its mean that it lights under a fifth of the reference, and under the rows the split store's memory
+and the corridor test's walk at High, a point's light from its mean at worst and at its 99th part
+under the split with gi.split_agree off and on and under the grid.
+
+Done that day
+
+- Item 317 at `9f61027c`. The world probes hold still at a fixed point as the eye moves.
+
 ## 2026-11-25
 
 ![](.github/assets/readings/2026-11-25-item-311-under.webp)
@@ -25,6 +101,17 @@ title with each panel titled, the left wall boxed in its six parts with the boun
 settled, each pixel lit by its probes' faces with gi.surface off and by the module's gather of its
 point with it on, beside the path-traced reference, each part's light over the reference's written
 under its picture.
+
+![](.github/assets/readings/2026-11-25-item-316-screen-cascades.webp)
+scenes_sponza offscreen at 800 by 450, metered, with gi.specular off, on white under its title with
+each panel titled, view 1, the door and the gallery as their frames at the reference's exposure with
+gi.screen_cascades off and on beside the path-traced reference, each with its boxes and their light
+over the reference's under it, and the passes' time and a turn's flicker under the rows.
+
+Done that day
+
+- Item 313 at `f3347cd9`. The surface gather reads the finest level up to half a spacing past its
+  last probes.
 
 ## 2026-11-24
 
@@ -2018,7 +2105,7 @@ Where the scene pass's time goes at High in the voxel game's cherry grove, seed 
 offscreen on a scratch copy of the game at the engine's HEAD (item 96). A pixel that no screen probe
 on a surface like its own stands near, 9.1% of the grove's, its leaves, grass and far blocks, read
 the world's probes by marching the field toward each of eight, as the thin room's corner needs; a
-world of blocks has no wall thinner than a cell, so the march now runs only by such a wall.
+world of blocks has no wall thinner than a cell, so the march runs only by such a wall.
 
 | Form | scene pass, rounds of two readings |
 |---|---|
@@ -2869,7 +2956,7 @@ core_input_gestures_testbed and core_input_virtual_controls are raylib's example
 ![](.github/assets/examples/shapes_logo_raylib_anim.webp)
 ![](.github/assets/examples/shapes_rectangle_scaling.webp)
 Nine of raylib's shapes examples are written again, shapes_basic_2d among them under raylib's name
-shapes_basic_shapes, and DrawCircleGradient takes its center as raylib's does now. (`d17fb83d`)
+shapes_basic_shapes, and DrawCircleGradient takes its center as raylib's does. (`d17fb83d`)
 
 ![](.github/assets/examples/shapes_bullet_hell.webp)
 ![](.github/assets/examples/shapes_dashed_line.webp)

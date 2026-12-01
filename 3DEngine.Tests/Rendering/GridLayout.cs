@@ -23,10 +23,11 @@ internal static class GridLayout
     public static void ForAWallThinnerThanACell() => Set();
 
     /// <summary>
-    /// For a test of the light a change of the scene takes away, where the split's rays shade what
-    /// they meet with the grid's bounce, which takes frames to settle after the change.
+    /// For a test of the light a change of the scene takes away, where the hits of the split's rays
+    /// take their bounce from the store's own light, each way the mean of its last rays, which
+    /// takes frames to follow the change.
     /// </summary>
-    public static void ForTheGridBouncesLag() => Set();
+    public static void ForTheStoresBounceLag() => Set();
 
     /// <summary>
     /// For a test of the grid's own probes and cascades, or of a bound measured under the grid.

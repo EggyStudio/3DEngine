@@ -280,8 +280,8 @@ internal sealed class GlobalIlluminationSettings
     /// <c>gi.layout</c> sets it, <see cref="ProbeLayout.Split"/> unless set, for the
     /// RadianceCascades module's split cascades, kept near the points of the window's depth the eye
     /// sees, each traced by a ray a point a frame and gathered at each pixel's point
-    /// (<c>gi_split.slang</c>), the grid's probes still lighting what those rays meet, or
-    /// <see cref="ProbeLayout.Dense"/> for the levels of probes on a grid about the eye.
+    /// (<c>gi_split.slang</c>), what those rays meet taking its bounce from the store's own probes,
+    /// or <see cref="ProbeLayout.Dense"/> for the levels of probes on a grid about the eye.
     /// </summary>
     /// <remarks>
     /// The grid's probes light the window under the split layout too where the device has no split

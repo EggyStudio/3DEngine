@@ -109,14 +109,14 @@ internal static class SplitOnTheCpu
 /// The skip of a drawing test that reads what the split cascades' rays meet of the window's
 /// meshes, which <c>SplitAlongMeshes</c> sets, on a device that makes a split stage and traces no
 /// rays from a shader, as MoltenVK does, where the split's rays march the scene field and their
-/// hits by a wall's foot take the grid's probes' bounce as the hits on the wall above it do, so the
-/// foot read against the wall tells nothing of the probes under the floor.
+/// hits by a wall's foot take the store's probes' bounce as the hits on the wall above it do, so
+/// the foot read against the wall tells nothing of the probes under the floor.
 /// </summary>
 internal static class SplitThroughTheField
 {
     public static string? Skip() => Probes.Adapter.Value is { FaultsSplitTrace: false } adapter && !Probes.RayQuery.Value
         ? $"The Vulkan device here, {adapter.Name}, traces no rays from a shader, so the split cascades' rays march the scene field, "
-          + "whose hits by a wall's foot take the grid's probes' bounce as the hits on the wall above it do, and the foot reads within a level of the wall."
+          + "whose hits by a wall's foot take the store's probes' bounce as the hits on the wall above it do, and the foot reads within a level of the wall."
         : null;
 }
 

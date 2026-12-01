@@ -24,8 +24,8 @@ public sealed partial class GlobalIlluminationTests
     public void The_Foot_Of_A_Rough_Wall_Takes_None_Of_The_Sky_Through_The_Split_s_March_Of_The_Field()
     {
         // The room with the device's rays left off, so the split's rays march the scene field, and
-        // the grid's bounce at their hits at zero, so no probe brings the sky in, under the sky
-        // and under none. Where a march the module's count of steps cut short read as a ray that
+        // the bounce at their hits at zero, so no probe brings the sky in, under the sky and under
+        // none. Where a march the module's count of steps cut short read as a ray that
         // left the field, the foot under the sky read near twice its light under none, which with
         // such a march ending where its last step stood it does not.
         var (lit, _) = ReadRoughRoom(64, fieldAlone: true);
@@ -37,8 +37,8 @@ public sealed partial class GlobalIlluminationTests
 
     // A closed room of rough gray slabs two cells thick lit by a dim lamp under a sky of the light
     // given, read along its right wall a hand above the floor and a unit up at four places through
-    // a camera inside looking along it, the device's rays and the grid's bounce at the split's
-    // hits left off where fieldAlone asks.
+    // a camera inside looking along it, the device's rays and the bounce at the split's hits left
+    // off where fieldAlone asks.
     private (float Foot, float Wall) ReadRoughRoom(float sky, bool fieldAlone)
     {
         Open();

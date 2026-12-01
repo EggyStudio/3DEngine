@@ -114,7 +114,7 @@ public sealed partial class CascadeEdgeTests : IDisposable
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(4, 0.25f, 2);
         SetGlobalIllumination(quality);
-        GridLayout.ForTheGridBouncesLag();
+        GridLayout.ForTheStoresBounceLag();
         // A sky of one blue over a gray ground, as an environment map, which the room hides, where an
         // ambient light lights every surface whether the sky reaches it or not.
         var sky = new byte[64 * 32 * 4];

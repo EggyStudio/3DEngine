@@ -1,6 +1,7 @@
 // The engine's hand to the RadianceCascades module's split cascades (rc_split.slang) over its
-// buffers, the store's uints changed atomically and its light kept, which the split passes
-// (gi_split.slang) and the tests' kernels over the store take alike, each binding its own buffers.
+// buffers, the store's uints and the rays' sums changed atomically and its light kept, which the
+// split passes (gi_split.slang) and the tests' kernels over the store take alike, each binding its
+// own buffers.
 module gi_split_store;
 
 __exported import rc_split;
@@ -15,6 +16,22 @@ public struct StoreUints : IStoreUints
     public void store(uint index, uint value) { uints[index].store(value); }
     public uint add(uint index, uint value) { return uints[index].add(value); }
     public uint compareExchange(uint index, uint expected, uint desired) { return uints[index].compareExchange(expected, desired); }
+}
+
+// The sums the frame's rays add to each probe's ways over two buffers of atomics, the light along
+// each way in the first and the share let through, the count of rays and the squares in the
+// second, SplitSumUints of each a way, each buffer bound whole.
+public struct StoreSums : IStoreSums
+{
+    public RWStructuredBuffer<Atomic<uint>> light;
+    public RWStructuredBuffer<Atomic<uint>> rays;
+
+    public uint loadLight(uint index) { return light[index].load(); }
+    public void storeLight(uint index, uint value) { light[index].store(value); }
+    public void addLight(uint index, uint value) { light[index].add(value); }
+    public uint loadRays(uint index) { return rays[index].load(); }
+    public void storeRays(uint index, uint value) { rays[index].store(value); }
+    public void addRays(uint index, uint value) { rays[index].add(value); }
 }
 
 // The store's light over a buffer of float4, each probe's own along its ways and the merged after.

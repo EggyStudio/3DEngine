@@ -33,8 +33,8 @@ Sampler3D fieldGlow;
 [[vk::binding(5, 0)]]
 ConstantBuffer<GiLights> lights;
 
-// The light the field's cells bounce back, and their light at the surface, as a face a ray meets
-// takes it (probelight.slang).
+// The light the field's cells bounce back, and their light at the surface, which the shading of a
+// face a ray meets takes at a share of zero, the store's probes giving it its bounce (litBy).
 [[vk::binding(6, 0)]]
 Sampler3D bounced;
 
@@ -56,7 +56,8 @@ Texture3D<float4> fieldSecond;
 Texture3D<uint> fieldFaces;
 
 // The store's uints and its light, laid out by its shape (splitUints, splitLights), the probes'
-// own light here and the merged at binding 16 (StoreLightHalves).
+// own light here and the merged at binding 16 (StoreLightHalves), and the rays' sums at the two
+// bindings after the boxes of changes (StoreSums).
 [[vk::binding(12, 0)]]
 RWStructuredBuffer<Atomic<uint>> uints;
 
@@ -71,7 +72,7 @@ RWStructuredBuffer<float4> lightOwn;
 RWTexture2D<float4> gathered;
 
 // What each pixel's gather is read by where gi.split_cause asks (splitGatherCause), the weights by
-// the share its probes let through toward its point and by their trilinear weights alone, the share
+// how much of each of its probes its point sees and by their trilinear weights alone, the share
 // of the first lent from behind its plane and the frames since its youngest probe was taken, 0, 0,
 // 0 and -1 where the store does not hold the point or none of its probes stands, and -1 throughout
 // where the depth holds no surface.
@@ -108,6 +109,22 @@ struct SplitChangeBoxes
 [[vk::binding(18, 0)]]
 #endif
 ConstantBuffer<SplitChangeBoxes> changed;
+
+// The rays' sums along each way, laid out by the store's shape (splitSums), the light's after the
+// boxes of changes and the rays' after them (StoreSums).
+#if defined(RAY_QUERY)
+[[vk::binding(22, 0)]]
+#else
+[[vk::binding(19, 0)]]
+#endif
+RWStructuredBuffer<Atomic<uint>> sumsLight;
+
+#if defined(RAY_QUERY)
+[[vk::binding(23, 0)]]
+#else
+[[vk::binding(20, 0)]]
+#endif
+RWStructuredBuffer<Atomic<uint>> sumsRays;
 
 // The frame's changes as the store's light takes them, each way whose rays may cross a box letting
 // what it kept go (keepSplitLight).
@@ -220,14 +237,39 @@ struct CountedSteps : IMarchSteps
 
 // A part of a point's ray, or a ray by which a point or a probe sees a probe about it, the first of
 // the window's meshes it meets where the device traces rays and else the first surface of the field
-// it marches to, the face shaded by its own normal, color and gloss or by the field's, its indirect
-// light from the world's probes' bounce. Through the meshes a part that meets none passes, as the
-// coarsest cascade's sky stands past its last interval. Through the field a part that meets none
-// and ends past every cascade of the field has left the world, the field's march not saying where,
-// and a part whose march the module's count of steps cuts short of its end ends where its last step
-// stood (RayCapped), as the module's own march ends a ray it caps.
+// it marches to, the face shaded by its own normal, color and gloss or by the field's. Through the
+// meshes a part that meets none passes, as the coarsest cascade's sky stands past its last
+// interval. Through the field a part that meets none and ends past every cascade of the field has
+// left the world, the field's march not saying where, and a part whose march the module's count of
+// steps cuts short of its end ends where its last step stood (RayCapped), as the module's own march
+// ends a ray it caps.
 struct WindowHits : IRayHits
 {
+    SplitFrame frame;
+    SplitStore shape;
+    // Whether a hit's light is read, as the passes that trace rays read it (addSeenRay). A pass
+    // that reads where a ray ends alone leaves it unset, so its hits are neither shaded nor ask
+    // for a probe.
+    bool lit;
+    // Whether a lit hit asks for the probe it reads (askHitProbe), as the seen points' rays' hits
+    // do and a seeded probe's own rays' hits (traceSeedRays) do not.
+    bool asks;
+
+    // The light a hit at the frame's place p on a face facing n of a paint and a gloss sends back
+    // along way, its own and what it reflects by reflectedShare of the light the store's probes
+    // give it (splitHitLight), the grid's bounce at zero, the probe it reads that light from asked
+    // for the frame after where it asks (askHitProbe).
+    float3 litBy(float3 own, float3 p, float3 n, float3 paint, float2 gloss, float3 way)
+    {
+        StoreUints store = { uints };
+        StoreLightHalves kept = { lightOwn, lightMerged, splitLightFirst(shape, shape.cascades) };
+        float3 q = p + push.origin.xyz;
+        if (asks)
+            askHitProbe(store, frame, shape, q, n);
+        float3 taken = splitHitLight(store, kept, frame, shape, q, n);
+        return own + reflectedShare(paint, gloss, dot(n, -way)) * taken / Pi * lights.counts.z;
+    }
+
     ProbeRay along(float3 from, float3 way, float start, float end)
     {
         // The ray's start in the frame's places, as the meshes and the field stand in them.
@@ -246,8 +288,13 @@ struct WindowHits : IRayHits
         {
             ray.ended = RayMet;
             ray.t = start + t;
-            ray.light = shadeProbeHitAt(sceneField, fieldInfo, fieldInfo, fieldAlbedo, fieldGlow, lights, bounced, bouncedAtSurface, origin + way * ray.t,
-                n, color, gloss, way, view.trace.y, view.trace.z, view.trace.w, float3(1.0), MeshSun(), own);
+            if (lit)
+            {
+                float3 p = origin + way * ray.t;
+                shadeProbeHitAt(sceneField, fieldInfo, fieldInfo, fieldAlbedo, fieldGlow, lights, bounced, bouncedAtSurface, p, n, color, gloss, way,
+                    view.trace.y, view.trace.z, view.trace.w, float3(0.0), MeshSun(), own);
+                ray.light = litBy(own, p, n, color, gloss, way);
+            }
         }
 #else
         // The field's march meets the surface a ray leaves within a band of the field's own about
@@ -262,11 +309,17 @@ struct WindowHits : IRayHits
             max(start, 0.5 * fieldCell(fieldInfo, origin)), end, steps);
         if (t >= 0.0)
         {
-            float3 n;
             ray.ended = RayMet;
             ray.t = t;
-            ray.light = shadeProbeHitN(sceneField, SheetVolume(sceneField, fieldSecond), fieldInfo, fieldInfo, fieldAlbedo, fieldFaces, fieldGlow, lights,
-                bounced, bouncedAtSurface, bounced, origin + way * t, way, view.trace.y, view.trace.z, view.trace.w, true, float3(1.0), FieldSun(), own, n);
+            if (lit)
+            {
+                float3 p = origin + way * t, n;
+                shadeProbeHitN(sceneField, SheetVolume(sceneField, fieldSecond), fieldInfo, fieldInfo, fieldAlbedo, fieldFaces, fieldGlow, lights,
+                    bounced, bouncedAtSurface, bounced, p, way, view.trace.y, view.trace.z, view.trace.w, true, float3(0.0), FieldSun(), own, n);
+                float2 gloss;
+                float3 paint = surfaceFacing(fieldFaces, fieldAlbedo, fieldInfo, p, n, gloss);
+                ray.light = litBy(own, p, n, paint, gloss, way);
+            }
         }
         // A march cut short within the field is no ray that left it, and read as one it lit the
         // foot of a closed room's wall with the sky.
@@ -296,8 +349,13 @@ struct WindowSky : ISky
 // its rays to over the pixels, 3 asks for a cascade's probes from the one below over that cascade's
 // entries, 4 traces the seen points' rays over the pixels, 5 keeps the ways' light over every
 // cascade's ways, letting go the light of each whose rays may cross a box the frame changed, 6
-// merges a cascade's light over its ways from the coarsest down, 7 gathers onto the pixels from the
-// finest probes, and 8 reads each pixel's gather by its causes where gi.split_cause asks.
+// merges a cascade's light over its ways from the coarsest down, marching the field across the gap
+// to each probe above, 7 gathers onto the pixels from the finest probes, and 8 reads each pixel's
+// gather by its causes where gi.split_cause asks. Passes 10 and 11 run after 4 over the table's
+// slots, 10 counting the seeds the hits of the seen points' rays asked for by their order and 11
+// taking an entry of the finest pool for each it has room for, so the same seeds are taken in any
+// order the threads run. Pass 9 runs after them and traces the rays of the finest probes holding a
+// seed over their ways, their own hits seeding none.
 [shader("compute")]
 [numthreads(64, 1, 1)]
 void computeMain(uint3 id : SV_DispatchThreadID)
@@ -307,9 +365,10 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     SplitFrame at = { view.eye.xyz + push.origin.xyz, uint(lights.counts.y) };
     SplitStore shape = { push.shape.x, push.spacing.x, push.shape.y };
     StoreUints store = { uints };
+    StoreSums sums = { sumsLight, sumsRays };
     StoreLightHalves kept = { lightOwn, lightMerged, splitLightFirst(shape, shape.cascades) };
     DepthPoints points;
-    WindowHits hits;
+    WindowHits hits = { at, shape, pass == 4u || pass == 9u, pass == 4u };
     WindowSky sky;
     bool pixel = index < uint(view.sizes.z) * uint(view.sizes.w);
     if (pass == 0u)
@@ -321,14 +380,20 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     else if (pass == 3u)
         askCascadeProbes(store, at, shape, cascade, index);
     else if (pass == 4u && pixel)
-        traceSeenRays(points, hits, sky, store, at, shape, index);
+        traceSeenRays(points, hits, sky, store, sums, at, shape, index);
+    else if (pass == 10u)
+        countSeedAsks(store, at, shape, index);
+    else if (pass == 11u)
+        takeSeedAsks(store, at, shape, index);
+    else if (pass == 9u)
+        traceSeedRays(hits, sky, store, sums, at, shape, index);
     else if (pass == 5u)
     {
         FrameChanges changes;
-        keepSplitLight(store, kept, at, shape, index, push.shape.z != 0u ? SplitAgreeSpread : 0.0, changes);
+        keepSplitLight(store, sums, kept, at, shape, index, push.shape.z != 0u ? SplitAgreeSpread : 0.0, changes);
     }
     else if (pass == 6u)
-        mergeSplitCascade(store, kept, sky, at, shape, cascade, index);
+        mergeSplitCascade(hits, store, kept, sky, at, shape, cascade, index);
     else if (pass == 7u && pixel)
     {
         if (!points.seenAt(index))
@@ -336,9 +401,9 @@ void computeMain(uint3 id : SV_DispatchThreadID)
         else if (!splitHolds(at, shape, points.placeAt(index)))
             gathered[points.pixelOf(index)] = float4(float3(-1.0), points.distanceAt(index));
         else
-            gatherSurface(store, kept, at, shape, points, index);
+            gatherSurface(hits, store, kept, at, shape, points, index);
     }
     else if (pass == 8u && pixel)
         causes[points.pixelOf(index)] = points.seenAt(index)
-            ? splitGatherCause(store, kept, at, shape, points.placeAt(index), points.normalAt(index)) : float4(-1.0);
+            ? splitGatherCause(hits, store, kept, at, shape, points.placeAt(index), points.normalAt(index)) : float4(-1.0);
 }

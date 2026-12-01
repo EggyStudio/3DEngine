@@ -47,7 +47,8 @@ public sealed partial class GlobalIlluminationTests
         settings.Layout = ProbeLayout.Split;
         settings.PassesTimed = true;
         NamedOver(slab, 20).Should().Contain(["gi_split_clear", "gi_split_keep", "gi_split_ask", "gi_split_ask_cascades", "gi_split_trace",
-            "gi_split_light", "gi_split_merge", "gi_split_gather"], "each of the split cascades' passes is timed apart");
+            "gi_split_seed_asks", "gi_split_seeds", "gi_split_light", "gi_split_merge", "gi_split_gather"],
+            "each of the split cascades' passes is timed apart");
         settings.Layout = ProbeLayout.Dense;
         UnloadModel(slab);
     }
