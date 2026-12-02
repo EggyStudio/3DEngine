@@ -86,64 +86,22 @@ internal static partial class EngineSettings
         Setting<bool> Part(string name, string summary, Func<GlobalIlluminationSettings, bool> off, Action<GlobalIlluminationSettings, bool> leaveOut) =>
             Of(name, summary, true, s => !off(s), (s, on) => leaveOut(s, !on));
 
-        yield return Of("gi.rays", "Whether High traces what the scene's distance field misses through the device's own ray tracing, where it has it.", true,
+        yield return Of("gi.rays", "Whether High traces the split cascades' rays against the window's meshes through the device's own ray tracing, where it has it, through the scene's distance field without it.", true,
             s => !s.RaysOff, (s, on) => (s.RaysOff, s.RaysLeftOff) = (!on, null));
         yield return Of("gi.passes", "Whether the profile times global illumination's passes apart, as gpu.gi_ lines, the rest staying gpu.global_illumination.", false,
             s => s.PassesTimed, (s, on) => s.PassesTimed = on);
-        yield return Part("gi.merge", "Whether each cascade takes the light of the cascade above.", s => s.MergeOff, (s, off) => s.MergeOff = off);
-        yield return Part("gi.again", "Whether the light past the first bounce comes from the frame before's probes.", s => s.AgainOff, (s, off) => s.AgainOff = off);
-        yield return Part("gi.follow", "Whether the indirect light follows a light that goes out within the frames each bounce takes.",
-            s => s.FollowOff, (s, off) => s.FollowOff = off);
+        yield return Part("gi.again", "Whether the light past the first bounce comes from the split cascades' store.", s => s.AgainOff, (s, off) => s.AgainOff = off);
         yield return Part("gi.glow", "Whether the small emissive surfaces are carried as lights.", s => s.GlowOff, (s, off) => s.GlowOff = off);
-        yield return Part("gi.through", "Whether the rays cross the surfaces that let light through.", s => s.ThroughOff, (s, off) => s.ThroughOff = off);
         yield return Part("gi.albedo", "Whether the surfaces keep their colors, every surface drawn white without them.",
             s => s.AlbedoOff, (s, off) => s.AlbedoOff = off);
         yield return Part("gi.specular", "Whether the surfaces reflect the indirect light.", s => s.SpecularOff, (s, off) => s.SpecularOff = off);
         yield return Part("gi.normals", "Whether the surfaces' normal maps turn the faces they light.", s => s.NormalMapsOff, (s, off) => s.NormalMapsOff = off);
-        yield return Part("gi.spread", "Whether the coarser cascades trace half their probes a frame while the eye lies still.",
-            s => s.SpreadOff, (s, off) => s.SpreadOff = off);
-        yield return Part("gi.points", "Whether the faint glow lights at a probe's hit are taken as one point, every light by its own form without it.",
+        yield return Part("gi.points", "Whether the faint glow lights at a ray's hit are taken as one point, every light by its own form without it.",
             s => s.PointsOff, (s, off) => s.PointsOff = off);
-        yield return Part("gi.footprint", "Whether a still probe's ray reads the sun at its hit over the patch of the face its cone covers, at the hit alone without it.",
-            s => s.FootprintOff, (s, off) => s.FootprintOff = off);
-        yield return Part("gi.under", "Whether a probe below every surface, most of its downward face's rays meeting nothing, lends a surface that does not see it nothing, a twentieth of its weight without it.",
-            s => s.UnderOff, (s, off) => s.UnderOff = off);
-        yield return Of("gi.toward", "Whether a pixel reads each of its probes' faces moved toward the surface the face's ray met as a probe's hit reads them, as they stand without it.", false,
-            s => s.FacesMovedToward, (s, on) => s.FacesMovedToward = on);
-        yield return Of("gi.surface", "Whether a pixel takes the world's probes' light at its point of the window's depth as the RadianceCascades module gathers a surface point, from the finest level whose probes stand about it within half their spacing, as it reads its probes' faces without it.", false,
-            s => s.SurfaceGather, (s, on) => s.SurfaceGather = on);
-        yield return Of("gi.layout", "How the probes a pixel takes the world's light from are laid out, split, the RadianceCascades module's cascades kept near the points of the window's depth the eye sees, each traced by a ray a point a frame and gathered at each pixel's point, or dense on a grid about the eye.", ProbeLayout.Split,
-            s => s.Layout, (s, layout) => s.Layout = layout);
-        yield return Of("gi.split_agree", "Whether under gi.layout split each way of a probe lets the light it keeps go and starts again from the frame once its frames lie far enough past it, by the spread of its frames' light, so a lamp switched shows within frames, each way keeping the mean of its last 256 rays without it.", false,
+        yield return Of("gi.split_agree", "Whether each way of a split probe lets the light it keeps go and starts again from the frame once its frames lie far enough past it, by the spread of its frames' light, so a lamp switched shows within frames, each way keeping the mean of its last 256 rays without it.", false,
             s => s.SplitAgree, (s, on) => s.SplitAgree = on);
-        yield return Of("gi.screen_reflection", "Whether a glossy surface's reflection marches the window's depth before the scene's distance field and takes the light of a surface it meets there from the frame before's picture, the field alone without it.", false,
-            s => s.ReflectionOnScreen, (s, on) => s.ReflectionOnScreen = on);
-        yield return new Setting<string>("gi.side", $"How many probes a side each cascade of the world's probes holds, their spacing kept, from the first on as 8,8,12, the last count holding for the cascades past it, 8 for every cascade on a device that draws on its CPU unless set, each even from {GlobalIlluminationSettings.LeastSide} to {GlobalIlluminationSettings.MostSide}.",
-            GlobalIlluminationSettings.SidesText(GlobalIlluminationSettings.DefaultSides),
-            () => GlobalIlluminationSettings.SidesText(Lit()?.ProbesSides ?? GlobalIlluminationSettings.DefaultSides),
-            apply: text =>
-            {
-                if (GlobalIlluminationSettings.ParseSides(text) is not { } sides)
-                    return $"The probes a side are even counts from {GlobalIlluminationSettings.LeastSide} to {GlobalIlluminationSettings.MostSide} joined by commas, as 8,8,12, not {text}.";
-                if (Lit() is not { } lit) return unlit;
-                lit.ProbesSides = sides;
-                return null;
-            })
-        { Saved = false };
-        yield return Of("gi.shell_parts", "The turns the probes past each cascade's inner eight a side trace in, a part a frame and whole on a frame the cascade moves, or 0 for every frame.", 0,
-            s => s.ShellParts, (s, v) => s.ShellParts = v, low: 0, high: 8);
-        yield return Of("gi.meshes", "Whether the probes' rays are traced through the device's rays at High in place of the distance field.", false,
-            s => s.MeshesTraced, (s, on) => s.MeshesTraced = on);
-        yield return Of("gi.own_field", "Whether each cascade's probes march the field from the cascade they stand in outward, from its finest cascade holding each point without it.", false,
-            s => s.OwnFieldMarched, (s, on) => s.OwnFieldMarched = on);
-        yield return Part("gi.own_place", "Whether each cascade's probes are placed by the field from the cascade they stand in outward, by its finest cascade holding each spot without it.",
-            s => s.OwnPlaceOff, (s, off) => s.OwnPlaceOff = off);
-        yield return Of("gi.cascade", "The one cascade whose rays' light alone reaches the pixels, or -1 for every cascade.", -1,
-            s => s.Alone, (s, v) => s.Alone = v, low: -1, high: Engine.Illumination.MostCascades - 1);
-        yield return Of("gi.show", "What global illumination holds drawn over the window, a cascade's rays, merge or probes, the frame against a reference gi.difference reads, or nothing.",
+        yield return Of("gi.show", "What is drawn over the window, the frame against a reference gi.difference reads, or nothing.",
             BounceView.None, s => s.Shown, (s, v) => s.Shown = v);
-        yield return Of("gi.show_cascade", "The cascade gi.show draws the rays, the merge or the probes of.", 0,
-            s => s.ShownCascade, (s, v) => s.ShownCascade = v, low: 0, high: Engine.Illumination.MostCascades - 1);
 
         static SceneFieldSettings? Field() =>
             ConsoleHost.SettingsWorld is { } world && world.TryGetResource<SceneFieldSettings>(out var held) && held.On ? held : null;

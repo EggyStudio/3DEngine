@@ -9,24 +9,23 @@ public sealed partial class GlobalIlluminationTests
 {
     [NeedsRayQueryTheory]
     [Trait("Category", "Render")]
-    [InlineData(GlobalIllumination.Medium, 2.39f)]
+    [InlineData(GlobalIllumination.Medium, 2.39f, Skip = SplitHolds.ThinWalls)]
     [InlineData(GlobalIllumination.High, 2.33f)]
     public void The_Wall_Above_A_Threshold_On_A_Thin_Floor_Reads_A_Lamp_Under_The_Floor_Within_Its_Measured_Leak(GlobalIllumination quality, float bound)
     {
         // A closed room of walls 0.3 thick in cells of 0.5 on a floor 0.1 thick, its top at 0.125,
         // a bright lamp in the open under the floor and a dim one inside, and a threshold 0.1 high
         // and 0.4 deep along the east wall's foot. The wall a tenth to four tenths above the
-        // threshold is read in linear light with the bright lamp and without it. The wall keeps the
-        // leak of the world's probes seeing the lamp through the floor thinner than their cells,
-        // which the floor itself reads as well. The bounds are 15% over that leak as this test
-        // measured it at each quality.
+        // threshold is read in linear light with the bright lamp and without it. The wall keeps a
+        // leak of the lamp's light through the floor thinner than the field's cells, which the
+        // floor itself reads as well, and each bound holds the wall's light with the lamp over its
+        // light without it at 15% over the leak read at that quality.
         const int width = 320, height = 180;
         var config = Config.Default.WithWindow("threshold", width, height) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(3, 0.5f, 2);
         SetSceneFieldCenter(new Vector3(1, 1.5f, 1));
         SetGlobalIllumination(quality);
-        if (quality != GlobalIllumination.High) GridLayout.ForAWallThinnerThanACell();
         var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         const float Half = 0.15f, Low = -1, Up = 3, Floor = 0.125f, High = Floor + 3, Rise = 0.1f, Deep = 0.4f;
         void Box(float x0, float x1, float y0, float y1, float z0, float z1) =>

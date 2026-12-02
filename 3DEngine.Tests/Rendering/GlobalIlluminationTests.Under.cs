@@ -13,15 +13,10 @@ public sealed partial class GlobalIlluminationTests
     {
         // Two closed rooms on a floor 0.5 thick with its top at 3, their outer walls carried 3
         // below it with the open under them, a doorway 1.2 wide and 2.2 high through the wall 3
-        // thick between them, a dim lamp in one and a bright sky around them. In cells of 0.5 the
-        // first cascade's probes stand 4 apart, at 2 and 6 high and 2 either side of the doorway's
-        // middle, so the eight around the jamb beside the floor all stand where it does not see
-        // them, four in the rooms beside the wall and four in the open under the floor, whose
-        // downward faces' rays meet nothing. Kept at a twentieth of their weight, the four under
-        // the floor gave the jamb the light of the walls under the floor that the sky lights, 2.46
-        // times its light under a black sky where this test reads it, though nothing of the sky
-        // reaches the rooms. Left out, the jamb reads alike under both skies to the fifth place,
-        // and the bound leaves 5% over that.
+        // thick between them, a dim lamp in one and a bright sky around them. The sky lights the
+        // open under the floor and nothing of it reaches the rooms, so the jamb beside the floor
+        // takes the lamp's light alone, the same under the bright sky as under a black one, and the
+        // bound holds its light under the bright sky within 5% over its light under the black.
         const int width = 160, height = 90;
         const float Floor = 3, Half = 1.5f;
         float Jamb(bool sky)
@@ -31,7 +26,6 @@ public sealed partial class GlobalIlluminationTests
             SetSceneField(3, 0.5f, 2);
             SetSceneFieldCenter(new Vector3(0, 1, 0));
             SetGlobalIllumination(GlobalIllumination.Low);
-            GridLayout.ForTheGridsOwnReading();
             if (sky) SetAmbientLight(new Color(200, 220, 255), 1);
             else SetAmbientLight(Color.Black, 0);
             var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));

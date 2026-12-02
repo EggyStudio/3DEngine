@@ -29,8 +29,7 @@ internal sealed unsafe class ReferenceTracer(GraphicsDevice device) : IDisposabl
     {
         public Matrix4x4 InverseViewProjection;
         public uint Width, Height, Samples, Bounces;
-        public uint First, FromProbe, Through, Specular;
-        public Vector4 Probe;
+        public uint First, Unused, Through, Specular;
     }
 
     /// <summary>The bytes of gi_reference.slang's lights, four rows and then sixteen lamps of four rows each.</summary>
@@ -56,21 +55,17 @@ internal sealed unsafe class ReferenceTracer(GraphicsDevice device) : IDisposabl
     /// <remarks>
     /// The frames in flight are waited for first, and the samples are added a few a submission,
     /// each waited for, so no submission runs long enough for a driver to take the device for lost.
-    /// With <paramref name="probe"/> the paths start at that point instead, a texel of the
-    /// <paramref name="width"/> by <paramref name="height"/> image a texel of a probe's octahedron,
-    /// and every face they meet is lit as global illumination lights one, which gives the light
-    /// arriving at a probe from each way. A path crosses a copy that lets light through by its
-    /// share where the scene holds one. <paramref name="gloss"/> says which faces of a camera's path
-    /// reflect the indirect light by their specular share too, a way drawn about its mirror way by
-    /// GGX's visible normals, and of a probe's paths every face where it asks for every face, and
-    /// none otherwise. Each copy's <paramref name="looks"/>, in the order of
+    /// A path crosses a copy that lets light through by its share where the scene holds one.
+    /// <paramref name="gloss"/> says which faces of a path reflect the indirect light by their
+    /// specular share too, a way drawn about its mirror way by GGX's visible normals, and none
+    /// otherwise. Each copy's <paramref name="looks"/>, in the order of
     /// the scene's copies, name its textures' slots in <paramref name="textures"/>, the white one
     /// first and in every slot past them, which a path reads at each point it meets.
     /// </remarks>
     /// <exception cref="InvalidOperationException">The device traces no rays, or indexes no array of textures.</exception>
     public TracedReference TraceReference(ReadOnlySpan<byte> spirv, GpuRayScene scene, Matrix4x4 inverseViewProjection, int width, int height,
         int samples, ReadOnlySpan<byte> lights, IImageView environment, ISampler environmentSampler, IReadOnlyList<(IImageView View, ISampler Sampler)> textures,
-        ReadOnlySpan<byte> looks, int bounces = 32, int perSubmission = 4, Vector3? probe = null, ReferenceGloss gloss = ReferenceGloss.None)
+        ReadOnlySpan<byte> looks, int bounces = 32, int perSubmission = 4, ReferenceGloss gloss = ReferenceGloss.None)
     {
         if (!device.CanQueryRays) throw new InvalidOperationException("The device traces no rays.");
         if (!device.CanIndexTextures) throw new InvalidOperationException("The device indexes no array of textures, which the reference reads its copies' textures through.");
@@ -87,7 +82,7 @@ internal sealed unsafe class ReferenceTracer(GraphicsDevice device) : IDisposabl
         var (sums, sumsMemory, sumsView) = StorageImage2D(w, h, VkFormat.R32G32B32A32Sfloat);
         // Each pixel's region and how far its first sample went before it met it, -1 for nowhere.
         var (regions, regionsMemory, regionsView) = StorageImage2D(w, h, VkFormat.R32G32Uint);
-        // The lamps, the camera and the probe given in world numbers taken against the origin the
+        // The lamps and the camera given in world numbers taken against the origin the
         // scene's copies were placed against.
         var origin = scene.Origin;
         var lightBuffer = (VulkanBuffer)device.CreateBuffer(new BufferDesc(ReferenceLightsBytes, BufferUsage.Uniform, CpuAccessMode.Write));
@@ -140,15 +135,13 @@ internal sealed unsafe class ReferenceTracer(GraphicsDevice device) : IDisposabl
                 device.Api.vkCmdBindDescriptorSets(cmd, VkPipelineBindPoint.Compute, layout, 0, 1, &set, 0, null);
                 var push = new ReferencePush
                 {
-                    InverseViewProjection = probe is null ? origin.Inverse(inverseViewProjection) : inverseViewProjection,
+                    InverseViewProjection = origin.Inverse(inverseViewProjection),
                     Width = w, Height = h,
                     Samples = (uint)Math.Min(perSubmission, samples - first),
                     Bounces = (uint)Math.Max(1, bounces),
                     First = (uint)first,
-                    FromProbe = probe is null ? 0u : 1u,
                     Through = through ? 1u : 0u,
-                    Specular = probe is null || gloss == ReferenceGloss.Every ? (uint)gloss : 0u,
-                    Probe = new Vector4(probe is { } from ? origin.Against(from) : Vector3.Zero, 0),
+                    Specular = (uint)gloss,
                 };
                 device.Api.vkCmdPushConstants(cmd, layout, VkShaderStageFlags.Compute, 0, (uint)sizeof(ReferencePush), &push);
                 device.Api.vkCmdDispatch(cmd, (w + 7) / 8, (h + 7) / 8, 1);

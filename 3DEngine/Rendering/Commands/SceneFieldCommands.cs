@@ -15,7 +15,7 @@ internal static class SceneFieldCommands
 
     /// <summary>
     /// The frames the light is given once the field is built, before <c>field.wait</c> answers. The
-    /// world's probes add a bounce a frame from the light of the frame before.
+    /// split's hits add a bounce a frame, taking theirs from the store's light of the frame before.
     /// </summary>
     internal const int LightFrames = 60;
 

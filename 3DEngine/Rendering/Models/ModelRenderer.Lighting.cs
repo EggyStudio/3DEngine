@@ -6,11 +6,11 @@ namespace Engine;
 
 internal sealed partial class ModelRenderer
 {
-    // Whether a view has nothing to light it, no lights, environment, probes or cascades, so its
-    // models take the set over the empty buffer. The window and a probe's faces are always lit.
+    // Whether a view has nothing to light it, no lights, environment, probes or bounced light, so
+    // its models take the set over the empty buffer. The window and a probe's faces are always lit.
     private static bool Unlit(RenderWorld renderWorld, FrameLightingBinding frame, int target) =>
         frame.LightCount == 0 && !frame.HasEnvironment && target != 0 && target != ProbeCaptureLights && target != MirrorLights
-        && renderWorld.TryGet<BoundProbes>() is not { Slots.Count: > 0 } && Illumination.CascadesIn(renderWorld) == 0;
+        && renderWorld.TryGet<BoundProbes>() is not { Slots.Count: > 0 } && !Illumination.BouncesIn(renderWorld);
 
     // A view's lighting buffer and shadow. A render target with a camera of its own has a buffer
     // and a shadow of its own, and a probe's faces and the view mirrored in a plane the window's at
@@ -98,16 +98,15 @@ internal sealed partial class ModelRenderer
         gfx.UpdateDescriptorSet(set, null, target == 0 && MirrorRenderer.Shows(renderWorld) && renderWorld.TryGet<MirrorRenderer>()?.Picture is { } mirror
             ? Lit(mirror.View, mirror.Sampler, MirrorBinding)
             : Lit(white, whiteSampler, MirrorBinding));
-        // And the indirect light, the window's with what its glossy surfaces trace through, a
-        // render target's where it draws meshes through a camera with the module's gather of its
-        // own depth, as a probe's face does, all of this frame's. Any other view reads the world's
-        // probes alone, which no camera places, or under the split the light from beyond the
-        // probes alone, as the view mirrored in a plane does.
+        // And the indirect light, the window's, and a render target's where it draws meshes through
+        // a camera with the split cascades' gather of its own depth, as a probe's face does, all of
+        // this frame's. Any other view takes no gather and reads the light from beyond the probes
+        // alone, as the view mirrored in a plane does.
         if (gfx is GraphicsDevice bouncing)
             BindBounced(bouncing, set, renderWorld.TryGet<IlluminationBinding>() is { } bounced
                 ? target == 0 ? bounced
                 : renderWorld.TryGet<TargetIllumination>()?.ByTarget.GetValueOrDefault(target)
-                  ?? bounced with { Depth = null, History = null, Rays = null, Surface = null }
+                  ?? bounced with { Depth = null, Surface = null }
                 : null, renderWorld.TryGet<SceneFieldBinding>() is { On: true } built ? built.Field : null);
         BindSamplers(gfx, set, white);
         // The environment as the frame's filter left it, or black and no light where it has none.
@@ -197,8 +196,8 @@ internal sealed partial class ModelRenderer
             _lightsTypes.TryGetValue(binding, out var type) ? type : DescriptorType.CombinedImageSampler);
     }
 
-    // Whether the model pass declares a binding of the lights' set, which a build that reads the
-    // probes' faces as they stand may leave out.
+    // Whether the model pass declares a binding of the lights' set, which a build without global
+    // illumination may leave out.
     private bool LightsHolds(uint binding) => (_lightsTypes ??= _lightsBindings.ToDictionary(b => b.Binding, b => b.Type)).ContainsKey(binding);
 
     // Where modelpass.slang binds ambientOcclusionMap in the lights' set.
@@ -210,32 +209,24 @@ internal sealed partial class ModelRenderer
     // Where lightset.slang binds the scene mirrored in the program's plane.
     private const uint MirrorBinding = 38;
 
-    // Where modelpass.slang binds the probes' indirect light and the field they lie in, the
-    // probes' reach and sky, and the probes' light by way.
-    private const uint BouncedLightBinding = 15, BouncedFieldBinding = 16, BouncedReachBinding = 31, BouncedSkyBinding = 32,
-        BouncedWaysBinding = 39, BouncedAtSurfaceBinding = 41;
+    // Where lightset.slang binds the field's info, the window's surfaces lit by the split
+    // cascades' gather and their shares of the sky, the field the glow lights are marched through,
+    // their lights, and the window's depth.
+    private const uint BouncedFieldBinding = 16, SurfaceGatheredBinding = 42, SurfaceSkiesBinding = 43, ReflectFieldBinding = 19,
+        ReflectLightsBinding = 22, ReflectDepthBinding = 23;
 
-    // Where it binds the window's surfaces lit by the module's gather.
-    private const uint SurfaceGatheredBinding = 42;
-
-    // Where it binds what a glossy surface's reflection is traced through and shaded from, the
-    // field, its colors, light and faces, the lights, the window's depth, and its scene and depth
-    // the frame before.
-    private const uint ReflectFieldBinding = 19, ReflectAlbedoBinding = 20, ReflectGlowBinding = 21, ReflectLightsBinding = 22,
-        ReflectDepthBinding = 23, ReflectHistoryBinding = 24, ReflectHistoryDepthBinding = 25, ReflectFacesBinding = 36;
-
-    // A field of one cell and no cascade and lights of none, bound where global illumination is
-    // off, since the set must hold them.
+    // A field of one cell and lights of none, bound where global illumination is off, since the
+    // set must hold them.
     private GpuSceneField? _noBounce;
     private IBuffer? _noGiLights;
-    // A texel of the module's gather holding -1, bound where the window's surfaces are not lit so,
-    // which a pixel reads its probes' faces at, and where a view has no depth or scene the frame
-    // before for its reflection, which no such view reads.
+    // A texel of the split's gather holding -1, bound where a view takes no gather, which a pixel
+    // reads the light from beyond the probes at, and where a view has no depth, which no such view
+    // reads.
     private GpuSurfaceGather? _noSurface;
 
-    // Binds the probes' faces and their field, and what a reflection is traced through, or where
-    // light does not bounce the scene's field where it is built, which subsurface.slang measures
-    // the light that comes through a mesh by, or else the field of nothing.
+    // Binds the split's gather, the window's depth, the field and the lights that light it, or
+    // where light does not bounce the scene's field where it is built, which subsurface.slang
+    // measures the light that comes through a mesh by, or else the field of nothing.
     private void BindBounced(GraphicsDevice device, IDescriptorSet set, IlluminationBinding? bounced, GpuSceneField? built)
     {
         var unlit = _noSurface ??= GpuSurfaceGather.Create(device, 1, 1);
@@ -244,28 +235,25 @@ internal sealed partial class ModelRenderer
             var surface = bounced?.Surface ?? unlit;
             device.UpdateDescriptorSet(set, null, Lit(surface.LightView, surface.Sampler, SurfaceGatheredBinding));
         }
-        var (depthView, depthSampler) = bounced?.Depth is { } depth ? (depth.View, depth.Sampler) : (unlit.LightView, unlit.Sampler);
-        var (historyView, historySampler) = bounced?.History is { } history ? (history.View, history.Sampler) : (unlit.LightView, unlit.Sampler);
-        device.UpdateDescriptorSet(set, null, Lit(depthView, depthSampler, ReflectDepthBinding));
-        device.UpdateDescriptorSet(set, null, Lit(historyView, historySampler, ReflectHistoryBinding));
-        var (historyDepthView, historyDepthSampler) = bounced?.History is { } held ? (held.DepthView, held.DepthSampler) : (unlit.LightView, unlit.Sampler);
-        device.UpdateDescriptorSet(set, null, Lit(historyDepthView, historyDepthSampler, ReflectHistoryDepthBinding));
+        if (LightsHolds(SurfaceSkiesBinding))
+        {
+            var surface = bounced?.Surface ?? unlit;
+            device.UpdateDescriptorSet(set, null, Lit(surface.SkiesView, surface.Sampler, SurfaceSkiesBinding));
+        }
+        if (LightsHolds(ReflectDepthBinding))
+        {
+            var (depthView, depthSampler) = bounced?.Depth is { } depth ? (depth.View, depth.Sampler) : (unlit.LightView, unlit.Sampler);
+            device.UpdateDescriptorSet(set, null, Lit(depthView, depthSampler, ReflectDepthBinding));
+        }
         GpuSceneField field;
         if (bounced is not null)
         {
             field = bounced.Field;
-            device.UpdateDescriptorSet(set, null, Lit(bounced.Probes.CubesView, bounced.Probes.Sampler, BouncedLightBinding));
-            device.UpdateDescriptorSet(set, null, Lit(bounced.Probes.ReachView, bounced.Probes.Sampler, BouncedReachBinding));
-            device.UpdateDescriptorSet(set, null, Lit(bounced.Probes.SkiesView, bounced.Probes.Sampler, BouncedSkyBinding));
-            device.UpdateDescriptorSet(set, null, Lit(bounced.Probes.WaysView, bounced.Probes.Sampler, BouncedWaysBinding));
-            if (LightsHolds(BouncedAtSurfaceBinding))
-                device.UpdateDescriptorSet(set, null, Lit(bounced.Probes.CubesAtShared ?? bounced.Probes.CubesView, bounced.Probes.Sampler, BouncedAtSurfaceBinding));
             device.UpdateDescriptorSet(set, new UniformBufferBinding(bounced.Lights.Lights, ReflectLightsBinding, 0, GpuGiLights.LightsBytes), null);
         }
         else
         {
-            var none = _noBounce ??= SceneFieldStages.Of(device).CreateSceneField(1, 1);
-            field = built ?? none;
+            field = built ?? (_noBounce ??= SceneFieldStages.Of(device).CreateSceneField(1, 1));
             if (_noGiLights is null)
             {
                 // Written as no lights at all, the glow lights' count among them, since memory a
@@ -274,34 +262,11 @@ internal sealed partial class ModelRenderer
                 device.Map(_noGiLights).Clear();
                 device.Unmap(_noGiLights);
             }
-            device.UpdateDescriptorSet(set, null, Lit(none.View, none.Sampler, BouncedLightBinding));
-            device.UpdateDescriptorSet(set, null, Lit(none.View, none.Sampler, BouncedReachBinding));
-            device.UpdateDescriptorSet(set, null, Lit(none.View, none.Sampler, BouncedSkyBinding));
-            device.UpdateDescriptorSet(set, null, Lit(none.View, none.Sampler, BouncedWaysBinding));
-            if (LightsHolds(BouncedAtSurfaceBinding))
-                device.UpdateDescriptorSet(set, null, Lit(none.View, none.Sampler, BouncedAtSurfaceBinding));
             device.UpdateDescriptorSet(set, new UniformBufferBinding(_noGiLights, ReflectLightsBinding, 0, GpuGiLights.LightsBytes), null);
         }
         device.UpdateDescriptorSet(set, new UniformBufferBinding(field.Info, BouncedFieldBinding, 0, GpuSceneField.InfoBytes), null);
         device.UpdateDescriptorSet(set, null, Lit(field.View, field.Sampler, ReflectFieldBinding));
-        device.UpdateDescriptorSet(set, null, Lit(field.AlbedoView, field.Sampler, ReflectAlbedoBinding));
-        device.UpdateDescriptorSet(set, null, Lit(field.GlowView, field.Sampler, ReflectGlowBinding));
-        device.UpdateDescriptorSet(set, null, Lit(field.FacesView, field.Sampler, ReflectFacesBinding));
-        // The window's meshes for the device's ray tracing, or a scene of none, where the model
-        // pass was built to trace rays.
-        if (TracesRays) device.BindRayScene(set, RaySceneBinding, bounced?.Rays ?? (_noRays ??= device.CreateRayScene()));
     }
-
-    // Where lightset.slang binds the window's meshes for the device's ray tracing, the copies'
-    // colors and the meshes' corners, in the model pass built to trace rays.
-    private const uint RaySceneBinding = 28;
-
-    // A scene of no meshes, bound where the model pass traces rays and none are built.
-    private GpuRayScene? _noRays;
-
-    /// <summary>Whether the model pass was built to trace rays, its lights' set holding the
-    /// window's meshes for the device's ray tracing.</summary>
-    internal bool TracesRays => _lightsBindings.Any(b => b.Type == DescriptorType.AccelerationStructure);
 
     // Where modelpass.slang binds the first probe's irradiance in the lights' set, the others after
     // it, and the environment's.

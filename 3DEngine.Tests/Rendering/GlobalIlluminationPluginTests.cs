@@ -81,7 +81,9 @@ public sealed class GlobalIlluminationPluginTests : IDisposable
         // starts at once and the light bounces.
         var with = Drawn(new DefaultPlugins(), GlobalIllumination.High, out renderer);
         renderer.Graph.ContainsNode("global_illumination").Should().BeTrue("the plugin's part added the probes' node");
-        renderer.RenderWorld.TryGet<GlobalIlluminationRenderer>()!.Probes.Should().NotBeNull("the probes are traced");
+        var splits = GlobalIlluminationStages.Of((GraphicsDevice)renderer.Context.Graphics!).SplitsCascades;
+        (renderer.RenderWorld.TryGet<GlobalIlluminationRenderer>()!.Split is not null).Should().Be(splits,
+            "the split cascades keep their store where the device makes their stage");
         with.Should().NotEqual(off, "the light bounces where the plugin is built");
     }
 }

@@ -332,35 +332,6 @@ public sealed partial class GlobalIlluminationTests
     [InlineData("flush in the east wall")]
     [InlineData("on the floor")]
     [InlineData("hung in the air")]
-    public void A_Probes_Hits_Take_A_Lamps_Light_As_The_Path_Traced_Reference_Does_At_One_Bounce(string room)
-    {
-        // The probe in the room's middle at High, its own rays' hits against a reference whose paths
-        // bounce once past the probe's hit, a lamp's light at a hit being an emitter's met by that
-        // bounce, the lamp flush in a wall sending from one face, on the floor from five and hung
-        // from six.
-        OpenRoom(new Vector3(0, 1.5f, 0), GlobalIllumination.High);
-        SetAmbientLight(Color.Black, 0);
-        GetApp().World.Resource<GlobalIlluminationSettings>().AgainOff = true;
-        var (lamps, _) = Placed(room);
-        var blocks = RoomBlocks();
-        foreach (var lamp in lamps) blocks.Remove(lamp);
-        var walls = Section(blocks, []);
-        var meshes = lamps.SelectMany(lamp => LampMeshes(lamp, Handed.Cube, blocks, Color.White)).ToList();
-        DrawRoom(walls, meshes, 0, SceneFieldPlan.SettleFrames + 20);
-        var probe = BounceReference.MeasureProbe(GetApp().World, new Vector3(-1.5f, 1.5f, -1.5f), 256, 1, 0, out var why);
-        probe.Should().NotBeNull(why);
-        probe!.HitReference.X.Should().BeGreaterThan(0, "the lamp lights what the probe's rays meet");
-        (probe.HitRays.X / probe.HitReference.X).Should().BeInRange(0.9f, 1.1f,
-            $"a lamp {room} lights the probe's hits as the reference does, its hits bringing {probe.HitRays} against {probe.HitReference}");
-        UnloadMesh(walls);
-        foreach (var (mesh, _, _) in meshes) UnloadMesh(mesh);
-    }
-
-    [NeedsRayQueryTheory]
-    [Trait("Category", "Render")]
-    [InlineData("flush in the east wall")]
-    [InlineData("on the floor")]
-    [InlineData("hung in the air")]
     public void The_Light_A_Lamp_Bounces_Onto_The_East_Wall_Is_The_References_Whether_The_Lamp_Is_Set_In_It_Or_Not(string room)
     {
         // The probes' light on the east wall against the reference's light bounced once, its paths

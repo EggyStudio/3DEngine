@@ -220,13 +220,13 @@ public static partial class E3D
 
     /// <summary>
     /// Draws what global illumination holds in an ImGui window of its own, which a program shows
-    /// while its light is worked on, with how much it traces and the memory that takes, a view of
-    /// its probes drawn over the window, its parts each to be left out, and a path-traced reference
-    /// of the view with the frame's error over each region against it.
+    /// while its light is worked on, with how much it traces and the memory that takes, its parts
+    /// each to be left out, and a path-traced reference of the view with the frame's error over
+    /// each region against it, which the frame can be drawn against.
     /// </summary>
     /// <remarks>
     /// Called between <c>BeginDrawing</c> and <c>EndDrawing</c>, as any ImGui window is. The views
-    /// and parts are those the <c>gi.</c> settings set, as <c>gi.show</c> and <c>gi.merge</c>, and
+    /// and parts are those the <c>gi.</c> settings set, as <c>gi.show</c> and <c>gi.again</c>, and
     /// the reference is traced as <c>gi.reference</c> traces it, through the device's rays, which
     /// global illumination at <see cref="GlobalIllumination.High"/> holds the meshes for.
     /// </remarks>
@@ -240,29 +240,19 @@ public static partial class E3D
             return;
         }
         ImGuiNET.ImGui.PushTextWrapPos(0);
-        ImGuiNET.ImGui.TextUnformatted(GlobalIlluminationCommands.IlluminationState(World, readCarried: false));
+        ImGuiNET.ImGui.TextUnformatted(GlobalIlluminationCommands.IlluminationState(World));
         ImGuiNET.ImGui.Separator();
 
         var names = Enum.GetNames<BounceView>();
         var view = (int)settings.Shown;
         if (ImGuiNET.ImGui.Combo("View", ref view, names, names.Length)) settings.Shown = (BounceView)view;
-        var cascades = TryRes<Renderer>(out var renderer) && renderer.RenderWorld.TryGet<GlobalIlluminationRenderer>()?.Probes is { } probes ? probes.Cascades : 0;
-        var cascade = Math.Min(settings.ShownCascade, Math.Max(cascades - 1, 0));
-        if (cascades > 1 && ImGuiNET.ImGui.SliderInt("Cascade", ref cascade, 0, cascades - 1)) settings.ShownCascade = cascade;
         ImGuiNET.ImGui.TextUnformatted(GlobalIlluminationCommands.Shown(settings));
 
-        // Each part on while it is ticked, and the cascade chosen alone while that is.
-        var merge = !settings.MergeOff;
-        if (ImGuiNET.ImGui.Checkbox("The merge of the cascades", ref merge)) settings.MergeOff = !merge;
+        // Each part on while it is ticked.
         var again = !settings.AgainOff;
         if (ImGuiNET.ImGui.Checkbox("The light past the first bounce", ref again)) settings.AgainOff = !again;
-        var follow = !settings.FollowOff;
-        if (ImGuiNET.ImGui.Checkbox("Indirect light following a light out", ref follow)) settings.FollowOff = !follow;
         var glow = !settings.GlowOff;
         if (ImGuiNET.ImGui.Checkbox("The glow lights", ref glow)) settings.GlowOff = !glow;
-        var alone = settings.Alone >= 0;
-        ImGuiNET.ImGui.Checkbox("The cascade chosen alone", ref alone);
-        settings.Alone = alone ? settings.ShownCascade : -1;
         ImGuiNET.ImGui.Separator();
 
         ImGuiNET.ImGui.InputText("Reference", ref _bouncePath, 1024);

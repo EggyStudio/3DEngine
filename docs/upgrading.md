@@ -186,12 +186,10 @@ guide that shows it, as far as the surface had come before it began to change wi
   baked, so every light and mesh may move, and `GlobalIllumination.Off`, the default, leaves it
   out. `Config.GlobalIllumination` sets it for an app made from a `Config`, as
   [Global illumination](global-illumination.md) shows with each quality's
-  cost. `DrawBounceWindow` shows its probes, leaves its parts out one at a time and measures the
-  frame against a path-traced reference, in an ImGui window of its own.
-- **Glossy surfaces reflect.** Where global illumination is on, a surface with a roughness under 0.5
-  traces its reflection through the scene's distance field, and at `High` on a GPU
-  that traces rays itself, where the field misses, against the meshes' own triangles. Render
-  textures and reflection probes' captures take indirect light, in the same guide.
+  cost. `DrawBounceWindow` shows how much it traces, leaves its parts out one at a time and measures
+  the frame against a path-traced reference, in an ImGui window of its own.
+- **Every view lit.** Render textures and reflection probes' captures take indirect light, each
+  over its own depth, in the same guide.
 - **Text shaped.** A line in a script written right to left is drawn in the order it is read,
   Arabic's letters join, with their marks put on them, their pairs kerned and Nastaliq's letters
   joined along the word by the font's own tables, and a letter and the mark after it are drawn as

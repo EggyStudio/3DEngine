@@ -217,10 +217,10 @@ public class ImGuiHolderTests
     }
 
     [Fact]
-    public void The_Global_Illumination_Window_Draws_With_The_Merge_Read_And_Left_Out()
+    public void The_Global_Illumination_Window_Draws_With_The_Glow_Lights_Read_And_Left_Out()
     {
-        // The window's debug box of the cascades' merge, ticked and not, which it changes nothing
-        // of unless it is clicked.
+        // The window's debug box of the glow lights, ticked and not, which it changes nothing of
+        // unless it is clicked.
         var app = Build();
         try
         {
@@ -229,11 +229,11 @@ public class ImGuiHolderTests
             var settings = app.World.Resource<GlobalIlluminationSettings>();
             foreach (var on in new[] { false, true })
             {
-                settings.MergeOff = on;
+                settings.GlowOff = on;
                 app.BeginFrame();
                 E3D.DrawBounceWindow();
                 app.EndFrame();
-                settings.MergeOff.Should().Be(on);
+                settings.GlowOff.Should().Be(on);
             }
         }
         finally

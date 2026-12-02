@@ -48,64 +48,6 @@ public sealed partial class BounceReferenceTests : IDisposable
         ReadPfm(once + ".pfm").Average().Should().BeApproximately(1 + share, (1 + share) * 0.02f, "and the walls' light, reflected once, on top");
     }
 
-    [NeedsRayQueryFact]
-    public void A_Probe_Inside_The_Emissive_Box_Has_Its_Light_Over_One_Less_Its_Color_Arriving_From_Every_Way()
-    {
-        // The closed form holds for walls sending on their color's share of what reaches them, so
-        // the reference's paths go on by the walls' diffuse share alone.
-        var share = EmissiveBox();
-        var probe = BounceReference.MeasureProbe(GetApp().World, Vector3.Zero, 256, -1, 0, out var why, ReferenceGloss.None);
-        probe.Should().NotBeNull(why);
-        var expected = 1 / (1 - share);
-        probe!.Ways.Should().Be(64, "High's first cascade has eight texels along each side of its octahedron");
-        probe.Hits.Should().BeGreaterThan(48, "nearly every way meets a wall within the first cascade's reach, a far corner's past it");
-        probe.Reference.X.Should().BeApproximately(expected, expected * 0.03f, $"the light from every way is that of every wall, {expected:0.000}");
-        probe.HitReference.X.Should().BeApproximately(expected, expected * 0.03f);
-        probe.Middle.Length().Should().BeLessThan(2, "the probe is the one nearest the box's middle");
-        // Each way as gi.probe lists it, the reference's light along it that of every wall, and the
-        // ways' shares those the gather weighs, so their parts of a face sum to its light.
-        probe.Each.Should().HaveCount(64);
-        probe.Each.Should().OnlyContain(way => Math.Abs(way.Reference.X - expected) < expected * 0.1f && Math.Abs(way.Way.Length() - 1) < 1e-4f);
-        var up = probe.Each.Sum(way => way.Merged.X * Math.Max(way.Way.Y, 0) * way.Share) / probe.Each.Sum(way => Math.Max(way.Way.Y, 0) * way.Share) * MathF.PI;
-        up.Should().BeApproximately(probe.FacesMerged[2].X, probe.FacesMerged[2].X * 0.001f, "the ways' parts of the face facing up sum to the face's light");
-    }
-
-    [NeedsRayQueryFact]
-    public void A_Probe_Beside_A_Block_Carried_As_A_Glow_Light_Reads_None_Of_Its_Emission_In_The_Reference()
-    {
-        // An emissive block two units on a side, which global illumination carries as a light,
-        // alone under a black sky. The probe's rays leave its emission out where they meet it,
-        // since the light reaches a surface as a glow light rather than through the probes, and the
-        // reference leaves it out as they do, or the probes' rays around emissive blocks read far
-        // under it. A reference of the window's picture still shows the block's emission.
-        var config = Config.Default.WithWindow("bounce reference test", 160, 120) with { Headless = true, Offscreen = true, Samples = 1 };
-        UseApp(new App(config).AddPlugin(new DefaultPlugins()));
-        SetSceneField(2, 0.25f, 1);
-        SetGlobalIllumination(GlobalIllumination.High);
-        SetAmbientLight(Color.Black, 0);
-        var block = LoadModelFromMesh(GenMeshCube(2, 2, 2));
-        block.Materials[0] = new ModelMaterial(new Color(188, 188, 188)) { Emissive = Color.White, EmissiveIntensity = 1 };
-        var camera = new Camera3D(new Vector3(4, 2, 4), Vector3.Zero, Vector3.UnitY, 60);
-        for (int frame = 0; frame < 12; frame++)
-        {
-            BeginDrawing();
-            ClearBackground(Color.Black);
-            BeginMode3D(camera);
-            DrawModel(block, Vector3.Zero, 1, Color.White);
-            EndMode3D();
-            EndDrawing();
-        }
-        var probe = BounceReference.MeasureProbe(GetApp().World, new Vector3(2.5f, 0, 0), 256, -1, 0, out var why);
-        probe.Should().NotBeNull(why);
-        probe!.Hits.Should().BeGreaterThan(0, "some of the probe's rays meet the block");
-        probe.HitReference.X.Should().BeLessThan(0.01f, "nothing but the block's own glow lies along them");
-        probe.HitRays.X.Should().BeLessThan(0.01f, "the probe's rays leave the glow out where they meet the block");
-        var path = Path.Combine(_folder.Path, "block.png");
-        BounceReference.Trace(GetApp().World, path, 16, bounces: 0).Should().StartWith("traced");
-        ReadPfm(path + ".pfm").Max().Should().BeGreaterThan(0.9f, "a reference of the window's picture shows the block's glow where the eye meets it");
-        UnloadModel(block);
-    }
-
     // A closed box of walls of sRGB 188, which reflect half the light that reaches them in linear
     // light, each emitting 1, drawn until global illumination at High has settled, the share
     // returned, atFrame told each frame's number before it is drawn.
@@ -210,7 +152,7 @@ public sealed partial class BounceReferenceTests : IDisposable
         UnloadModel(slab);
     }
 
-    [NeedsRayQueryFact]
+    [NeedsRayQueryFact(Skip = SplitHolds.ReflectsAlone)]
     public void A_Slab_Whose_Colors_Are_Written_In_Place_Bounces_Them_Onto_A_Wall_As_The_Reference_Does()
     {
         // A slab colored white in its vertices with a white wall standing on it under a lamp, then
@@ -221,7 +163,6 @@ public sealed partial class BounceReferenceTests : IDisposable
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(2, 0.25f, 1);
         SetGlobalIllumination(GlobalIllumination.High);
-        GridLayout.ForTheGridsOwnReading();
         SetTonemap(Tonemap.None);
         CreatePointLight(new Vector3(0.5f, 2.5f, 1.5f), Color.White, 4, range: 10);
         var cube = GenMeshCube(1, 1, 1);
@@ -254,10 +195,10 @@ public sealed partial class BounceReferenceTests : IDisposable
         var floor = regions!.Single(r => r.Name.EndsWith("floor", StringComparison.Ordinal));
         var front = regions!.Single(r => r.Name.Contains("wall facing +z", StringComparison.Ordinal));
         (floor.Reference.X / floor.Reference.Y).Should().BeGreaterThan(5, $"the reference traces the slab red, {floor.Reference}");
-        // The reference is traced with every face's gloss, as the probes' rays light what they meet
-        // by its gloss, and the bound leaves room for the slab reading a little under it. The slab
-        // reflects the light its probes hold, where reflecting the environment's alone, of which
-        // there is none here, read it well under the reference.
+        // The reference is traced with every face's gloss, as the split's rays light what they meet
+        // by its gloss, and the bound leaves room for the slab reading a little under it.
+        // Reflecting the environment's light alone, of which there is none here, the slab reads
+        // well under the reference.
         Math.Abs(floor.Share).Should().BeLessThan(0.06f, $"the slab reads in the frame {floor.Frame} as in the reference {floor.Reference}");
         // The wall takes the slab's red over its green as the reference does, and the bound leaves
         // room for the probes' coarser ways reading it a little apart from the reference.

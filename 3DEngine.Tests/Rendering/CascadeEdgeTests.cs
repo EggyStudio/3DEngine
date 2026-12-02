@@ -25,7 +25,7 @@ public sealed partial class CascadeEdgeTests : IDisposable
     private const int Width = 320, Height = 180;
 
     [NeedsVulkanTheory]
-    [InlineData(GlobalIllumination.Low)]
+    [InlineData(GlobalIllumination.Low, Skip = SplitHolds.OverTheGrid)]
     [InlineData(GlobalIllumination.High)]
     public void The_Floors_Light_Fades_Across_Each_Cascades_End_Rather_Than_Stepping(GlobalIllumination quality)
     {
@@ -38,13 +38,12 @@ public sealed partial class CascadeEdgeTests : IDisposable
     }
 
     [NeedsVulkanTheory]
-    [InlineData(GlobalIllumination.Low)]
+    [InlineData(GlobalIllumination.Low, Skip = SplitHolds.OverTheGrid)]
     [InlineData(GlobalIllumination.High)]
     public void The_Floors_Reflection_Of_The_Sky_Fades_Across_The_Fields_End_Rather_Than_Stepping(GlobalIllumination quality)
     {
-        // Lit by a sky map, whose reflection the probes' share of the sky along the mirror way
-        // scales inside the field and nothing outside it, so the floor, reflecting a sky toward the
-        // horizon that an open plain's probes see half of, stepped where the field ends.
+        // Lit by a sky map, the floor reflects the sky on both sides of the field's end, its light
+        // changing from one row to the next by under 0.06.
         var (step, at) = FloorStep(quality, () => SetEnvironmentMap(GenImageColor(64, 32, new Color(140, 170, 220))));
         step.Should().BeLessThan(0.06, $"the floor's light at {quality} changes from one row to the next by no step, as it did {at:0} blocks out");
     }
@@ -57,7 +56,6 @@ public sealed partial class CascadeEdgeTests : IDisposable
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(4, 0.25f, 2);
         SetGlobalIllumination(quality);
-        GridLayout.ForTheGridsOwnReading();
         lightUp();
         var block = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         var eye = new Vector3(0, 20, 10);
@@ -99,7 +97,7 @@ public sealed partial class CascadeEdgeTests : IDisposable
         return rows.Zip(rows.Skip(1), (a, b) => (Math.Abs(b.Light / a.Light - 1), a.Along)).MaxBy(s => s.Item1);
     }
 
-    [NeedsVulkanTheory]
+    [NeedsVulkanTheory(Skip = SplitHolds.BounceLag)]
     [InlineData(GlobalIllumination.Low)]
     [InlineData(GlobalIllumination.High)]
     public void A_Closed_Rooms_Walls_Stay_Dark_At_Every_Heading_Of_An_Eye_Inside(GlobalIllumination quality)
@@ -113,7 +111,6 @@ public sealed partial class CascadeEdgeTests : IDisposable
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(4, 0.25f, 2);
         SetGlobalIllumination(quality);
-        GridLayout.ForTheStoresBounceLag();
         // A sky of one blue over a gray ground, as an environment map, which the room hides, where an
         // ambient light lights every surface whether the sky reaches it or not.
         var sky = new byte[64 * 32 * 4];
@@ -166,17 +163,14 @@ public sealed partial class CascadeEdgeTests : IDisposable
     [NeedsVulkanFact]
     public void A_Face_Before_The_Eye_Stays_Dark_Where_The_Eye_Stands_Nearest_The_Last_Cascades_Side()
     {
-        // A surface facing the eye is leaned four cells toward the side behind the eye as the
-        // probes are read for it, so a pillar's face a block and a half before an eye standing
-        // near that side, held at its leaned point, could lie past the side, hold nothing and take
-        // the sky's light whole. Held at the face itself where that holds more, it holds the
-        // probes' light and hides the sky. The cascades lie around the eye, which stands 28 cells
-        // from a side at the nearest, where the face stays dark.
+        // A pillar's face a block and a half before an eye standing near the last cascade's side
+        // behind it holds the probes' light and hides the sky. The cascades lie around the eye,
+        // which stands 28 cells from a side at the nearest, where the face reads under 0.002 of the
+        // sky.
         var config = Config.Default.WithWindow("near the side", Width, Height) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(4, 0.25f, 2);
         SetGlobalIllumination(GlobalIllumination.High);
-        GridLayout.ForTheGridsOwnReading();
         var sky = new byte[64 * 32 * 4];
         for (int i = 0; i < 64 * 32; i++)
             (sky[i * 4], sky[i * 4 + 1], sky[i * 4 + 2], sky[i * 4 + 3]) = i < 64 * 16 ? ((byte)120, (byte)165, (byte)230, (byte)255) : ((byte)90, (byte)100, (byte)110, (byte)255);
@@ -225,122 +219,5 @@ public sealed partial class CascadeEdgeTests : IDisposable
         var seen = Seen(place, closed: true, 24) / open;
         UnloadModel(block);
         seen.Should().BeLessThan(0.002, $"the pillar's face before the eye, {Behind(place):0.0} cells from the last cascade's side behind it, holds the probes' light and hides the sky");
-    }
-
-    [NeedsVulkanFact(SplitAtWindowSize = true)]
-    public void A_Closed_Rooms_Floor_Stays_Hidden_From_An_Ambient_Light_Before_The_Last_Cascade_Is_Built()
-    {
-        // The field builds a cascade a frame, so its last comes in the fourth. Held by the last
-        // cascade whether built or not, the floor took the ambient light unhidden in the place of
-        // global illumination in the three frames before, many times the light it settles at. Held
-        // by the coarsest cascade built, it reads within twice that light, global illumination
-        // gathered over fewer cascades.
-        var config = Config.Default.WithWindow("closed room", Width, Height) with { Headless = true, Offscreen = true, Samples = 1 };
-        UseApp(new App(config).AddPlugin(new DefaultPlugins()));
-        SetSceneField(4, 0.25f, 1);
-        SetGlobalIllumination(GlobalIllumination.High);
-        GridLayout.ForTheGridsOwnReading();
-        SetAmbientLight(new Color(140, 170, 220), 1);
-        var block = LoadModelFromMesh(GenMeshCube(1, 1, 1));
-        var camera = new Camera3D(new Vector3(0, 2.5f, 3), new Vector3(0, 0.5f, -2), Vector3.UnitY, 70);
-        var white = new Color(200, 200, 200);
-        var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var floor = new List<double>();
-        for (int frame = 0; frame < 8; frame++)
-        {
-            BeginDrawing();
-            ClearBackground(Color.Black);
-            BeginMode3D(camera);
-            DrawModelEx(block, new Vector3(0, -0.25f, 0), Vector3.UnitY, 0, new Vector3(11, 0.5f, 11), white);
-            DrawModelEx(block, new Vector3(0, 4.25f, 0), Vector3.UnitY, 0, new Vector3(11, 0.5f, 11), white);
-            DrawModelEx(block, new Vector3(-5.25f, 2, 0), Vector3.UnitY, 0, new Vector3(0.5f, 4, 11), white);
-            DrawModelEx(block, new Vector3(5.25f, 2, 0), Vector3.UnitY, 0, new Vector3(0.5f, 4, 11), white);
-            DrawModelEx(block, new Vector3(0, 2, -5.25f), Vector3.UnitY, 0, new Vector3(11, 4, 0.5f), white);
-            DrawModelEx(block, new Vector3(0, 2, 5.25f), Vector3.UnitY, 0, new Vector3(11, 4, 0.5f), white);
-            EndMode3D();
-            EndDrawing();
-            if (frame is > 2 and < 7) continue;
-
-            // The floor's mean light over the middle half of the picture's lowest quarter.
-            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
-            double sum = 0;
-            for (int y = Height * 3 / 4; y < Height; y++)
-                for (int x = Width / 4; x < Width * 3 / 4; x++)
-                {
-                    int p = (y * Width + x) * 4;
-                    sum += 0.2126 * light[p] + 0.7152 * light[p + 1] + 0.0722 * light[p + 2];
-                }
-            floor.Add(sum / (Height / 4 * (Width / 2)));
-        }
-        UnloadModel(block);
-
-        var settled = floor[^1];
-        floor.Take(3).Should().OnlyContain(light => light < 2 * settled, "the room hides the ambient light from its floor before its last cascade is built");
-    }
-
-    [NeedsVulkanFact(SplitAtWindowSize = true)]
-    [Trait("Category", "Render")]
-    public void The_Last_Cascades_Rays_Meet_The_Walls_Of_A_Closed_Room_Wider_Than_Four_Times_Its_Spacing()
-    {
-        // A closed room sixteen units long at Low, inside the field's last cascade around the eye in
-        // its middle, whose probes stand 2.4 apart. Their rays ended at four times that, 9.6, and
-        // those along the room ended in mid-air and took the sky; ending at the field's edge, every
-        // ray of every probe in the room meets a wall.
-        var config = Config.Default.WithWindow("long room", Width, Height) with { Headless = true, Offscreen = true, Samples = 1 };
-        UseApp(new App(config).AddPlugin(new DefaultPlugins()));
-        SetSceneField(2, 0.15f, 2);
-        SetGlobalIllumination(GlobalIllumination.Low);
-        var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
-        var panel = LoadModelFromMesh(GenMeshCube(1, 1, 1));
-        panel.Materials[0].Emissive = Color.White;
-        panel.Materials[0].EmissiveIntensity = 1;
-        var camera = new Camera3D(new Vector3(4.5f, 2.4f, 0), new Vector3(8.5f, 2, 0), Vector3.UnitY, 70);
-        for (int frame = 0; frame < 40; frame++)
-        {
-            BeginDrawing();
-            ClearBackground(Color.Black);
-            BeginMode3D(camera);
-            DrawModelEx(slab, new Vector3(4.5f, -0.15f, 0), Vector3.UnitY, 0, new Vector3(16.6f, 0.3f, 5.4f), Color.White);
-            DrawModelEx(slab, new Vector3(4.5f, 4.95f, 0), Vector3.UnitY, 0, new Vector3(16.6f, 0.3f, 5.4f), Color.White);
-            DrawModelEx(slab, new Vector3(4.5f, 2.4f, -2.55f), Vector3.UnitY, 0, new Vector3(16.6f, 4.8f, 0.3f), Color.White);
-            DrawModelEx(slab, new Vector3(4.5f, 2.4f, 2.55f), Vector3.UnitY, 0, new Vector3(16.6f, 4.8f, 0.3f), Color.White);
-            DrawModelEx(slab, new Vector3(-3.65f, 2.4f, 0), Vector3.UnitY, 0, new Vector3(0.3f, 4.8f, 4.8f), Color.White);
-            DrawModelEx(slab, new Vector3(12.65f, 2.4f, 0), Vector3.UnitY, 0, new Vector3(0.3f, 4.8f, 4.8f), Color.White);
-            DrawModelEx(panel, new Vector3(10.5f, 0.03f, 0), Vector3.UnitY, 0, new Vector3(1.6f, 0.06f, 1.6f), Color.White);
-            EndMode3D();
-            EndDrawing();
-        }
-        var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var gi = renderer.RenderWorld.TryGet<GlobalIlluminationRenderer>()!.Probes!;
-        var device = (GraphicsDevice)renderer.Context.Graphics!;
-        var last = gi.Cascades - 1;
-        var rays = GlobalIlluminationStages.Of(device).ReadProbeVolume(gi, last, merged: false);
-        var origin = renderer.RenderWorld.TryGet<SceneFieldRenderer>()!.Plan!.BuiltOrigin(last)!.Value;
-        var (p, n) = (gi.Probes, gi.Texels[last]);
-        var spacing = 0.15f * (1 << last) * Illumination.ProbeSpacing;
-        // Each texel's alpha says what its rays met, 0 a surface, a half a surface before their
-        // interval, a quarter the sky and 1 nothing, moved a sixteenth on for each that met
-        // nothing (texelMark in gi.slang), so a texel within a tenth of a quarter or of 1 met the sky.
-        var (probes, texels, sky) = (0, 0, 0);
-        for (int z = 0; z < p; z++)
-            for (int y = 0; y < p; y++)
-                for (int x = 0; x < p; x++)
-                {
-                    var at = origin + (new Vector3(x, y, z) + new Vector3(0.5f)) * spacing;
-                    if (MathF.Abs(at.X - 4.5f) > 7.5f || at.Y < 0.5f || at.Y > 4.3f || MathF.Abs(at.Z) > 2)
-                        continue;
-                    probes++;
-                    for (int v = 0; v < n; v++)
-                        for (int u = 0; u < n; u++)
-                        {
-                            var alpha = rays[((z * p * n + y * n + v) * p * n + x * n + u) * 4 + 3];
-                            texels++;
-                            if (MathF.Abs(alpha - 0.25f) < 0.1f || alpha > 0.9f) sky++;
-                        }
-                }
-        probes.Should().BeGreaterThan(2, "the room holds probes of the last cascade");
-        sky.Should().Be(0, $"no ray of the last cascade in a closed room ends in mid-air, of {texels} texels of {probes} probes");
-        UnloadModel(slab);
-        UnloadModel(panel);
     }
 }

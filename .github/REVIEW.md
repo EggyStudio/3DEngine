@@ -694,6 +694,27 @@ and 147 are settled at 05:40 on 2026-12-02, the build run on `c607f188` green on
     their kept depths. The mend is one commit that reads the suite's resident memory by test before
     and after on the desktop under the same 4 GB limit, names the holder, and releases it with its
     test, no limit raised; its run is read again on that commit, which comes before seam 4's push.
+    Settled at 14:10 on 2026-12-02: nothing was held from test to test, the suite's early peak
+    followed each runner's cache through the collector's youngest generation, and `1e12604e` pins
+    that budget to a 32 MB cache's; its run is green on every job, the Linux suite at 1,867 MB at
+    most in order and 2,477 shuffled, against 4,185 and 4,114 on `80cceb51`.
+
+149. **The build on `e286387d` is red in macos (1) on 2026-12-02.** The run started at 14:17 and the
+    other eight test jobs and the examples are green, Linux in order at 75 minutes. In macos (1) one
+    test failed, the split layout's passes timed apart, on two logged errors, a compute pipeline's
+    compile failing on MoltenVK with the device reporting an initialization failure, 160 passed and
+    14 skipped beside it. The seam took the screen layer and its kernels out, so a split pass that
+    still binds, imports or indexes something of that layer compiles on the desktop's device and not
+    under MoltenVK, or a pass of the timing test names a kernel that went; the mend is one commit
+    that reads which pass fails to compile from the pipeline's name in the test's output, builds
+    every split kernel under MoltenVK's compiler before the push where the desktop cannot, and names
+    the cause in the reply. Its run is read again on that commit. Read at 16:05: the pass is the
+    split's field build, the same program that compiled under MoltenVK in two apps before the
+    failure and in thirteen tests after it in the same process, and the error comes from Metal's
+    pipeline compile after the translation, fifteen seconds in, so it is a one-off of the runner's
+    compiler and not the seam's; the failed job is run again and the cause recorded in the reply
+    with seam 6, no mend commit. The rerun job is green at 16:44, so the run on `e286387d` is green
+    and this verdict is settled.
 
 ## Decisions
 
@@ -1019,3 +1040,120 @@ classes ran 429 tests, 421 passing, 5 skipped and 3 failing, which pass with the
 in their three classes. The mends are the settings panel's `gi` page at 27 settings, the model
 pass's binding types, and the bounce view's bound on the merge left out from 5 to 3, the frame
 moving 3.60 on the default path where the screen's probes put in moved it past 5.
+171. Verdict 149, on e286387d, with no commit and no sheet, since no code is at fault. The failing
+pass is the split cascades' build through the field, `gi_split.slang` made as `SplitStage`, whose
+pipeline Metal failed to compile with code 2 in the timing test's app, the second test of its
+process, after MoltenVK had built its library. The same SPIR-V compiled under MoltenVK in that
+process before it, in the doorway jamb test's two apps, and after it, in 13 split tests that read
+its gather and passed, and the failing compile ended 15 s in, sooner than the 52 s and 20 s the
+earlier apps' compiles took. The test and the code that makes the pipelines are as they were at
+1e12604e, whose macOS jobs passed it, and no run before shows the error. A pass that bound, imported
+or indexed something of the screen layer would fail in every app, so the failure is Metal's compiler
+failing once on the runner's paravirtual device, and the job's second run on e286387d passed
+at 16:44.
+172. Item 327's sixth seam, on e286387d, with its sheet `2026-12-02-item-327-views-seam6.webp`. The
+grid goes as reply 162 set it, its probes with their stages, readbacks and renderer part, the
+surface gather, the bounce reference's readings of the probes and the bounce view's grid parts, with
+the shaders `gi_trace`, `gi_merge`, `gi_ambient`, `gi_surface`, `gi_probes` and `cascades.slang`,
+and by way (a) the traced reflection with its history, the reflect matrices and steps and
+`roughreflect.slang`, 22 files gone of 148 changed, 1,561 lines put in and 9,222 taken out. The 17
+settings `gi.layout`, `gi.surface`, `gi.toward`, `gi.under`, `gi.meshes`, `gi.merge`, `gi.follow`,
+`gi.spread`, `gi.footprint`, `gi.side`, `gi.shell_parts`, `gi.own_field`, `gi.own_place`,
+`gi.cascade`, `gi.show_cascade`, `gi.through` and `gi.screen_reflection` go with it, and the `gi`
+page holds 10 settings where it held 27. `screenmarch.slang` stays. The model pass's three reads of
+reflected light go with the grid, the environment's reflection weighed by the grid's share of sky,
+the rough faces' reflection from the probes and the traced reflection, so a surface reflects the
+environment alone, as the docs say, until item 310 brings the store's light to the reflection. The
+environment's reflection is weighed in their place by the share of the sky the split store lets
+through along the way each point mirrors, which the gather's pass reads of the finest probes about
+the point as it reads their light, each probe's merged share along the way the mirror falls in, the
+sky let through that way across every cascade above, weighed by its trilinear weight times how much
+of it the point sees, into an image beside the gather that the model pass reads at the texel it
+takes the gather from (`splitSkyAlong`, `surfaceSkies` at binding 43), with no history. The share
+goes to the whole sky across the store's outer eighth as the gather's light goes to the light from
+beyond the probes, since cut off at the store's end it stepped the floor's sky fade at High to
+0.0904 against its 0.06, and the model pass's set test reads the new binding. The bloom keeps the
+decode of global illumination's light that the traced reflection brought, since `gi.compare`,
+`light.terms` and 30 test files read the light through it. The ray scene's two single submits were
+the engine's, the window's gather and the split store each cleared in a submit of its own when first
+made, and the frame's own commands clear both, as the views' gathers are cleared. The top level's
+test keeps its builds' counts and drops its mirror's reads of a block past the field, which the
+traced reflection gave, and the fixed point's test read the model pass's terms 7, 11, 12 and 13,
+which with the reflection's term gone are 6, 10, 11 and 12. The glowing walls are read against the
+0.7326 the grid's probes gathered within a tenth, where they were read against the grid's own
+reading, and the split reads 0.7668 at Low. No bound is measured anew, and each test the split
+misses is held under a reason in `SplitHolds` that names the work lifting it. For item 330, each
+with the bound the grid's probes met, the split's reading at the pin with the test put on it and its
+reading with the seam, held as reading over the grid for a cause not yet read are the rooms' view 2
+at Low, Medium and High, 0.082, 0.082 and 0.064 against 0.1286, 0.1286 and 0.1435 and 0.1867, 0.1867
+and 0.2006, view 3 at High, 0.164 against 0.2126 and 0.2004, view 4, 0.100, 0.101 and 0.091 against
+0.1107, 0.1108 and 0.0971 and 0.1518, 0.1518 and 0.1365, view 6, 0.225, 0.225 and 0.215 against
+0.2907, 0.2907 and 0.2933 and 0.3339, 0.3339 and 0.3362, view 7, 0.052, 0.055 and 0.051 against
+0.1209, 0.1220 and 0.1318 and 0.2101, 0.2101 and 0.2209, view 8, 0.067, 0.067 and 0.060 against
+0.1258, 0.1258 and 0.1379 and 0.1946, 0.1946 and 0.2072, the grazing floor at Low, 0.13 against
+0.2101 with the seam, the corner's line, 15 against 42 and 42, the gloss room's rise over 300
+frames, 1.01 against 1.1587 and 1.1944, the pillar's step, 0.085 against 0.1089 and 0.1179, the
+distant light at High, 0.015 against 0.0234 and 0.0231, and at Low, 0.01 against 0.0913 and 0.0823,
+the floor's sky fade at Low, 0.06 against 0.0910 and 0.0925 and 0.1154 in a run of its own, the
+cascade end's fade at Low, 0.06 against 0.2072 with the seam and 0.1545 in a run of its own, and the
+world moved by a whole step at High, 1.5 against 2.4252 and 2.4252. Held for the module's causes are
+the floor under a slab letting light through, which reads -0.0028 to 0.0097 of the sky against at
+least 0.33 to 0.38, the canopy at about -0.0017 against 0.11 to 0.28 and the leaves at -0.0006
+against 0.33, the thin walls' foot at 3.7579 and 3.8209 against 1.1, the threshold at Medium at
+4.5072 and 4.5941 against 2.39 and the board at Medium at 0.1061 and 0.1054 against 0.00184, the
+store's bounce lag in the panel's two frames, whose light never falls below 1 where it fell within
+two frames, the panel's room at 148.73 and 84.60 after it goes dark against 1, the render texture's
+dark room at 126.86 against 20 and the lamp carried away at Low, 2.46 against 2.32, and at High,
+2.62 against 2.47, and the store's pace in the far places' rows off a whole repeat, the room at
+0.3625 and 0.3592, the camera turning at 1.218 to 1.364 and the fog at 0.3639 to 0.4684 against 0.1,
+and the scene against an origin at High at 10 and at Low at 52 and 56 against 4. The rows at whole
+repeats run and pass. For item 310, group (1), the sky along the mirror, read with the environment's
+reflection weighed by nothing the sheets at High and Low 0.1536 and 0.1760 against 0.054 and 0.081,
+the lit room 17.5% against 2%, the roof 0.0140 against 0.0033, the corridor 0.1258 against 0.12, the
+face 0.1262 against 0.002, which the pin's split met, the sealed room 39.6 in blue against at most
+3, and the closed room at Low and High 0.1737 and 0.1474 against 0.002 where the pin's split read
+0.0312 and 0.0048. Weighed by the store's share the first six pass at their bounds and their holds
+are lifted, and the closed room reads 0.0385 and 0.0048, as the factor that is out left it at 0.0388
+and 0.0060, so it is held under the store's bounce lag for item 330. The rooms' view 1 at 0.1052,
+0.1052 and 0.0980 against 0.093, 0.093 and 0.092 and view 3 at Low and Medium 0.3028 against 0.295
+read the same with the share and stay held under the reflection. The factor that is out took the
+floor's sky fade at Low to 0.1453 against 0.1154 in the same run and the cascade end's fade to
+0.1200. Group (2), the probes' reflection, reads Cornell 44.7% against 5% where the pin's split read
+13.6%, and the slab, which is held rather than going, 0.1153 against 0.06. The rough faces'
+reflection read from the gather in place of the environment took the closed room to 0.0342 and
+0.0053 and the floor's sky fade at Low to 0.188, the worse, and read from the gather beside the
+environment's share it took Cornell to 19.3%, view 3 at Low and Medium to 0.2969, the grazing floor
+to 0.1459, the cascade end's fade to 0.1313, the rooms' views 2, 4, 6, 7 and 8 to 0.1113 to 0.3064
+and the lamp carried at Low to 2.38 against 2.28. No test read a lit scene with the reflections on,
+so the white-out of the environment's reflection weighed by nothing, which added 223, 11,341, 1,228
+and 41 percent at view 1, the door, the gallery and the street, passed the suite. The sunlit room's
+test reads a room of polished stone open to the sun through its roof with the reflections on against
+its own frame with them off, 0.8% over it with the store's share and 81.6% weighed by nothing,
+bounded at a tenth, and the floor beside it in the open 2.5 over its frame against at least 1, the
+same in two runs. The suite passed 2,485 tests with 63 skipped and none failing in 18 min 18 s, its
+peak at 4,024 MB with the game room's reference running again, read before the closed room's hold
+moved from the reflection to the bounce lag, which changes only its skip's words. In Sponza at 800
+by 450 the frame reads 54.0, 54.3 and 55.1 ms at view 1, the door and the gallery, and 53.9, 54.3
+and 58.6 in a second run, against 61.7, 61.3 and 68.1 at the pin, whose grid passes took 6.8, 6.1
+and 7.2 ms, the split's passes reading 50.2, 52.4 and 50.9 ms and 49.9, 52.2 and 51.2 against 49.6,
+52.0 and 50.7. The gather's pass takes 3.34, 3.29 and 3.13 ms where it took 2.84, 2.88 and 2.68
+without the share, about 0.5 ms more for the second march to each probe it weighs by sight. The
+GPU's used memory at view 1 reads 1,083,695,712 bytes against the pin's 1,082,057,184 in the same 13
+blocks, the store's 459 MB in both, with two images fewer where it had four fewer before the share,
+whose two images take 1,638,912 bytes, the window's share 1,440,000 of them. On the sheet the
+reflections add 5, 0, 3 and 4 percent at view 1, the door, the gallery and the street and 0 from
+above, and 5, -1, 3 and 3 in a second run, the shade 19%, the far doorway 0%, the gallery's near
+wall 0% and the street's held part 4%, where the pin's added 6, 10, 11 and 6, the shade 17%, the far
+doorway 19%, the near wall 36% and the held part 7%. The pin's environment's reflection alone, read
+with its traced reflection and its probes' reflection taken out of its staged model pass and put
+back after, added 0, -1, 0 and 0 percent, since inside the box the probes' reflection stood in its
+place on faces rougher than a half, so the pin's 6, 10, 11 and 6 percent are the probes' reflection
+and the traced reflection that item 310 returns, and the store's share adds its 5, 0, 3 and 4 where
+the pin's environment's reflection added none. The seam over the pin reads 0.118, 0.101, 0.167 and
+0.042 at the median and 0.356, 0.359, 0.443 and 0.147 at the tenth part furthest off, and the second
+run over the first 0.004, 0.008, 0.007 and 0.001 and 0.028, 0.039, 0.030 and 0.005. The share's
+edges step where the mirror way crosses from one of the finest cascade's 32 ways to the next, as
+across the gallery's floor, since it reads the one way the mirror falls in, the first thing item 310
+reads in a cone. Measured and not applied, the gather beside the environment's share added 7, 87, 20
+and 6 percent. The submodule stays at 6351975, on which the suite was read, and moves to 1903758 at
+the item's close.

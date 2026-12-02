@@ -331,7 +331,7 @@ internal sealed partial class SceneFieldRenderer : IDisposable
         plan.Update(settings?.Center ?? AheadOf(view, settings?.Ahead ?? 0, plan.CellSize), _drawn);
         try
         {
-            Record(renderContext, device, plan, renderWorld.TryGet<RenderOrigin>(), ProbesSides(renderWorld));
+            Record(renderContext, device, plan, renderWorld.TryGet<RenderOrigin>());
         }
         catch (DeviceMemoryException e)
         {
@@ -351,14 +351,14 @@ internal sealed partial class SceneFieldRenderer : IDisposable
 
     // The frame's builds, repaints and stamps, the info and the stamps' shapes handed against the
     // frame's origin, which the builds' meshes and corners never meet, being their own.
-    private void Record(RenderContext renderContext, GraphicsDevice device, SceneFieldPlan plan, RenderOrigin renderOrigin, int[] sides)
+    private void Record(RenderContext renderContext, GraphicsDevice device, SceneFieldPlan plan, RenderOrigin renderOrigin)
     {
         var field = _field!;
         var repaints = Repaints(plan);
         var stages = SceneFieldStages.Of(device);
 
         var commands = renderContext.CommandBuffer;
-        stages.RecordSceneFieldInfo(commands, field, Info(plan, renderOrigin, sides));
+        stages.RecordSceneFieldInfo(commands, field, Info(plan, renderOrigin));
         if (plan.Builds.Count == 0 && plan.Bricks.Count == 0 && repaints.Count == 0) return;
 
         stages.RecordSceneFieldOpen(commands, field);
@@ -475,7 +475,7 @@ internal sealed partial class SceneFieldRenderer : IDisposable
         Vector3 Textured(Vector3 color, int texture) => texture != 0 && textures?.AverageColor(texture) is { } average ? color * average : color;
         // Its emission, its material's times its emissive map's average where it has one, so glass
         // whose map holds an orange lights what is around it orange as it is drawn, the glow
-        // lights, the probes' rays and the path-traced reference taking the same.
+        // lights, the split's rays and the path-traced reference taking the same.
         Vector3 Glowing(Vector3 emission, int map) => map != 0 && emission != Vector3.Zero && textures?.AverageColor(map) is { } average ? emission * average : emission;
         // Its roughness and metallic, its material's times its map's average where it has one,
         // green the roughness and blue the metal as a glTF metallic-roughness map holds them. A
@@ -666,16 +666,9 @@ internal sealed partial class SceneFieldRenderer : IDisposable
         return _tints[instance.Vertices] = tint;
     }
 
-    // The probes a side each cascade of the world's probes holds, none where there are no probes.
-    private static int[] ProbesSides(RenderWorld renderWorld) =>
-        renderWorld.TryGet<GlobalIlluminationSettings>() is { } lit && Illumination.CascadesIn(renderWorld) is > 0 and var cascades
-            ? [.. Enumerable.Range(0, Math.Min(cascades, GpuSceneField.ProbeCascades)).Select(lit.SideOf)]
-            : [];
-
     // Where each cascade lies as it was last built, its corner and the eye against the frame's
-    // origin, the cells a shift brought in that wait, and the probes a side of each cascade of the
-    // world's probes and of their grid, as scenefield.slang's SceneFieldInfo.
-    private static byte[] Info(SceneFieldPlan plan, RenderOrigin against, int[] sides)
+    // origin, and the cells a shift brought in that wait, as scenefield.slang's SceneFieldInfo.
+    private static byte[] Info(SceneFieldPlan plan, RenderOrigin against)
     {
         var values = new float[GpuSceneField.InfoBytes / 4];
         // w: the far cascade's place, the last, or 0 where there is none.
@@ -686,9 +679,6 @@ internal sealed partial class SceneFieldRenderer : IDisposable
         var eyeAt = 4 + GpuSceneField.MaxCascades * 4;
         var eye = against.Against(plan.Eye);
         (values[eyeAt], values[eyeAt + 1], values[eyeAt + 2]) = (eye.X, eye.Y, eye.Z);
-        values[eyeAt + 3] = sides.Length > 0 ? sides.Max() : 0;
-        for (var c = 0; c < sides.Length; c++)
-            values[eyeAt + 12 + c] = sides[c];
         // The cells a shift brought in that wait for its build's last part, with one more than
         // their cascade, which the passes read in the next cascade out until then.
         if (plan.Unbuilt is (var cascade, var cells))

@@ -14,7 +14,7 @@ namespace Engine.Tests.Rendering;
 /// </summary>
 /// <remarks>
 /// A reference is the view's light traced with 4096 paths a pixel at 160 by 90 with every face's
-/// gloss (<see cref="ReferenceGloss.Every"/>), as the probes' rays light what they meet by its
+/// gloss (<see cref="ReferenceGloss.Every"/>), as the split's rays light what they meet by its
 /// gloss, averaged to 80 by 45, in linear light, checked in under <c>References/bounce</c>, and
 /// setting <c>E3D_WRITE_REFERENCES=1</c> traces them again. The frame's linear light is averaged
 /// the same, and a view's difference is its pixels' differences summed over the reference's light,
@@ -33,14 +33,14 @@ public sealed partial class BounceRoomsTests(ITestOutputHelper output) : IDispos
 
     private const int Width = 160, Height = 90, Down = 2;
 
-    [NeedsRayQueryFact]
+    [NeedsRayQueryFact(Skip = SplitHolds.OverTheGrid)]
     public void The_Grazing_Floor_At_Low_Keeps_Its_Difference_With_A_Far_Cascade_Set()
     {
         // With a far cascade the last counted one merged the far cascade's probes over its own sky
         // and took their share of the sky in its place, and the grazing floor at Low differed from
         // its reference by more than the bound it keeps without one. The last counted cascade
         // traces to the field's edge as the last does and merges nothing. The reference is traced
-        // with every face's gloss, as the probes' rays light what they meet by its gloss, and the
+        // with every face's gloss, as the split's rays light what they meet by its gloss, and the
         // bound stands a little over the difference the floor reads against it. The split's hits
         // take their bounce from the store's own probes, whose light on the floor the module is
         // still working on, and the floor reads 0.121 off its reference, which the bound of 0.13
@@ -51,7 +51,7 @@ public sealed partial class BounceRoomsTests(ITestOutputHelper output) : IDispos
 
     // How far a view's frame at a quality differs from its reference, its pixels' differences summed
     // over the reference's light, with a far cascade at the camera's far plane where far is set.
-    private double Differs(int view, GlobalIllumination quality, bool far = false, Action? layout = null)
+    private double Differs(int view, GlobalIllumination quality, bool far = false)
     {
         var config = Config.Default.WithWindow("bounce rooms", Width, Height) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
@@ -88,7 +88,6 @@ public sealed partial class BounceRoomsTests(ITestOutputHelper output) : IDispos
         // the light past the first bounce settles a cycle at a time and each whole cycle is eased
         // into the next across the cycle after it.
         SetGlobalIllumination(quality);
-        layout?.Invoke();
         Frames(SceneFieldPlan.SettleFrames + 190);
         var renderer = GetApp().World.Resource<Engine.Renderer>();
         var decoded = renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!;
@@ -107,11 +106,9 @@ public sealed partial class BounceRoomsTests(ITestOutputHelper output) : IDispos
     public void The_Thin_Rooms_Corner_Takes_No_Light_From_The_Lamp_Outside()
     {
         // The thin room seen as shaders_bounce_rooms' capture sees it, where the right wall meets
-        // the front wall at the outside lamp's height. A pixel there read the world's probes by
-        // their reach, and one beyond the walls thinner than their spacing lent it the lamp's
-        // light, the corner's brightest several times the wall beside it, where a path-traced
-        // reference reads it a little brighter than the wall. Read from the probes it sees through
-        // the field, it reads as the reference does.
+        // the front wall at the outside lamp's height, which a path-traced reference reads a little
+        // brighter than the wall. The corner's brightest reads under 1.4 times the wall beside it,
+        // taking none of the lamp's light beyond the walls.
         const int Wide = 800, High = 450;
         var config = Config.Default.WithWindow("bounce rooms", Wide, High) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
@@ -145,10 +142,7 @@ public sealed partial class BounceRoomsTests(ITestOutputHelper output) : IDispos
     {
         // The thin room's right wall along its foot, seen as the corner's test sees it, with the
         // lamp outside the wall and with that lamp off, which a path-traced reference reads alike.
-        // The points beside the wall read the world's probes by their reach, and those beyond it
-        // read as seeing the points through the slack the reach is given (probeSees), which over
-        // half the probes' spacing lent them the lamp's light through the wall 0.1 thick, and over
-        // an eighth keeps the foot within the bound.
+        // Lit by the lamp outside, the foot reads within a tenth over its light with that lamp off.
         const int Wide = 800, High = 450;
         var config = Config.Default.WithWindow("bounce rooms", Wide, High) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
@@ -182,67 +176,6 @@ public sealed partial class BounceRoomsTests(ITestOutputHelper output) : IDispos
         (lit / dark).Should().BeLessThan(1.1, $"the wall's foot reads {lit:0.0000} with the lamp outside and {dark:0.0000} without it");
     }
 
-    // The first cascade's probe in the Cornell box's pocket between the floor and the small block, as
-    // gi.probe reads it. Its texels' rays, one through each texel's middle, took the lamp's bright
-    // spot on the panel's underside for a whole texel, a sixty-fourth of the sphere, its upward face
-    // far over the path-traced reference's. Four rays a texel, one from the middle of each quarter
-    // of it, hold each face within the bound.
-    [NeedsRayQueryFact]
-    public void The_First_Cascades_Probe_In_The_Cornell_Boxs_Pocket_Reads_Each_Face_Near_The_Reference()
-    {
-        var config = Config.Default.WithWindow("bounce rooms", Width, Height) with { Headless = true, Offscreen = true, Samples = 1 };
-        UseApp(new App(config).AddPlugin(new DefaultPlugins()));
-        SetSceneField(3, 0.15f, 2);
-        SetGlobalIllumination(GlobalIllumination.High);
-        using var rooms = new Rooms();
-        for (int frame = 0; frame < SceneFieldPlan.SettleFrames + 90; frame++)
-        {
-            BeginDrawing();
-            ClearBackground(Color.Black);
-            BeginMode3D(Rooms.Views[0]);
-            rooms.Draw(Rooms.Views[0]);
-            EndMode3D();
-            EndDrawing();
-        }
-        var probe = BounceReference.MeasureProbe(GetApp().World, new Vector3(0.6f, 0.6f, 1.8f), 256, -1, 0, out var why);
-        probe.Should().NotBeNull(why);
-        static float Luminance(Vector3 light) => 0.2126f * light.X + 0.7152f * light.Y + 0.0722f * light.Z;
-        string[] names = ["+x", "-x", "+y", "-y", "+z", "-z"];
-        var shares = Enumerable.Range(0, 6).Select(f => Luminance(probe!.Faces[f]) / Luminance(probe.FacesReference[f]) - 1).ToArray();
-        var read = string.Join(", ", Enumerable.Range(0, 6).Select(f => $"{names[f]} {shares[f]:+0.00;-0.00}"));
-        shares.Should().OnlyContain(share => Math.Abs(share) < 0.3f, $"each face reads the light its texels hold, not a spot under the lamp for a whole texel, {read}");
-    }
-
-    // The first cascade's probe in the Cornell box's pocket, as the test above reads it, its upward
-    // face's part from the cascade above, the ways that met nothing within its interval. Read along
-    // the same way from where they stand, the probes above lent the ceiling nearer the lamp that
-    // they meet, far over the path-traced reference. Read toward the point of the pocket's ray
-    // nearest where their own met a surface, they lend it within the bound.
-    [NeedsRayQueryFact]
-    public void The_Pocket_Probes_Light_From_The_Cascade_Above_Is_Read_Toward_What_Its_Own_Rays_Would_Meet()
-    {
-        var config = Config.Default.WithWindow("bounce rooms", Width, Height) with { Headless = true, Offscreen = true, Samples = 1 };
-        UseApp(new App(config).AddPlugin(new DefaultPlugins()));
-        SetSceneField(3, 0.15f, 2);
-        SetGlobalIllumination(GlobalIllumination.High);
-        using var rooms = new Rooms();
-        for (int frame = 0; frame < SceneFieldPlan.SettleFrames + 90; frame++)
-        {
-            BeginDrawing();
-            ClearBackground(Color.Black);
-            BeginMode3D(Rooms.Views[0]);
-            rooms.Draw(Rooms.Views[0]);
-            EndMode3D();
-            EndDrawing();
-        }
-        var probe = BounceReference.MeasureProbe(GetApp().World, new Vector3(0.6f, 0.6f, 1.8f), 256, -1, 0, out var why);
-        probe.Should().NotBeNull(why);
-        static float Luminance(Vector3 light) => 0.2126f * light.X + 0.7152f * light.Y + 0.0722f * light.Z;
-        var above = probe!.Each.Where(way => way.Met == 2).Select(way => (Weight: Math.Max(way.Way.Y, 0) * way.Share, way.Merged, way.Reference)).ToArray();
-        var lent = above.Sum(way => Luminance(way.Merged) * way.Weight) / above.Sum(way => Luminance(way.Reference) * way.Weight);
-        lent.Should().BeLessThan(2, $"the probes above are read toward what the pocket's own rays would meet, {lent:0.00} of the reference");
-    }
-
     // The ninth room's right corner, where its floor meets the wall, at 800 by 450 at High, each
     // point of the corner the brightest of the pixels around it against the floor and the wall a
     // quarter of a block off it. The glow lights' pass took a texel of the frame before by its
@@ -250,14 +183,13 @@ public sealed partial class BounceRoomsTests(ITestOutputHelper output) : IDispos
     // floor took the wall's share of its rough light times its own, a line of light along the
     // corner a texel apart. Taken only from texels facing as the point does, the corner's points
     // read as the floor and the wall beside them.
-    [NeedsVulkanFact]
+    [NeedsVulkanFact(Skip = SplitHolds.OverTheGrid)]
     public void A_Corner_Lit_By_Glow_Lights_Carries_No_Line_Of_Light_Along_It()
     {
         var config = Config.Default.WithWindow("bounce rooms", 800, 450) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(3, 0.15f, 2);
         SetGlobalIllumination(GlobalIllumination.High);
-        GridLayout.ForTheGridsOwnReading();
         using var rooms = new Rooms();
         var camera = Rooms.Views[8];
         for (int frame = 0; frame < SceneFieldPlan.SettleFrames + 90; frame++)

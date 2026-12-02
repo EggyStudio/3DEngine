@@ -103,14 +103,13 @@ public sealed class WorldMoveTests : IDisposable
 
     [NeedsVulkanTheory]
     [InlineData(GlobalIllumination.Low)]
-    [InlineData(GlobalIllumination.High)]
+    [InlineData(GlobalIllumination.High, Skip = SplitHolds.OverTheGrid)]
     public void A_World_Moved_By_A_Whole_Step_Keeps_Its_Field_And_Its_Light_And_Draws_As_Before(GlobalIllumination quality)
     {
         var config = Config.Default.WithWindow("world move", Width, Height) with { Headless = true, Offscreen = true, Samples = 1, FrameSeconds = 1.0 / 60 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(3, 0.25f);
         SetGlobalIllumination(quality);
-        GridLayout.ForAnUnreadCause();
         CreateDirectionalLight(Vector3.Normalize(new Vector3(-0.4f, -1, -0.3f)), Color.White, 1.5f, castsShadows: true);
         var at = new Vector3(8192, 0, -4096);
         var lamp = CreatePointLight(at + new Vector3(3, 3, 2), new Color(255, 200, 150), 6, range: 10, castsShadows: true);

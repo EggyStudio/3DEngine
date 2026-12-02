@@ -379,8 +379,8 @@ it, a page of them for each first word of their names.
 | `run` | how the run was started, each only reading, `frames`, `serve`, `headless`, `offscreen`, `hidden`, `seed`, `shuffle`, `sessions`, `validation` and `slangc` |
 | `keys` | the five keys |
 
-A setting's name alone reads it, `gi.merge`, its name and a value sets it, `gi.merge off`, and
-`reset gi.merge` puts its default back, in the console, from `./e3d command` or in the panel,
+A setting's name alone reads it, `gi.again`, its name and a value sets it, `gi.again off`, and
+`reset gi.again` puts its default back, in the console, from `./e3d command` or in the panel,
 where Left and Right step it. A value an environment variable gives holds for the run and a set is
 kept for the file alone. The `run` settings say how the run was started, by its command line or its
 variables, and only read, since no start reads a value set while the program runs, so a set of one
@@ -394,7 +394,7 @@ edges, so 2 smooths them for 8.1 ms over 1 where 4 takes 13.9. It only reads whe
 its own count with `SetConfigSamples` or `FLAG_MSAA_4X_HINT` or the run gives one with `--samples`
 or `E3D_SAMPLES`. `run.seed` reads the seed the window gave the random generator, the one
 `--seed` or `E3D_SEED` names or the clock's seconds where neither does, so a run is repeated with
-`--seed`. A set the app cannot apply, as `gi.merge` with global illumination off, `window.vsync`
+`--seed`. A set the app cannot apply, as `gi.again` with global illumination off, `window.vsync`
 with no window or `imgui.viewports` where SDL's driver places no window on the desktop, is refused
 with the reason, and the value stays as it was.
 

@@ -1,16 +1,14 @@
 // What the passes of global illumination share, which are directions laid out on an octahedron,
 // rays traced through the scene's distance field, and the light reaching a surface the field holds,
 // the sun's where the field lets the sun through and the lamps', each that casts shadows where the
-// field lets it through too, which a surface sends back along a ray with the indirect light that
-// reached it the frame before (shadeHit in probelight.slang).
+// field lets it through too, which a surface sends back along a ray that met it (hitOwnLight in
+// probelight.slang).
 module gi;
 
 import scenefield;
 __exported import glow;
-__exported import cascades;
-__exported import screenmarch;
-// The octahedral map, the texels' rays and their marks, the probes' cascades and the sixteen by
-// sixteen ways each probe's reach is kept along (ReachTexels), the RadianceCascades module's.
+// What a ray carries and how it ended (ProbeRay), the sky a ray that leaves the field takes
+// (ISky) and the octahedral map's texels, the RadianceCascades module's.
 __exported import rc_probes;
 
 public static const float Pi = 3.14159265358979;
@@ -40,12 +38,7 @@ public struct GiLight
     public float4 cone;
 };
 
-// The most cascades of probes, the four High traces and the far cascade's, as
-// Illumination.MostCascades.
-public static const int MostProbeCascades = 5;
-
-// Every place in it, the lamps', the corners', the glow lights' and the sun's cascades', against
-// the frame's origin (RenderOrigin), the frame before's corners against this frame's.
+// Every place in it, the lamps' and the glow lights', against the frame's origin (RenderOrigin).
 public struct GiLights
 {
     // xyz: the way toward the sun. w: 1 where there is a sun.
@@ -60,9 +53,6 @@ public struct GiLights
     // as one point (gi.points).
     public float4 counts;
     public GiLight lights[16];
-    // xyz: the corner each cascade of probes lay at the frame before, where the faces the probes'
-    // rays read were gathered, its own corner where it lay nowhere. w: unused.
-    public float4 before[MostProbeCascades];
     // x: how many of glows hold a light. yzw: the least corner of the box every glow light's reach
     // lies in.
     public float4 glowCounts;
@@ -72,15 +62,6 @@ public struct GiLights
     // the first uint.
     public uint4 glowKept[GlowKeptVectors];
     public GlowLight glows[MostGlowLights];
-    // The sun's shadow map as the window's shadow pass drew it the frame before, which a probe's
-    // hit reads the sun through where one of its counted cascades holds the hit (SunShadowMap),
-    // each cascade's view-projection, a quarter of the map each.
-    public float4x4 sunCascades[4];
-    // Each of those cascades' texel, in world units.
-    public float4 sunTexels;
-    // x: how many of sunCascades hold a cascade, 0 where the map holds none. y: a texel of the map,
-    // in uv. zw: unused.
-    public float4 sunMap;
 };
 
 // How much of the sun reaches a surface, from 0 to 1, or -1 where it is to be found through the
@@ -95,87 +76,6 @@ public struct FieldSun : ISunShadow
 {
     public float reached(GiLights lights, float3 p, float3 n, float cell)
     {
-        return -1.0;
-    }
-}
-
-// The sun found through the window's shadow map the frame before where one of its counted cascades
-// holds p, its cascade found as the model pass finds it (cascadeReached in lights.slang), the point
-// moved off its surface along n by a texel and a half of that cascade and toward the sun by a cell
-// of the field, since the field's surface lies within half a cell of the mesh's, and nine depths
-// around it compared and averaged. The map is drawn from the meshes themselves, where the field
-// holds them at its cells, and through the field alone a probe's hit by a gap narrower than a
-// cell, such as a doorway's, sees none of the sun that reaches it there. Moved toward the sun,
-// the point is read at the same place in the map and only nearer the sun, where moved a cell and a
-// half along n a floor's hit in cells of half a unit stands 0.75 over the floor, which under a sun
-// 20 degrees up shortens every shadow a low wall casts on it by 2.1 units. Moved by the texel
-// alone, the hits a little behind their surface shadow themselves. A still probe's ray stands for a
-// cone of ways, and its hit reads the sun over the patch of the face that cone covers, where a read
-// at the hit alone finds the sun or none as the map's texels move under it with the view. Read at
-// the hit, the second cascade's probe at 7, 7, -5 in a sunlit court found no sun at its hits where
-// a path-traced reference finds 0.00079, and the light of the first cascade's at 7.5, 7.5, -5.5
-// moved by up to 10.9% as the view turned 3 degrees a step with the eye held. Over the patch the
-// one at 7, 7, -5 reads 1.22 of the reference's sun and the one at 7.5, 7.5, -5.5 moves by up to
-// 2.2%.
-public struct SunShadowMap : ISunShadow
-{
-    public Sampler2D map;
-    // How far across the cone a probe's ray stands for reaches at its hit, its half angle times
-    // how far the ray went, or 0 where the sun is read at the hit alone, and the ray's way.
-    public float spread;
-    public float3 way;
-
-    public float reached(GiLights lights, float3 p, float3 n, float cell)
-    {
-        int count = int(lights.sunMap.x);
-        float texel = lights.sunMap.y;
-        for (int c = 0; c < count; c++)
-        {
-            float3 lifted = p + n * (lights.sunTexels[c] * 1.5) + lights.sunDirection.xyz * cell;
-            float4 clip = mul(lights.sunCascades[c], float4(lifted, 1.0));
-            float3 q = clip.xyz / clip.w;
-            if (any(abs(q.xy) > 0.995) || q.z > 1.0 || q.z < 0.0)
-                continue;
-            if (spread > 0.0)
-            {
-                // Sixteen points over a disk on the face as wide as spread, or as a texel of the
-                // cascade where that is wider, spread evenly by the golden angle, each compared at
-                // its own depth so a slanted face shadows none of itself. A point the map holds a
-                // surface behind by over three cells stands in air past the face's edge and is
-                // left out, as is a point past the cascade's edge. Stretched along the ray's way
-                // over the face the disk read the sun at 1.53 of the reference, round at 1.28,
-                // and round with the points in air left out at 1.22.
-                float3 along = way - n * dot(way, n);
-                along = dot(along, along) > 1e-8 ? normalize(along) : abs(n.y) < 0.9 ? normalize(cross(n, float3(0.0, 1.0, 0.0))) : float3(1.0, 0.0, 0.0);
-                float3 across = cross(n, along);
-                float radius = max(spread, lights.sunTexels[c]);
-                float4 away = mul(lights.sunCascades[c], float4(lifted - lights.sunDirection.xyz * (3.0 * cell), 1.0));
-                float air = away.z / away.w - q.z;
-                float lit = 0.0, taken = 0.0;
-                for (int i = 0; i < 16; i++)
-                {
-                    float r = sqrt((float(i) + 0.5) / 16.0) * radius;
-                    float a = float(i) * 2.3999632;
-                    float4 at = mul(lights.sunCascades[c], float4(lifted + (along * cos(a) + across * sin(a)) * r, 1.0));
-                    float3 s = at.xyz / at.w;
-                    if (any(abs(s.xy) > 0.995) || s.z > 1.0 || s.z < 0.0)
-                        continue;
-                    float depth = map.SampleLevel((s.xy * 0.5 + 0.5 + float2(c % 2, c / 2)) * 0.5, 0.0).r;
-                    if (depth - s.z > air)
-                        continue;
-                    lit += s.z - 0.0005 <= depth ? 1.0 : 0.0;
-                    taken += 1.0;
-                }
-                if (taken > 0.0)
-                    return lit / taken;
-            }
-            float2 uv = (q.xy * 0.5 + 0.5 + float2(c % 2, c / 2)) * 0.5;
-            float shown = 0.0;
-            for (int y = -1; y <= 1; y++)
-                for (int x = -1; x <= 1; x++)
-                    shown += q.z - 0.0005 <= map.SampleLevel(uv + float2(x, y) * texel, 0.0).r ? 1.0 : 0.0;
-            return shown / 9.0;
-        }
         return -1.0;
     }
 }
@@ -290,65 +190,6 @@ public float3 surfaceGlowUncarried<V : IVolume>(V glow, V albedo, SceneFieldInfo
     return sum / coverage;
 }
 
-// The light that reaches a surface at p facing n from the sun, where the field lets it through,
-// and from each point and spot light, unshadowed, falling off as the model pass has it.
-public float3 directLight<V : IVolume>(V field, SceneFieldInfo info, GiLights lights, float3 p, float3 n)
-{
-    return directLight(field, info, lights, p, n, FieldSun());
-}
-
-// The same with the sun found through sun where it holds p, and through the field elsewhere.
-public float3 directLight<V : IVolume, Sun : ISunShadow>(V field, SceneFieldInfo info, GiLights lights, float3 p, float3 n, Sun sun)
-{
-    float3 arrived = float3(0.0);
-    if (lights.sunDirection.w > 0.5)
-    {
-        float3 l = lights.sunDirection.xyz;
-        float facing = dot(n, l);
-        if (facing > 0.0)
-        {
-            float cell = fieldCell(info, p);
-            float mapped = sun.reached(lights, p, n, cell);
-            if (mapped >= 0.0)
-                arrived += lights.sunColor.rgb * (facing * mapped);
-            else if (traceField(field, info, p + n * (cell * 1.5), l, cell, 1e5) < 0.0)
-                arrived += lights.sunColor.rgb * facing;
-        }
-    }
-    for (int i = 0; i < min(int(lights.counts.x), 16); i++)
-    {
-        GiLight light = lights.lights[i];
-        float3 toLight = light.positionAndKind.xyz - p;
-        float distance2 = max(dot(toLight, toLight), 1e-4);
-        float3 l = toLight * rsqrt(distance2);
-        float result = max(dot(n, l), 0.0) / distance2;
-        float range = light.directionAndRange.w;
-        if (range > 0.0)
-        {
-            float edge = saturate(1.0 - pow(distance2 / (range * range), 2.0));
-            result *= edge * edge;
-        }
-        if (int(light.positionAndKind.w) == 2)
-            result *= smoothstep(light.cone.y, max(light.cone.x, light.cone.y + 1e-4), dot(-l, light.directionAndRange.xyz));
-        arrived += light.colorAndShadow.rgb * result;
-    }
-    return arrived;
-}
-
-// The sixteen places in a texel a moving ray leaves from, in the order the frames take them, each
-// four in a row spread over the texel, which a carried probe's rays take (gi_trace.slang).
-public static const uint TracePlaces[16] = { 0, 10, 2, 8, 5, 15, 7, 13, 1, 11, 3, 9, 4, 14, 6, 12 };
-
-// How much a probe's ray standing for its whole texel widens GGX's alpha squared, the tangent
-// squared of the half-angle of the cone a texel of an n by n octahedron spans on the mean, 4 pi
-// over n squared, 0.0657 at 8 by 8 and 0.0158 at 16 by 16, so a smooth face it meets reflects a
-// light by the lobe's mean over its texel and not by its peak.
-public float texelWidening(uint n)
-{
-    float c = 1.0 - 2.0 / float(n * n);
-    return (1.0 - c * c) / (c * c);
-}
-
 // GGX's reflection of a light along l toward v off a face of roughness and f0 facing n, its alpha
 // squared widened by widen, times pi as the lights are given, as the reference's
 // specularReflected, and in fresnel its Fresnel.
@@ -369,7 +210,8 @@ public float3 ggxReflected(float3 n, float3 v, float3 l, float3 f0, float roughn
 
 // The light the sun and the lights send back from p on a face facing n toward v, each light's
 // diffuse share past its Fresnel and its GGX reflection, as the reference lights a glossy face, the
-// sun found as directLight finds it and the lamps unshadowed, falling off as there.
+// sun found through sun where it holds p and through the field elsewhere, and the lamps
+// unshadowed, falling off as the model pass has it.
 public float3 directReflected<V : IVolume, Sun : ISunShadow>(V field, SceneFieldInfo info, GiLights lights, float3 p, float3 n, float3 v,
     float3 diffuse, float3 f0, float roughness, float widen, Sun sun)
 {
@@ -409,22 +251,6 @@ public float3 directReflected<V : IVolume, Sun : ISunShadow>(V field, SceneField
     return sent;
 }
 
-// How much a probe at probe counts toward the light at a surface at p facing n, besides how near
-// it is, more the more squarely it stands in front of the surface.
-public float probeFacing(float3 p, float3 n, float3 probe)
-{
-    float3 toward = probe - p;
-    float length2 = dot(toward, toward);
-    if (length2 <= 1e-8)
-        return 1.0;
-    float cosine = dot(toward * rsqrt(length2), n);
-    float facing = (cosine + 1.0) * 0.5;
-    // A probe behind the surface's plane stands on its other side, under a floor or beyond a wall
-    // thinner than the probes are apart, and sees light that never reaches this side, so it lends
-    // next to nothing, only enough to light a surface no probe in front of it reaches.
-    return lerp(0.02 * facing * facing, facing * facing + 0.2, smoothstep(-0.15, 0.15, cosine));
-}
-
 // Whether nothing the field holds stands between a and b, clearance kept clear at either end for
 // the surfaces a and b lie near.
 public bool seesThrough<V : IVolume>(V field, SceneFieldInfo info, float3 a, float3 b, float clearance)
@@ -434,112 +260,21 @@ public bool seesThrough<V : IVolume>(V field, SceneFieldInfo info, float3 a, flo
     return length <= clearance * 2.0 || traceField(field, info, a, toward / length, clearance, length - clearance) < 0.0;
 }
 
-// What a probe's faces carry in alpha, read as a face of each axis, whether the probe holds light,
-// 0 where it stands inside a mesh, and where it does, two more than its move along the axis in its
-// spacing, which gi_ambient.slang writes from the place gi_trace.slang moved it to.
-public float faceHolds(float alpha)
-{
-    return alpha > 0.5 ? 1.0 : 0.0;
-}
-
-public float faceMove(float alpha)
-{
-    return alpha > 0.5 ? alpha - 2.0 : 0.0;
-}
-
-// How much of the frame before's own light a probe's may keep before the indirect light is
-// taken at the share it kept, a fall by a fifth or more, which a light switched off or carried
-// away gives and the field's cells settling after a camera moves do not, and a rise by a quarter
-// or more, its inverse, so a light that flickers moves its indirect light down and up alike.
-public static const float Falls = 0.8;
-
-// The most a probe's indirect light is raised by in a frame its own light rose by much, so a
-// probe its own light barely lit before gains no more than four times its bounce at once.
-public static const float Rises = 4.0;
-
 // The light a color gives the eye, by Rec. 709's weights.
 public float luminance(float3 c)
 {
     return dot(c, float3(0.2126, 0.7152, 0.0722));
 }
 
-// The share of the indirect light a probe takes the frame after its own light went from
-// before to now, the same share as its own light kept where that fell or rose by much, and the
-// whole of it otherwise.
-public float3 followed(float3 now, float3 before)
-{
-    float3 fell = now / max(before, 1e-6);
-    return select(fell < Falls || fell > 1.0 / Falls, clamp(fell, 0.0, Rises), float3(1.0));
-}
-
-// How much of the light a probe's rays bring back must come straight from the sun, the lights and
-// emissive surfaces for the probe to be judged by its own light, a quarter, where a probe lit
-// mostly by indirect light, as one down a corridor from a lit room, is judged by the own light
-// of the probes around it summed, since its own light is too little of its light to say what went
-// out.
-public static const float OwnShare = 0.25;
-
-// How much the probe of cascade c at `at`, standing at probe, sees of a surface at p facing n, 1
-// where p, taken three tenths of the probes' spacing off the surface along n, lies nearer the probe
-// than its rays reached that way the frame before, falling to 0 over an eighth of the spacing past
-// it, a cell of the probes' cascade. Taken off the surface, the point comes nearer a probe on its
-// own side and goes further from one past it, so a probe under a floor or beyond a wall, whose rays
-// stop at the floor's or the wall's far face, lends a surface on this side none of the light it
-// sees there. Falling over half the spacing, a probe 0.55 beyond a wall 0.1 thick, whose rays reach
-// the wall's far face, would read as seeing the points on this side and lend them the light it
-// sees.
-public float probeSees<V : IVolume>(V reach, float3 p, float3 n, float3 probe, int3 at, int c, float probes, float apart)
-{
-    float3 toward = p + n * (0.3 * apart) - probe;
-    float d = length(toward);
-    if (d < 1e-4)
-        return 1.0;
-    int2 texel = min(int2(octahedron(toward / d) * float(ReachTexels)), int2(int(ReachTexels) - 1));
-    float reached = reach.loadAt(int3(at.xy * int(ReachTexels) + texel, c * int(probes) + at.z)).r;
-    float slack = 0.125 * apart;
-    return saturate((reached + slack - d) / slack);
-}
-
-// The light the lamps that cast shadows would send a surface at p facing n but for what the field
-// holds between them, each found by a march toward the lamp from a cell and a half off the
-// surface, looking from its first step and stopping two cells short of the lamp so its own
-// fitting does not hide it. Kept two cells clear at its start as well, as seesThrough keeps both
-// its ends, the march would begin a unit past its point in cells of half a unit and pass over a
-// wall that near the surface, so a lamp outside a closed room of walls 0.3 thick would light the
-// floor inside along the wall's foot (GlobalIlluminationTests). The falloff is directLight's,
-// written again here, since that loop is kept in the shape lavapipe draws the model pass in.
-public float3 hiddenLampLight<V : IVolume>(V field, SceneFieldInfo info, GiLights lights, float3 p, float3 n)
-{
-    float3 hidden = float3(0.0);
-    float cell = fieldCell(info, p);
-    float3 from = p + n * (cell * 1.5);
-    for (int i = 0; i < min(int(lights.counts.x), 16); i++)
-    {
-        GiLight light = lights.lights[i];
-        if (light.colorAndShadow.w < 0.5)
-            continue;
-        float3 toLight = light.positionAndKind.xyz - p;
-        float distance2 = max(dot(toLight, toLight), 1e-4);
-        float3 l = toLight * rsqrt(distance2);
-        float result = max(dot(n, l), 0.0) / distance2;
-        float range = light.directionAndRange.w;
-        if (range > 0.0)
-        {
-            float edge = saturate(1.0 - pow(distance2 / (range * range), 2.0));
-            result *= edge * edge;
-        }
-        if (int(light.positionAndKind.w) == 2)
-            result *= smoothstep(light.cone.y, max(light.cone.x, light.cone.y + 1e-4), dot(-l, light.directionAndRange.xyz));
-        float3 along = light.positionAndKind.xyz - from;
-        float apart = length(along);
-        if (result > 0.0 && apart > cell * 2.0 && traceField(field, info, from, along / apart, 0.0, apart - cell * 2.0) >= 0.0)
-            hidden += light.colorAndShadow.rgb * result;
-    }
-    return hidden;
-}
-
-// The same as directReflected sends it back toward v, each hidden lamp's diffuse share past its
-// Fresnel and its GGX reflection, so a lamp the field hides lights none of a glossy hit either.
+// The light the lamps that cast shadows would send back from a surface at p facing n toward v but
+// for what the field holds between them, each hidden lamp's diffuse share past its Fresnel and its
+// GGX reflection as directReflected sends it, so a lamp the field hides lights none of a glossy hit
+// either. Each is found by a march toward the lamp from a cell and a half off the surface, looking
+// from its first step and stopping two cells short of the lamp so its own fitting does not hide it.
+// Kept two cells clear at its start as well, as seesThrough keeps both its ends, the march would
+// begin a unit past its point in cells of half a unit and pass over a wall that near the surface,
+// so a lamp outside a closed room of walls 0.3 thick would light the floor inside along the wall's
+// foot.
 public float3 hiddenLampReflected<V : IVolume>(V field, SceneFieldInfo info, GiLights lights, float3 p, float3 n, float3 v, float3 diffuse,
     float3 f0, float roughness, float widen)
 {
@@ -602,8 +337,8 @@ public float3 glowLightsAt<V : IVolume>(V field, SceneFieldInfo info, GiLights l
 // the middles of the square's four quarters, since a light thinner than a cell lights the wall it
 // stands against within a few hundredths of a unit of its box, a patch one probe's ray meets and
 // the next probe's misses. Taken at a cell's distance from the box instead, the hit would lose the
-// strip's light on its own wall, which is light the wall receives. A hit's way of none,
-// as a reflection's hit shaded by shadeHit gives, takes none of that. At a hit, a light farther
+// strip's light on its own wall, which is light the wall receives. A hit's way of none takes
+// none of that. At a hit, a light farther
 // than eight of its box's half diagonals takes each face it lights the hit from as one point
 // (glowLightFaces), where the pieces are up to twelve, since every probe's ray takes every light
 // at its hit. Its rough form is the model pass's scale for a share, not a value, so a hit does not

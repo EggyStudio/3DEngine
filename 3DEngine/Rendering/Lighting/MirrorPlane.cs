@@ -26,11 +26,11 @@ internal sealed class ReflectionPlane
 /// are still left out, with its near plane laid along the plane, so what lies under a water's
 /// surface is cut away rather than mirrored up through it (Lengyel's oblique depth projection, read
 /// straight off the view-projection, whose depth row it replaces). They are lit by the window's
-/// lights and its shadow maps, with no ambient occlusion or traced reflection, neither of which the
-/// mirrored view has, its light kept linear, and the particles drawn over them. The shapes drawn by
-/// calls in the frame are left out. A batch wholly under the plane is passed over before it is
-/// drawn, the near plane culling as it clips. The picture is copied into an image with its mips,
-/// which a rough surface reads a blurred level of.
+/// lights and its shadow maps, with no ambient occlusion, which the mirrored view does not have,
+/// its light kept linear, and the particles drawn over them. The shapes drawn by calls in the frame
+/// are left out. A batch wholly under the plane is passed over before it is drawn, the near plane
+/// culling as it clips. The picture is copied into an image with its mips, which a rough surface
+/// reads a blurred level of.
 /// </remarks>
 internal sealed class MirrorRenderer : IDisposable
 {
@@ -140,8 +140,8 @@ internal sealed class MirrorRenderer : IDisposable
             target.RenderPass, target.Framebuffer, target.Extent, LoadOp.Clear, StoreOp.Store, clear));
         pass.SetViewport(0, 0, target.Extent.Width, target.Extent.Height, 0, 1);
         pass.SetScissor(0, 0, target.Extent.Width, target.Extent.Height);
-        // By a probe's faces' lights, its indirect light the world's probes' or under the split the
-        // light from beyond the probes alone, the split's gather standing on no depth of its own.
+        // By a probe's faces' lights, its indirect light the light from beyond the probes alone,
+        // the split's gather standing on no depth of its own.
         models.Draw(pass, target.RenderPass, renderContext, renderWorld, 0, viewProjection, ModelRenderer.MirrorLights, depth: true, waitless: true);
         Whole |= !models.PipelinesPending;
         renderWorld.TryGet<ParticleRenderer>()?.Draw(pass, target.RenderPass, renderContext, renderWorld, ModelRenderer.MirrorLights, viewProjection, eye);

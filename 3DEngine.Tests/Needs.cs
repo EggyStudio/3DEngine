@@ -90,7 +90,7 @@ public sealed class NeedsVulkanTheoryAttribute : TheoryAttribute
 /// as lavapipe of Mesa 26.3 in the Windows job does, where those frames take past the time the
 /// build gives a test. Global illumination's tests measured short on lavapipe carry none, so the
 /// jobs on a CPU still draw the split at small sizes and read the guard, the store and the kernels.
-/// Lavapipe before Mesa 26.3 draws the grid's probes under the split layout
+/// Lavapipe before Mesa 26.3 makes no split stage
 /// (<see cref="GraphicsAdapterInfo.FaultsSplitTrace"/>) and runs these tests.
 /// </summary>
 internal static class SplitOnTheCpu
@@ -108,7 +108,7 @@ internal static class SplitOnTheCpu
 /// <summary>
 /// The form a drawing test takes whose frames the split cascades lengthen on a device that draws
 /// them on its CPU (<see cref="SplitOnTheCpu"/>). Its whole form runs on a device that draws on its
-/// GPU, on lavapipe before Mesa 26.3, which draws the grid's probes in their place, and wherever
+/// GPU, on lavapipe before Mesa 26.3, which makes no split stage, and wherever
 /// RC_LADDER is set, as in the RadianceCascades module's ladder's run. Elsewhere, as in the
 /// Windows job, it takes its short form, fewer of its cases, qualities or sizes, so the job keeps
 /// within the time the build gives it. The times such a test gives for its two forms are of the

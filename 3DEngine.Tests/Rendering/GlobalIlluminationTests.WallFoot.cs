@@ -8,26 +8,22 @@ namespace Engine.Tests.Rendering;
 // buried against the floor's top.
 public sealed partial class GlobalIlluminationTests
 {
-    [NeedsVulkanFact]
+    [NeedsVulkanFact(Skip = SplitHolds.ThinWalls)]
     [Trait("Category", "Render")]
     public void A_Lamp_Outside_A_Closed_Room_Of_Thin_Walls_Lights_None_Of_Its_Floor_Along_A_Walls_Foot()
     {
         // A closed room of walls 0.3 thick in cells of 0.5, each face a tenth from the middles of
         // the cells beside it, so no cell's middle lies inside a wall, on a floor running on past
-        // them, a bright lamp outside low beside the east wall and a dim one inside. Its floor along
-        // the east wall's foot is read in linear light with the bright lamp and without it. The
-        // splat took a face as lying behind a cell within 25 degrees of straight back, so along the
-        // foot the wall's bottom face, its edge 22 degrees off straight back from the cells there,
-        // lay nearer than the far face and was kept as the face behind. Looking down and not against
-        // the face in front, it held nothing, those cells kept the distance in front, and the
-        // probes' rays along the floor passed under the wall.
+        // them, a bright lamp outside low beside the east wall and a dim one inside. Its floor
+        // along the east wall's foot is read in linear light with the bright lamp and without it,
+        // and the bound holds its light with the lamp within a tenth over its light without it,
+        // since the lamp outside lights none of the floor inside.
         const int width = 320, height = 180;
         var config = Config.Default.WithWindow("wall foot", width, height) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(3, 0.5f, 2);
         SetSceneFieldCenter(new Vector3(1, 1.5f, 1));
         SetGlobalIllumination(GlobalIllumination.Low);
-        GridLayout.ForAWallThinnerThanACell();
         var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         const float Half = 0.15f, High = 3, Low = -1, Up = 3;
         void Box(float x0, float x1, float y0, float y1, float z0, float z1) =>

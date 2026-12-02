@@ -8,7 +8,7 @@ namespace Engine;
 /// Which build of the model pass draws a frame, each leaving out what a frame may not hold, so a
 /// device that compiles a pipeline as it first draws with it, as lavapipe does, compiles no more
 /// than the frame shades with. They are the whole, the one without the glow lights' marches, and
-/// the one without global illumination and the traced reflection besides.
+/// the one without global illumination besides.
 /// </summary>
 internal enum ModelBuild
 {
@@ -18,7 +18,9 @@ internal enum ModelBuild
     /// <summary>Without the glow lights, for a frame with global illumination and none of them (<c>NO_GLOW_LIGHTS</c>).</summary>
     Lampless,
 
-    /// <summary>Without global illumination, the traced reflection and the glow lights, for a frame without it (<c>NO_BOUNCE</c>).</summary>
+    /// <summary>
+    /// Without global illumination and the glow lights, for a frame without it (<c>NO_BOUNCE</c>).
+    /// </summary>
     Unbounced,
 }
 

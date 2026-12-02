@@ -1,6 +1,6 @@
-// The window's meshes as the device's ray tracing holds them, which gi_trace.slang traces the
-// probes' rays through at the top quality where the device traces rays, and gi_split.slang the
-// split cascades' rays, and how a ray meets them.
+// The window's meshes as the device's ray tracing holds them, which gi_split.slang traces the
+// split cascades' rays through at the top quality where the device traces rays, and how a ray
+// meets them.
 module meshrays;
 
 import color;
@@ -9,7 +9,8 @@ import gi;
 #if defined(RAY_QUERY)
 // Where the device traces rays, the window's meshes as its ray tracing sees them, each copy's color
 // and where its mesh's corners lie, and every mesh's corners in its own space with their colors,
-// which a probe's ray is traced through at the top quality in place of the field (lightset.slang).
+// which the split's rays are traced through at the top quality in place of the field
+// (lightset.slang).
 [[vk::binding(18, 0)]]
 RaytracingAccelerationStructure rayScene;
 
@@ -26,7 +27,7 @@ StructuredBuffer<RaySurface> raySurfaces;
 [[vk::binding(20, 0)]]
 StructuredBuffer<float4> rayCorners;
 
-// The mask of the copies that stand solid, which a probe's ray meets, the blended ones held apart
+// The mask of the copies that stand solid, which the split's rays meet, the blended ones held apart
 // for the path traced reference alone (GpuRayScenes.SolidMask), as the field leaves them out.
 static const uint SolidMask = 0x01u;
 

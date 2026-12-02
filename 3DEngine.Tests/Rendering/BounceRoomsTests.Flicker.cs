@@ -3,8 +3,8 @@ using static Engine.E3D;
 
 namespace Engine.Tests.Rendering;
 
-// The world's probes holding their light still while the view is, which the places their rays
-// leave from in turn would set flickering at surfaces whose places see light far apart.
+// The probes of global illumination holding their light still while the view is, which the places
+// their rays leave from in turn would set flickering at surfaces whose places see light far apart.
 public sealed partial class BounceRoomsTests
 {
     [NeedsVulkanFact(SplitAtWindowSize = true)]

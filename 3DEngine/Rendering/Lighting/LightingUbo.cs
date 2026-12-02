@@ -86,9 +86,9 @@ internal struct LightingUbo
     public Vector4 AmbientOcclusion;
 
     /// <summary>
-    /// x: 1 when the view's light from all around is indirect light, read from the probes
-    /// bound beside the buffer, the window's, a render target's and a probe capture's alike. y: the
-    /// probes' spacing in cells. z: the probes along each side of a cascade. w: how many cascades.
+    /// x: 1 when the view's light from all around is indirect light, the split cascades' gather
+    /// bound beside the buffer, the window's, a render target's and a probe capture's alike. yzw:
+    /// unused.
     /// </summary>
     public Vector4 Indirect;
 
@@ -96,39 +96,11 @@ internal struct LightingUbo
     /// x: the switches a reading sets, 1 every surface white, 2 the reflection of the indirect
     /// light left out and 4 the materials' normal maps left out (<c>gi.albedo</c>,
     /// <c>gi.specular</c> and <c>gi.normals</c>), 8 the surfaces' roughness left unwidened, where
-    /// specular antialiasing is off (<c>SetSpecularAntialiasing</c>), 32 a pixel's probes' faces
-    /// moved toward the surfaces their rays met (<c>gi.toward</c>), 64 a pixel's probes below every
-    /// surface that it does not see kept at a twentieth of their weight (<c>gi.under off</c>), and
-    /// 128 the light the module's gather took at a pixel's point read, with the one term of the
-    /// light alone <c>light.terms</c> asks for in 256ths. yzw: unused.
+    /// specular antialiasing is off (<c>SetSpecularAntialiasing</c>), and 128 the light the split
+    /// cascades' gather took at a pixel's point read, with the one term of the light alone
+    /// <c>light.terms</c> asks for in 256ths. yzw: unused.
     /// </summary>
     public Vector4 Switches;
-
-    /// <summary>The window's camera this frame, world to clip space, which a glossy surface's reflection is traced through the window's depth with.</summary>
-    public Matrix4x4 ReflectViewProjection;
-
-    /// <summary>Clip space back to the world, for the points of the window's depth a reflection meets.</summary>
-    public Matrix4x4 ReflectInverseViewProjection;
-
-    /// <summary>The window's camera the frame before, which a reflection looks the surface it met up in the frame before's picture by.</summary>
-    public Matrix4x4 ReflectLastViewProjection;
-
-    /// <summary>Its clip space back to the world, for the surface the frame before's depth held where a reflection looks.</summary>
-    public Matrix4x4 ReflectLastInverseViewProjection;
-
-    /// <summary>
-    /// x: 1 when a glossy surface traces its reflection, the window's alone. y: the roughness from
-    /// which none is traced. z: the steps through the window's depth. w: 1 when the frame before's
-    /// picture is held.
-    /// </summary>
-    public Vector4 Reflection;
-
-    /// <summary>
-    /// x: how far a reflection is traced through the window's depth, in world units. y: 1 where a
-    /// reflection the field misses is traced through the device's rays. z: 1 where a reflection is
-    /// traced through the window's depth before the field, 0 where through the field alone.
-    /// </summary>
-    public Vector4 ReflectionReach;
 
     /// <summary>
     /// rgb: what the environment map's light on the scene is multiplied by, the share and the tint

@@ -81,8 +81,8 @@ public sealed partial class SceneFieldTests
     {
         // Two upright sheets crossing along a line where four cells meet, each of those cells lying
         // as near both. A cell keeping one plane alone would give a point beside the other sheet
-        // the cells' blend, half a cell, which a march passes, and the world's probes standing
-        // there would read dark round patches at the sheets' feet.
+        // the cells' blend, half a cell, which a march passes, and the probes standing there would
+        // read dark round patches at the sheets' feet.
         var config = Config.Default.WithWindow("scene field crossing", 96, 64) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(1, 0.25f);
@@ -141,9 +141,8 @@ public sealed partial class SceneFieldTests
         // between two rows of cells, where a march between the cells' middles comes no nearer it
         // than half a cell, and its corners where two sheets meet, each cell there keeping the
         // plane of the nearer alone. The picture's mean light from inside is read against the open
-        // ground's, the bound at each quality leaving room for the world's probes beyond a wall
-        // thinner than their spacing, which blend into the pixels beside it, High's 15% over the
-        // 0.047 it reads with them.
+        // ground's. The sheets seal the room from the sky, so the inside reads a small share of the
+        // open ground's light, at most 0.081 of it at Low and 0.054 at High.
         var config = Config.Default.WithWindow("sheet room", 160, 90) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(4, 0.25f, 2);

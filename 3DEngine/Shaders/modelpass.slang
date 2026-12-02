@@ -95,13 +95,15 @@ public float2 screenPlace(ModelVertexOutput input)
 }
 
 // The light the module's gather took at the point of the view's depth a fragment's pixel shows
-// (gi_surface.slang, gi_split.slang), its own surface's at an edge (windowGathered in
-// windowgather.slang), or -1 where it took none.
-public float3 surfaceGatheredAt(ModelVertexOutput input) { return windowGathered(input, screenPlace(input)); }
+// (gi_split.slang), its own surface's at an edge (windowGathered in windowgather.slang), or -1
+// where it took none, and in sky the store's share of the sky along the way that point reflects
+// the eye's.
+public float3 surfaceGatheredAt(ModelVertexOutput input, out float sky) { return windowGathered(input, screenPlace(input), sky); }
 
 // The light of the nearest texel around a fragment's pixel the gather took any at, or -1 where it
-// took none around it either (windowGatheredNear in windowgather.slang).
-public float3 surfaceGatheredNear(ModelVertexOutput input) { return windowGatheredNear(screenPlace(input)); }
+// took none around it either (windowGatheredNear in windowgather.slang), and in sky the store's
+// share of the sky along the way that texel's point reflects the eye's.
+public float3 surfaceGatheredNear(ModelVertexOutput input, out float sky) { return windowGatheredNear(screenPlace(input), sky); }
 
 // The share of the light from all around that reaches the pixel a fragment is at, 1 where the view
 // has no occlusion. The map is half the window's size, so a pixel reads it at half its position.
@@ -263,13 +265,11 @@ public float3 unlit(float3 albedo)
 // stays where it is. Neither holds the material's emission.
 // Whether the light's term numbered k is drawn, every one where none is asked for (only of 0) and
 // the one asked for alone otherwise, which light.terms reads a pixel's light by in turn: 1 the
-// indirect light the probes of global illumination hold, 2 the glow lights', 3 the reflection
-// traced through the depth and the field with a mirror's plane, 4 the reflection the probes hold
-// along the mirror direction, 5 and 6 a reflection probe's capture scattered and reflected, 7 and 8
-// the environment's, 9 and 10 the ambient lights', 11 a directional light's share of the ground's
-// light past the probes' reach, 12 and 13 each light's own scattered and reflected, 14 what the
-// surface itself gives off. A number past those draws none, which reads what lies over the surface,
-// a fog's light among it.
+// indirect light the split cascades gather, 2 the glow lights', 3 the reflection of a mirror's
+// plane, 4 and 5 a reflection probe's capture scattered and reflected, 6 and 7 the environment's, 8
+// and 9 the ambient lights', 10 a directional light's share of the ground's light past the store's
+// reach, 11 and 12 each light's own scattered and reflected, 13 what the surface itself gives off.
+// A number past those draws none, which reads what lies over the surface, a fog's light among it.
 public float termTaken(uint only, uint k)
 {
     return only == 0u || only == k ? 1.0 : 0.0;
@@ -321,47 +321,38 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
     float3 v = normalize(input.toEye);
     float nv = max(dot(n, v), 1e-4);
 
-    // The indirect light, where global illumination is on and a cascade of probes holds the point,
-    // which stands in for the diffuse share of the light from all around, the environment's, a
-    // probe's and the ambient lights', its rays having met that light where they met nothing.
+    // The indirect light where global illumination is on, the light the split cascades' gather took
+    // at the pixel's point of the depth, which stands in for the diffuse share of the light from
+    // all around, the environment's, a probe's and the ambient lights', its rays having met that
+    // light where they met nothing. Where the gather took none there, the nearest texel's around
+    // that took any, and none past them, so past the store's reach the pixel takes the light from
+    // beyond the probes alone. While the store waits for the field the view takes no gather, the
+    // light from beyond the probes lighting it alone.
     float3 bouncedHere = float3(-1.0);
-    // The share of the sky the probes around the surface see along its mirror direction, taken in
-    // the world probes' gather where the pixel reads them, or -1 where it does not.
-    float skyHere = -1.0;
-    // Whether the pixel takes the split's gather, whose reach it fades by, the view's own over its
-    // depth, or none while the store waits for the field, the light from beyond the probes then
-    // lighting it alone.
+    // The share of the sky the store lets through along the way the point the gather read
+    // reflects the eye's, 1 where the pixel takes no gather.
+    float skyAlong = 1.0;
     bool split = (switches & 128u) != 0u && lighting.split.x > 0.0;
-    if (Bouncing && lighting.indirect.x > 0.0)
+    if (Bouncing && split)
     {
-        // Where the module gathers the view's points, the light its gather took at the pixel's
-        // point of the depth. Where the split's took none there, the nearest texel's around that
-        // took any, and none past them, so past the store's reach the pixel takes the light from
-        // beyond the probes alone (splitHold). Where gi.surface's gather took none, the probes'
-        // faces, or the probes the pixel sees through the field (bouncedSeen) where it lies by a
-        // wall thinner than a cell, whose probes beyond the reach takes for seen (byThinWall). The
-        // sky along the mirror way is still read of the faces (skySeenPlaced).
-        float3 world = (switches & 128u) != 0u ? surfaceGatheredAt(input) : float3(-1.0);
-        if (world.x < 0.0 && split)
-            world = surfaceGatheredNear(input);
-        else if (world.x < 0.0)
-            world = byThinWallPlaced(input.place, n) ? bouncedSeenPlaced(input.place, n)
-                : bouncedAndSkyPlaced(input.place, n, reflect(-v, n), skyHere);
+        float sky;
+        float3 world = surfaceGatheredAt(input, sky);
+        if (world.x < 0.0)
+            world = surfaceGatheredNear(input, sky);
         if (world.x >= 0.0)
+        {
             bouncedHere = world;
+            skyAlong = sky;
+        }
     }
     bool bounces = bouncedHere.x >= 0.0;
-    // Across the last cascade's outer band, an eighth of its width, the indirect light fades to
-    // the light from beyond the probes, which past it takes its place whole (bouncedHold), so the
-    // near does not step into the far where the probes end, and across the outer eighth of the box
-    // the split's store holds where the pixel takes its gather (splitHold). Where global
+    // Across the outer eighth of the box the split's store holds, the indirect light fades to the
+    // light from beyond the probes, which past it takes its place whole (splitHold). Where global
     // illumination is on that light is a sky over a ground (distantAround), the environment's and
     // the ambient lights' light from above and the ground's under it, which the directional lights
     // add their share of.
     bool distant = Bouncing && lighting.indirect.x > 0.0;
-    float held = !bounces ? 0.0
-        : split ? splitHold(input.place - lighting.split.yzw, lighting.split.x)
-        : bouncedHold(bouncedField, input.place, n, lighting.indirect.y, lighting.indirect.w);
+    float held = bounces ? splitHold(input.place - lighting.split.yzw, lighting.split.x) : 0.0;
     if (bounces)
         light.diffuse += termTaken(only, 1u) * occlusion * diffuseColor * bouncedHere * held;
     // The glow lights' light straight to the surface, marched to their faces' halves at each pixel
@@ -369,40 +360,14 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
     if (Glowing && lighting.indirect.x > 0.0)
         light.diffuse += termTaken(only, 2u) * diffuseColor * glowLightsPlaced(input.place, n, true);
 
-    // A glossy surface's reflection traced through the scene where global illumination is on, which
-    // takes the place of the probe's and the environment's as far as it met a surface and fades
-    // back to them as the surface grows rough.
-    float4 traced = tracedReflectionPlaced(input.place, n, reflect(-v, n), roughness, input.place + input.toEye);
-    float gloss = traced.a * (1.0 - smoothstep(lighting.reflection.y * 0.5, lighting.reflection.y, roughness));
     float3 specularShare = ambientReflected(f0, roughness, nv);
     // A surface lying in the plane a program set mirrors the scene drawn from the camera mirrored in
-    // it (mirrored), over the trace and the probe's and the environment's as far as it holds and
-    // the surface is glossy, with or without global illumination.
+    // it (mirrored), over the probe's and the environment's reflection as far as it holds and the
+    // surface is glossy, with or without global illumination.
     float4 plane = mirroredPlaced(input.position, input.place, n, roughness);
-    float planeShare = plane.a * (1.0 - smoothstep(0.25, 0.5, roughness));
-    light.specular += termTaken(only, 3u) * reflects * occlusion * (traced.rgb * gloss * (1.0 - planeShare) + plane.rgb * planeShare) * specularShare;
-    gloss += planeShare * (1.0 - gloss);
-
-    // A rough surface's reflection where global illumination is on and the probes hold the point,
-    // the light they hold along its mirror way blended by its roughness (probesReflected), which
-    // takes the place of the environment's and the ambient lights' reflection as the surface grows
-    // rough past what the trace keeps, from a roughness of 0.25 to 0.5, so stone and wood reflect
-    // the room around them rather than the sky the probes around them see along the mirror
-    // way. A glossier surface keeps the environment's reflection, which holds the sky's
-    // detail that the probes' eight by eight directions blur, and a reflection probe's box keeps
-    // its capture.
+    float gloss = plane.a * (1.0 - smoothstep(0.25, 0.5, roughness));
+    light.specular += termTaken(only, 3u) * reflects * occlusion * plane.rgb * gloss * specularShare;
     float3 mirror = reflect(-v, n);
-    float waysShare = bounces && probe < 0 ? held * smoothstep(0.25, 0.5, roughness) : 0.0;
-    if (waysShare > 0.0)
-    {
-        // Where the surface sees few of the probes around it, as at a wall's foot whose point off
-        // the wall lies in the floor's cells, the light reaching the surface stands in for theirs.
-        float4 along = probesReflectedPlaced(input.place, n, mirror, roughness);
-        if (along.x >= 0.0)
-            light.specular += termTaken(only, 4u) * reflects * occlusion * lerp(bouncedHere, along.rgb, along.a) * specularShare * (1.0 - gloss) * waysShare;
-        else
-            waysShare = 0.0;
-    }
 
     // The environment, as an ambient light that differs by direction. The mirror direction is
     // looked up at the mip prefiltered for this roughness and weighted as the split sum's table
@@ -415,8 +380,8 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
         float3 reflected = probeSample(probe, boxProjectedPlaced(probe, input.place, reflect(-v, n)), roughness * lastMip);
         float3 around = probeIrradiance(probe, n) * (1.0 - held);
         float strength = lighting.probes[probe].centerAndIntensity.w * occlusion;
-        light.diffuse += termTaken(only, 5u) * strength * diffuseColor * around;
-        light.specular += termTaken(only, 6u) * reflects * strength * reflected * specularShare * (1.0 - gloss);
+        light.diffuse += termTaken(only, 4u) * strength * diffuseColor * around;
+        light.specular += termTaken(only, 5u) * reflects * strength * reflected * specularShare * (1.0 - gloss);
     }
     else if (environment)
     {
@@ -424,25 +389,16 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
         // The map's light times the share and tint the program set for the scene, which the sky
         // drawn from the same map does not take.
         float3 strength = lighting.environment.x * lighting.environmentLight.rgb * occlusion;
-        light.diffuse += termTaken(only, 7u) * strength * diffuseColor * around;
-        // Its reflection where the probes' takes less than all of it, so a rough surface the probes
-        // hold makes no second gather of them for the sky's share (skySeen).
-        if (waysShare < 1.0)
-        {
-            float lastMip = lighting.environment.y;
-            float3 reflected = environmentMap.SampleLevel(lightLinear, mirror, roughness * lastMip).rgb;
-            // Where global illumination is on, by the share of the sky the probes around the
-            // surface see along its mirror direction, so a room sealed from the sky reflects none
-            // of it, where the occlusion alone leaves a rough wall in a sealed cave a blue sheen.
-            // The share is read against an open plain's, whose probes' faces see the whole sky up,
-            // half of it level and none down, so a floor in the open reflects the sky toward its
-            // horizon whole inside the field as past it, where read as it is a floor steps where
-            // the field ends.
-            float open = (mirror.y > 0.0 ? mirror.y * mirror.y : 0.0) + 0.5 * (mirror.x * mirror.x + mirror.z * mirror.z);
-            float seen = skyHere >= 0.0 ? skyHere : skySeenPlaced(input.place, n, mirror);
-            float sky = bounces ? lerp(1.0, saturate(seen / max(open, 0.05)), held) : 1.0;
-            light.specular += termTaken(only, 8u) * reflects * strength * reflected * specularShare * (1.0 - gloss) * sky * (1.0 - waysShare);
-        }
+        light.diffuse += termTaken(only, 6u) * strength * diffuseColor * around;
+        // Its reflection, the environment's alone where global illumination is on as well, since
+        // the model pass reads no light the split cascades hold along the mirror way, weighed by
+        // the share of the sky the store lets through along that way where the pixel takes the
+        // gather, so a room sealed from the sky reflects none of it. The share goes to the whole
+        // of the sky across the store's outer eighth as the gather's light goes to the light from
+        // beyond the probes, so a floor reflects the same sky on both sides of the store's end.
+        float lastMip = lighting.environment.y;
+        float3 reflected = environmentMap.SampleLevel(lightLinear, mirror, roughness * lastMip).rgb;
+        light.specular += termTaken(only, 7u) * reflects * strength * reflected * specularShare * (1.0 - gloss) * lerp(1.0, skyAlong, held);
     }
 
     for (int i = 0; i < min(lighting.count, 16); i++)
@@ -461,18 +417,18 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
             // the light that reaches it.
             float3 inOpen = distant ? distantAround(arrived, n, diffuseColor) : arrived;
             float reaches = bounces ? lerp(1.0, saturate(luminance(bouncedHere) / max(luminance(arrived), 1e-5)), held) : 1.0;
-            light.diffuse += termTaken(only, 9u) * inOpen * occlusion * diffuseColor * (1.0 - held);
-            light.specular += termTaken(only, 10u) * reflects * arrived * occlusion * specularShare * (1.0 - gloss) * reaches * (1.0 - waysShare);
+            light.diffuse += termTaken(only, 8u) * inOpen * occlusion * diffuseColor * (1.0 - held);
+            light.specular += termTaken(only, 9u) * reflects * arrived * occlusion * specularShare * (1.0 - gloss) * reaches;
             continue;
         }
 
-        // A directional light's share of the ground's light past the probes' reach, the shadowed
+        // A directional light's share of the ground's light past the store's reach, the shadowed
         // one's read where the ground the face looks at lies (groundReached), and none for a face
         // that sees no ground, so a floor takes no second read of the map.
         if (distant && held < 1.0 && n.y < 1.0 && int(lamp.positionAndKind.w) == Directional)
         {
             float reached = i == lighting.shadowLight ? groundReachedPlaced(input.place, n) : 1.0;
-            light.diffuse += termTaken(only, 11u) * distantSun(lamp, n, diffuseColor, reached) * occlusion * diffuseColor * (1.0 - held);
+            light.diffuse += termTaken(only, 10u) * distantSun(lamp, n, diffuseColor, reached) * occlusion * diffuseColor * (1.0 - held);
         }
 
         if (i == lighting.shadowLight)
@@ -492,8 +448,8 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
         float3 fresnel;
         float3 specular = specularReflected(n, v, l, f0, alpha, fresnel);
         // What the surface reflects at its face is not there to scatter diffusely.
-        light.diffuse += termTaken(only, 12u) * arrived * diffuseColor * (1.0 - fresnel);
-        light.specular += termTaken(only, 13u) * arrived * specular;
+        light.diffuse += termTaken(only, 11u) * arrived * diffuseColor * (1.0 - fresnel);
+        light.specular += termTaken(only, 12u) * arrived * specular;
     }
     return light;
 }
@@ -514,5 +470,5 @@ public float3 lit(float3 albedo, ModelVertexOutput input)
     if (drawnUnlit(input))
         return unlit(albedo + emitted(input));
     LitLight light = litLight(albedo, input);
-    return toDisplay(light.diffuse + light.specular + emitted(input) * termTaken(uint(lighting.switches.x + 0.5) >> 8, 14u));
+    return toDisplay(light.diffuse + light.specular + emitted(input) * termTaken(uint(lighting.switches.x + 0.5) >> 8, 13u));
 }

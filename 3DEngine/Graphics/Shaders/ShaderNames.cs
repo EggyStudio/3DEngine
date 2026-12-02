@@ -9,7 +9,10 @@ internal static class ShaderNames
 {
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<long, string> Names = new();
 
-    /// <summary>Notes the file and entry point <paramref name="spirv"/> was compiled from, as <c>gi_merge.slang's computeMain</c>.</summary>
+    /// <summary>
+    /// Notes the file and entry point <paramref name="spirv"/> was compiled from, as
+    /// <c>gi_split.slang's computeMain</c>.
+    /// </summary>
     internal static void Note(ReadOnlySpan<byte> spirv, string name) => Names[Key(spirv)] = name;
 
     /// <summary>The name <see cref="Note"/> gave the module, or one saying it came from elsewhere, as SPIR-V a program built in.</summary>

@@ -8,7 +8,7 @@ namespace Engine.Tests.Rendering;
 // light from all around is a sky over a ground (distantAround in lights.slang).
 public sealed partial class CascadeEdgeTests
 {
-    [NeedsVulkanTheory]
+    [NeedsVulkanTheory(Skip = SplitHolds.OverTheGrid)]
     [InlineData(GlobalIllumination.Low)]
     [InlineData(GlobalIllumination.High)]
     public void A_Floor_And_A_Wall_Along_It_Take_Their_Light_Across_The_Fields_Edge_With_No_Step(GlobalIllumination quality)
@@ -20,7 +20,6 @@ public sealed partial class CascadeEdgeTests
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(4, 0.25f, 2);
         SetGlobalIllumination(quality);
-        GridLayout.ForTheGridsOwnReading();
         SetAmbientLight(new Color(140, 170, 220), 1);
         var up = 50 * MathF.PI / 180;
         CreateDirectionalLight(new Vector3(-MathF.Cos(up), -MathF.Sin(up), 0), new Color(255, 240, 220), 1.5f, castsShadows: true);

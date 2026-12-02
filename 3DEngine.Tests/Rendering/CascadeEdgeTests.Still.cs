@@ -22,11 +22,11 @@ public sealed partial class CascadeEdgeTests
         // cells 0.15, 0.3 and 0.6 lie around the middle the field is given, which walks six units
         // down the corridor as an eye walking it would move them, ten of the last cascade's cells
         // and forty of the first's, so each cascade's end ahead passes over the points. The picture
-        // is drawn from where the walk begins, so each point stays on its pixels. Under the split
-        // layout, the default, each pixel takes the light its point's split cascades gather, their
-        // rays' hits lit by the world's probes, and the light past them where it takes their place
-        // across the last cascade's outer band, drawn on white surfaces a term at a time. Each
-        // point is read at each step against its own mean over the walk.
+        // is drawn from where the walk begins, so each point stays on its pixels. Each pixel takes
+        // the light its point's split cascades gather, their rays' hits lit by the split store, and
+        // the light past them where it takes their place across the last cascade's outer band,
+        // drawn on white surfaces a term at a time. Each point is read at each step against its own
+        // mean over the walk.
         const int Wide = 640, High = 360;
         var config = Config.Default.WithWindow("still corridor", Wide, High) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
@@ -99,12 +99,12 @@ public sealed partial class CascadeEdgeTests
         }
         // The light the surfaces gather from all around: the cascades' (term 1), and across the
         // last cascade's outer band, where that light fades out, the light past them that fades
-        // in, the environment's (7) and the sun's share of the ground's (11), each drawn in a frame
+        // in, the environment's (6) and the sun's share of the ground's (10), each drawn in a frame
         // of its own.
         double[] Indirect()
         {
             var sum = new double[points.Count];
-            foreach (var term in (int[])[1, 7, 11])
+            foreach (var term in (int[])[1, 6, 10])
             {
                 var read = Drawn(term);
                 for (int i = 0; i < sum.Length; i++)
@@ -142,8 +142,8 @@ public sealed partial class CascadeEdgeTests
         if (quality == GlobalIllumination.High)
         {
             settings.AlbedoOff = false;
-            var own = Drawn(12);
-            var ownReflected = Drawn(13);
+            var own = Drawn(11);
+            var ownReflected = Drawn(12);
             var gathered = Indirect();
             settings.Term = 0;
             Draw();
@@ -156,10 +156,9 @@ public sealed partial class CascadeEdgeTests
         UnloadModel(block);
 
         // Each point's swing at each step, its light against its own mean over the walk, and the
-        // steps at which a cascade's box snapped on by a spacing of its probes, which changes the
-        // world's probes that light the split's hits near the cascade's end. Away from those steps
-        // and the frames the probes take to settle after them, a point's light is the split's own
-        // as the eye moves.
+        // steps at which a cascade's box snapped, which changes the field the split's rays march
+        // near the cascade's end. Away from those steps and the frames the light takes to settle
+        // after them, a point's light is the split's own as the eye moves.
         var means = Enumerable.Range(0, points.Count).Select(i => walk.Average(read => read[i])).ToArray();
         var swings = Enumerable.Range(0, points.Count).Select(i => walk.Select(read => Math.Abs(read[i] / means[i] - 1)).ToArray()).ToArray();
         var worst = Enumerable.Range(0, points.Count).MaxBy(i => swings[i].Max());

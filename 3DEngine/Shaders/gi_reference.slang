@@ -11,27 +11,18 @@
 // the sky, the environment map's or the ambient lights', where it meets nothing. Where asked, the
 // first face's way on is drawn about its mirror way by GGX's distribution of the normals the eye
 // sees against the cosine, by their shares, so it reflects the indirect light as the model pass
-// does, and where asked of every face, each face a path meets, a camera's or a probe's, is lit and
-// goes on as the first is, so the gloss of what a path meets carries light between bounces. A path
-// after the camera's first ray crosses a copy that lets light through (ModelMaterial.LightThrough)
-// by its share, as global illumination's rays cross a canopy's leaves, and meets it as a solid face
-// otherwise, while the camera sees it and it shadows the sun and the lamps, as the model pass and
-// the shadow maps hold it. Lights are given as the model pass has them, the light a white diffuse
-// surface facing one returns, so a surface's diffuse light is its color times what arrives, with no
-// pi. Each pass adds its samples to an image of sums, the count in alpha, and its first sample of
-// each pixel, through the pixel's middle, writes what it met and how far along its way into the
-// image of regions, the copy's index times eight and the axis its face turns toward most, plus one,
-// or 0 for nothing. Started at a probe instead, a texel of the image is a texel of the probe's
-// octahedron, its paths leaving the probe's middle through it and every face they meet lit as
-// global illumination lights one, so the image is the light arriving at the probe from each way, as
-// its rays and the merge of the cascades above should bring it. The emission of a glow light global
-// illumination carries is left out where such a path first meets it, as the probe's rays leave it
-// out, since it reaches a surface as a light rather than through the probes, and counted, the rays
-// of the probes around an emissive block would read far under it at one bounce.
+// does, and where asked of every face, each face a path meets is lit and goes on as the first is,
+// so the gloss of what a path meets carries light between bounces. A path after the camera's first
+// ray crosses a copy that lets light through (ModelMaterial.LightThrough) by its share, as global
+// illumination's rays cross a canopy's leaves, and meets it as a solid face otherwise, while the
+// camera sees it and it shadows the sun and the lamps, as the model pass and the shadow maps hold
+// it. Lights are given as the model pass has them, the light a white diffuse surface facing one
+// returns, so a surface's diffuse light is its color times what arrives, with no pi. Each pass adds
+// its samples to an image of sums, the count in alpha, and its first sample of each pixel, through
+// the pixel's middle, writes what it met and how far along its way into the image of regions, the
+// copy's index times eight and the axis its face turns toward most, plus one, or 0 for nothing.
 
 import color;
-// The octahedral map a probe's texels lie on, the RadianceCascades module's.
-import rc_octahedron;
 
 [[vk::binding(0, 0)]]
 RaytracingAccelerationStructure scene;
@@ -137,13 +128,10 @@ struct ReferencePush
     float4x4 inverseViewProjection;
     // x, y: the image's size. z: the samples a pixel this pass adds. w: the most bounces a path takes.
     uint4 sizeAndCounts;
-    // x: the first sample this pass adds, which seeds its random numbers. y: 1 where the paths
-    // start at a probe. z: 1 where a copy lets light through. w: 1 where the first face the camera
-    // sees reflects the indirect light by its specular share too, 2 where every face a path meets
-    // does, a camera's or a probe's (ReferenceGloss).
+    // x: the first sample this pass adds, which seeds its random numbers. y: unused. z: 1 where a
+    // copy lets light through. w: 1 where the first face the camera sees reflects the indirect
+    // light by its specular share too, 2 where every face a path meets does (ReferenceGloss).
     uint4 first;
-    // xyz: the probe's middle, where the paths start at one.
-    float4 probe;
 };
 
 [[vk::push_constant]]
@@ -485,11 +473,10 @@ float depthInside(float3 origin, float3 way, float t, uint instance)
     return leaves < 1e30 ? min(leaves, other) - t : 0.0;
 }
 
-// The light one path brings back from origin along way, and what its first ray met. From the
-// camera the first face is lit as the model pass lights one, and from a probe as global
-// illumination does. A path that names what its pixel shows meets the solid copies alone with its
-// first ray, so a blended one over a wall leaves the wall's name on the pixel.
-float3 trace(float3 origin, float3 way, bool fromProbe, bool naming, inout uint state, out uint region, out float met)
+// The light one path brings back from origin along way, and what its first ray met, the first face
+// lit as the model pass lights one. A path that names what its pixel shows meets the solid copies
+// alone with its first ray, so a blended one over a wall leaves the wall's name on the pixel.
+float3 trace(float3 origin, float3 way, bool naming, inout uint state, out uint region, out float met)
 {
     float3 throughput = float3(1.0);
     float3 light = float3(0.0);
@@ -500,7 +487,7 @@ float3 trace(float3 origin, float3 way, bool fromProbe, bool naming, inout uint 
     {
         // A copy that lets light through is crossed by the share its depth along the ray keeps,
         // which a random number draws, 32 crossings at most before a bounce.
-        bool crosses = push.first.z == 1u && (bounce > 0u || fromProbe);
+        bool crosses = push.first.z == 1u && bounce > 0u;
         // The ray's name for the blended faces it meets, drawn from the path's state without moving
         // it, so a scene with no blended copy is traced by the same numbers as without the name.
         uint seed = (state ^ (bounce + 1u) * 2654435769u) * 747796405u;
@@ -535,7 +522,7 @@ float3 trace(float3 origin, float3 way, bool fromProbe, bool naming, inout uint 
             met = hit.t;
         }
 
-        bool glossy = !fromProbe && bounce == 0u || push.first.w == 2u;
+        bool glossy = bounce == 0u || push.first.w == 2u;
         float roughness = clamp(asfloat(surface.corners.y), 0.045, 1.0);
         float metallic = saturate(asfloat(surface.corners.z));
         // The copy's color times its mesh's vertices' colors at the hit, blended as the model pass
@@ -561,19 +548,18 @@ float3 trace(float3 origin, float3 way, bool fromProbe, bool naming, inout uint 
             float2 uvA = cornerUvs[corner];
             n = mappedNormal(face, ab, ac, cornerUvs[corner + 1u] - uvA, cornerUvs[corner + 2u] - uvA, look.slots.y, asfloat(look.slots.z), uv);
         }
-        float3 given = fromProbe && bounce == 0u && surface.emission.w > 0.5 ? float3(0.0) : surface.emission.rgb;
-        light += throughput * (given + direct(p, face, n, color, -way, glossy, roughness, metallic));
+        light += throughput * (surface.emission.rgb + direct(p, face, n, color, -way, glossy, roughness, metallic));
 
         // The diffuse share goes on, a glossy face's past its metal, as the indirect light
         // reaching a pixel lights it. Where asked, the first face's specular share goes on too, or
         // every face's, a way drawn for one or the other by their shares, so the face reflects the
-        // light the model pass reflects from the probes and the environment. A face after the first
+        // indirect light as a glossy face does. A face after the first
         // sends on its diffuse share of what its gloss leaves, as a probe's ray's hit does
         // (reflectedShare in probelight.slang), the two summing to one at most, since a reference
         // that sends on more than reaches it is no truth for probes that cannot; the first face
         // keeps the model pass's whole diffuse share beside its gloss.
         float3 diffuseColor = glossy ? color * (1.0 - metallic) : color;
-        bool first = !fromProbe && bounce == 0u;
+        bool first = bounce == 0u;
         float3 next = float3(0.0);
         if (glossy && push.first.w != 0u)
         {
@@ -635,17 +621,10 @@ void computeMain(uint3 id : SV_DispatchThreadID)
         float2 uv = (float2(id.xy) + jitter) / float2(size);
         uint region;
         float met;
-        if (push.first.y == 1u)
-        {
-            sum += trace(push.probe.xyz, fromOctahedron(uv), true, index == 0u, state, region, met);
-            if (index == 0u)
-                regions[id.xy] = uint2(region, asuint(met));
-            continue;
-        }
         float4 near = mul(push.inverseViewProjection, float4(uv * 2.0 - 1.0, 0.0, 1.0));
         float4 far = mul(push.inverseViewProjection, float4(uv * 2.0 - 1.0, 1.0, 1.0));
         float3 origin = near.xyz / near.w;
-        sum += trace(origin, normalize(far.xyz / far.w - origin), false, index == 0u, state, region, met);
+        sum += trace(origin, normalize(far.xyz / far.w - origin), index == 0u, state, region, met);
         if (index == 0u)
             regions[id.xy] = uint2(region, asuint(met));
     }

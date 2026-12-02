@@ -17,12 +17,11 @@ public sealed partial class GlobalIlluminationTests
         // window showing the texture alone, so the texture's points alone ask for the store's
         // probes, each the frame after it is drawn, about the texture's eye. Its pixels of the
         // floor gather 1 as the window's do under an even sky, and its pixels of the sky none. From
-        // the first frame every view fades by the store's reach, made or not, so none reads the
-        // grid's probes while the store waits for the field.
+        // the first frame every view fades by the store's reach, made or not, and takes the light
+        // from beyond the probes alone while the store waits for the field.
         Open();
         SetAmbientLight(Color.White, 1);
         SetGlobalIllumination(GlobalIllumination.Low);
-        GetApp().World.Resource<GlobalIlluminationSettings>().Layout = ProbeLayout.Split;
         var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         var texture = LoadRenderTexture(160, 96);
         var camera = new Camera3D(new Vector3(0, 1.5f, 4), new Vector3(0, 0.5f, 0), Vector3.UnitY, 50);
@@ -47,7 +46,7 @@ public sealed partial class GlobalIlluminationTests
             "every view fades by the store's reach from the first frame");
         for (int frame = 0; frame < SceneFieldPlan.SettleFrames + 20; frame++) Frame();
 
-        lit.Split.Should().NotBeNull("the split layout keeps its store for the texture's points");
+        lit.Split.Should().NotBeNull("the split cascades keep their store for the texture's points");
         lit.Surface.Should().BeNull("the window draws no meshes through a camera");
         var surface = renderer.RenderWorld.TryGet<TargetIllumination>()!.ByTarget.Values.Single().Surface;
         surface.Should().NotBeNull("the texture's pixels are gathered from the store");
@@ -77,7 +76,6 @@ public sealed partial class GlobalIlluminationTests
         Open();
         SetAmbientLight(Color.White, 1);
         SetGlobalIllumination(GlobalIllumination.Low);
-        GetApp().World.Resource<GlobalIlluminationSettings>().Layout = ProbeLayout.Split;
         var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         var camera = new Camera3D(new Vector3(0, 1.5f, 4), new Vector3(0, 0.5f, 0), Vector3.UnitY, 50);
         var renderer = GetApp().World.Resource<Engine.Renderer>();
@@ -123,7 +121,6 @@ public sealed partial class GlobalIlluminationTests
         Open();
         SetAmbientLight(Color.White, 1);
         SetGlobalIllumination(GlobalIllumination.Low);
-        GetApp().World.Resource<GlobalIlluminationSettings>().Layout = ProbeLayout.Split;
         var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         var camera = new Camera3D(new Vector3(0, 1.5f, 4), new Vector3(0, 0.5f, 0), Vector3.UnitY, 50);
         var renderer = GetApp().World.Resource<Engine.Renderer>();

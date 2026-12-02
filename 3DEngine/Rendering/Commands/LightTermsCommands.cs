@@ -15,10 +15,10 @@ internal static class LightTermsCommands
     // The terms as modelpass.slang's termTaken numbers them.
     private static readonly string[] Names =
     [
-        "the probes' indirect light", "the glow lights", "the reflection traced through the depth and the field",
-        "the reflection the probes hold", "a reflection probe's capture, scattered", "a reflection probe's capture, reflected",
+        "the split cascades' indirect light", "the glow lights", "the reflection of a mirror's plane",
+        "a reflection probe's capture, scattered", "a reflection probe's capture, reflected",
         "the environment, scattered", "the environment, reflected", "the ambient lights, scattered", "the ambient lights, reflected",
-        "the ground's light past the probes", "the lights, scattered", "the lights, reflected", "what the surface gives off",
+        "the ground's light past the store's reach", "the lights, scattered", "the lights, reflected", "what the surface gives off",
     ];
 
     // The frames each term is drawn before its pixel is read, so the frame read is one drawn with it.

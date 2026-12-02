@@ -15,28 +15,13 @@ internal interface IIlluminationPasses
     /// </summary>
     void Move(WorldStep step);
 
-    /// <summary>The window's camera the frame <see cref="KeepFrame"/> last kept the scene of, or null where none is kept.</summary>
-    Matrix4x4? HistoryViewProjection { get; }
-
-    /// <summary>
-    /// The window's view of that frame, its eye and turn with it, which a reflection reads the kept
-    /// scene through against this frame's origin (<see cref="WindowView.UnjitteredAgainst"/>).
-    /// </summary>
-    WindowView? HistoryView { get; }
-
-    /// <summary>Whether the window's meshes are built for the device's ray tracing this frame.</summary>
-    bool TracesRays { get; }
-
     /// <summary>
     /// How far from the window's eye along each axis the split cascades' store holds a point, in
-    /// the world's units, or 0 where the views take no split gather, their probes not split or the
-    /// device making no stage for them. While the store waits for the field to be whole it is the
+    /// the world's units, or 0 where the views take no split gather, the device making no stage for
+    /// them. While the store waits for the field to be whole it is the
     /// same, every view then taking no gather and the light from beyond the probes alone.
     /// </summary>
     float SplitReach(RenderWorld renderWorld, IGraphicsDevice device);
-
-    /// <summary>Keeps the window's scene the HDR frame drew this frame for the reflections of the frame after.</summary>
-    void KeepFrame(RenderContext renderContext, RenderWorld renderWorld, IImageView scene, Extent2D extent);
 
     /// <summary>
     /// Gathers the pixels of render target <paramref name="id"/> ahead of its pass from the split

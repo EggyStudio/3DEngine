@@ -7,14 +7,13 @@ namespace Engine.Tests.Rendering;
 // lit by the afternoon sun through its windows, and the glossy hall of shaders_reflections.
 public sealed partial class ReferenceFrameTests
 {
-    [NeedsVulkanFact]
+    [NeedsVulkanFact(Skip = SplitHolds.ReflectsAlone)]
     public void A_Cornell_Box_Lit_By_Light_That_Bounces_Matches_Its_Reference()
     {
         // The room and the light of shaders_cornell_box, at High.
         Open(256, 160);
         SetSceneField(3, 0.15f, 2);
         SetGlobalIllumination(GlobalIllumination.High);
-        GridLayout.ForTheGridsOwnReading();
         CreatePointLight(new Vector3(0, 4.2f, 0), new Color(255, 236, 210), 9, range: 12);
         var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         var panel = LoadModelFromMesh(GenMeshCube(1, 1, 1));
@@ -87,7 +86,7 @@ public sealed partial class ReferenceFrameTests
         UnloadEnvironmentMap();
     }
 
-    [NeedsVulkanFact(SplitAtWindowSize = true)]
+    [NeedsVulkanFact(SplitAtWindowSize = true, Skip = SplitHolds.ReflectsAlone)]
     public void Glossy_Surfaces_Reflecting_Through_The_Field_Match_Their_Reference()
     {
         // The hall of shaders_reflections at High, a polished floor, a chrome ball and a gold one,

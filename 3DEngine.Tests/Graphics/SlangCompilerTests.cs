@@ -271,26 +271,20 @@ public partial class SlangCompilerTests : IDisposable
         var program = new SlangLoader(_folder.Path, shaders).Compile(File.ReadAllText(Path.Combine(shaders, "model.slang")), "model.slang");
 
         var lights = program.LayoutOf(1);
-        lights.Select(b => b.Binding).Should().Equal([.. Enumerable.Range(0, 17).Select(b => (uint)b),
-            .. Enumerable.Range(19, 1 + 2 * LightingUboPacker.MaxProbes).Select(b => (uint)b), 31u, 32u, 36u, 37u, 38u, 39u, 40u, 41u, 42u],
+        lights.Select(b => b.Binding).Should().Equal([.. Enumerable.Range(0, 15).Select(b => (uint)b), 16u, 19u, 22u, 23u, 26u, 27u, 37u, 38u, 40u, 42u, 43u],
             "the lighting buffer, the shadow maps, the environment and sky, the probes' cubes, the occlusion, the probes' and the environment's irradiance, "
-            + "the indirect light in the world's probes and the field they lie in, "
-            + "what a reflection is traced through, the field, its colors and light, the lights, the window's depth, and its frame before and that frame's depth, "
-            + "the two samplers the set's images are read through, and past the device's rays the probes' reach, their share of the sky, "
-            + "the way each cell of the field's nearest face looks, "
-            + "which a reflection's hit takes its color by, the sun's fill cascade past its counted ones, the scene mirrored in the program's plane, "
-            + "the probes' light by way, which a rough surface reflects, the specular lobe's shares of the light from all around, "
-            + "the probes' light at the surfaces their faces' rays met, and the window's surfaces lit by the module's gather");
+            + "the field and the lights the glow lights are marched to through, the window's depth at half its size, "
+            + "the two samplers the set's images are read through, the sun's fill cascade past its counted ones, the scene mirrored in the program's plane, "
+            + "the specular lobe's shares of the light from all around, the window's surfaces lit by the module's gather "
+            + "and their shares of the sky along the ways they mirror");
         lights[0].Type.Should().Be(DescriptorType.UniformBuffer);
         // Images alone, read through the set's two samplers, since Metal allows a stage sixteen.
         lights.Skip(1).Take(5 + LightingUboPacker.MaxProbes).Should().OnlyContain(b => b.Type == DescriptorType.SampledImage);
         lights.Skip(6 + LightingUboPacker.MaxProbes).Take(1 + LightingUboPacker.MaxProbes).Should()
             .OnlyContain(b => b.Type == DescriptorType.StorageBuffer, "the GPU writes the irradiance");
-        lights.Skip(7 + 2 * LightingUboPacker.MaxProbes).Select(b => b.Type).Should().Equal(DescriptorType.SampledImage,
-            DescriptorType.UniformBuffer, DescriptorType.SampledImage, DescriptorType.SampledImage, DescriptorType.SampledImage,
-            DescriptorType.UniformBuffer, DescriptorType.SampledImage, DescriptorType.SampledImage, DescriptorType.SampledImage,
+        lights.Skip(7 + 2 * LightingUboPacker.MaxProbes).Select(b => b.Type).Should().Equal(
+            DescriptorType.UniformBuffer, DescriptorType.SampledImage, DescriptorType.UniformBuffer, DescriptorType.SampledImage,
             DescriptorType.Sampler, DescriptorType.Sampler, DescriptorType.SampledImage, DescriptorType.SampledImage,
-            DescriptorType.SampledImage, DescriptorType.SampledImage, DescriptorType.SampledImage, DescriptorType.SampledImage,
             DescriptorType.SampledImage, DescriptorType.SampledImage, DescriptorType.SampledImage);
         lights.Should().OnlyContain(b => b.Stages.HasFlag(ShaderStageFlags.Fragment));
         program.LayoutOf(0).Select(b => b.Binding).Should().Equal([1u, 2u, 3u, 4u, 5u], "the material's five maps");
@@ -388,23 +382,12 @@ public partial class SlangCompilerTests : IDisposable
     public void The_Model_Pass_Is_Built_For_Each_Set_Of_What_It_Names_And_Without_The_Bounce_Alone()
     {
         // A frame without global illumination draws with the build that leaves it out, which
-        // traces no rays and marches to no glow light, so it is made with neither.
+        // marches to no glow light, so it is made without them.
         var shaders = Path.Combine(AppContext.BaseDirectory, "source", "shaders");
         var model = File.ReadAllText(Path.Combine(shaders, "model.slang"));
         SlangLoader.BuildsOf(model, shaders).Select(build => string.Join(' ', build)).Should()
-            .Equal("RAY_QUERY", "NO_GLOW_LIGHTS", "RAY_QUERY NO_GLOW_LIGHTS", "NO_BOUNCE");
+            .Equal("NO_GLOW_LIGHTS", "NO_BOUNCE");
         SlangLoader.BuildsOf(File.ReadAllText(Path.Combine(shaders, "immediate.slang")), shaders).Should().BeEmpty();
-    }
-
-    [Fact]
-    public void The_Probes_Trace_Is_Built_Without_The_Crossing_Of_What_Lets_Light_Through_And_Through_The_Device_s_Rays()
-    {
-        // A frame where no surface lets light through traces with the build that leaves the
-        // crossing out, at High through the device's rays where gi.meshes asks.
-        var shaders = Path.Combine(AppContext.BaseDirectory, "source", "shaders");
-        string BuildsOf(string file) =>
-            string.Join(", ", SlangLoader.BuildsOf(File.ReadAllText(Path.Combine(shaders, file)), shaders).Select(build => string.Join(' ', build)));
-        BuildsOf("gi_trace.slang").Should().Be("RAY_QUERY, NO_LIGHT_THROUGH, RAY_QUERY NO_LIGHT_THROUGH");
     }
 
     [NeedsSlangFact]

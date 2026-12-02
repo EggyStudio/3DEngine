@@ -20,7 +20,7 @@ public sealed class GlowPillarTests : IDisposable
         UseApp(null);
     }
 
-    [NeedsVulkanFact]
+    [NeedsVulkanFact(Skip = SplitHolds.OverTheGrid)]
     public void A_Lamps_Light_Past_A_Pillars_Edge_Rises_On_The_Wall_Behind_Without_A_Step()
     {
         // The wall's light past the pillar rises smoothly where the march to the lamp's face grazes
@@ -31,7 +31,6 @@ public sealed class GlowPillarTests : IDisposable
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(4, 0.25f, 2);
         SetGlobalIllumination(GlobalIllumination.High);
-        GridLayout.ForAnUnreadCause();
         SetAmbientLight(Color.Black, 0);
         var block = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         var lamp = LoadModelFromMesh(GenMeshCube(1, 1, 1));

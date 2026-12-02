@@ -1,7 +1,7 @@
 // The model pass's lights' descriptor set, the lights and the shadow maps that cut them, the
-// environment map and the reflection probes, the occlusion, and where global illumination is on its
-// probes and what a glossy surface traces its reflection through. Imported by lights, which
-// reads it, and passed on by modelpass to every shader that imports modelpass.
+// environment map and the reflection probes, the occlusion, and where global illumination is on the
+// scene's distance field, the glow lights and the split cascades' gather of each pixel. Imported by
+// lights, which reads it, and passed on by modelpass to every shader that imports modelpass.
 module lightset;
 
 import scenefield;
@@ -70,36 +70,17 @@ public struct Lighting
     // scene's distance field. zw: the pixels temporal antialiasing moved the window's frame by,
     // which a pixel's place in the screen's images is taken back by (screenPlace).
     public float4 ambientOcclusion;
-    // 1 in x when the view's light from all around is indirect light, read from bouncedLight,
-    // in every view where global illumination is on. y: the probes' spacing in cells of the
-    // field. z: the probes along each side of a cascade. w: how many cascades.
+    // 1 in x when the view's light from all around is indirect light, the split cascades' gather
+    // (surfaceGathered), in every view where global illumination is on. yzw: unused.
     public float4 indirect;
     // x: the switches a reading sets, 1 where every surface is drawn white, the light alone
     // (gi.albedo off), 2 where the reflection of the indirect light is left out (gi.specular off)
     // and 4 where the materials' normal maps are, the faces lit by their own normals (gi.normals
     // off), set with global illumination off as well. 8 where the surfaces' roughness is left as
-    // the materials give it, 32 where a pixel reads its probes' faces moved toward the surfaces
-    // their rays met (gi.toward), 64 where its probes below every surface that it does not see
-    // keep a twentieth of their weight (gi.under off), and 128 where it takes the light the
-    // module's gather took at its point. The one term of the light alone light.terms asks for,
-    // numbered as termTaken lists them, in 256ths. yzw: unused.
+    // the materials give it, and 128 where it takes the light the split cascades' gather took at
+    // its point. The one term of the light alone light.terms asks for, numbered as termTaken lists
+    // them, in 256ths. yzw: unused.
     public float4 switches;
-    // The window's camera this frame, a place to clip space and back, and the frame before's, both
-    // ways, which a glossy surface's reflection is traced through the window's depth with and
-    // looked up in the frame before's picture by.
-    public float4x4 reflectViewProjection;
-    public float4x4 reflectInverseViewProjection;
-    public float4x4 reflectLastViewProjection;
-    public float4x4 reflectLastInverseViewProjection;
-    // x: 1 when a glossy surface traces its reflection, the window's alone. y: the roughness from
-    // which none is traced, the probes and the environment reflecting alone. z: the steps through
-    // the window's depth. w: 1 when reflectHistory holds the frame before.
-    public float4 reflection;
-    // x: how far a reflection is traced through the window's depth. y: 1 when a reflection the
-    // field misses is traced through rayScene, where the device traces rays. z: 1 when a reflection
-    // is traced through the window's depth before the field, and 0 when through the field alone. w:
-    // unused.
-    public float4 reflectionReach;
     // rgb: what the environment map's light on the scene is multiplied by, the share and the tint
     // the program set, linear, apart from the sky the map draws, which reads environment.x alone.
     public float4 environmentLight;
@@ -192,45 +173,22 @@ public StructuredBuffer<float4> probeIrradiance3;
 [[vk::binding(14, 1)]]
 public StructuredBuffer<float4> environmentIrradianceBuffer;
 
-// The indirect light reaching each probe, six faces a probe, every cascade, as gi_ambient.slang
-// gathers it, and where the scene's distance field it was traced through lies, which the probes
-// lie in, or a field of nothing where light does not bounce.
-[[vk::binding(15, 1)]]
-public Texture3D bouncedLight;
-
+// The scene's distance field's cascades and their cells, which reflectField is read by.
 [[vk::binding(16, 1)]]
 public ConstantBuffer<SceneFieldInfo> bouncedField;
 
-// How far each probe's rays reached along each of eight by eight directions, as gi_ambient.slang
-// lays it out, which weighs how much of a probe a surface takes, or the field's image where light
-// does not bounce.
-[[vk::binding(31, 1)]]
-public Texture3D bouncedReach;
-
-// The share of each probe's faces that sees the sky, laid out as the indirect light is, which
-// the environment's reflection is weighed by, or the field's image where light does not bounce.
-[[vk::binding(32, 1)]]
-public Texture3D bouncedSky;
-
-// The light each probe receives along eight by eight directions, laid out as the reach is, which a
-// rough surface reflects (reflectedAt), or the field's image where light does not bounce.
-[[vk::binding(39, 1)]]
-public Texture3D bouncedWays;
-
-// Each probe's faces' light at the surface its ray along the face's opposite way met, laid out as
-// the indirect light is, with that ray's distance in alpha, which a pixel reads its probes' faces
-// moved toward where they lie behind it (towardSurface), or the field's image where light does not
-// bounce.
-[[vk::binding(41, 1)]]
-public Texture3D bouncedAtSurface;
-
-// rgb: the light each of the window's pixels' points takes from the world's probes over pi, as the
-// RadianceCascades module gathers a surface point (gi_surface.slang), or -1 where the depth holds
-// no surface or no level of probes stands about the point, which a pixel reads in place of its
-// probes' faces where gi.surface asks, or a texel of -1 where it does not. a: the point's distance
-// from the eye, or -1 where the depth holds no surface.
+// rgb: the light each of the window's pixels' points takes from the split cascades over pi, as the
+// RadianceCascades module gathers a surface point (gi_split.slang), or -1 where the depth holds no
+// surface or the store holds no light about the point, or a texel of -1 where the view takes no
+// gather. a: the point's distance from the eye, or -1 where the depth holds no surface.
 [[vk::binding(42, 1)]]
 public Texture2D surfaceGathered;
+
+// r: the share of the sky the split's store lets through along the way each of the window's
+// pixels' points reflects the eye's way (splitSkyAlong in gi_split.slang), 1 where the store does
+// not hold the point or the view takes no gather, which the environment's reflection is weighed by.
+[[vk::binding(43, 1)]]
+public Texture2D surfaceSkies;
 
 // The share of the light from all around a surface reflects by its specular lobe, the split sum's
 // scale on F0 in r and bias in g, by the cosine between the normal and the eye across and the
@@ -238,72 +196,24 @@ public Texture2D surfaceGathered;
 [[vk::binding(40, 1)]]
 public Texture2D specularShares;
 
-// The scene's distance field, its surfaces' colors and emission, and the lights
-// that light them, which a reflection is traced through past the window's depth and shaded from,
-// or a field of nothing where global illumination is off.
+// The scene's distance field and the lights that light it, which the glow lights are marched to
+// through, or a field of nothing where global illumination is off.
 [[vk::binding(19, 1)]]
 public Texture3D reflectField;
-
-[[vk::binding(20, 1)]]
-public Texture3D reflectAlbedo;
-
-[[vk::binding(21, 1)]]
-public Texture3D reflectGlow;
-
-// The way each cell of the field's nearest face looks, which a reflection's hit takes its color
-// from cells by (gi.slang's surfaceAlbedoFacing).
-[[vk::binding(36, 1)]] [format("r32ui")]
-public Texture3D<uint> reflectFaces;
 
 [[vk::binding(22, 1)]]
 public ConstantBuffer<GiLights> reflectLights;
 
-// The window's depth at half its size this frame, which a reflection is traced through first.
+// The window's depth at half its size this frame, which a pixel's gather is read about its edge by
+// (windowGathered in windowgather.slang).
 [[vk::binding(23, 1)]]
 public Texture2D reflectDepth;
 
-// The window's scene as the frame before drew it, in linear light at half its size with its mips,
-// which a reflection that meets a surface on the screen reads that surface's light from.
-[[vk::binding(24, 1)]]
-public Texture2D reflectHistory;
-
-// The window's depth at half its size the frame before, beside its picture, which says whether the
-// picture showed the surface a reflection met there or something in front of it.
-[[vk::binding(25, 1)]]
-public Texture2D reflectHistoryDepth;
-
 // The two samplers every image of the set is read through, one blending between texels and
-// levels and one reading the nearest texel, bound apart from the images, since a stage may have
-// no more than sixteen samplers on Metal and the set's images alone are seventeen.
+// levels and one reading the nearest texel, bound apart from the images, so the set holds two
+// samplers however many images it reads, since a stage may have no more than sixteen on Metal.
 [[vk::binding(26, 1)]]
 public SamplerState lightLinear;
 
 [[vk::binding(27, 1)]]
 public SamplerState lightNearest;
-
-#if defined(RAY_QUERY)
-// Where the device traces rays, the window's meshes as its ray tracing sees them, each drawn copy's
-// color, emission and where its mesh's corners lie, and every mesh's corners in its own
-// space, which a reflection the scene's distance field misses is traced and shaded through.
-[[vk::binding(28, 1)]]
-public RaytracingAccelerationStructure rayScene;
-
-public struct RaySurface
-{
-    // rgb: the copy's color, linear.
-    public float4 color;
-    // rgb: its emission, linear.
-    public float4 emission;
-    // x: its mesh's first corner in rayCorners. y, z, w: its roughness's, metallic's and share of
-    // light through's bits, which gi_reference.slang reads.
-    public uint4 corners;
-};
-
-[[vk::binding(29, 1)]]
-public StructuredBuffer<RaySurface> raySurfaces;
-
-// Every mesh's corners in its own space, and in w each corner's color, three sRGB bytes under a bit
-// that keeps the uint a whole float (GpuRayScene).
-[[vk::binding(30, 1)]]
-public StructuredBuffer<float4> rayCorners;
-#endif

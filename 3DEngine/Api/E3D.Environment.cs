@@ -229,16 +229,15 @@ public static partial class E3D
     /// and at half the window's size, cut off at the plane so nothing under it shows, and a surface
     /// of the model pass's own shader within a tenth of a unit of the plane and facing along the
     /// normal, its roughness under a half, reflects that picture at its pixel's place, blurred as
-    /// it grows rough, in place of the reflection probe's, the environment's and global
-    /// illumination's traced reflection. A shader of the program's own reads it through
-    /// <c>mirrored</c> in lights.slang. Nothing is drawn while the camera stands on the plane's
-    /// other side. The mirrored view is lit by the window's lights and shadows, with no global
-    /// illumination of the screen's, ambient occlusion or traced reflection, and the shapes drawn
-    /// by calls such as <see cref="DrawCube(System.Numerics.Vector3, float, float, float, Color)"/>
-    /// are not in it. The pipelines the mirrored view draws with are made on worker threads the
-    /// first time it asks for them, the surfaces keeping the reflection probe's, the environment's
-    /// and the traced reflection until a frame draws the view whole, so the frame a plane is first
-    /// set in waits for no compile.
+    /// it grows rough, in place of the reflection probe's and the environment's reflection. A
+    /// shader of the program's own reads it through <c>mirrored</c> in lights.slang. Nothing is
+    /// drawn while the camera stands on the plane's other side. The mirrored view is lit by the
+    /// window's lights and shadows, with no global illumination of the screen's or ambient
+    /// occlusion, and the shapes drawn by calls such as
+    /// <see cref="DrawCube(System.Numerics.Vector3, float, float, float, Color)"/> are not in it.
+    /// The pipelines the mirrored view draws with are made on worker threads the first time it asks
+    /// for them, the surfaces keeping the reflection probe's and the environment's reflection until
+    /// a frame draws the view whole, so the frame a plane is first set in waits for no compile.
     /// </remarks>
     public static void SetReflectionPlane(float height, System.Numerics.Vector3 normal)
     {

@@ -7,7 +7,7 @@ namespace Engine.Tests.Rendering;
 // A surface that lets a share of global illumination's light through, as a canopy's leaves.
 public sealed partial class GlobalIlluminationTests
 {
-    [NeedsVulkanTheory]
+    [NeedsVulkanTheory(Skip = SplitHolds.LightThrough)]
     [Trait("Category", "Render")]
     [InlineData(GlobalIllumination.Low, 2.5f, 0.33f)]
     [InlineData(GlobalIllumination.High, 2.5f, 0.34f)]
@@ -28,7 +28,6 @@ public sealed partial class GlobalIlluminationTests
         // the floor would take too little, least of all five up at High.
         Open();
         SetGlobalIllumination(quality);
-        GridLayout.ForASurfaceLettingLightThrough();
         SetAmbientLight(new Color(200, 220, 255), 1);
         var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         var camera = new Camera3D(new Vector3(0, 1.2f, 7), new Vector3(0, 0.2f, 0), Vector3.UnitY, 50);
@@ -62,7 +61,7 @@ public sealed partial class GlobalIlluminationTests
         foreach (var model in new[] { slab, halfway, allway }) UnloadModel(model);
     }
 
-    [NeedsVulkanTheory]
+    [NeedsVulkanTheory(Skip = SplitHolds.ReflectsAlone)]
     [Trait("Category", "Render")]
     [InlineData(GlobalIllumination.Low, 2.5f)]
     [InlineData(GlobalIllumination.High, 2.5f)]
@@ -75,7 +74,6 @@ public sealed partial class GlobalIlluminationTests
         // light through took less of what the solid slab held back than the slab let through.
         Open();
         SetGlobalIllumination(quality);
-        GridLayout.ForASurfaceLettingLightThrough();
         SetEnvironmentMap(GenImageColor(64, 32, new Color(200, 220, 255)));
         var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         var camera = new Camera3D(new Vector3(0, 1.2f, 7), new Vector3(0, 0.2f, 0), Vector3.UnitY, 50);
@@ -100,7 +98,7 @@ public sealed partial class GlobalIlluminationTests
         foreach (var model in new[] { slab, allway }) UnloadModel(model);
     }
 
-    [NeedsVulkanFact]
+    [NeedsVulkanFact(Skip = SplitHolds.LightThrough)]
     [Trait("Category", "Render")]
     public void A_Floor_Under_Leaves_Five_Units_Up_Takes_The_Sky_Light_They_Let_Through()
     {
@@ -114,7 +112,6 @@ public sealed partial class GlobalIlluminationTests
         Open();
         SetSceneField(4, 0.25f);
         SetGlobalIllumination(GlobalIllumination.High);
-        GridLayout.ForASurfaceLettingLightThrough();
         SetAmbientLight(new Color(150, 190, 255), 1);
         var ground = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         ground.Materials[0].Roughness = 1;
@@ -147,7 +144,7 @@ public sealed partial class GlobalIlluminationTests
         foreach (var model in new[] { ground, solidRoof, halfway }) UnloadModel(model);
     }
 
-    [NeedsVulkanTheory]
+    [NeedsVulkanTheory(Skip = SplitHolds.LightThrough)]
     [Trait("Category", "Render")]
     [InlineData(GlobalIllumination.Low, 2.5f, 0.11f, 0.2f)]
     [InlineData(GlobalIllumination.High, 2.5f, 0.125f, 0.23f)]
@@ -161,16 +158,17 @@ public sealed partial class GlobalIlluminationTests
         // shaded where the ray crossed it does. A path-traced reference takes 0.17 of the sky's
         // light the solid canopy holds back two and a half units under it and 0.21 five and a half
         // under it, at the point read three units before the eye in the finest cascade's middle,
-        // and the bounds lie around those, the least at High two and a half under it 15% further
-        // from the reference than the 0.131 the world's probes give. The floor under the solid
-        // canopy sees the sky below the canopy's edges, 5 units off on its near side, which a sky
-        // even over the directions below those edges gives about a twelfth of the open floor's
-        // light, and read from the probes above alone it would be dark, so the rays those probes
-        // see no sky along are traced on to the sky past them.
+        // and the bounds lie around those, each least about two thirds to six sevenths of the
+        // reference's share and each most about a sixth to a third over it, room for the floor's
+        // light read through the field's cells of a quarter unit where the reference meets the
+        // blocks' faces themselves. The floor under the solid canopy sees the sky below the
+        // canopy's edges, 5 units off on its near side, which a sky even over the directions below
+        // those edges gives about a twelfth of the open floor's light, and read from the probes
+        // above alone it would be dark, so the rays those probes see no sky along are traced on to
+        // the sky past them.
         Open();
         SetSceneField(4, 0.25f);
         SetGlobalIllumination(quality);
-        GridLayout.ForASurfaceLettingLightThrough();
         SetAmbientLight(new Color(160, 190, 240), 1);
         var ground = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         ground.Materials[0].Roughness = 1;

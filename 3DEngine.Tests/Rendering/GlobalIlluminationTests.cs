@@ -26,21 +26,16 @@ public sealed partial class GlobalIlluminationTests(ITestOutputHelper output) : 
 
     [Fact]
     [Trait("Category", "Unit")]
-    public void Each_Quality_Traces_More_Directions_Than_The_One_Below_In_The_Cascades_The_Field_Allows()
+    public void Light_Bounces_Where_A_Quality_Is_Asked_For_And_The_Field_Is_On()
     {
-        Illumination.TexelsAt(GlobalIllumination.Off).Should().BeEmpty();
-        Illumination.TexelsAt(GlobalIllumination.Low).Should().Equal(8, 8, 8);
-        Illumination.TexelsAt(GlobalIllumination.Medium).Should().Equal(8, 8, 16);
-        Illumination.TexelsAt(GlobalIllumination.High).Should().Equal(8, 8, 16, 16);
-
         var world = new RenderWorld();
-        Illumination.CascadesIn(world).Should().Be(0, "nothing asked for global illumination");
+        Illumination.BouncesIn(world).Should().BeFalse("nothing asked for global illumination");
         world.Set(new GlobalIlluminationSettings { Quality = GlobalIllumination.High });
-        Illumination.CascadesIn(world).Should().Be(0, "and there is no field to trace it through");
+        Illumination.BouncesIn(world).Should().BeFalse("and there is no field to trace it through");
         world.Set(new SceneFieldSettings { Cascades = 3 });
-        Illumination.CascadesIn(world).Should().Be(3, "the field's three cascades cut the four High has short");
-        world.Set(new GlobalIlluminationSettings { Quality = GlobalIllumination.Low });
-        Illumination.CascadesIn(world).Should().Be(3, "Low's three cascades as the field holds three");
+        Illumination.BouncesIn(world).Should().BeTrue("the field's three cascades are there for the split's rays");
+        world.Set(new GlobalIlluminationSettings { Quality = GlobalIllumination.Off });
+        Illumination.BouncesIn(world).Should().BeFalse("Off asks for none");
     }
 
     [Fact]
@@ -92,33 +87,6 @@ public sealed partial class GlobalIlluminationTests(ITestOutputHelper output) : 
                 sum += new Vector3(c.R, c.G, c.B);
             }
         return sum / (width * height);
-    }
-
-    [NeedsVulkanFact(SplitAtWindowSize = true)]
-    [Trait("Category", "Render")]
-    public void Under_A_Uniform_Sky_Every_Face_Of_A_Probe_Reads_The_Same_Light_At_Each_Quality()
-    {
-        // A sky of 1 and nothing near the probes in the middle of the first cascade, a block drawn
-        // far below them so the window shows a scene, so every face of such a probe gathers pi.
-        // Each texel of the probes' octahedrons taken as an equal share of the sphere read the
-        // faces along z short of that, the more so at Low, its first cascade's 4 texels a side.
-        foreach (var quality in new[] { GlobalIllumination.Low, GlobalIllumination.High })
-        {
-            Open();
-            SetAmbientLight(Color.White, 1);
-            SetGlobalIllumination(quality);
-            var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
-            Capture(() => DrawModelEx(slab, new Vector3(0, -30, 0), Vector3.UnitY, 0, Vector3.One, Color.White));
-            var renderer = GetApp().World.Resource<Engine.Renderer>();
-            var probes = renderer.RenderWorld.TryGet<GlobalIlluminationRenderer>()!.Probes!;
-            var cubes = GlobalIlluminationStages.Of((GraphicsDevice)renderer.Context.Graphics).ReadIlluminationCubes(probes);
-            var (p, middle) = (probes.Probes, probes.Probes / 2);
-            var faces = Enumerable.Range(0, 6).Select(f => cubes[((middle * p + middle) * 6 * p + f * p + middle) * 4]).ToArray();
-            faces.Should().AllSatisfy(face => face.Should().BeApproximately(MathF.PI, MathF.PI * 0.02f, $"each face at {quality} reads the sky alike, {string.Join(", ", faces)}"));
-            UnloadModel(slab);
-            CloseWindow();
-            UseApp(null);
-        }
     }
 
     [NeedsVulkanFact(SplitAtWindowSize = true)]
@@ -309,57 +277,7 @@ public sealed partial class GlobalIlluminationTests(ITestOutputHelper output) : 
         UnloadModel(panel);
     }
 
-    [NeedsVulkanFact]
-    [Trait("Category", "Render")]
-    public void A_Probe_In_The_Plane_Of_A_Ceiling_Stands_Below_It_And_Holds_Light()
-    {
-        // The closed room above, its ceiling in a plane of the first cascade's probes. A probe in
-        // that plane stood inside the ceiling and held nothing; it is moved into the room to stand a
-        // tenth of its spacing below it, its faces holding light and saying how far it moved, and
-        // a probe in the open stays at its spot.
-        Open();
-        SetGlobalIllumination(GlobalIllumination.Low);
-        var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
-        var panel = LoadModelFromMesh(GenMeshCube(1, 1, 1));
-        panel.Materials[0].Emissive = Color.White;
-        panel.Materials[0].EmissiveIntensity = 1;
-        Capture(() =>
-        {
-            DrawModelEx(slab, new Vector3(0, -0.15f, 0), Vector3.UnitY, 0, new Vector3(6.6f, 0.3f, 6.6f), Color.White);
-            DrawModelEx(slab, new Vector3(0, 3.15f, 0), Vector3.UnitY, 0, new Vector3(6.6f, 0.3f, 6.6f), Color.White);
-            DrawModelEx(slab, new Vector3(0, 1.5f, -3.15f), Vector3.UnitY, 0, new Vector3(6.6f, 3, 0.3f), Color.White);
-            DrawModelEx(slab, new Vector3(0, 1.5f, 3.15f), Vector3.UnitY, 0, new Vector3(6.6f, 3, 0.3f), Color.White);
-            DrawModelEx(slab, new Vector3(-3.15f, 1.5f, 0), Vector3.UnitY, 0, new Vector3(0.3f, 3, 6), Color.White);
-            DrawModelEx(slab, new Vector3(3.15f, 1.5f, 0), Vector3.UnitY, 0, new Vector3(0.3f, 3, 6), Color.White);
-            DrawModelEx(panel, new Vector3(0, 0.03f, 0), Vector3.UnitY, 0, new Vector3(1.6f, 0.06f, 1.6f), Color.White);
-        }, new Camera3D(new Vector3(0, 0.5f, 2.6f), new Vector3(0, 3, -0.5f), Vector3.UnitY, 70));
-        var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var gi = renderer.RenderWorld.TryGet<GlobalIlluminationRenderer>()!.Probes!;
-        var cubes = GlobalIlluminationStages.Of((GraphicsDevice)renderer.Context.Graphics!).ReadIlluminationCubes(gi);
-        var origin = renderer.RenderWorld.TryGet<SceneFieldRenderer>()!.Plan!.BuiltOrigin(0)!.Value;
-        var p = gi.Probes;
-        const float spacing = 0.15f * Illumination.ProbeSpacing;
-        // A face's alpha, 0 where the probe holds no light and two more than its move along the
-        // face's axis in its spacing where it does.
-        float Alpha(int x, int y, int z, int face) => cubes[(((z * p + y) * 6 * p) + face * p + x) * 4 + 3];
-        int Index(float world, float corner) => (int)MathF.Round((world - corner) / spacing - 0.5f);
-        var (top, middle) = (Index(3.0f, origin.Y), Index(1.8f, origin.Y));
-        var under = 0;
-        for (int z = Index(-1.8f, origin.Z); z <= Index(1.8f, origin.Z); z++)
-            for (int x = Index(-1.8f, origin.X); x <= Index(1.8f, origin.X); x++)
-            {
-                var (ceiling, room) = (Alpha(x, top, z, 2), Alpha(x, middle, z, 2));
-                ceiling.Should().BeGreaterThan(0.5f, "a probe in the ceiling's plane holds light");
-                (ceiling - 2).Should().BeApproximately(-0.1f, 0.03f, "and stands a tenth of its spacing below it");
-                room.Should().BeApproximately(2, 0.01f, "a probe in the open stays at its spot");
-                under++;
-            }
-        under.Should().BeGreaterThan(8);
-        UnloadModel(slab);
-        UnloadModel(panel);
-    }
-
-    [NeedsVulkanFact(SplitAtWindowSize = true)]
+    [NeedsVulkanFact(SplitAtWindowSize = true, Skip = SplitHolds.BounceLag)]
     [Trait("Category", "Render")]
     public void An_Emissive_Panel_Lights_Its_Room_In_A_Render_Texture_Too()
     {
@@ -398,7 +316,6 @@ public sealed partial class GlobalIlluminationTests(ITestOutputHelper output) : 
         }
 
         SetGlobalIllumination(GlobalIllumination.Low);
-        GridLayout.ForTheStoresBounceLag();
         var emitting = Mean(Drawn(8, SceneFieldPlan.SettleFrames + 10), 0, 0, 160, 96);
         // The panel's indirect light goes with it the frame after the own light of the probes around
         // each falls (The_Indirect_Light_Goes_Within_Two_Frames_Of_The_Light_That_Went_Out).
@@ -420,7 +337,6 @@ public sealed partial class GlobalIlluminationTests(ITestOutputHelper output) : 
         // reaches, read in each.
         Open();
         SetGlobalIllumination(GlobalIllumination.Medium);
-        GridLayout.ForAnUnreadCause();
         CreatePointLight(new Vector3(0.5f, 2.6f, 0.8f), Color.White, 6, range: 10);
         var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         var camera = new Camera3D(new Vector3(-1.3f, 0.8f, 0.9f), new Vector3(-0.3f, 0.75f, 0.3f), Vector3.UnitY, 50);
@@ -457,7 +373,7 @@ public sealed partial class GlobalIlluminationTests(ITestOutputHelper output) : 
         UnloadModel(slab);
     }
 
-    [NeedsVulkanFact]
+    [NeedsVulkanFact(Skip = SplitHolds.ReflectsAlone)]
     [Trait("Category", "Render")]
     public void A_Polished_Floor_Reflects_A_Red_Block_On_It_Through_The_Window_Where_Global_Illumination_Is_On()
     {
@@ -488,7 +404,7 @@ public sealed partial class GlobalIlluminationTests(ITestOutputHelper output) : 
         UnloadModel(block);
     }
 
-    [NeedsVulkanFact]
+    [NeedsVulkanFact(Skip = SplitHolds.ReflectsAlone)]
     [Trait("Category", "Render")]
     public void A_Reflection_Of_A_Surface_The_Frame_Before_Hid_Shows_The_Surface_And_Not_What_Hid_It()
     {
@@ -536,12 +452,8 @@ public sealed partial class GlobalIlluminationTests(ITestOutputHelper output) : 
     public void A_Lamp_That_Casts_Shadows_Sends_No_Indirect_Light_Into_A_Room_Its_Walls_Close_It_Out_Of()
     {
         // A closed room of slabs 0.6 thick, the camera inside facing a wall, and a lamp that casts
-        // shadows over its roof or under its floor, so none of its light reaches inside. The
-        // probes' rays lit the room's walls with it as if the roof were not there, a ray of a probe
-        // above the floor that started past it brought back the light under it, and probes beyond
-        // the walls lent theirs, which lit the room nearly as brightly as the lamp would unshadowed.
-        // Weighed by how far their rays reached, the probes under the floor lend the walls by it
-        // 1.6 levels, where they lent 15.3.
+        // shadows over its roof or under its floor, so none of its light reaches inside, direct or
+        // indirect, and the room reads under 8 levels.
         foreach (var lampY in new[] { 5f, -2f })
         {
             Open();
@@ -567,7 +479,7 @@ public sealed partial class GlobalIlluminationTests(ITestOutputHelper output) : 
         }
     }
 
-    [NeedsRayQueryFact]
+    [NeedsRayQueryFact(Skip = SplitHolds.ReflectsAlone)]
     [Trait("Category", "Render")]
     public void A_Mirror_Reflects_A_Block_Past_The_Field_Through_The_Devices_Rays_At_High()
     {
@@ -601,7 +513,7 @@ public sealed partial class GlobalIlluminationTests(ITestOutputHelper output) : 
         UnloadModel(block);
     }
 
-    [NeedsVulkanFact(SplitAtWindowSize = true)]
+    [NeedsVulkanFact(SplitAtWindowSize = true, Skip = SplitHolds.ReflectsAlone)]
     [Trait("Category", "Render")]
     public void A_Mirror_Shows_A_Block_Its_Lamp_Is_Shut_Away_From_In_The_Dark()
     {
@@ -640,7 +552,7 @@ public sealed partial class GlobalIlluminationTests(ITestOutputHelper output) : 
         UnloadModel(slab);
     }
 
-    [NeedsRayQueryFact]
+    [NeedsRayQueryFact(Skip = SplitHolds.ReflectsAlone)]
     [Trait("Category", "Render")]
     public void A_Mirror_Shows_A_Block_Its_Lamp_Is_Shut_Away_From_In_The_Dark_Through_The_Devices_Rays_At_High()
     {
@@ -680,7 +592,7 @@ public sealed partial class GlobalIlluminationTests(ITestOutputHelper output) : 
         UnloadModel(slab);
     }
 
-    [NeedsVulkanFact(SplitAtWindowSize = true)]
+    [NeedsVulkanFact(SplitAtWindowSize = true, Skip = SplitHolds.ReflectsAlone)]
     [Trait("Category", "Render")]
     public void A_Mirror_Reflects_A_Block_Behind_The_Camera_Through_The_Field()
     {

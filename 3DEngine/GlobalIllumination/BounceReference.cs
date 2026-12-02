@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Text;
-using static Engine.Illumination;
 
 namespace Engine;
 
@@ -52,7 +51,7 @@ internal static class BounceReference
             return "the window draws no meshes through a camera";
 
         var clock = System.Diagnostics.Stopwatch.StartNew();
-        var traced = tracer.Trace(inverse, (int)window.Extent.Width, (int)window.Extent.Height, samples, bounces, null, gloss);
+        var traced = tracer.Trace(inverse, (int)window.Extent.Width, (int)window.Extent.Height, samples, bounces, gloss);
         var seconds = clock.Elapsed.TotalSeconds;
         var scene = tracer.Scene;
 
@@ -77,9 +76,8 @@ internal static class BounceReference
     // device's rays and the compiled tracer.
     private sealed record Tracer(GraphicsDevice Device, RenderWorld Render, GpuRayScene Scene, ShaderProgram Program)
     {
-        // Traces the picture through the camera inverse gives, or with probe the light arriving at
-        // that point from each way through a probe's octahedron of width by height texels.
-        public TracedReference Trace(Matrix4x4 inverse, int width, int height, int samples, int bounces, Vector3? probe, ReferenceGloss gloss = ReferenceGloss.None)
+        // Traces the picture through the camera inverse gives.
+        public TracedReference Trace(Matrix4x4 inverse, int width, int height, int samples, int bounces, ReferenceGloss gloss = ReferenceGloss.None)
         {
             var environment = Render.TryGet<EnvironmentMap>() is not null ? Render.TryGet<ModelRenderer>()?.Environment : null;
             using var black = environment is null ? Device.CreateCubeMap(1, 1, new Half[6 * 4]) : null;
@@ -88,7 +86,7 @@ internal static class BounceReference
             // A bounce is a face after the first, so the faces a path meets are one more, 32 at most
             // where Russian roulette ends the path.
             return ReferenceTracer.Of(Device).TraceReference(Program.Compute, Scene, inverse, width, height, Math.Max(1, samples), Lights(Render, environment is not null),
-                cubeView, cubeSampler, textures, looks, bounces < 0 ? 32 : bounces + 1, probe: probe, gloss: gloss);
+                cubeView, cubeSampler, textures, looks, bounces < 0 ? 32 : bounces + 1, gloss: gloss);
         }
     }
 
@@ -144,245 +142,6 @@ internal static class BounceReference
         else
             return new Tracer(device, renderer.RenderWorld, scene, assets.LoadSync<ShaderProgram>("shaders/gi_reference.slang"));
         return null;
-    }
-
-    /// <summary>
-    /// The light arriving at a probe as the probe holds it and as a reference has it, with where the
-    /// probe sits and how many ways it has; where its own rays met a surface, how many ways, how many of
-    /// them before their interval began, and the mean light they brought against the reference's
-    /// along the same ways; over every way, the mean light merged with the cascades above against
-    /// the reference's; and for each face, +x, -x, +y, -y, +z and -z, the light the model pass reads,
-    /// that gathered from the merge, and the reference's; and whether the frame carried the probe past
-    /// its interval with its rays moving (gi_trace.slang).
-    /// </summary>
-    internal sealed record ProbeLight(int Cascade, Vector3 Middle, int Ways, int Hits, int Early, Vector3 HitRays, Vector3 HitReference,
-        Vector3 Merged, Vector3 Reference, Vector3[] Faces, Vector3[] FacesMerged, Vector3[] FacesReference, ProbeWay[] Each,
-        IReadOnlyDictionary<uint, string>? Names = null, bool Moving = false);
-
-    /// <summary>
-    /// One way of a probe's octahedron, where its own ray met a surface, 0 within its interval, 1
-    /// before it began and 2 nowhere, the cascade above's light taken, the light its ray brought, the
-    /// light merged with the cascades above, the reference's along it, its texel's share of the
-    /// sphere, how far its rays went on the mean, below zero where they met a face from behind, and
-    /// where the reference's path through the texel's middle first met a surface, how far along and
-    /// in which region, -1 and 0 where it met none.
-    /// </summary>
-    internal sealed record ProbeWay(Vector3 Way, int Met, Vector3 Ray, Vector3 Merged, Vector3 Reference, float Share,
-        float Reach = 0, float ReferenceMet = -1, uint ReferenceRegion = 0);
-
-    /// <summary>
-    /// The light arriving at the probe of <paramref name="cascade"/> nearest <paramref name="point"/>
-    /// against a reference of it, <paramref name="samples"/> paths a way bouncing
-    /// <paramref name="bounces"/> times at most, or until Russian roulette ends them where that is
-    /// negative, giving, where the probe's own rays met a surface, the light they brought against
-    /// the reference's along the same ways, which holds the trace to it; over every way, the light
-    /// merged with the cascades above against the reference's, which holds the merge; each face's
-    /// light gathered from the merge against the reference's, which holds the gather; and the eight
-    /// ways that carry most of the face furthest from the reference's, where each one's ray went, its
-    /// merged light, its own ray's and the reference's, which names the ways a face's fault comes
-    /// along.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// The reference leaves out the emission of a glow light global illumination carries where a path
-    /// first meets it, as the probe's rays do, since that light reaches a surface as a light of its own
-    /// (<see cref="GlowLights"/>) rather than through the probes.
-    /// </para>
-    /// <para>
-    /// <paramref name="bounces"/> counts what a path does after the probe's own ray meets its first
-    /// surface, so 0 lights that surface alone, as the probes' hits are lit with the light past the
-    /// first bounce left out (<c>gi.again off</c>), where a reference of the window's
-    /// picture (<see cref="Trace"/>) counts from the face the eye sees, and its 1 is the one that
-    /// frame is read against. Read against 1, the reference holds the walls' light reflected once
-    /// more than the probe takes, and the probe reads under it. A glow light's own light reaches
-    /// a hit only along a path's next segment in the reference, whose lights are the sun and the
-    /// lamps, so a probe lit by a glow light with the light past the first bounce left out is read
-    /// against 1.
-    /// </para>
-    /// </remarks>
-    public static string Probe(World world, Vector3 point, int samples, int bounces = -1, int cascade = 0)
-    {
-        if (MeasureProbe(world, point, samples, bounces, cascade, out var why) is not { } probe) return why;
-        static string Rgb(Vector3 v) => $"{Figures(v.X)} {Figures(v.Y)} {Figures(v.Z)}";
-        var m = probe.Middle;
-        var lines = new List<string>
-        {
-            string.Create(CultureInfo.InvariantCulture, $"the probe of cascade {probe.Cascade} at {m.X:0.##},{m.Y:0.##},{m.Z:0.##}, {probe.Ways} ways, the reference {samples} paths a way") +
-            (bounces < 0 ? "" : bounces == 1 ? ", one bounce" : $", {bounces} bounces") + (probe.Moving ? ", carried past its interval with its rays moving" : ""),
-            (probe.Hits == 0 ? "none of its own rays met a surface"
-                : $"where its own rays met a surface, {probe.Hits} ways: they bring {Rgb(probe.HitRays)}, the reference {Rgb(probe.HitReference)}, {Share(probe.HitRays, probe.HitReference)}")
-            + (probe.Early > 0 ? $", {probe.Early} of them before their interval began" : ""),
-            $"every way, merged with the cascades above: {Rgb(probe.Merged)}, the reference {Rgb(probe.Reference)}, {Share(probe.Merged, probe.Reference)}",
-            "each face's light: its face as the model pass reads it, gathered from the merge, the reference's, and the face's share",
-        };
-        string[] names = ["+x", "-x", "+y", "-y", "+z", "-z"];
-        for (int f = 0; f < 6; f++)
-            lines.Add($"{names[f]}: {Rgb(probe.Faces[f])}, {Rgb(probe.FacesMerged[f])}, {Rgb(probe.FacesReference[f])}, {Share(probe.Faces[f], probe.FacesReference[f])}");
-
-        // Each face's light by where its ways were met, so a face's fault is placed at the probe's own
-        // hits or in what the cascade above lends it, each part weighed as the gather weighs it.
-        Vector3[] axes = [Vector3.UnitX, -Vector3.UnitX, Vector3.UnitY, -Vector3.UnitY, Vector3.UnitZ, -Vector3.UnitZ];
-        lines.Add("each face's luminance by where its ways were met, within their interval, before it began and in the cascade above, each part's merged light, the reference's and its share of the face's weight:");
-        for (int f = 0; f < 6; f++)
-        {
-            var axis = axes[f];
-            var all = probe.Each.Sum(way => Math.Max(Vector3.Dot(way.Way, axis), 0) * way.Share);
-            lines.Add($"{names[f]}: " + string.Join(", ", Enumerable.Range(0, 3).Select(met =>
-            {
-                var ways = probe.Each.Where(way => way.Met == met).ToArray();
-                float Sum(Func<ProbeWay, float> light) => ways.Sum(way => light(way) * Math.Max(Vector3.Dot(way.Way, axis), 0) * way.Share) * MathF.PI / all;
-                return string.Create(CultureInfo.InvariantCulture,
-                    $"{Figures(Sum(way => Luminance(way.Merged)))} {Figures(Sum(way => Luminance(way.Reference)))} {Sum(_ => 1 / MathF.PI):0.00}");
-            })));
-        }
-
-        // The ways that carry most of the face whose light lies furthest from the reference's, each
-        // way's part of the face weighed as the gather weighs it, by its cosine and its texel's
-        // share. Taken by its share of the reference's light, a face the reference holds dark wins
-        // over one many times as bright that reads far under it, so the face is the one furthest in
-        // light.
-        var furthest = Enumerable.Range(0, 6).MaxBy(f => MathF.Abs(Luminance(probe.FacesMerged[f]) - Luminance(probe.FacesReference[f])));
-        var weights = probe.Each.Sum(way => Math.Max(Vector3.Dot(way.Way, axes[furthest]), 0) * way.Share);
-        float Part(ProbeWay way, Vector3 light) => Luminance(light) * Math.Max(Vector3.Dot(way.Way, axes[furthest]), 0) * way.Share * MathF.PI / weights;
-        string[] where = ["met a surface within its interval", "met a surface before its interval began", "took the cascade above"];
-        lines.Add($"the ways that carry most of the {names[furthest]} face's difference, where its ray went, the merged light, its own ray's, the reference's, its part of the face against the reference's, and how far its rays went against where the reference's path through the texel's middle first met a surface:");
-        string Met(ProbeWay way) => way.ReferenceMet < 0 ? "met nothing"
-            : string.Create(CultureInfo.InvariantCulture, $"met {probe.Names?.GetValueOrDefault(way.ReferenceRegion) ?? "a surface"} at {way.ReferenceMet:0.##}");
-        foreach (var way in probe.Each.OrderByDescending(way => MathF.Abs(Part(way, way.Merged) - Part(way, way.Reference))).Take(8))
-            lines.Add(string.Create(CultureInfo.InvariantCulture,
-                $"{way.Way.X:0.00},{way.Way.Y:0.00},{way.Way.Z:0.00}, {where[way.Met]}: {Rgb(way.Merged)}, {Rgb(way.Ray)}, {Rgb(way.Reference)}, {Figures(Part(way, way.Merged))} against {Figures(Part(way, way.Reference))}, its rays {Math.Abs(way.Reach):0.##} out{(way.Reach < 0 ? " to a face from behind" : "")} where the reference's {Met(way)}"));
-        // Where the probe's own rays met a surface against the reference's first hit along each way,
-        // which says whether a hit's light is short for what it met or for meeting another surface.
-        var hit = probe.Each.Where(way => way.Met < 2).ToArray();
-        int Count(Func<ProbeWay, bool> which) => hit.Count(which);
-        lines.Add($"of the {hit.Length} ways its own rays met a surface along, the reference's path met one within a tenth of as far in " +
-            $"{Count(way => way.ReferenceMet >= 0 && MathF.Abs(MathF.Abs(way.Reach) - way.ReferenceMet) <= 0.1f * way.ReferenceMet)}, further in " +
-            $"{Count(way => way.ReferenceMet >= 0 && MathF.Abs(way.Reach) < 0.9f * way.ReferenceMet)}, nearer in " +
-            $"{Count(way => way.ReferenceMet >= 0 && MathF.Abs(way.Reach) > 1.1f * way.ReferenceMet)} and none in {Count(way => way.ReferenceMet < 0)}");
-        return string.Join("\n", lines);
-    }
-
-    /// <summary>What <see cref="Probe"/> reports, or null and why where it cannot be measured, the probe inside a mesh among those.</summary>
-    internal static ProbeLight? MeasureProbe(World world, Vector3 point, int samples, int bounces, int cascade, out string why, ReferenceGloss gloss = ReferenceGloss.Every)
-    {
-        if (Prepare(world, out why) is not { } tracer) return null;
-        if (tracer.Render.TryGet<GlobalIlluminationRenderer>()?.Probes is not { } gi || tracer.Render.TryGet<SceneFieldRenderer>()?.Plan is not { } plan)
-        {
-            why = "global illumination is off";
-            return null;
-        }
-        var c = Math.Clamp(cascade, 0, gi.Cascades - 1);
-        var standing = plan.CascadeOfProbes(c, gi.Cascades);
-        if (plan.BuiltOrigin(standing) is not { } origin)
-        {
-            why = $"cascade {standing} of the field is not built";
-            return null;
-        }
-
-        var (p, n) = (gi.Probes, gi.Texels[c]);
-        var spacing = plan.CellOf(standing) * Illumination.ProbeSpacing;
-        // The cascade holds the middle of a grid that lies around its field cascade's middle.
-        var (corner, first, last) = (tracer.Render.TryGet<GlobalIlluminationSettings>() ?? new()).GridOf(c, p, origin, plan.CellOf(standing));
-        var at = Vector3.Clamp(new Vector3(MathF.Floor((point.X - corner.X) / spacing), MathF.Floor((point.Y - corner.Y) / spacing),
-            MathF.Floor((point.Z - corner.Z) / spacing)), new Vector3(first), new Vector3(last));
-        var middle = corner + (at + new Vector3(0.5f)) * spacing;
-        var (x, y, z) = ((int)at.X, (int)at.Y, (int)at.Z);
-
-        var device = tracer.Device;
-        var stages = GlobalIlluminationStages.Of(device);
-        var rays = stages.ReadProbeVolume(gi, c, merged: false);
-        var merged = stages.ReadProbeVolume(gi, c, merged: true);
-        var distances = stages.ReadProbeDistances(gi, c);
-        var cubes = stages.ReadIlluminationCubes(gi);
-        var side = p * n;
-        Vector4 Texel(float[] volume, int u, int v)
-        {
-            var i = ((z * side + y * n + v) * side + x * n + u) * 4;
-            return new Vector4(volume[i], volume[i + 1], volume[i + 2], volume[i + 3]);
-        }
-        // The probe stands where the trace moved it, as its faces' alpha says, two more than its
-        // move along each axis in its spacing (faceMove in gi.slang).
-        float Moved(int axis)
-        {
-            var alpha = cubes[(((c * p + z) * p + y) * 6 * p + axis * 2 * p + x) * 4 + 3];
-            return alpha > 0.5f ? alpha - 2 : 0;
-        }
-        middle += new Vector3(Moved(0), Moved(1), Moved(2)) * spacing;
-        // A probe inside a mesh holds nothing, its alpha 0.
-        if (Texel(merged, 0, 0).W < 0.25f)
-        {
-            why = string.Create(CultureInfo.InvariantCulture, $"the probe of cascade {c} at {middle.X:0.##},{middle.Y:0.##},{middle.Z:0.##} lies inside a mesh and holds nothing");
-            return null;
-        }
-        var traced = tracer.Trace(Matrix4x4.Identity, n, n, samples, bounces, middle, gloss);
-        var reference = traced.Light;
-
-        var (hitRays, hitReference, mergedAll, referenceAll, hits, early) = (Vector3.Zero, Vector3.Zero, Vector3.Zero, Vector3.Zero, 0, 0);
-        var (faces, facesMerged, facesReference, weights) = (new Vector3[6], new Vector3[6], new Vector3[6], new float[6]);
-        var each = new ProbeWay[n * n];
-        Vector3[] axes = [Vector3.UnitX, -Vector3.UnitX, Vector3.UnitY, -Vector3.UnitY, Vector3.UnitZ, -Vector3.UnitZ];
-        for (int v = 0; v < n; v++)
-            for (int u = 0; u < n; u++)
-            {
-                var r = new Vector3(reference[(v * n + u) * 3], reference[(v * n + u) * 3 + 1], reference[(v * n + u) * 3 + 2]);
-                var ray = Texel(rays, u, v);
-                var light = Texel(merged, u, v);
-                var mergedLight = new Vector3(light.X, light.Y, light.Z);
-                // A ray that met a surface holds its alpha at 0, or a half where it met it before its
-                // interval began, as a cascade past the first's may, and brings that surface's light.
-                if (ray.W > 0.25f && ray.W < 0.75f)
-                    early++;
-                if (ray.W < 0.75f)
-                {
-                    hitRays += new Vector3(ray.X, ray.Y, ray.Z);
-                    hitReference += r;
-                    hits++;
-                }
-                mergedAll += mergedLight;
-                referenceAll += r;
-                // Each way weighed as gi_ambient.slang weighs it, by its cosine and its texel's share
-                // of the sphere, the weights scaled to sum to pi.
-                var onOctahedron = Octahedron((u + 0.5f) / n, (v + 0.5f) / n);
-                var way = Vector3.Normalize(onOctahedron);
-                var share = 1 / MathF.Pow(onOctahedron.Length(), 3);
-                var reach = distances[((z * side + y * n + v) * side + x * n + u) * 2];
-                each[v * n + u] = new ProbeWay(way, ray.W < 0.25f ? 0 : ray.W < 0.75f ? 1 : 2, new Vector3(ray.X, ray.Y, ray.Z), mergedLight, r, share,
-                    reach, traced.Met?[v * n + u] ?? -1, traced.Regions[v * n + u]);
-                for (int f = 0; f < 6; f++)
-                {
-                    var weight = Math.Max(Vector3.Dot(way, axes[f]), 0) * share;
-                    facesMerged[f] += mergedLight * weight;
-                    facesReference[f] += r * weight;
-                    weights[f] += weight;
-                }
-            }
-        for (int f = 0; f < 6; f++)
-        {
-            facesMerged[f] *= MathF.PI / weights[f];
-            facesReference[f] *= MathF.PI / weights[f];
-            var i = (((c * p + z) * p + y) * 6 * p + f * p + x) * 4;
-            faces[f] = new Vector3(cubes[i], cubes[i + 1], cubes[i + 2]);
-        }
-        return new ProbeLight(c, middle, n * n, hits, early, hits > 0 ? hitRays / hits : Vector3.Zero, hits > 0 ? hitReference / hits : Vector3.Zero,
-            mergedAll / (n * n), referenceAll / (n * n), faces, facesMerged, facesReference, each, Names(tracer.Scene.Copies, traced.Regions),
-            gi.CycleOn && GlobalIlluminationStages.Of(device).ReadCarriedMoving(gi, c, x, y, z));
-    }
-
-    // How far a probe's light lies from the reference's, or, since a share of no light is no figure,
-    // whether the probe's is dark where the reference's is.
-    private static string Share(Vector3 held, Vector3 reference) =>
-        Luminance(reference) < 1e-4f ? Luminance(held) < 1e-4f ? "dark as the reference is" : "lit where the reference is dark"
-            : string.Create(CultureInfo.InvariantCulture, $"{(Luminance(held) / Luminance(reference) - 1) * 100:+0;-0;0}%");
-
-    // The point of an octahedron a point of its square stands for, as gi.slang's octahedronPoint
-    // gives it.
-    private static Vector3 Octahedron(float u, float v)
-    {
-        var (x, y) = (u * 2 - 1, v * 2 - 1);
-        var d = new Vector3(x, y, 1 - MathF.Abs(x) - MathF.Abs(y));
-        if (d.Z < 0)
-            (d.X, d.Y) = ((1 - MathF.Abs(y)) * (x >= 0 ? 1 : -1), (1 - MathF.Abs(x)) * (y >= 0 ? 1 : -1));
-        return d;
     }
 
     /// <summary>One region of the view as <see cref="Measure"/> reads it, its name, its pixels, and the mean light the reference and the frame give it, linear, with the mean of each pixel's difference.</summary>

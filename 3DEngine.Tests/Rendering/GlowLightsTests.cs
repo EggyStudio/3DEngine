@@ -301,10 +301,9 @@ public sealed class GlowLightsTests : IDisposable
     [InlineData(GlobalIllumination.High)]
     public void An_Emissive_Block_Lights_The_Floor_Around_It_As_A_Path_Traced_Reference_Does(GlobalIllumination quality)
     {
-        // The world's probes stand above the floor at their spacing, so the faces the floor reads
-        // see none of a block lying on it. Carried as a light whose penumbra counted the floor and
-        // the block's own faces as what hid it, the floor's light ran in dark rings, dipping every
-        // block or so.
+        // The floor around an emissive block lying on it reads within 6% of a path-traced reference
+        // at each ring, falling off as the reference's with no ring of its own, and the ring two
+        // and a half blocks out has no eight lobes.
         var light = Rings(quality, 9);
         var shares = Traced.Select(t => light[t.Radius].Mean / t.Light).ToArray();
         for (int i = 0; i < Traced.Length; i++)
@@ -372,9 +371,8 @@ public sealed class GlowLightsTests : IDisposable
     {
         // A voxel game draws its blocks of a kind as one mesh, as Ore draws its ore, whose box
         // stretches across the land, so the block here shares its mesh with another thirty blocks
-        // off. Taken whole the mesh was too long to carry, and the floor around the block took its
-        // light through the probes' rays alone, in patches. Cut into its two blocks and carried, it
-        // reads as the reference at every ring.
+        // off. Cut into its two blocks and carried, it reads within 6% of the reference at every
+        // ring, and the ring two and a half blocks out has no lobes.
         var light = Rings(GlobalIllumination.High, 9, farBlock: new Vector3(30, 0, 0));
         var shares = Traced.Select(t => light[t.Radius].Mean / t.Light).ToArray();
         for (int i = 0; i < Traced.Length; i++)
@@ -402,10 +400,9 @@ public sealed class GlowLightsTests : IDisposable
     public void An_Emissive_Block_Shut_In_A_Room_And_Seen_From_Outside_Keeps_The_Device()
     {
         // The voxel game's case, a glowstone set in a closed room of white blocks, eleven by six by
-        // eleven inside, the eye twenty blocks off outside, lost the device within a few frames in
-        // some runs, an MMU fault through the constant cache, while the world probes' rays met the
-        // walls and marched through them to the lamp with a loop nested in the march's own. Read
-        // once after the march, the device holds.
+        // eleven inside, the eye twenty blocks off outside, drawn 30 frames unlit and 90 lit, and
+        // the last frame read back holds light, which reading it back from a lost device would not
+        // give.
         var config = Config.Default.WithWindow("glow room", 640, 360) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(4, 0.25f, 4);

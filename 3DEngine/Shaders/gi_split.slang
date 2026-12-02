@@ -3,7 +3,7 @@
 // gathered back onto the pixels, every pass of a frame one dispatch of this kernel picked by the
 // push (rc_split.slang). The rays meet the window's meshes where the device traces rays and the
 // field's march where it does not, and a face they meet is shaded by its own light and the light
-// the world's probes lend it (litBy). The store's places are the frame's taken against an origin of
+// the store's probes give it (litBy). The store's places are the frame's taken against an origin of
 // the store's own, which moves by whole repeats of the probes' keys, so a probe keeps its key and
 // its light as the frame's origin moves with the eye (GpuSplitStore). A render target or a probe's
 // face drawn through a camera of its own has its pixels gathered from the same store by the
@@ -66,10 +66,10 @@ RWStructuredBuffer<Atomic<uint>> uints;
 [[vk::binding(13, 0)]]
 RWStructuredBuffer<float4> lightOwn;
 
-// rgb: the light each pixel's point takes over pi, as gi_surface.slang writes it for the model
-// pass, or -1 where the depth holds no surface or the store holds no probe about the point. a: the
-// point's distance from the eye, by which the model pass tells the gather of its own surface at an
-// edge (windowGathered in windowgather.slang), or -1 where the depth holds no surface.
+// rgb: the light each pixel's point takes over pi, as the model pass reads it, or -1 where the
+// depth holds no surface or the store holds no probe about the point. a: the point's distance from
+// the eye, by which the model pass tells the gather of its own surface at an edge (windowGathered
+// in windowgather.slang), or -1 where the depth holds no surface.
 [[vk::binding(14, 0)]] [format("rgba16f")]
 RWTexture2D<float4> gathered;
 
@@ -112,6 +112,17 @@ struct SplitChangeBoxes
 #endif
 ConstantBuffer<SplitChangeBoxes> changed;
 
+// r: the share of the sky the store lets through along the way each pixel's point reflects the
+// eye's way, by which the model pass weighs the environment's reflection (splitSkyAlong), 1 where
+// the depth holds no surface or the store does not hold the point. It stands past the boxes.
+#if defined(RAY_QUERY)
+[[vk::binding(22, 0)]]
+#else
+[[vk::binding(19, 0)]]
+#endif
+[format("rgba8")]
+RWTexture2D<float4> skyShares;
+
 // The frame's changes as the store's light takes them, each way whose rays may cross a box letting
 // what it kept go (keepSplitLight).
 struct FrameChanges : ISplitChanges
@@ -141,8 +152,8 @@ struct SplitPush
 [[vk::push_constant]]
 ConstantBuffer<SplitPush> push;
 
-// The view's pixels' points as the module's passes take them, a pixel an index, row by row,
-// each read from the view's depth as gi_surface.slang reads its own (WindowPoints).
+// The view's pixels' points as the module's passes take them, a pixel an index, row by row, each
+// read from the view's depth.
 struct DepthPoints : IVisiblePoints
 {
     uint2 pixelOf(uint index) { return uint2(index % uint(view.sizes.z), index / uint(view.sizes.z)); }
@@ -170,6 +181,9 @@ struct DepthPoints : IVisiblePoints
 
     // The point's distance from the eye, which the gather keeps beside its light.
     float distanceAt(uint index) { return length(fromEyeAt(uvOf(index), depthOf(index))); }
+
+    // The way the eye's way to the point leaves it, reflected about its normal.
+    float3 mirrorAt(uint index) { return reflect(normalize(fromEyeAt(uvOf(index), depthOf(index))), normalAt(index)); }
 
     // The split gather keeps the light the point takes, the irradiance, as the dense gather does,
     // and the model pass reads it over pi.
@@ -327,6 +341,44 @@ struct WindowSky : ISky
     float3 skyAlong(float3 way) { return lights.sky.w > 0.5 ? environment.SampleLevel(way, 0).rgb * lights.sky.rgb : lights.sky.rgb; }
 }
 
+// The share of the sky the store lets through along the way the point at index reflects the eye's
+// way, read of the finest probes about it as the module's gather reads their light
+// (splitSeenLight), each probe's merged share along the way the mirror falls in, the sky's light
+// let through that way across every cascade above (mergeSplitCascade), weighed by its trilinear
+// weight times how much of it the point sees, and where the point sees none by its trilinear
+// weight alone. A probe whose way no ray reached is left out, and the share is all of it where
+// none tells one.
+float splitSkyAlong(WindowHits hits, StoreUints store, StoreLightHalves kept, SplitFrame frame, SplitStore shape, DepthPoints points,
+    uint index)
+{
+    float3 p = points.placeAt(index);
+    float spacing = shape.spacing;
+    float3 origin = splitRayOrigin(frame, shape, p, points.normalAt(index));
+    uint way = splitWayOf(0u, points.mirrorAt(index));
+    float3 q = p / spacing;
+    int3 base = int3(floor(q));
+    float3 f = q - float3(base);
+    float seen = 0.0, seenWeights = 0.0, all = 0.0, allWeights = 0.0;
+    for (int corner = 0; corner < 8; corner++)
+    {
+        int3 offset = int3(corner & 1, (corner >> 1) & 1, corner >> 2);
+        float3 lerps = lerp(1.0 - f, f, float3(offset));
+        float weight = lerps.x * lerps.y * lerps.z;
+        uint entry = findSplitProbe(store, shape, splitKey(0u, base + offset));
+        if (weight <= 0.0 || entry == SplitNone)
+            continue;
+        float through = kept.lightAt(splitLightAt(shape, entry, way, true)).w;
+        if (through < 0.0)
+            continue;
+        all += through * weight;
+        allWeights += weight;
+        weight *= splitProbeSight(hits, p, origin, float3(base + offset) * spacing, SeeingSlack * spacing);
+        seen += through * weight;
+        seenWeights += weight;
+    }
+    return seenWeights > 0.0 ? seen / seenWeights : allWeights > 0.0 ? all / allWeights : 1.0;
+}
+
 // The passes of a frame in the order the module runs them, each a thread an index of what it runs
 // over, 1024 groups of 64 a row of the dispatch. Pass 0 empties the table over four slots a probe
 // and counts the probes by how long ago each was asked for, 1 keeps those asked for within the
@@ -335,12 +387,12 @@ struct WindowSky : ISky
 // entries, 4 traces the seen points' rays over the pixels, 5 keeps the ways' light over every
 // cascade's ways, letting go the light of each whose rays may cross a box the frame changed, 6
 // merges a cascade's light over its ways from the coarsest down, marching the field across the gap
-// to each probe above, 7 gathers onto the pixels from the finest probes, and 8 reads each pixel's
-// gather by its causes where gi.split_cause asks. Passes 10 and 11 run after 4 over the table's
-// slots, 10 counting the seeds the hits of the seen points' rays asked for by their order and 11
-// taking an entry of the finest pool for each it has room for, so the same seeds are taken in any
-// order the threads run. Pass 9 runs after them and traces the rays of the finest probes holding a
-// seed over their ways, their own hits seeding none.
+// to each probe above, 7 gathers onto the pixels from the finest probes with the sky's share along
+// each one's mirror way, and 8 reads each pixel's gather by its causes where gi.split_cause asks.
+// Passes 10 and 11 run after 4 over the table's slots, 10 counting the seeds the hits of the seen
+// points' rays asked for by their order and 11 taking an entry of the finest pool for each it has
+// room for, so the same seeds are taken in any order the threads run. Pass 9 runs after them and
+// traces the rays of the finest probes holding a seed over their ways, their own hits seeding none.
 [shader("compute")]
 [numthreads(64, 1, 1)]
 void computeMain(uint3 id : SV_DispatchThreadID)
@@ -381,12 +433,17 @@ void computeMain(uint3 id : SV_DispatchThreadID)
         mergeSplitCascade(hits, store, kept, sky, at, shape, cascade, index);
     else if (pass == 7u && pixel)
     {
+        float sky = 1.0;
         if (!points.seenAt(index))
             gathered[points.pixelOf(index)] = float4(-1.0);
         else if (!splitHolds(at, shape, points.placeAt(index)))
             gathered[points.pixelOf(index)] = float4(float3(-1.0), points.distanceAt(index));
         else
+        {
             gatherSurface(hits, store, kept, at, shape, points, index);
+            sky = splitSkyAlong(hits, store, kept, at, shape, points, index);
+        }
+        skyShares[points.pixelOf(index)] = float4(sky, 0.0, 0.0, 1.0);
     }
     else if (pass == 8u && pixel)
         causes[points.pixelOf(index)] = points.seenAt(index)

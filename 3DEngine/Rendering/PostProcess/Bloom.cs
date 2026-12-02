@@ -55,8 +55,8 @@ internal sealed record BloomFrame(int Split);
 /// The scene holds its light sRGB-encoded and carried on past 1, as the model pass and the 2D passes
 /// write it, so its blending and multisampling are done on encoded light as raylib's are and a
 /// program's shader returns its color encoded wherever it draws. The composite decodes it, and
-/// where bloom, an exposure that follows the scene, the lens passes or the traced reflections of
-/// global illumination read the scene, a pass decodes it once into an image of linear light they
+/// where bloom, an exposure that follows the scene, the lens passes or the commands of global
+/// illumination read the scene, a pass decodes it once into an image of linear light they
 /// all read.
 /// </para>
 /// <para>
@@ -291,15 +291,16 @@ internal sealed partial class BloomRenderer : IDisposable
 
     /// <summary>
     /// Whether a pass besides the composite reads the scene's light this frame, bloom, an exposure
-    /// that follows the scene, the depth of field, motion blur, temporal antialiasing, fog, which the
-    /// decoding lays over it, or global illumination, whose reflections read the scene of the frame
-    /// before, or the window draws particles, which are drawn over it, or a mesh that scatters light
-    /// under its surface, which is spread in it, so the scene is decoded for them once.
+    /// that follows the scene, the depth of field, motion blur, temporal antialiasing, fog, which
+    /// the decoding lays over it, or global illumination, whose commands read the frame's light
+    /// against a reference or by its terms, or the window draws particles, which are drawn over it,
+    /// or a mesh that scatters light under its surface, which is spread in it, so the scene is
+    /// decoded for them once.
     /// </summary>
     public static bool ReadsLight(RenderWorld renderWorld) =>
         renderWorld.TryGet<BloomSettings>() is { On: true } || renderWorld.TryGet<ParticleRenderer>()?.DrawsInWindow(renderWorld) == true
         || renderWorld.TryGet<FrameEffects>() is { AutoExposure: true } or { FocusBlur: > 0 } or { MotionBlur: > 0 } or { Temporal: true }
-        || renderWorld.TryGet<VolumetricFogSettings>() is { On: true } || Illumination.CascadesIn(renderWorld) > 0
+        || renderWorld.TryGet<VolumetricFogSettings>() is { On: true } || Illumination.BouncesIn(renderWorld)
         || ModelRenderer.ScattersInWindow(renderWorld);
 
     /// <summary>
@@ -311,7 +312,7 @@ internal sealed partial class BloomRenderer : IDisposable
     /// </summary>
     public static bool Bends(RenderWorld renderWorld) =>
         renderWorld.TryGet<RenderLights>() is { All.Count: > 0 } || renderWorld.TryGet<EnvironmentMap>() is not null
-        || renderWorld.TryGet<BoundProbes>() is { Slots.Count: > 0 } || Illumination.CascadesIn(renderWorld) > 0
+        || renderWorld.TryGet<BoundProbes>() is { Slots.Count: > 0 } || Illumination.BouncesIn(renderWorld)
         || renderWorld.TryGet<ParticleRenderer>()?.DrawsInWindow(renderWorld) == true
         || renderWorld.TryGet<BloomSettings>() is { On: true } || renderWorld.TryGet<VolumetricFogSettings>() is { On: true }
         || renderWorld.TryGet<FrameEffects>() is { AutoExposure: true } or { Exposure: not 1 };
@@ -339,9 +340,6 @@ internal sealed partial class BloomRenderer : IDisposable
         pass.SetViewport(0, 0, target.Extent.Width, target.Extent.Height, 0, 1);
         pass.SetScissor(0, 0, target.Extent.Width, target.Extent.Height);
         renderWorld.TryGet<ModelRenderer>()?.Draw(pass, target.RenderPass, renderContext, renderWorld, target: 0, held: true);
-        // A cascade of the probes of global illumination, where a command asks, hidden where a mesh
-        // is in front.
-        renderWorld.TryGet<IProbesView>()?.DrawProbes(pass, target.RenderPass, renderContext, renderWorld);
         renderWorld.TryGet<ImmediateRenderer>()?.Draw(pass, target.RenderPass, renderContext, renderWorld, target: 0, end: split, held: true);
         return true;
     }

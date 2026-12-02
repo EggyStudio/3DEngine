@@ -6,8 +6,7 @@ using static Engine.E3D;
 namespace Engine.Tests.Rendering;
 
 // The ray scene's memory as the window's meshes come and go, the buffers it makes as it meets
-// them, what the switches and gi.state say the probes' rays are traced through, and the carried
-// probes as the device's rays turn off and on.
+// them, and what the switches and gi.state say the split's rays are traced through.
 public sealed partial class GlobalIlluminationTests
 {
     [NeedsRayQueryFact]
@@ -70,11 +69,11 @@ public sealed partial class GlobalIlluminationTests
 
     [NeedsVulkanFact(SplitAtWindowSize = true)]
     [Trait("Category", "Render")]
-    public void The_Meshes_Switch_And_The_State_Say_What_The_Probes_Rays_Are_Traced_Through()
+    public void The_Rays_Switch_And_The_State_Say_What_The_Split_s_Rays_Are_Traced_Through()
     {
-        // With the meshes' setting on the parts left out say what the probes' rays are traced
-        // through, the field where the device traces no rays or High left them off for its memory,
-        // and gi.state names why the field traces what the device's rays would.
+        // With the device's rays' setting on the parts left out say what the split's rays are
+        // traced through, the field where the device traces no rays or High left them off for its
+        // memory, and gi.state names why the field traces what the device's rays would.
         var config = Config.Default.WithWindow("gi test", 160, 96) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(1, 0.15f, 1);
@@ -86,90 +85,32 @@ public sealed partial class GlobalIlluminationTests
         using (ConsoleHost.Lend(GetApp().World, GetApp()))
         {
             string Set(string line) => ConsoleHost.Run(line).Done ? GlobalIlluminationCommands.Switches(settings) : line + " was refused";
-            var said = Set("gi.meshes on");
+            var said = Set("gi.rays on");
             RayFrames(2, block, () => { });
             var state = GlobalIlluminationCommands.IlluminationState(GetApp().World);
             if (device.CanQueryRays)
             {
-                said.Should().EndWith("the probes' rays traced through the meshes");
+                said.Should().EndWith("the split's rays traced through the meshes");
                 state.Should().Contain("what the field misses through the device's rays");
                 // As High leaves them off where their structures do not fit the device's memory.
                 (settings.RaysOff, settings.RaysLeftOff) = (true, "the device's memory is full");
                 RayFrames(2, block, () => { });
-                Set("gi.meshes on").Should()
-                    .EndWith("the probes' rays traced through the field, the device's rays left off since its memory did not hold their structures");
+                Set("gi.glow on").Should()
+                    .EndWith("the split's rays traced through the field, the device's rays left off since its memory did not hold their structures");
                 GlobalIlluminationCommands.IlluminationState(GetApp().World).Should()
                     .Contain("the device's rays left off since its memory did not hold their structures, the field tracing what they would, the device's memory is full");
                 Set("gi.rays on");
                 settings.RaysLeftOff.Should().BeNull("gi.rays on clears why High left them off");
-                Set("gi.rays off").Should().EndWith("the probes' rays traced through the field, the device's rays off by gi.rays");
+                Set("gi.rays off").Should().EndWith("the split's rays traced through the field, the device's rays off by gi.rays");
                 Set("gi.rays on");
             }
             else
             {
-                said.Should().EndWith("the probes' rays traced through the field, the device tracing no rays");
+                said.Should().EndWith("the split's rays traced through the field, the device tracing no rays");
                 state.Should().Contain("the device traces no rays, the field tracing what they would");
             }
         }
         UnloadModel(block);
-    }
-
-    [NeedsRayQueryFact]
-    [Trait("Category", "Render")]
-    public void The_Overlay_Says_The_State_Without_Reading_The_Carried_Probes_Back_Which_gi_state_Reads()
-    {
-        // Counting the carried probes reads them back from the device, waiting for its frames to
-        // finish, which the overlay took four times a second for a line it leaves out.
-        var block = UnderSlab(GlobalIllumination.High, 40);
-        var stages = GlobalIlluminationStages.Of((GraphicsDevice)GetApp().World.Resource<Engine.Renderer>().Context.Graphics!);
-        var before = stages.CarriedReads;
-        var overlay = DiagnosticsBinding.Of(GetApp().World).Overlay;
-        overlay.Refresh();
-        overlay.Lines(OverlayPlace.Right).Should().Contain(line => line.StartsWith("Global illumination High", StringComparison.Ordinal));
-        stages.CarriedReads.Should().Be(before, "the overlay reads no probe back");
-        GlobalIlluminationCommands.IlluminationState(GetApp().World).Should().Contain("probes carried with their rays moving");
-        stages.CarriedReads.Should().Be(before + 1, "gi.state counts the carried probes");
-        UnloadModel(block);
-    }
-
-    [NeedsRayQueryFact]
-    [Trait("Category", "Render")]
-    public void A_Carried_Probes_Cycle_Is_Begun_Again_When_Its_Rays_Move_Again()
-    {
-        // While the device's rays are off the carried probes' rays stand still and the merge leaves
-        // their cycle as it was, so turned on again a cycle going on from before reads the light of
-        // when they last moved. Under the slab the sky turns red while they are off, and three
-        // frames after they are on the carried cascades read it as red as once they settle.
-        var block = UnderSlab(GlobalIllumination.High, 120);
-        var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var probes = renderer.RenderWorld.TryGet<GlobalIlluminationRenderer>()!.Probes!;
-        var stages = GlobalIlluminationStages.Of((GraphicsDevice)renderer.Context.Graphics!);
-        var settings = GetApp().World.Resource<GlobalIlluminationSettings>();
-        settings.RaysOff = true;
-        SetAmbientLight(new Color(255, 40, 30), 1);
-        UnderSlab(GlobalIllumination.High, 60, block);
-        settings.RaysOff = false;
-        UnderSlab(GlobalIllumination.High, 3, block);
-        var early = BlueOverRed();
-        UnderSlab(GlobalIllumination.High, 120, block);
-        var settled = BlueOverRed();
-        output.WriteLine($"three frames after the device's rays are on again the carried cascades read blue over red {early:0.0000}, settled {settled:0.0000}");
-        early.Should().BeApproximately(settled, 0.1f * settled,
-            $"three frames on the carried cascades read blue over red {early:0.0000} where settled they read {settled:0.0000}, the sky of before mixed in without the cycle begun again");
-        UnloadModel(block);
-
-        // The carried cascades' merged light's blue over its red, summed over every texel.
-        float BlueOverRed()
-        {
-            var (red, blue) = (0.0, 0.0);
-            for (int c = 0; c < probes.CycleCascades; c++)
-            {
-                var texels = stages.ReadProbeVolume(probes, c, merged: true);
-                for (int i = 0; i + 3 < texels.Length; i += 4)
-                    (red, blue) = (red + texels[i], blue + texels[i + 2]);
-            }
-            return (float)(blue / Math.Max(red, 1e-6));
-        }
     }
 
     // A room of one cascade at High with a mirror, as the top level's test opens it, and the

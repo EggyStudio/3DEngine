@@ -1,15 +1,11 @@
 // The light each cell of the fog's volume scatters toward the eye, a thread a cell. The cell's
 // middle is lit by the sun where its shadow map, as the window's shadow pass drew it this frame,
 // shows the sun there, scattered toward the eye by Henyey and Greenstein's phase, and by the light
-// from all around, the irradiance up and down of the world's probes around it that see it,
-// averaged, or under the split cascades the light up and down of their finest probes about it,
-// scattered alike every way.
+// from all around, the light up and down of the split cascades' finest probes about it, scattered
+// alike every way.
 // Written as the light times the fog's extinction there, beside that extinction, for
 // fog_integrate.slang to sum from the eye.
 import fog;
-import scenefield;
-import gi;
-import probelight;
 import gi_split_store;
 
 [[vk::binding(0, 0)]] [format("rgba16f")]
@@ -19,37 +15,23 @@ RWTexture3D<float4> scattered;
 [[vk::binding(1, 0)]]
 Sampler2D sunShadow;
 
-// The world's probes as the model pass reads them (bounced in lights.slang).
 [[vk::binding(2, 0)]]
-Sampler3D probeLight;
-
-[[vk::binding(3, 0)]]
-Sampler3D probeSky;
-
-[[vk::binding(4, 0)]]
-Sampler3D probeReach;
-
-[[vk::binding(5, 0)]]
-ConstantBuffer<SceneFieldInfo> field;
-
-[[vk::binding(6, 0)]]
 ConstantBuffer<FogUniforms> fog;
 
 // The split cascades' store as the window's frame of them left it this frame, its uints, its
 // probes' own light and their light merged from the cascades above (StoreLightHalves), read where
 // fog.store.w asks.
-[[vk::binding(7, 0)]]
+[[vk::binding(3, 0)]]
 RWStructuredBuffer<Atomic<uint>> storeUints;
 
-[[vk::binding(8, 0)]]
+[[vk::binding(4, 0)]]
 RWStructuredBuffer<float4> storeOwn;
 
-[[vk::binding(9, 0)]]
+[[vk::binding(5, 0)]]
 RWStructuredBuffer<float4> storeMerged;
 
 // The share of the sun that reaches p, from the first of the sun's cascades that holds it, its
-// depth and the eight around it compared as the probes' hits compare them (SunShadowMap in
-// gi.slang), or all of it past the cascades.
+// depth and the eight around it compared, or all of it past the cascades.
 float sunReaches(float3 p)
 {
     int count = int(fog.sunMap.x);
@@ -68,46 +50,6 @@ float sunReaches(float3 p)
         return shown / 9.0;
     }
     return 1.0;
-}
-
-// The light from all around a point in the air, the mean over the sphere of the irradiance up and
-// down of the probes of cascade c around it that see it, by their reach toward the point itself,
-// and none where no probe does. Read as a surface's light up and down is read (bouncedAt), the
-// point would be taken three tenths of the probes' spacing up and down before the probes were
-// judged, 2.4 units where they stand 8 apart, past a room's roof or floor, and weighed by how
-// squarely they stood above or below it, so a sealed room's fog would scatter as much light as an
-// open one's, the probes outside seeing the sky (VolumetricFogTests). Probes 8 apart see little of
-// a small room, which probes 2 apart see from inside.
-float3 airAt(float3 p, int c)
-{
-    float probes = fog.grid.w, spacing = fog.probes.x;
-    int cascades = int(fog.probes.y);
-    float4 oc = cascadeAt(field, c, cascades);
-    float2 span = probeSpan(field, c, probes);
-    float3 q = clamp((p - oc.xyz) / (oc.w * spacing) - 0.5, span.x, span.y);
-    int3 base = int3(floor(q));
-    float3 f = q - float3(base);
-    float3 seenSum = float3(0.0);
-    float seenWeights = 0.0, weights = 0.0;
-    for (int corner = 0; corner < 8; corner++)
-    {
-        int3 offset = int3(corner & 1, (corner >> 1) & 1, corner >> 2);
-        int3 at = min(base + offset, int3(int(probes) - 1));
-        float3 lerps = lerp(1.0 - f, f, float3(offset));
-        float4 up = probeLight.loadAt(int3(2 * int(probes) + at.x, at.y, c * int(probes) + at.z));
-        float4 down = probeLight.loadAt(int3(3 * int(probes) + at.x, at.y, c * int(probes) + at.z));
-        float3 moved;
-        for (int axis = 0; axis < 3; axis++)
-            moved[axis] = faceMove(probeLight.loadAt(int3(axis * 2 * int(probes) + at.x, at.y, c * int(probes) + at.z)).a);
-        float valid = min(faceHolds(up.a), faceHolds(down.a));
-        float3 probe = oc.xyz + (float3(at) + 0.5 + moved) * (oc.w * spacing);
-        float weight = lerps.x * lerps.y * lerps.z * valid;
-        float sees = probeSees(probeReach, p, float3(0.0), probe, at, c, probes, oc.w * spacing);
-        seenSum += (up.rgb + down.rgb) * weight * sees;
-        seenWeights += weight * sees;
-        weights += weight;
-    }
-    return seenWeights > 1e-4 ? seenSum / seenWeights / (2.0 * 3.14159265) : float3(0.0);
 }
 
 // The light from all around a point in the air at p in the store's places under the split
@@ -184,7 +126,7 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     if (id.x >= uint(fog.grid.x) || id.y >= uint(fog.grid.y) || id.z >= FogSlices)
         return;
     float start = fog.eye.w, far = fog.density.w;
-    float2 uv = (float2(id.xy) + 0.5) / fog.grid.xy / fog.probes.zw;
+    float2 uv = (float2(id.xy) + 0.5) / fog.grid.xy / fog.tiles.zw;
     float4 along = mul(fog.inverseViewProjection, float4(uv * 2.0 - 1.0, 0.5, 1.0));
     float3 way = normalize(along.xyz / along.w - fog.eye.xyz);
     float d = 0.5 * (sliceEdge(float(id.z), start, far) + sliceEdge(float(id.z) + 1.0, start, far));
@@ -199,10 +141,9 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     float3 light = float3(0.0);
     if (fog.toSun.w > 0.5)
         light += fog.sunColor.rgb * sunReaches(p) * phase(fog.sunColor.a, dot(way, fog.toSun.xyz));
-    // The light from all around scattered alike every way is its mean over the sphere, the
-    // irradiance up and down over two pi, or the mean of the light up and down of the split
-    // cascades' finest probes, each the light toward a side over pi, where the store holds the
-    // cell.
+    // The light from all around scattered alike every way is its mean over the sphere, the mean
+    // of the light up and down of the split cascades' finest probes, each the light toward a side
+    // over pi, where the store holds the cell.
     float3 around = fog.ambient.rgb;
     if (fog.store.w > 0.5)
     {
@@ -211,12 +152,6 @@ void computeMain(uint3 id : SV_DispatchThreadID)
         float3 q = p + fog.storeOrigin.xyz;
         if (splitHolds(at, shape, q))
             around = splitAirAt(shape, q);
-    }
-    else if (fog.ambient.a > 0.5)
-    {
-        int c = fieldCascade(field, p, 1.0, int(fog.probes.y));
-        if (c >= 0 && c < int(fog.probes.y))
-            around = airAt(p, c);
     }
     scattered[id] = float4((light + around) * extinction, extinction);
 }

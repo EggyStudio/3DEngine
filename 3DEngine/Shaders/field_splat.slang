@@ -371,8 +371,8 @@ void computeMain(uint3 group : SV_GroupID, uint lane : SV_GroupIndex)
 
     // A second double-sided face of another way passing through or beside the cell, as where two
     // walls cross on a cell's side and the four cells about it lie as near both, each keeping one,
-    // so the other would be held there by the cells' blend alone and the world's probes standing
-    // among them would read dark round patches at the walls' feet.
+    // so the other would be held there by the cells' blend alone, no nearer than half a cell, and a
+    // ray would pass through it at the walls' feet.
     if (push.groups.y == 1u && !sided)
     {
         for (uint k = lane; k < count; k += 64u)

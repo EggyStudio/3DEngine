@@ -122,83 +122,45 @@ it after its pipelines, and
 so `profile` gives what a build costs, and `field.march 17 1 1 -0.86 0.51 0 sun` marches the field
 from a point along a way as global illumination's passes march it, answering where it met a surface,
 in which cascade and cell, and each step, then marches on from that surface toward the sun as a
-probe's hit does where the window's shadow map does not hold it. Where global illumination is on, `gi.state` says the quality,
-the cascades of probes and their rays, the reflections, and the GPU memory each
-takes, the setting `gi.rays off` or `on` turns off or on the GPU's own rays High traces what the field misses
-through ([Materials, light and shadows](materials-light-and-shadows.md)), and on a GPU that traces
-rays `gi.reference ref.png 1024` path traces the view as a reference, 1,024 paths a pixel,
-`gi.reference once.png 1024 1` one of a single bounce, `gi.reference shiny.png 1024 -1 specular`
-one whose first faces reflect the indirect light too, `gi.reference glossy.png 1024 -1 gloss` one
-whose every face does, and `gi.compare ref.png` gives the light of
-each wall, floor and block in the frame against it, with a picture of the difference and the frame's
-own light beside it. `gi.probe 0 2.5 0 256` reads the probe nearest a point against a reference of
-the light arriving at it from each way, where its rays met a surface, merged with the cascades
-above, and on each of its six faces, each face also by where its ways were met, within their
-interval, before it began or in the cascade above, with the ways that carry most of the face
-furthest from the reference's, each with how far its rays went against what the reference's path
-through the texel's middle first met and how far along, and whether the probe was carried past its
-interval with its rays moving, printing light to three significant figures, so a scene lit in physical units, whose shade holds a ten-thousandth of a unit of light
-or less, reads. `light.terms 400 300` reads a pixel's linear light by the model pass's terms,
-each drawn alone in turn, the probes' indirect light, the glow lights', the reflections, the
-environment's, the ambient lights', the lights' own and what the surface gives off, less what the
-frame holds there with none of them, as a fog's light past the surface, beside their sum and the
-light drawn with every term, so a pixel brighter than its surfaces shows which term carries it.
-The setting `gi.show` draws what the light holds over the
-window, `rays`, `merged` and `probes` the cascade `gi.show_cascade` names, and `none` the window again, and `gi.difference ref.png` draws
-the frame against a reference. The setting `gi.merge off` leaves the merge of the cascades out, so what it
-costs and gives can be read, `gi.screen_reflection on` steps a glossy surface's reflection through the window's depth before
-the field, off unless set, `gi.again off` the light past the first bounce from the frame before's probes, so light bounces once, `gi.follow off` the probes taking the
-indirect light at the share their own light kept, so the indirect light of a light switched off
-fades over the frames each bounce takes, `gi.glow off` the small emissive surfaces carried as
-lights, whose light the rays leave out all the same, so what they give can be seen and timed,
-`gi.specular off` the surfaces' reflection of the indirect light, so the diffuse light is read apart
-from it, `gi.spread off` the coarser cascades' trace of half their probes a frame, so each traces
-all of them every frame, `gi.points off` a hit's faint glow lights taken as one point at their
-middle, so every light takes its own form, `gi.footprint off` the sun at a still probe's hit read
-over the patch of the face its ray stands for, so it is read at the hit alone, `gi.under off` the
-probes below every surface left out where a surface does not see them, so they keep a twentieth of
-their weight as every probe a surface does not see, `gi.own_place off` each cascade's probes placed
-by the field from the cascade they stand in outward, so they are placed by the finest cascade
-holding each spot and a probe stands elsewhere each time a finer cascade's box moves with the eye,
-`gi.cascade 2` keeps the third cascade's light alone, and `on` or `-1` puts each
-back. `gi.meshes on` traces the world's
-probes' rays through the GPU's own
-rays at `High` in place of the field, crossing what lets light through as the field does, a step
-that stays off until it reads every view at least as near a path-traced reference as the field, and
-`off` puts the field back. `gi.own_field on` marches each cascade's probes' rays through the field
-from the cascade they stand in outward rather than from the finest cascade holding each point, so a
-coarser cascade's light holds still where a finer cascade's box moves with the eye, a step that
-stays off since it lights some walls well past a path-traced reference, and `off` puts the finest
-first back. `gi.toward on` has a pixel read each of its probes' faces moved toward the
-surface the face's ray met, as far as the pixel lies behind the probe toward it, as a probe's hit
-reads them, a step that stays off since a face moved so is not tested from the pixel, so light
-reaches a floor behind a thin wall, and `off` reads the faces as they stand. `gi.surface on` has
-each pixel take the world's probes' light at its point of the window's depth as the
-RadianceCascades module gathers a surface point, a step that stays off since, once the bounce has
-settled, it reads four of the six parts of a wall beside a door further from a path-traced
-reference than the faces do, and `off` reads the faces. `gi.layout split`, the default, lays the
-probes a pixel takes the world's light from out as the RadianceCascades module's split cascades,
-kept near the points of the window's depth the eye sees, each traced by a ray a point a frame, four
-while the point's finest probe is under 16 frames old, and gathered at each pixel's point about the
-normal the model pass shades it with, what those rays meet taking its bounce from the store's own
-probes. Once the bounce has settled it reads a wall beside a door at 1.17 of a path-traced
-reference, its six parts from 0.79 to 2.66 of it. Each of its ways whose rays may cross a box of the
-world the frame changed lets the light it kept go, and what its rays meet reads the light each way
-of the store keeps, the mean of its last rays, which takes frames to follow a change, so a room seen
-open and then closed keeps 0.005 of its open light 16 frames after at `High` and 0.002 after 64. On
-a device whose driver ends the process in the split's kernel, as lavapipe's before Mesa 26.3 does,
-the engine makes no split stage and the grid's probes light the window. `gi.layout dense` lays the
-probes on the grid about the eye. `gi.split_agree on` has each way of the split cascades' probes let
-the light it keeps go and start again from the frame once its frames lie past that light by their
-spread, a step that stays off since a way that takes few rays a frame starts again on noise, the
-corridor's points before its lintel swinging by 0.116 of their light as the cascades walk it against
-0.043, and a lamp switched on gives its reach as a box the frame changed either way, the first of
-the bounce rooms seen at 320 by 180 lying 0.087 off its settled light 32 frames after with the ways
+split ray's hit does where the window's shadow map does not hold it. Where global illumination is on, `gi.state` says the quality, the split cascades and the GPU
+memory their store takes, what a glossy surface reflects and the device's rays, the setting `gi.rays
+off` or `on` turns off or on the GPU's own rays High traces what the field misses through
+([Materials, light and shadows](materials-light-and-shadows.md)), and on a GPU that traces rays
+`gi.reference ref.png 1024` path traces the view as a reference, 1,024 paths a pixel, `gi.reference
+once.png 1024 1` one of a single bounce, `gi.reference shiny.png 1024 -1 specular` one whose first
+faces reflect the indirect light too, `gi.reference glossy.png 1024 -1 gloss` one whose every face
+does, and `gi.compare ref.png` gives the light of each wall, floor and block in the frame against
+it, with a picture of the difference and the frame's own light beside it. `light.terms 400 300`
+reads a pixel's linear light by the model pass's terms, each drawn alone in turn, the split
+cascades' indirect light, the glow lights', the reflections, the environment's, the ambient
+lights', the lights' own and what the surface gives off, less what the frame holds there with none
+of them, as a fog's light past the surface, beside their sum and the light drawn with every term, so
+a pixel brighter than its surfaces shows which term carries it. `gi.difference ref.png` draws the
+frame against a reference over the window, red where it is brighter and blue where it is darker,
+and the setting `gi.show none` the window again. The setting `gi.again off` leaves out the light
+past the first bounce from the split cascades' store, so light bounces once, `gi.glow off` the small
+emissive surfaces carried as lights, whose light the rays leave out all the same, so what they give
+can be seen and timed, `gi.specular off` the surfaces' reflection of the indirect light, so the
+diffuse light is read apart from it, `gi.points off` a hit's faint glow lights taken as one point at
+their middle, so every light takes its own form, and `on` puts each back. The split cascades are the
+RadianceCascades module's, kept near the points of the window's depth the eye sees, each traced by a
+ray a point a frame, four while the point's finest probe is under 16 frames old, and gathered at
+each pixel's point about the normal the model pass shades it with, what those rays meet taking its
+bounce from the store's own probes. Once the bounce has settled they read a wall beside a door at
+1.17 of a path-traced reference, its six parts from 0.79 to 2.66 of it. Each of their ways whose
+rays may cross a box of the world the frame changed lets the light it kept go, and what their rays
+meet reads the light each way of the store keeps, the mean of its last rays, which takes frames to
+follow a change, so a room seen open and then closed keeps 0.005 of its open light 16 frames after
+at `High` and 0.002 after 64. On a device whose driver ends the process in the split's kernel, as
+lavapipe's before Mesa 26.3 does, the engine makes no split stage, and its frames take the light
+from all around alone. `gi.split_agree on` has each way of the split cascades' probes let the light
+it keeps go and start again from the frame once its frames lie past that light by their spread, a
+step that stays off since a way that takes few rays a frame starts again on noise, the corridor's
+points before its lintel swinging by 0.116 of their light as the cascades walk it against 0.043,
+and a lamp switched on gives its reach as a box the frame changed either way, the first of the
+bounce rooms seen at 320 by 180 lying 0.087 off its settled light 32 frames after with the ways
 starting again and 0.062 keeping their mean, and `off` has each way keep the mean of its last 256
-rays. `gi.side 8` holds every cascade to 8 probes a side, `gi.side 8,8,16` the first two to 8 and
-the rest to 16, and `reset gi.side` 8 for the first two and 12 past them on any device, the default
-on a GPU, where a device that draws on its CPU holds 8 a side unless set, and `gi.shell_parts 4`
-traces the probes past each cascade's inner eight a side a quarter a frame, `0` every frame.
+rays.
 
 `entity.set` writes vectors, quaternions and colors as numbers joined by commas, enums by name,
 and an array as its items split by semicolons, so

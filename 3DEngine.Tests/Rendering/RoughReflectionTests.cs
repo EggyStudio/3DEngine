@@ -6,13 +6,12 @@ using static Engine.E3D;
 namespace Engine.Tests.Rendering;
 
 /// <summary>
-/// A rough surface's reflection of the light the world's probes hold along its mirror way, read in a
-/// closed box of emissive metal walls, against the path-traced reference with the first face's
-/// specular share traced. Metal scatters nothing diffusely, so the walls' first faces show their
-/// emission and what they reflect alone, and the light inside the box arrives alike from every way,
-/// the walls' emission over one less their color, which a face reflects by the share the split
-/// sum's table gives a surface under light from all around (<see cref="SpecularShares"/>).
-/// </summary>
+/// A rough surface's reflection of the light around it along its mirror way, read in a closed box
+/// of emissive metal walls, against the path-traced reference with the first face's specular share
+/// traced. Metal scatters nothing diffusely, so the walls' first faces show their emission and what
+/// they reflect alone, and the light inside the box arrives alike from every way, the walls'
+/// emission over one less their color, which a face reflects by the share the split sum's table
+/// gives a surface under light from all around (<see cref="SpecularShares"/>). </summary>
 [Collection("E3D")]
 [Trait("Category", "Render")]
 public sealed class RoughReflectionTests(ITestOutputHelper output) : IDisposable
@@ -82,36 +81,5 @@ public sealed class RoughReflectionTests(ITestOutputHelper output) : IDisposable
         var mean = Mean(specular + ".pfm");
         output.WriteLine($"with the specular share {mean:0.000}, a share of {(mean - 1) * (1 - color):0.000}");
         mean.Should().BeInRange(1 + 0.33f / (1 - color), 1 + 0.5f / (1 - color), "each face reflects the box's light from every way by its specular share");
-    }
-
-    [NeedsRayQueryFact]
-    public void A_Rough_Metal_Wall_Reflects_The_Light_The_Probes_Hold_By_Its_Specular_Share()
-    {
-        // A wall seen square on from the box's middle, so each pixel's share is the table's at an
-        // nv of 1, and the probes hold the box's light alike along every way, which the model pass
-        // reflects by the wall's specular share with no environment in the box. The analytic fit
-        // for mobile, in the table's place, would give the wall less of the light around it than
-        // the reference.
-        var color = MetalBox(0.6f, new Camera3D(Vector3.Zero, new Vector3(0, 0, -1), Vector3.UnitY, 20));
-        var probe = BounceReference.MeasureProbe(GetApp().World, new Vector3(1, 1, 1), 64, -1, 0, out var said);
-        probe.Should().NotBeNull(said);
-        var held = probe!.Each.Average(way => way.Merged.X);
-        // The probes' rays light a metal wall by its color's share of the light from all around at
-        // the ray's angle (reflectedShare in probelight.slang), and the reference by its GGX lobe at
-        // every face, a light's reflection thrown along its mirror way, which the even share spreads
-        // over every way, so the probes hold less of the box's light than the reference, and the
-        // bound leaves room for that shortfall.
-        var reference = probe.Each.Average(way => way.Reference.X);
-        held.Should().BeInRange(reference * 0.879f, reference * 1.121f, $"the probes hold {held:0.0000} of the box's light along every way, the reference {reference:0.0000}");
-
-        var path = Path.Combine(_folder.Path, "wall.png");
-        BounceReference.Trace(GetApp().World, path, 64, gloss: ReferenceGloss.Every).Should().StartWith("traced");
-        var regions = BounceReference.Measure(GetApp().World, path, out var why, out _);
-        regions.Should().NotBeNull(why);
-        var wall = regions!.MaxBy(r => r.Pixels)!;
-        var (scale, bias) = SpecularShares.At(1, 0.6f);
-        var expected = 1 + (color * scale + bias) * held;
-        output.WriteLine($"the wall reads {wall.Frame.X:0.000} in the frame, {expected:0.000} expected and {wall.Reference.X:0.000} in the reference");
-        wall.Frame.X.Should().BeApproximately(expected, expected * 0.005f, "the wall reflects the box's light the probes hold along its mirror ways by its specular share");
     }
 }

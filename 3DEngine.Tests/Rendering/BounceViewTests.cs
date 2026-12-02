@@ -30,8 +30,7 @@ public sealed class BounceViewTests : IDisposable
         SetSceneField(2, 0.15f, 2);
         SetGlobalIllumination(GlobalIllumination.Medium);
         CreatePointLight(new Vector3(0.5f, 2.6f, 0.8f), Color.White, 6, range: 10);
-        // And a sky, which the last cascade's rays that meet nothing bring back, so the far
-        // cascades give the frame light of their own.
+        // And a sky, which the split's rays that meet nothing bring back.
         SetAmbientLight(new Color(160, 190, 255), 1);
         var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         // A white floor, a red wall and a white block beside it, as the tint test draws them.
@@ -70,10 +69,7 @@ public sealed class BounceViewTests : IDisposable
             Apart(without, plain).Should().BeGreaterThan(least, $"leaving {part} out changes the frame");
         }
         // Each bound lies under how far leaving its part out changes the frame, the surfaces'
-        // reflection of the indirect light most, then the light past the first bounce, and the sky
-        // lost with the merge and the first cascade's light least.
-        LeftOut("the merge", () => settings.MergeOff = true, () => settings.MergeOff = false, 3);
-        LeftOut("every cascade but the last", () => settings.Alone = 1, () => settings.Alone = -1, 0.5f);
+        // reflection of the indirect light most, then the light past the first bounce.
         LeftOut("the light past the first bounce", () => settings.AgainOff = true, () => settings.AgainOff = false, 0.5f);
         LeftOut("the surfaces' reflection of the indirect light", () => settings.SpecularOff = true, () => settings.SpecularOff = false, 4);
 

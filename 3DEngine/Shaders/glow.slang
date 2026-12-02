@@ -21,9 +21,9 @@ public static const int GlowKeptVectors = (MostGlowLights + 127) / 128;
 public static const int GlowLightsHead = 32 + GlowKeptVectors * 16;
 
 // A small emissive surface, carried through global illumination as a light of its own rather
-// than by the rays that meet it, since few of a probe's rays meet a small one and those that do
-// take it for a whole texel's worth of the sky, and the probes' faces above a floor do not see a
-// lamp lying on it (GlowLights.cs).
+// than by the rays that meet it, since few of the split's rays meet a small one and those that do
+// take it for a whole way's worth of the sky, and a floor's rays meet a lamp lying on it only at
+// a graze (GlowLights.cs).
 public struct GlowLight
 {
     // xyz: the middle of the box around it. w: how far its light reaches, past which it gives none.
@@ -386,10 +386,10 @@ float glowLightAcross(GlowLight light, float3 across, uint faces)
 // with them. Inside a surface the share is half and less by how far under its edge the way passes,
 // read by stepping out along p's normal, since the distance to its nearest face reads no deeper
 // than half a thin wall and lets light through one. That is read once, after the march, at the step
-// that lay deepest inside, since read at each step, a loop inside the march's own, it loses the
-// device where the world probes' rays meet a closed room's walls with a lamp inside, an MMU fault
-// through the constant cache with no read out of range. The cone is kept within the step's height
-// over p's plane, below which glowLightIrradiance cuts the box's light. Where nothing stands
+// that lay deepest inside, since read at each step, a loop inside the march's own, it lost the
+// device where the rays of global illumination met a closed room's walls with a lamp inside, an MMU
+// fault through the constant cache with no read out of range. The cone is kept within the step's
+// height over p's plane, below which glowLightIrradiance cuts the box's light. Where nothing stands
 // nearer, or the field does not hold p, all of it.
 float glowMarch<V : IVolume>(V field, SceneFieldInfo info, GlowLight light, float3 p, float3 n, float cell, float3 target, float radius, float lift)
 {

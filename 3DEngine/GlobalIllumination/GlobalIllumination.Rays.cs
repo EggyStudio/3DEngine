@@ -1,5 +1,3 @@
-using static Engine.Illumination;
-
 namespace Engine;
 
 internal sealed partial class GlobalIlluminationRenderer
@@ -7,14 +5,15 @@ internal sealed partial class GlobalIlluminationRenderer
     // The frame's copies handed to the ray scene, kept from frame to frame.
     private readonly List<RayInstance> _rayCopies = [];
 
-    // The window's meshes for the device's ray tracing, which a reflection the field misses is
-    // traced through, at the top quality where the device and the model pass trace rays, a
-    // skinned mesh, whose posed shape no vertices on the CPU hold, left out, and each marked
-    // where global illumination carries it as a glow light, for a probe's reference. The meshes
-    // the field leaves out as blended go in apart, for the path traced reference alone.
+    // The window's meshes for the device's ray tracing, which the split cascades' rays meet the
+    // meshes through, at the top quality where the device traces rays and the split's build that
+    // traces them was made, a skinned mesh, whose posed shape no vertices on the CPU hold, left
+    // out, and each marked where global illumination carries it as a glow light, for the
+    // reference. The meshes the field leaves out as blended go in apart, for the path traced
+    // reference alone.
     private void RecordRays(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, SceneFieldPlan? plan)
     {
-        if (renderWorld.TryGet<GlobalIlluminationSettings>()!.Quality == GlobalIllumination.High && device.CanQueryRays && renderWorld.TryGet<ModelRenderer>() is { TracesRays: true }
+        if (renderWorld.TryGet<GlobalIlluminationSettings>()!.Quality == GlobalIllumination.High && device.CanQueryRays && GlobalIlluminationStages.Of(device).SplitTracesRays
             && !renderWorld.TryGet<GlobalIlluminationSettings>()!.RaysOff
             && renderWorld.TryGet<SceneFieldRenderer>() is { } fields)
         {

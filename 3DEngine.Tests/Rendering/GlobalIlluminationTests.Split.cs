@@ -5,7 +5,7 @@ using static Engine.E3D;
 
 namespace Engine.Tests.Rendering;
 
-// The world's probes split as the RadianceCascades module lays them out (gi.layout split).
+// The probes of global illumination split as the RadianceCascades module lays them out.
 public sealed partial class GlobalIlluminationTests
 {
     [Fact]
@@ -61,15 +61,13 @@ public sealed partial class GlobalIlluminationTests
             Open();
             SetAmbientLight(Color.White, 1);
             SetGlobalIllumination(quality);
-            var settings = GetApp().World.Resource<GlobalIlluminationSettings>();
-            settings.Layout = ProbeLayout.Split;
             var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
             void Floor() => DrawModelEx(slab, new Vector3(0, -0.5f, 0), Vector3.UnitY, 0, new Vector3(40, 1, 40), Color.Gray);
             Capture(Floor);
             var renderer = GetApp().World.Resource<Engine.Renderer>();
             var device = (GraphicsDevice)renderer.Context.Graphics!;
             var lit = renderer.RenderWorld.TryGet<GlobalIlluminationRenderer>()!;
-            lit.Split.Should().NotBeNull($"the split layout keeps its store at {quality}");
+            lit.Split.Should().NotBeNull($"the split cascades keep their store at {quality}");
             var surface = lit.Surface!;
             var light = GlobalIlluminationStages.Of(device).ReadSurfaceGather(surface);
             float At(uint x, uint y) => light[(y * surface.Width + x) * 4];
@@ -84,9 +82,9 @@ public sealed partial class GlobalIlluminationTests
             // nearest the eye, within 0.015 over the 0.0127 this test measured.
             var bound = quality == GlobalIllumination.Low || lit.Rays is null ? 0.015f : 0.001f;
             floor.Should().AllSatisfy(v => v.Should().BeApproximately(1, bound, $"a pixel of the floor gathers the sky at {quality}"));
-            settings.Layout = ProbeLayout.Dense;
+            SetGlobalIllumination(GlobalIllumination.Off);
             Capture(Floor);
-            lit.Split.Should().BeNull("the dense layout lets the store go");
+            lit.Split.Should().BeNull("global illumination off lets the store go");
             UnloadModel(slab);
             CloseWindow();
             UseApp(null);
@@ -95,12 +93,12 @@ public sealed partial class GlobalIlluminationTests
 
     [NeedsVulkanFact]
     [Trait("Category", "Render")]
-    public void Split_Is_The_Default_Layout_And_Stands_Wherever_The_Device_s_Driver_Runs_Its_Kernel()
+    public void Split_Stands_Wherever_The_Device_s_Driver_Runs_Its_Kernel()
     {
-        // Unless set, the probes stand as the split cascades at Low and at High. Where the
-        // device's driver ends the process in their kernel, as lavapipe's before Mesa 26.3 does,
-        // the engine makes no split stage and keeps no store, and the grid's probes light the
-        // window there. A floor under an even sky is drawn at each quality and both are read. The
+        // The probes stand as the split cascades at Low and at High. Where the device's driver ends
+        // the process in their kernel, as lavapipe's before Mesa 26.3 does, the engine makes no
+        // split stage and keeps no store, and the window takes the light from beyond the probes
+        // alone there. A floor under an even sky is drawn at each quality and both are read. The
         // whole form draws both qualities and the short form Low alone (WholeForm), in 38 seconds
         // where the whole takes 74.
         foreach (var quality in WholeForm.Cases(new[] { GlobalIllumination.Low, GlobalIllumination.High }, [GlobalIllumination.Low]))
@@ -108,7 +106,6 @@ public sealed partial class GlobalIlluminationTests
             Open();
             SetAmbientLight(Color.White, 1);
             SetGlobalIllumination(quality);
-            GetApp().World.Resource<GlobalIlluminationSettings>().Layout.Should().Be(ProbeLayout.Split, "the split cascades are the default layout");
             var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
             Capture(() => DrawModelEx(slab, new Vector3(0, -0.5f, 0), Vector3.UnitY, 0, new Vector3(40, 1, 40), Color.Gray));
             var renderer = GetApp().World.Resource<Engine.Renderer>();
@@ -157,7 +154,6 @@ public sealed partial class GlobalIlluminationTests
         Open();
         SetAmbientLight(Color.White, 1);
         SetGlobalIllumination(quality);
-        GetApp().World.Resource<GlobalIlluminationSettings>().Layout = ProbeLayout.Split;
         var mesh = name == "of positions" ? UploadMesh(corners, faces, null, null)
             : UploadMesh([.. corners.Select(c => new ModelVertex(c, name == "leaning" ? leaning : Vector3.UnitY, Vector2.Zero))], faces);
         var floor = LoadModelFromMesh(mesh);
@@ -206,16 +202,16 @@ public sealed partial class GlobalIlluminationTests
 
     [NeedsSplitTraceFact]
     [Trait("Category", "Render")]
-    public void Split_A_Closed_Room_Of_Glowing_Black_Walls_Gathers_What_The_Grid_s_Probes_Gather_Through_The_Field_And_The_Device_s_Rays()
+    public void Split_A_Closed_Room_Of_Glowing_Black_Walls_Gathers_The_Walls_Glow_Through_The_Field_And_The_Device_s_Rays()
     {
         // Every way from a point of the room's walls meets a wall that glows and reflects nothing,
-        // and the split's rays shade what they meet as the grid's probes shade their rays' hits, so
-        // the window's pixels gather on the whole what the module's gather takes from the grid's
-        // probes (gi.surface), at Low through the field's march and at High through the device's
-        // rays where it traces them, each pixel a surface. The bound is 10% of the grid's light,
-        // over the 6.8% this test measured at Low and the 6.4% at High. The whole form draws both
-        // qualities and the short form Low alone (WholeForm), in 57 seconds where the whole
-        // takes 91.
+        // so the window's pixels gather the walls' glow alone, at Low through the field's march and
+        // at High through the device's rays where it traces them, each pixel a surface. The walls
+        // glow 1 along every way, which a point's light over pi takes as 1, and the window's pixels
+        // gather from about a half of it to near the whole, their mean held within a tenth of
+        // 0.7326 at both qualities, so a pass that brings the glow along fewer of the ways fails.
+        // The whole form draws both qualities and the short form Low alone (WholeForm), in 57
+        // seconds where the whole takes 91.
         foreach (var quality in WholeForm.Cases(new[] { GlobalIllumination.Low, GlobalIllumination.High }, [GlobalIllumination.Low]))
         {
             Open();
@@ -223,7 +219,6 @@ public sealed partial class GlobalIlluminationTests
             SetSceneFieldCenter(new Vector3(0, 1.5f, 0));
             SetAmbientLight(Color.Black, 0);
             SetGlobalIllumination(quality);
-            var settings = GetApp().World.Resource<GlobalIlluminationSettings>();
             var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
             slab.Materials[0] = new ModelMaterial(Color.Black);
             slab.Materials[0].Emissive = Color.White;
@@ -249,14 +244,10 @@ public sealed partial class GlobalIlluminationTests
                 var light = GlobalIlluminationStages.Of(device).ReadSurfaceGather(lit.Surface!);
                 return Enumerable.Range(0, light.Length / 4).Select(i => light[i * 4]).ToArray();
             }
-            settings.Layout = ProbeLayout.Split;
             var split = Gathered();
-            settings.Layout = ProbeLayout.Dense;
-            settings.SurfaceGather = true;
-            var grid = Gathered();
-            output.WriteLine($"{quality} rays {lit.Rays is not null} split {split.Min():F4} to {split.Max():F4} mean {split.Average():F4}, grid mean {grid.Average():F4}");
+            output.WriteLine($"{quality} rays {lit.Rays is not null} split {split.Min():F4} to {split.Max():F4} mean {split.Average():F4}");
             split.Should().AllSatisfy(v => v.Should().BeGreaterThan(0, $"each pixel of the room holds a surface that gathers the glow at {quality}"));
-            split.Average().Should().BeApproximately(grid.Average(), 0.1f * grid.Average(), $"the split's rays shade the glow as the grid's probes do at {quality}");
+            split.Average().Should().BeApproximately(0.7326f, 0.07326f, $"the split's rays bring the walls' glow along every way at {quality}");
             UnloadModel(slab);
             CloseWindow();
             UseApp(null);
@@ -276,7 +267,6 @@ public sealed partial class GlobalIlluminationTests
         SetAmbientLight(Color.White, 1);
         SetGlobalIllumination(GlobalIllumination.Low);
         var settings = GetApp().World.Resource<GlobalIlluminationSettings>();
-        settings.Layout = ProbeLayout.Split;
         settings.SplitCauseRead = true;
         var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         void Floor() => DrawModelEx(slab, new Vector3(0, -0.5f, 0), Vector3.UnitY, 0, new Vector3(40, 1, 40), Color.Gray);
@@ -331,24 +321,5 @@ public sealed partial class GlobalIlluminationTests
         ages.Take(header.Length).Should().Equal(header);
         System.Runtime.InteropServices.MemoryMarshal.Cast<byte, float>(ages.AsSpan(header.Length)).ToArray().Should()
             .Equal([3f, 40, 40, -1, -1, 20], "the ages' rows run from the bottom");
-    }
-
-    [Fact]
-    [Trait("Category", "Unit")]
-    public void Split_The_Layout_On_A_Device_That_Makes_No_Split_Stage_Gathers_No_Surface()
-    {
-        // The split layout, unset, on a device that makes the module's gather and no split stage,
-        // as lavapipe before Mesa 26.3 does, leaves the window to the grid's probes, and the
-        // module's gather runs where gi.surface asks for it alone.
-        var unset = new GlobalIlluminationSettings();
-        unset.Layout.Should().Be(ProbeLayout.Split);
-        GlobalIlluminationRenderer.GathersWindow(unset, split: false, gathersSurfaces: true).Should()
-            .BeFalse("the grid's probes light the window where the device makes no split stage");
-        GlobalIlluminationRenderer.GathersWindow(unset, split: true, gathersSurfaces: true).Should().BeTrue("the split cascades gather it");
-        GlobalIlluminationRenderer.GathersWindow(new GlobalIlluminationSettings { SurfaceGather = true }, split: false, gathersSurfaces: true).Should()
-            .BeTrue("gi.surface asks for the module's gather");
-        GlobalIlluminationRenderer.GathersWindow(new GlobalIlluminationSettings { SurfaceGather = true }, split: false, gathersSurfaces: false).Should()
-            .BeFalse("the device makes no stage of the module's gather");
-        GlobalIlluminationRenderer.GathersWindow(null, split: false, gathersSurfaces: true).Should().BeFalse("no settings ask for a gather");
     }
 }

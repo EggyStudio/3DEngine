@@ -32,7 +32,8 @@ internal readonly record struct GraphicsAdapterInfo(string Name, uint VendorId, 
     /// <remarks>
     /// Mesa 25.2.8's lavapipe compiles that kernel to a shader that reads a buffer's descriptor
     /// through a null address, in the store's trace and in the frames of a slab 8 wide under the
-    /// split layout, where 26.3.1's runs both, so the split's stages are not made on such a device.
+    /// split cascades, where 26.3.1's runs both, so the split's stages are not made on such a
+    /// device.
     /// </remarks>
     public bool FaultsSplitTrace
     {

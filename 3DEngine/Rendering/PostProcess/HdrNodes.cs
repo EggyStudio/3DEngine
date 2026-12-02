@@ -38,14 +38,10 @@ internal sealed class HdrSceneNode : INode
         // The window's particles laid over by alpha sorted from its camera again where a render
         // texture's sort came after the window's, ahead of the pass they are drawn in.
         renderWorld.TryGet<ParticleRenderer>()?.SortFor(renderContext, renderWorld, 0);
-        // The scene's light, resolved against the frames before where temporal antialiasing is on,
-        // and kept for the reflections of the frame after where global illumination is on.
-        if (BloomRenderer.ReadsLight(renderWorld) && bloom.Decode(renderContext, renderWorld) is { } light)
-        {
+        // The scene's light, resolved against the frames before where temporal antialiasing is on.
+        if (BloomRenderer.ReadsLight(renderWorld) && bloom.Decode(renderContext, renderWorld) is not null)
             temporal?.Resolve(renderContext, renderWorld, bloom.Decoded, renderWorld.TryGet<WindowView>(),
                 bloom.AdaptedBefore(renderWorld.TryGet<FrameEffects>()));
-            renderWorld.TryGet<IIlluminationPasses>()?.KeepFrame(renderContext, renderWorld, light, swapchain.Extent);
-        }
         else
         {
             temporal?.Resolve(renderContext, renderWorld, null, null);

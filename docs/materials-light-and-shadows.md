@@ -519,8 +519,8 @@ SetEnvironmentLight(0.35f, new Color(255, 248, 235));
 
 The share and tint scale the map's whole light on a surface, what a rough one scatters and a smooth
 one reflects, the global illumination's sky and what a reflection probe captures. A mirror reflects
-the map at the share where its reflection is not traced through the window, and the drawn sky where
-it is. `GetEnvironmentLight` reads them back.
+the map at the share, where global illumination is on as where it is off. `GetEnvironmentLight`
+reads them back.
 
 ## Darker corners
 
@@ -582,9 +582,8 @@ the height by e every one over the falloff units, or stays as thick at any heigh
 toward an eye that looks toward the sun. The fog is worked out in a volume of cells, one for each
 tile of sixteen pixels of the window by 64 slices of the distance to the camera's far plane or 128
 units, 0.43 ms of a desktop GPU at 1920 by 1080 in a lit room ten units wide, and lit by global
-illumination's probes where it is on and by the ambient lights where it is off. Under the split
-cascades, the default layout, a cell takes the light from all around from the finest probes about
-it, which stand only near the surfaces the views see, so air away from any surface scatters the
+illumination's probes where it is on and by the ambient lights where it is off. A cell takes the
+light from all around from the finest of the split cascades' probes about it, which stand only near the surfaces the views see, so air away from any surface scatters the
 sun's light alone, and a cell past the 63.5 units about the eye the probes' store holds takes the
 ambient lights' ([Global illumination](global-illumination.md)). Particles and what is drawn after
 `EndMode3D` are drawn over it, and render textures are drawn without it. `GetVolumetricFog` reads it
@@ -701,22 +700,21 @@ frame it appeared.
 ## A mirror plane
 
 Calm water, a polished floor or a mirror on a wall shows what stands before it as a sharp image,
-which a probe's box blurs and the traced reflection of global illumination draws from what the
-window's picture and the scene's field hold. `SetReflectionPlane` sets a plane, the points lying a
-height along its normal, and a glossy surface lying in it reflects the scene drawn from the camera
-mirrored in the plane:
+which a probe's box blurs. `SetReflectionPlane` sets a plane, the points lying a height along its
+normal, and a glossy surface lying in it reflects the scene drawn from the camera mirrored in the
+plane:
 
 ```csharp
 SetReflectionPlane(0, Vector3.UnitY);
 ```
 
 The mirrored view is drawn each frame at half the window's size, cut at the plane so nothing under
-it shows, and lit by the window's lights and shadows. Under the split cascades its indirect light is
-the light from beyond the probes alone, the environment's, since the split's store gathers no view
+it shows, and lit by the window's lights and shadows. Its indirect light is the light from beyond the
+probes alone, the environment's, since the split's store gathers no view
 of its own for it ([Global illumination](global-illumination.md)). A surface of the model pass's own
 shader within a tenth of a unit of the plane, facing along its normal and with a roughness under a
-half takes it at its pixel's place, blurred as it grows rough, over the probe's, the environment's
-and the traced reflection. A blended surface takes it as an opaque one does, so water drawn
+half takes it at its pixel's place, blurred as it grows rough, over the probe's and the
+environment's reflection. A blended surface takes it as an opaque one does, so water drawn
 translucent mirrors its shore. A shader of the program's own reads it through
 `mirrored(input.position, input.world, n, roughness)` from the `lights` module, the light in its
 first three components and how much of it holds there in the fourth, so a water shader lays it over

@@ -63,19 +63,13 @@ internal sealed class GpuSceneField : IDisposable
     public ISampler Sampler { get; }
 
     /// <summary>
-    /// Where each cascade lies, the eye they lie around, the cells a shift brought in that wait for
-    /// its build and the probes a side of each cascade of the world's probes, as
-    /// <c>scenefield.slang</c>'s <c>SceneFieldInfo</c>.
+    /// Where each cascade lies, the eye they lie around and the cells a shift brought in that wait
+    /// for its build, as <c>scenefield.slang</c>'s <c>SceneFieldInfo</c>.
     /// </summary>
     public IBuffer Info { get; }
 
     /// <summary>The bytes of <see cref="Info"/>.</summary>
-    public const int InfoBytes = 16 + MaxCascades * 16 + 16 + 32 + ProbeCascades * 4;
-
-    /// <summary>
-    /// The most cascades of the world's probes <see cref="Info"/> holds the probes a side of.
-    /// </summary>
-    public const int ProbeCascades = 8;
+    public const int InfoBytes = 16 + MaxCascades * 16 + 16 + 32;
 
     /// <summary>The most cascades the info carries, eight counted and the far one.</summary>
     public const int MaxCascades = 9;
@@ -151,7 +145,7 @@ internal sealed class GpuSceneField : IDisposable
 
     // The word of a second double-sided face a cell lies as near as its nearest, of another way, as
     // where two walls cross, which the splat's painting pass keeps and the resolve turns into the
-    // cell's second plane, the passes' own image beside the field, read by the probes' rays alone.
+    // cell's second plane, the passes' own image beside the field, read by the split's rays alone.
     internal IBuffer Second { get; init; } = null!;
 
     // The gloss of each cell's nearest surface, its roughness and metallic share, which the splat's

@@ -28,22 +28,20 @@ public struct FogUniforms
     public float4 toSun;
     // rgb: the sun's light, irradiance. a: how much the fog scatters it forward, from -1 to 1.
     public float4 sunColor;
-    // rgb: the light from all around where no cascade of the world's probes holds a cell, or where
-    // the split cascades' store holds none of it. a: 1 where the world's probes are read.
+    // rgb: the light from all around where the split cascades' store holds none of a cell. a:
+    // unused.
     public float4 ambient;
     // x: the fog's extinction per unit at and under y, the height against the frame's origin it
     // thins above by e every one over z units. w: how far the last slice ends.
     public float4 density;
-    // xy: the cells across and down. z: the frame. w: the world's probes along each side of a
-    // cascade.
+    // xy: the cells across and down. z: the frame. w: unused.
     public float4 grid;
-    // x: the world's probes' spacing in cells of the field. y: how many cascades they hold. zw:
-    // what a place in the window, from 0 to 1, is multiplied by for its place in the volume, whose
-    // tiles reach past the window's edges.
-    public float4 probes;
+    // xy: unused. zw: what a place in the window, from 0 to 1, is multiplied by for its place in
+    // the volume, whose tiles reach past the window's edges.
+    public float4 tiles;
     // x: the most probes of the split cascades' finest cascade. y: that cascade's spacing. z: the
     // count of their cascades. w: 1 where the cells read the split cascades' store for the light
-    // from all around in place of the world's probes.
+    // from all around.
     public float4 store;
     // xyz: the window's eye in the store's places, about which it holds its probes. w: unused.
     public float4 storeEye;

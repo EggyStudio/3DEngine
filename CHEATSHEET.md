@@ -1125,7 +1125,7 @@ void SetBounceGain(float gain);                          // Takes the light reac
 float GetBounceGain();                                   // The gain SetBounceGain left on the light past the first bounce, 1 unless set
 void ReserveRayCorners(int corners);                     // Makes room ahead for the count of corners given, those of the meshes the device's rays meet at GlobalIllumination.High, three to a triangle of each mesh, so the buffer holding them is not made again as more meshes come, as a world reserves them while it loads, or none ahead with 0, which it is by default
 int GetReservedRayCorners();                             // The corners ReserveRayCorners left room for ahead, 0 unless set
-void DrawBounceWindow();                                 // Draws what global illumination holds in an ImGui window of its own, which a program shows while its light is worked on, with how much it traces and the memory that takes, a view of its probes drawn over the window, its parts each to be left out, and a path-traced reference of the view with the frame's error over each region against it
+void DrawBounceWindow();                                 // Draws what global illumination holds in an ImGui window of its own, which a program shows while its light is worked on, with how much it traces and the memory that takes, its parts each to be left out, and a path-traced reference of the view with the frame's error over each region against it, which the frame can be drawn against
 ```
 
 The light is worked out each frame and nothing is baked, so every light and mesh may move.
@@ -1484,7 +1484,7 @@ once `SetImGuiGamepadNavigation(true)` is called. F1 hides the interface a progr
 its settings panel, drawn in ImGui over the frame in the debug overlay's look whatever the program's
 ImGui theme, and each of the five keys is a setting, as `keys.console`, taken as it is let go alone.
 Every value of the engine's a console line or an environment variable sets is a setting the panel
-shows on the page of its name's first word, as `ao.method`, `gi.merge`, `window.vsync` and
+shows on the page of its name's first word, as `ao.method`, `gi.again`, `window.vsync` and
 `run.frames`, read by its name alone and set by its name and a value. A program whose window is
 shown keeps the keys, the `window`, `render` and `interface` pages and `imgui.viewports` in
 `settings.txt` in a folder of its name in the player's folder of applications' data,

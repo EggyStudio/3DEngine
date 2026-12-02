@@ -8,63 +8,6 @@ public sealed partial class GlobalIlluminationTests
 {
     [NeedsVulkanFact(SplitAtWindowSize = true)]
     [Trait("Category", "Render")]
-    public void A_Probe_Moved_Into_The_Stone_At_A_Lamps_Corner_Is_Walled_In_And_Holds_Nothing()
-    {
-        // A wall and a floor of stone meshed as one section, each block's faces left out where a
-        // block lies against them, and a lamp block in their corner drawn apart as an emissive
-        // cube. The stone's faces against the lamp are left
-        // out, so the field reads the stone beside the lamp as the open in front of the lamp's
-        // faces, and the probe whose spot is the corner of the wall, the floor and the lamp's face
-        // is moved into the stone along the field's normal. Fewer than half its rays meet faces
-        // from behind, too few for the majority to wall it in, and a probe left open there would
-        // hold the lamp's light and pass it to the ground outside the wall, so a quarter of them
-        // walls it in.
-        var config = Config.Default.WithWindow("gi test", 160, 96) with { Headless = true, Offscreen = true, Samples = 1 };
-        UseApp(new App(config).AddPlugin(new DefaultPlugins()));
-        SetSceneField(2, 0.25f, 2);
-        SetGlobalIllumination(GlobalIllumination.Low);
-        var stone = new HashSet<(int X, int Y, int Z)>();
-        for (int z = -4; z <= 1; z++)
-        {
-            for (int y = 1; y <= 3; y++) stone.Add((0, y, z));
-            for (int x = 0; x <= 5; x++) stone.Add((x, 0, z));
-        }
-        var lamp = (X: 1, Y: 1, Z: -2);
-        var section = LoadModelFromMesh(Section(stone, [lamp]));
-        var cube = LoadModelFromMesh(GenMeshCube(1, 1, 1));
-        cube.Materials[0].Emissive = new Color(255, 200, 120);
-        cube.Materials[0].EmissiveIntensity = 4;
-        for (int frame = 0; frame < SceneFieldPlan.SettleFrames + 60; frame++)
-        {
-            BeginDrawing();
-            ClearBackground(Color.Black);
-            BeginMode3D(new Camera3D(new Vector3(4, 3, 1), new Vector3(1, 1, -1.5f), Vector3.UnitY, 60));
-            DrawModel(section, Vector3.Zero, 1, Color.Gray);
-            DrawModel(cube, new Vector3(lamp.X + 0.5f, lamp.Y + 0.5f, lamp.Z + 0.5f), 1, Color.White);
-            EndMode3D();
-            EndDrawing();
-        }
-
-        var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var gi = renderer.RenderWorld.TryGet<GlobalIlluminationRenderer>()!.Probes!;
-        var plan = renderer.RenderWorld.TryGet<SceneFieldRenderer>()!.Plan!;
-        var origin = plan.BuiltOrigin(0)!.Value;
-        var spacing = plan.CellOf(0) * Illumination.ProbeSpacing;
-        var corner = new Vector3(1, 1, -1);
-        var at = (corner - origin) / spacing - new Vector3(0.5f);
-        at.Should().Be(new Vector3(MathF.Round(at.X), MathF.Round(at.Y), MathF.Round(at.Z)), "the corner is a probe's spot, as the game's corners of blocks are");
-        var (p, n) = (gi.Probes, gi.Texels[0]);
-        var (px, py, pz) = ((int)at.X, (int)at.Y, (int)at.Z);
-        var merged = GlobalIlluminationStages.Of((GraphicsDevice)renderer.Context.Graphics!).ReadProbeVolume(gi, 0, merged: true);
-        var side = p * n;
-        var alpha = merged[((pz * side + py * n) * side + px * n) * 4 + 3];
-        alpha.Should().BeLessThan(0.25f, "a probe a quarter of whose rays meet faces from behind stands inside a solid and holds nothing");
-        UnloadModel(section);
-        UnloadModel(cube);
-    }
-
-    [NeedsVulkanFact(SplitAtWindowSize = true)]
-    [Trait("Category", "Render")]
     public void Two_Blocks_Meeting_Along_An_Edge_Close_It_To_A_Glow_Lights_Light()
     {
         // A room of stone whose wall steps a block east halfway, its two halves meeting along one

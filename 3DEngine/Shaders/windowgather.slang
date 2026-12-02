@@ -18,19 +18,21 @@ bool gatheredHere(ModelVertexOutput input, float4 gathered, float2 middle, float
 }
 
 // The light the module's gather took at the point of the view's depth the pixel at place shows
-// (gi_surface.slang, gi_split.slang), or -1 where it took none. Each pixel's gather stands at the
-// middle of the depth's texel its own middle falls in, which at the depth's half size may show the
-// surface behind where the pixel lies at an edge, so a pixel whose gather stands on another
-// surface reads the nearest of the eight texels around whose gather stands on its own, and its
-// own where none does. A pixel along a column's edge would take the light of the wall behind it
-// otherwise, a line of specks a pixel wide down the edge.
-public float3 windowGathered(ModelVertexOutput input, float2 place)
+// (gi_split.slang), or -1 where it took none, and in sky the share of the sky the store lets
+// through along the way the same texel's point reflects the eye's (surfaceSkies). Each pixel's
+// gather stands at the middle of the depth's texel its own middle falls in, which at the depth's
+// half size may show the surface behind where the pixel lies at an edge, so a pixel whose gather
+// stands on another surface reads the nearest of the eight texels around whose gather stands on its
+// own, and its own where none does. A pixel along a column's edge would take the light of the wall
+// behind it otherwise, a line of specks a pixel wide down the edge.
+public float3 windowGathered(ModelVertexOutput input, float2 place, out float sky)
 {
     uint width, height, across, down;
     surfaceGathered.GetDimensions(width, height);
     reflectDepth.GetDimensions(across, down);
     int2 at = clamp(int2(place), int2(0), int2(int(width), int(height)) - 1);
     float4 own = surfaceGathered.Load(int3(at, 0));
+    sky = surfaceSkies.Load(int3(at, 0)).r;
     // The depth's texels to a pixel along each axis, and the texel the pixel's middle falls in.
     float2 scale = float2(float(across), float(down)) / float2(float(width), float(height));
     int2 texel = int2(floor((float2(at) + 0.5) * scale));
@@ -52,6 +54,7 @@ public float3 windowGathered(ModelVertexOutput input, float2 place)
             {
                 nearest = far;
                 found = gathered.rgb;
+                sky = surfaceSkies.Load(int3(there, 0)).r;
             }
         }
     return found;
@@ -59,8 +62,10 @@ public float3 windowGathered(ModelVertexOutput input, float2 place)
 
 // The light of the nearest of the eight depth texels around the pixel at place whose gather took
 // any, whatever surface its point stands on, or -1 where none did, which a pixel of the split's
-// gather reads where its own took none, as where its own texel shows the sky past an edge.
-public float3 windowGatheredNear(float2 place)
+// gather reads where its own took none, as where its own texel shows the sky past an edge, and in
+// sky the share of the sky along the way that texel's point reflects the eye's, 1 where none took
+// any.
+public float3 windowGatheredNear(float2 place, out float sky)
 {
     uint width, height, across, down;
     surfaceGathered.GetDimensions(width, height);
@@ -70,6 +75,7 @@ public float3 windowGatheredNear(float2 place)
     int2 texel = int2(floor((float2(at) + 0.5) * scale));
     float nearest = 1e9;
     float3 found = float3(-1.0);
+    sky = 1.0;
     for (int y = -1; y <= 1; y++)
         for (int x = -1; x <= 1; x++)
         {
@@ -83,6 +89,7 @@ public float3 windowGatheredNear(float2 place)
             {
                 nearest = far;
                 found = gathered.rgb;
+                sky = surfaceSkies.Load(int3(there, 0)).r;
             }
         }
     return found;

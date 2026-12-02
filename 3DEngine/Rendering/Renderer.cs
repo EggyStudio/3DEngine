@@ -76,19 +76,13 @@ internal sealed class Renderer : IDisposable
         Graph.AddNode("main_pass", new MainPassNode());
 
         var model = server.LoadSync<ShaderProgram>("shaders/model.slang");
-        // Where the device traces rays, the model pass built to trace a reflection the scene's
-        // distance field misses, or the plain one where the build is not in the cache and there
-        // is no compiler to make it.
-        string[] rays = [];
-        if (Context.Graphics is GraphicsDevice { CanQueryRays: true } && Build("model.slang", ["RAY_QUERY"], "The model pass traces no rays") is { } traced)
-            (model, rays) = (traced, ["RAY_QUERY"]);
         // And its builds for a frame that needs less, which lavapipe compiles as it first draws
         // with each pipeline, one for a frame with no glow lights, which leaves their marches out,
         // half the fragment stage, and one for a frame without global illumination, which leaves
-        // it out with them and traces no rays.
+        // it out with them.
         const string Whole = "The model pass draws such a frame whole";
         var lampless = Context.Graphics is GraphicsDevice
-            ? (Build("model.slang", [.. rays, "NO_GLOW_LIGHTS"], Whole), Build("model_streams.slang", ["NO_GLOW_LIGHTS"], Whole))
+            ? (Build("model.slang", ["NO_GLOW_LIGHTS"], Whole), Build("model_streams.slang", ["NO_GLOW_LIGHTS"], Whole))
             : default;
         var unbounced = Context.Graphics is GraphicsDevice
             ? (Build("model.slang", ["NO_BOUNCE"], Whole), Build("model_streams.slang", ["NO_BOUNCE"], Whole))
@@ -269,15 +263,14 @@ internal sealed class Renderer : IDisposable
 
     /// <summary>
     /// Each build beside the plain ones the engine loads on a device that traces rays where
-    /// <paramref name="rays"/> says, the model pass's, the probes' trace's and the circular
+    /// <paramref name="rays"/> says, the model pass's, the split cascades' and the circular
     /// occluders' main pass's at eight points a pixel.
     /// </summary>
     internal static (string File, string[] Defines)[] Builds(bool rays)
     {
         string[] traces = rays ? ["RAY_QUERY"] : [];
-        return [("model.slang", traces), ("model.slang", [.. traces, "NO_GLOW_LIGHTS"]),
-            ("model_streams.slang", ["NO_GLOW_LIGHTS"]), ("model.slang", ["NO_BOUNCE"]), ("model_streams.slang", ["NO_BOUNCE"]),
-            ("gi_trace.slang", ["NO_LIGHT_THROUGH"]), ("gi_trace.slang", [.. traces, "NO_LIGHT_THROUGH"]), ("gi_trace.slang", traces),
+        return [("model.slang", ["NO_GLOW_LIGHTS"]), ("model_streams.slang", ["NO_GLOW_LIGHTS"]),
+            ("model.slang", ["NO_BOUNCE"]), ("model_streams.slang", ["NO_BOUNCE"]), ("gi_split.slang", traces),
             ("ao_cortao_main.slang", [CircularOccluders.EightOccluders])];
     }
 

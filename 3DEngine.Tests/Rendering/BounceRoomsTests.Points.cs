@@ -65,4 +65,17 @@ public sealed partial class BounceRoomsTests
             $"at {quality} the faint lights as one point read within a level of their own forms on the mean, where given nothing they read a level darker");
         apart.Sum().Should().BeGreaterThan(0, $"at {quality} some faint light at a hit took its point");
     }
+
+    // The frame in linear light as 8-bit sRGB, three bytes a pixel.
+    private static byte[] Srgb(float[] linear)
+    {
+        var bytes = new byte[linear.Length / 4 * 3];
+        for (int i = 0; i < linear.Length / 4; i++)
+            for (int k = 0; k < 3; k++)
+            {
+                var v = Math.Clamp(linear[i * 4 + k], 0f, 1f);
+                bytes[i * 3 + k] = (byte)MathF.Round(255 * (v <= 0.0031308f ? 12.92f * v : 1.055f * MathF.Pow(v, 1 / 2.4f) - 0.055f));
+            }
+        return bytes;
+    }
 }

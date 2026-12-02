@@ -12,7 +12,8 @@ namespace Engine;
 /// <param name="Emission">Its emission, linear.</param>
 /// <param name="Roughness">Its material's roughness, which a path traced reference lights its face by.</param>
 /// <param name="Metallic">Its material's metallic.</param>
-/// <param name="Carried">Whether global illumination carries it as a glow light, whose light a probe's rays and a probe's path traced reference leave out where they meet it.</param>
+/// <param name="Carried">Whether global illumination carries it as a glow light, whose light the
+/// split's rays and a path traced reference leave out where they meet it.</param>
 /// <param name="LightThrough">The share of light that passes a unit of its depth (<see cref="ModelMaterial.LightThrough"/>), which a path traced reference crosses it by.</param>
 /// <param name="Texture">Its color texture's <see cref="TextureStore"/> id, or 0 for none, which a path traced reference reads at each point it meets in place of <paramref name="Color"/>.</param>
 /// <param name="NormalMap">Its tangent-space normal map's id, or 0 for none, which a path traced reference bends each face it meets by.</param>
@@ -22,7 +23,7 @@ namespace Engine;
 /// For a copy the model pass blends at less than half of it, as a decal, its material's alpha,
 /// which a path traced reference meets it by, times its texture's alpha where it meets it, and 0
 /// for every copy that stands solid. Such a copy is held apart in the scene
-/// (<see cref="GpuRayScenes.BlendedMask"/>), which a probe's rays and a reflection leave out.
+/// (<see cref="GpuRayScenes.BlendedMask"/>), which the split's rays leave out.
 /// </param>
 /// <param name="DoubleSided">
 /// Whether its back faces are drawn, without which a path traced reference meets a blended copy

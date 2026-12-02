@@ -1,23 +1,21 @@
 // How the model pass reads its lights' set, each light's arrival and the shadow maps that cut it,
-// the metallic-roughness model's specular, the probes and the environment, and global illumination
-// and a glossy surface's traced reflection. Imported by modelpass alone, so a shader that
-// imports modelpass sees the set and not these.
+// the metallic-roughness model's specular, the probes and the environment, and the glow lights
+// global illumination marches to. Imported by modelpass alone, so a shader that imports modelpass
+// sees the set and not these.
 module lights;
 
 __exported import lightset;
 import scenefield;
 import penumbra;
 import gi;
-import probelight;
-import roughreflect;
 import color;
 
-// Whether this build of the model pass reads global illumination and a glossy surface's traced
-// reflection, which it leaves out where it is compiled with NO_BOUNCE, as ModelRenderer draws a
-// frame without global illumination, and whether it shades the glow lights, which it leaves out
-// where it is compiled with NO_GLOW_LIGHTS or NO_BOUNCE, as it draws a frame that has none. Their
-// marches are half of its fragment stage, global illumination most of the rest, and lavapipe
-// compiles each pipeline's variants as it first draws with them.
+// Whether this build of the model pass reads global illumination, which it leaves out where it is
+// compiled with NO_BOUNCE, as ModelRenderer draws a frame without global illumination, and whether
+// it shades the glow lights, which it leaves out where it is compiled with NO_GLOW_LIGHTS or
+// NO_BOUNCE, as it draws a frame that has none. Their marches are half of its fragment stage,
+// global illumination most of the rest, and lavapipe compiles each pipeline's variants as it first
+// draws with them.
 #if defined(NO_BOUNCE)
 public static const bool Bouncing = false;
 #else
@@ -468,285 +466,14 @@ public float3 ambientReflected(float3 f0, float roughness, float nv)
     return f0 * ab.x + ab.y;
 }
 
-// Whether a surface's probes below every surface that it does not see lend it nothing, where
-// gi.under off has them keep a twentieth of their weight (bouncedIn).
-bool probesUnder()
-{
-    return (uint(lighting.switches.x + 0.5) & 64u) == 0u;
-}
-
-// The indirect light reaching a surface at p facing n, irradiance over pi, from the world's probes
-// around it as gi.slang blends them, or -1 where no cascade of probes holds p.
-public float3 bouncedPlaced(float3 p, float3 n)
-{
-    int c = fieldCascade(bouncedField, p, 1.0, int(lighting.indirect.w));
-    if (c < 0 || c >= int(lighting.indirect.w))
-        return float3(-1.0);
-    return bouncedAt(SplitVolume(bouncedLight, lightNearest), SplitVolume(bouncedSky, lightNearest), SplitVolume(bouncedReach, lightNearest), bouncedField, p, n, lighting.indirect.z, lighting.indirect.y, lighting.indirect.w,
-        probesUnder()) / 3.14159265;
-}
-
-// The light bounced gives with the share of the sky the surface sees along r as skySeen gives it,
-// from one gather of the probes (bouncedAndSkyAt in probelight.slang), or -1 and the whole sky
-// where no cascade of probes holds p.
-public float3 bouncedAndSkyPlaced(float3 p, float3 n, float3 r, out float sky)
-{
-    sky = 1.0;
-    int c = fieldCascade(bouncedField, p, 1.0, int(lighting.indirect.w));
-    if (c < 0 || c >= int(lighting.indirect.w))
-        return float3(-1.0);
-    bool toward = (uint(lighting.switches.x + 0.5) & 32u) != 0u;
-    return bouncedAndSkyAt(SplitVolume(bouncedLight, lightNearest), SplitVolume(bouncedAtSurface, lightNearest), SplitVolume(bouncedSky, lightNearest),
-        SplitVolume(bouncedReach, lightNearest), bouncedField, p, n, r, lighting.indirect.z, lighting.indirect.y, lighting.indirect.w, toward,
-        probesUnder(), sky) / 3.14159265;
-}
-
-// Whether a surface at p facing n lies by a wall thinner than a cell, whose probes beyond it the
-// reach takes for seen (probeSees), so the world's probes are read through the field there
-// (bouncedSeen). The reach is judged from 0.3 of the probes' spacing off the surface, and by a
-// wall's foot that point lies within the wall's cells, as far from a probe beyond the wall as the
-// probe's rays reached, so read from the reach alone, a lamp outside a room of walls a tenth of a
-// unit thick lights the floor and the walls along each foot in triangles. Where another surface
-// lies nearer that point than the pixel's own, the field a cell through that surface tells a thin
-// wall, outside it again, from a solid one, inside, so solid blocks leave their corners to the
-// reach, and the pixels by a thin wall march rather than every pixel another surface stands by.
-public bool byThinWallPlaced(float3 p, float3 n)
-{
-    float cell = fieldCell(bouncedField, p);
-    if (cell <= 0.0)
-        return false;
-    // Not in the far cascade, whose cells, as wide as its reach makes them, are wider than most
-    // walls, so the judgment there would read the field at each far pixel and march to the probes
-    // at most of them.
-    if (bouncedField.counts.w > 0.5 && fieldCascade(bouncedField, p, 1.0) == int(bouncedField.counts.w))
-        return false;
-    float judged = 0.3 * cell * lighting.indirect.y;
-    float3 at = p + n * judged;
-    float nearest = fieldDistance(SplitVolume(reflectField, lightLinear), bouncedField, at);
-    if (nearest >= judged - 0.75 * cell)
-        return false;
-    float3 out = fieldNormal(SplitVolume(reflectField, lightLinear), bouncedField, at);
-    return fieldDistance(SplitVolume(reflectField, lightLinear), bouncedField, at - out * (nearest + cell)) >= 0.0;
-}
-
-// The indirect light reaching a surface at p facing n, irradiance over pi, from those of the
-// world's probes around it it sees with nothing the field holds between (bouncedSeenAt), or from
-// them all as bounced reads them where it sees none, or -1 where no cascade of probes holds p. A
-// pixel by a wall thinner than a cell reads it (byThinWall), since a probe beyond a wall thinner
-// than the probes' spacing is seen by bounced's reach where the point it judges from lies in the
-// other wall's cells, and lends the thin room's corner the lamp's light outside. Marched to its
-// probes, faded across a cascade's outer band as bounced fades, it costs the groups of those few
-// pixels alone.
-public float3 bouncedSeenPlaced(float3 p, float3 n)
-{
-    int cascades = int(lighting.indirect.w);
-    int c = fieldCascade(bouncedField, p, 1.0, cascades);
-    if (c < 0 || c >= cascades)
-        return float3(-1.0);
-    // Faded to the next cascade across this one's outer band, as bouncedAt fades, since read from
-    // one cascade alone a far floor steps where a cascade ends (CascadeEdgeTests).
-    float own = fadesOn(bouncedField, c, cascades) ? cascadeHold(bouncedField, c, p, cascades) : 1.0;
-    float3 light = float3(0.0);
-    [loop]
-    for (int k = 0; k < 2; k++)
-    {
-        float share = k == 0 ? own : 1.0 - own;
-        if (share <= 0.0)
-            continue;
-        float4 seen = bouncedSeenSum(SplitVolume(reflectField, lightLinear), bouncedField, bouncedField, SplitVolume(bouncedLight, lightNearest), p, n,
-            lighting.indirect.z, lighting.indirect.y, c + k, cascades);
-        if (seen.w <= 1e-5)
-            return bouncedPlaced(p, n);
-        light += seen.rgb / seen.w * share;
-    }
-    return light / 3.14159265;
-}
-
 // The light the glow lights send a surface at p facing n straight, irradiance over pi, which no
 // probe above a floor holds of a lamp lying on it, the four brightest at p marched to, with halves
-// by their faces' halves as a pixel marches, or else to their middles as a probe's ray's hit does
+// by their faces' halves as a pixel marches, or else to their middles as a ray's hit does
 // (glowLightsAt in gi.slang).
 public float3 glowLightsPlaced(float3 p, float3 n, bool halves)
 {
     return glowLightsAt(SplitVolume(reflectField, lightLinear), bouncedField, reflectLights, p, n, 4, halves) / 3.14159265;
 }
-
-// The share of the sky a surface at p facing n sees along r, as the probes around it saw it, or the
-// whole sky where no cascade of probes holds p.
-public float skySeenPlaced(float3 p, float3 n, float3 r)
-{
-    return skyAt(SplitVolume(bouncedLight, lightNearest), SplitVolume(bouncedSky, lightNearest), SplitVolume(bouncedReach, lightNearest), bouncedField,
-        p, n, r, lighting.indirect.z, lighting.indirect.y, lighting.indirect.w);
-}
-
-// The light a rough surface at p facing n reflects along r, radiance, from the world's probes around
-// it that it sees as reflectedAt in roughreflect.slang blends them by its roughness, with the share
-// of it those probes hold, or -1 where no cascade of probes holds p.
-public float4 probesReflectedPlaced(float3 p, float3 n, float3 r, float roughness)
-{
-    return reflectedAt(SplitVolume(bouncedLight, lightNearest), SplitVolume(bouncedWays, lightLinear), SplitVolume(bouncedReach, lightLinear),
-        bouncedField, p, n, r, roughness, lighting.indirect.z, lighting.indirect.y, lighting.indirect.w);
-}
-
-// The light a glossy surface at p facing n reflects along r, traced through the scene's distance
-// field, and through the window's depth before it where lighting.reflectionReach.z asks, with in a
-// how much of it is known, 1 where a ray met a surface, faded at the picture's edge where the frame
-// before's picture gives its light, and 0 where the ray met nothing, or the surface is too rough to
-// trace for, where the probes and the environment reflect alone. A surface met on the screen
-// reflects the light the frame before showed where it was, and one met in the field its color
-// times the light reaching it, as global illumination shades a hit.
-public float4 tracedReflectionPlaced(float3 p, float3 n, float3 r, float roughness, float3 eye)
-{
-    if (!Bouncing || lighting.reflection.x <= 0.0 || roughness >= lighting.reflection.y)
-        return float4(0.0);
-    float probes = lighting.indirect.z, spacing = lighting.indirect.y, cascades = lighting.indirect.w;
-    float cell = max(fieldCell(bouncedField, p), 0.02);
-    float3 start = p + n * cell;
-    ScreenCamera camera;
-    camera.viewProjection = lighting.reflectViewProjection;
-    camera.inverseViewProjection = lighting.reflectInverseViewProjection;
-    camera.eye = eye;
-    float3 hit = start;
-    float left = 0.0;
-    // The surface met, on the screen or past it in the field, shaded once, since each shading of a
-    // hit holds the glow lights' marches, and two of them lengthen the model pass's compile for
-    // every app.
-    bool onScreen = lighting.reflectionReach.z > 0.0
-        && traceScreen(SplitPicture(reflectDepth, lightNearest), camera, start, r, lighting.reflectionReach.x, int(lighting.reflection.z), hit, left);
-    if (!onScreen)
-    {
-        float t = traceField(SplitVolume(reflectField, lightLinear), bouncedField, start, r, left, 1e5);
-        if (t < 0.0)
-        {
-#if defined(RAY_QUERY)
-            // What the field misses, past its cascades or too thin for its cells, the GPU's own rays find.
-            if (lighting.reflectionReach.y > 0.0)
-                return rayReflection(start, r);
-#endif
-            return float4(0.0);
-        }
-        hit = start + r * t;
-    }
-    float3 shaded = shadeHit<SplitVolume, Glowing>(SplitVolume(reflectField, lightLinear), bouncedField, SplitVolume(reflectAlbedo, lightLinear), reflectFaces, SplitVolume(reflectGlow, lightLinear), reflectLights, SplitVolume(bouncedLight, lightLinear), SplitVolume(bouncedSky, lightNearest), SplitVolume(bouncedReach, lightNearest), hit, probes, spacing, cascades, probesUnder());
-    if (!onScreen)
-        return float4(shaded, 1.0);
-    float4 last = mul(lighting.reflectLastViewProjection, float4(hit, 1.0));
-    float2 uv = last.xy / max(last.w, 1e-4) * 0.5 + 0.5;
-    if (lighting.reflection.w <= 0.0 || last.w <= 1e-4 || any(uv < 0.0) || any(uv > 1.0))
-        return float4(shaded, 1.0);
-    // Whether the frame before showed this surface there, its depth holding a point near the
-    // hit, or something in front of it, which the reflection would show in its place.
-    ScreenCamera before;
-    before.viewProjection = lighting.reflectLastViewProjection;
-    before.inverseViewProjection = lighting.reflectLastInverseViewProjection;
-    before.eye = eye;
-    float3 then = screenWorld(before, uv, reflectHistoryDepth.SampleLevel(lightNearest, uv, 0).r);
-    float near = 0.05 + 0.02 * distance(eye, hit);
-    float shown = 1.0 - smoothstep(near, near * 3.0, distance(then, hit));
-    // The picture's light, blurred down its mips as the surface is rough, and the field's
-    // shading where the picture ends or did not show the surface.
-    float edge = saturate(min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)) * 12.0);
-    float3 seen = reflectHistory.SampleLevel(lightLinear, uv, saturate(roughness / lighting.reflection.y) * 4.0).rgb;
-    return float4(lerp(shaded, seen, edge * shown), 1.0);
-}
-
-#if defined(RAY_QUERY)
-// The mask of the copies that stand solid, which a reflection's rays meet, the blended ones held
-// apart for the path traced reference alone (GpuRayScenes.SolidMask).
-static const uint RaySolidMask = 0x01u;
-
-// A corner's color, linear, as the model pass brings a vertex's color in.
-float3 rayCornerColor(float4 corner)
-{
-    uint bits = asuint(corner.w);
-    return srgbToLinear(float3(float(bits & 255u), float((bits >> 8) & 255u), float((bits >> 16) & 255u)) / 255.0);
-}
-
-// Whether a ray from p along way meets any of the window's meshes within reach.
-bool rayBlocked(float3 p, float3 way, float reach = 1e4)
-{
-    RayQuery<RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH> query;
-    RayDesc ray;
-    ray.Origin = p;
-    ray.Direction = way;
-    ray.TMin = 0.0;
-    ray.TMax = reach;
-    query.TraceRayInline(rayScene, RAY_FLAG_NONE, RaySolidMask, ray);
-    query.Proceed();
-    return query.CommittedStatus() == COMMITTED_TRIANGLE_HIT;
-}
-
-// The light the first of the window's meshes a ray from p along way meets sends back along it,
-// through the device's ray tracing, the copy's color over pi times the sun's light where a second
-// ray toward the sun gets through, the lamps', each that casts shadows where a ray toward it gets
-// through, and the indirect light reaching it where a cascade of probes holds it or the light from
-// all around where none does, with its emission, and a 1, or a 0 where it meets none.
-float4 rayReflection(float3 p, float3 way)
-{
-    RayQuery<RAY_FLAG_FORCE_OPAQUE> query;
-    RayDesc ray;
-    ray.Origin = p;
-    ray.Direction = way;
-    ray.TMin = 0.0;
-    ray.TMax = 1e4;
-    query.TraceRayInline(rayScene, RAY_FLAG_NONE, RaySolidMask, ray);
-    query.Proceed();
-    if (query.CommittedStatus() != COMMITTED_TRIANGLE_HIT)
-        return float4(0.0);
-
-    // The triangle's face, from its mesh's corners into the world, turned toward the ray.
-    RaySurface surface = raySurfaces[query.CommittedInstanceID()];
-    uint corner = surface.corners.x + query.CommittedPrimitiveIndex() * 3u;
-    float3 a = rayCorners[corner].xyz, b = rayCorners[corner + 1u].xyz, c = rayCorners[corner + 2u].xyz;
-    float3 n = normalize(mul(cross(b - a, c - a), (float3x3)query.CommittedWorldToObject3x4()));
-    if (dot(n, way) > 0.0)
-        n = -n;
-    float3 hit = p + way * query.CommittedRayT();
-
-    // The lamps, falling off as directLight has them, each that casts shadows hidden where a ray
-    // toward it meets a mesh short of it. The loop is its own here rather than a function
-    // directLight calls too, since the model pass reshaped by that, with no ray query in it,
-    // crashes lavapipe at its reflections (build/mesa).
-    float3 arrived = float3(0.0);
-    for (int i = 0; i < min(int(reflectLights.counts.x), 16); i++)
-    {
-        GiLight light = reflectLights.lights[i];
-        float3 toLight = light.positionAndKind.xyz - hit;
-        float distance2 = max(dot(toLight, toLight), 1e-4);
-        float3 toward = toLight * rsqrt(distance2);
-        float reaching = max(dot(n, toward), 0.0) / distance2;
-        float range = light.directionAndRange.w;
-        if (range > 0.0)
-        {
-            float edge = saturate(1.0 - pow(distance2 / (range * range), 2.0));
-            reaching *= edge * edge;
-        }
-        if (int(light.positionAndKind.w) == 2)
-            reaching *= smoothstep(light.cone.y, max(light.cone.x, light.cone.y + 1e-4), dot(-toward, light.directionAndRange.xyz));
-        if (light.colorAndShadow.w > 0.5 && reaching > 0.0 && rayBlocked(hit + n * 0.01, toward, sqrt(distance2) - 0.05))
-            continue;
-        arrived += light.colorAndShadow.rgb * reaching;
-    }
-    float3 l = reflectLights.sunDirection.xyz;
-    if (reflectLights.sunDirection.w > 0.5 && dot(n, l) > 0.0 && !rayBlocked(hit + n * 0.01, l))
-        arrived += reflectLights.sunColor.rgb * dot(n, l);
-    // The lamps and the sun as the light reaching the face, beside the indirect light and the sky,
-    // as shadeHit takes them.
-    arrived *= Pi;
-    // The indirect light fading to the sky's across the last cascade's outer band, as the
-    // model pass takes it (bouncedHold).
-    float held = bouncedHold(bouncedField, hit, n, lighting.indirect.y, lighting.indirect.w);
-    if (held > 0.0)
-        arrived += bouncedAt(SplitVolume(bouncedLight, lightNearest), SplitVolume(bouncedSky, lightNearest), SplitVolume(bouncedReach, lightNearest), bouncedField, hit, n, lighting.indirect.z, lighting.indirect.y, lighting.indirect.w,
-            probesUnder()) * held;
-    arrived += (lighting.environment.z > 0.0 ? environmentIrradiance(n) * lighting.environment.x * lighting.environmentLight.rgb * Pi : reflectLights.sky.rgb * Pi) * (1.0 - held);
-    // The copy's color times its mesh's vertices' colors at the hit, as the model pass blends them.
-    float2 between = query.CommittedTriangleBarycentrics();
-    float3 color = surface.color.rgb * (rayCornerColor(rayCorners[corner]) * (1.0 - between.x - between.y)
-        + rayCornerColor(rayCorners[corner + 1u]) * between.x + rayCornerColor(rayCorners[corner + 2u]) * between.y);
-    return float4(color / Pi * arrived + surface.emission.rgb, 1.0);
-}
-#endif
 
 // The same for a point in world numbers, as a program's shader holds input.world and the points it
 // makes from it, each point taken against the frame's origin first (placeOf), with the precision a
@@ -770,14 +497,4 @@ public float pointLightReaching(float3 world, float3 n, float3 lightPosition, in
 public float3 fromLight(Light light, float3 world) { return fromLightPlaced(light, placeOf(world)); }
 public int probeAt(float3 world) { return probeAtPlaced(placeOf(world)); }
 public float3 boxProjected(int i, float3 world, float3 r) { return boxProjectedPlaced(i, placeOf(world), r); }
-public float3 bounced(float3 world, float3 n) { return bouncedPlaced(placeOf(world), n); }
-public float3 bouncedAndSky(float3 world, float3 n, float3 r, out float sky) { return bouncedAndSkyPlaced(placeOf(world), n, r, sky); }
-public bool byThinWall(float3 world, float3 n) { return byThinWallPlaced(placeOf(world), n); }
-public float3 bouncedSeen(float3 world, float3 n) { return bouncedSeenPlaced(placeOf(world), n); }
 public float3 glowLights(float3 world, float3 n, bool halves) { return glowLightsPlaced(placeOf(world), n, halves); }
-public float skySeen(float3 world, float3 n, float3 r) { return skySeenPlaced(placeOf(world), n, r); }
-public float4 probesReflected(float3 world, float3 n, float3 r, float roughness) { return probesReflectedPlaced(placeOf(world), n, r, roughness); }
-public float4 tracedReflection(float3 world, float3 n, float3 r, float roughness, float3 eye)
-{
-    return tracedReflectionPlaced(placeOf(world), n, r, roughness, placeOf(eye));
-}

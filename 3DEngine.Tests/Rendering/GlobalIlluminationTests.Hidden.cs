@@ -4,22 +4,21 @@ using static Engine.E3D;
 
 namespace Engine.Tests.Rendering;
 
-// The foot of a wall whose floor the world's probes under it see lit from below, which those
-// probes, hidden from the foot, lend none of.
+// The foot of a wall whose floor the probes under it see lit from below, which those probes, hidden
+// from the foot, lend none of.
 public sealed partial class GlobalIlluminationTests
 {
     [NeedsVulkanFact]
     [Trait("Category", "Render")]
     public void The_Foot_Of_A_Wall_Takes_None_Of_The_Light_The_Hidden_Probes_Under_Its_Floor_See()
     {
-        // The feet test's closed room of rough gray slabs two cells thick lit by a dim lamp, in a sky
-        // 64 times as bright that lights its floor's underside, at Low, where every surface reads the
-        // world's probes. At the twentieth of their weight a hidden probe kept, the probes under
-        // the floor lent the wall's foot the underside's light and lit it brighter than the wall
-        // above it, which with them left out it is not.
+        // The feet test's closed room of rough gray slabs two cells thick lit by a dim lamp, in a
+        // sky 64 times as bright that lights its floor's underside, at Low, where every surface
+        // reads the split cascades' probes. The probes under the floor see the underside's light
+        // and are hidden from the wall's foot, which takes none of it and reads darker than the
+        // wall above it.
         Open();
         SetGlobalIllumination(GlobalIllumination.Low);
-        GridLayout.ForTheGridsOwnReading();
         SetAmbientLight(Color.White, 64);
         CreatePointLight(new Vector3(0, 2.2f, 0), new Color(255, 240, 220), 1, range: 8);
         var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));

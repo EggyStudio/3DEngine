@@ -319,13 +319,6 @@ internal sealed partial class SceneFieldPlan
     /// <summary>Whether the last frame drew the meshes the frame before did in the same order, and was read by place.</summary>
     public bool ReadByPlace { get; private set; }
 
-    /// <summary>
-    /// The cascade the probes of cascade <paramref name="probes"/> of <paramref name="cascades"/>
-    /// stand in, its own number but for the last, which stands in the far cascade where there is one,
-    /// as <c>scenefield.slang</c>'s <c>cascadeAt</c> has it.
-    /// </summary>
-    public int CascadeOfProbes(int probes, int cascades) => HasFar && probes == cascades - 1 ? Cascades - 1 : probes;
-
     /// <summary>The width of a cell of a cascade.</summary>
     public float CellOf(int cascade) => cascade >= Counted && HasFar ? FarCell : CellSize * (1 << cascade);
 

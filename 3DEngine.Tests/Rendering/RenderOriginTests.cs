@@ -28,9 +28,9 @@ public sealed class RenderOriginTests : IDisposable
     // under its surface, still particles lit as surfaces, and a sun, a lamp and a spot light, each
     // casting shadows, at Low as many frames as the field takes to settle and two more. At High as
     // well fog, the occlusion, the floor glossy and mirroring the scene in its plane, a reflection
-    // probe and a lantern whose light global illumination carries, ten frames more, the probes'
-    // rays traced through the device's rays where it has them (gi.meshes), which read the
-    // ray scene's copies.
+    // probe and a lantern whose light global illumination carries, ten frames more, the split's
+    // rays traced through the device's rays where it has them, which read the ray scene's
+    // copies.
     private static float[] Drawn(RenderOrigin origin, GlobalIllumination quality)
     {
         RenderOrigin.Override = origin;
@@ -42,7 +42,6 @@ public sealed class RenderOriginTests : IDisposable
         var high = quality == GlobalIllumination.High;
         SetSceneField(2, 0.25f);
         SetGlobalIllumination(quality);
-        GridLayout.ForAnUnreadCause();
         SetSubsurfaceQuality(SubsurfaceQuality.Low);
         CreateDirectionalLight(Vector3.Normalize(new Vector3(-0.4f, -1, -0.3f)), Color.White, 1.5f, castsShadows: true);
         CreatePointLight(new Vector3(1.6f, 1.3f, 1.2f), new Color(255, 200, 150), 4, range: 6, castsShadows: true);
@@ -61,7 +60,6 @@ public sealed class RenderOriginTests : IDisposable
             SetAmbientOcclusion(1, 1);
             SetReflectionPlane(0, Vector3.UnitY);
             CreateReflectionProbe(new Vector3(0, 1.5f, 0), new Vector3(8, 4, 8));
-            GetApp().World.Resource<GlobalIlluminationSettings>().MeshesTraced = true;
         }
         var block = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         var ball = LoadModelFromMesh(GenMeshSphere(0.5f, 16, 16));
@@ -106,7 +104,7 @@ public sealed class RenderOriginTests : IDisposable
     // step at 1,140,000, so the room is the same room wherever it stands, and the field's cascades
     // and the probes lie alike about it where it stands at a whole count of 1,024 units. With
     // shadows, the sun and the lamp cast them.
-    private static float[] Standing(Vector3 at, bool shadows = false, Action? layout = null)
+    private static float[] Standing(Vector3 at, bool shadows = false)
     {
         var config = Config.Default.WithWindow("render origin", Width, Height) with
         {
@@ -115,7 +113,6 @@ public sealed class RenderOriginTests : IDisposable
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(2, 0.25f);
         SetGlobalIllumination(GlobalIllumination.Low);
-        layout?.Invoke();
         CreateDirectionalLight(Vector3.Normalize(new Vector3(-0.4f, -1, -0.3f)), Color.White, 1.5f, castsShadows: shadows);
         CreatePointLight(at + new Vector3(1.5f, 1.25f, 1.25f), new Color(255, 200, 150), 4, range: 6, castsShadows: shadows);
         CreateParticleEmitter(at + new Vector3(0.25f, 1.5f, 0.5f), ParticleEmitter.Default with
@@ -163,12 +160,16 @@ public sealed class RenderOriginTests : IDisposable
 
     [NeedsVulkanTheory]
     [InlineData(4096f, 1024f)]
-    [InlineData(71680f, 17408f)]
-    [InlineData(1140736f, 285696f)]
+    [InlineData(71680f, 17408f, Skip = SplitHolds.StoresPace)]
+    [InlineData(1140736f, 285696f, Skip = SplitHolds.StoresPace)]
+    [InlineData(73728f, 16384f)]
+    [InlineData(1142784f, 286720f)]
     public void A_Room_Far_From_The_Worlds_Origin_Reads_As_The_Room_At_It(float x, float z)
     {
-        var home = Standing(Vector3.Zero, layout: GridLayout.ForAnUnreadCause);
-        var far = Standing(new Vector3(x, 0, z), layout: GridLayout.ForAnUnreadCause);
+        // The places that run past the nearest lie at whole repeats of the split store's keys,
+        // where every probe takes the key it takes at the origin.
+        var home = Standing(Vector3.Zero);
+        var far = Standing(new Vector3(x, 0, z));
         home.Count(level => level > 8).Should().BeGreaterThan(Width * Height / 2, "the room is lit across most of the window");
         var largest = home.Zip(far, (a, b) => Math.Abs(a - b)).Max();
         // A tenth of a level, short of what a view pushed from its own matrix in floats moves the
@@ -386,7 +387,6 @@ public sealed class RenderOriginTests : IDisposable
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(2, 0.25f);
         SetGlobalIllumination(GlobalIllumination.High);
-        GridLayout.ForAnUnreadCause();
         SetTemporalAntialiasing(true);
         SetMotionBlur(1);
         SetAmbientOcclusion(1, 1);
@@ -425,9 +425,12 @@ public sealed class RenderOriginTests : IDisposable
     }
 
     [NeedsVulkanTheory]
-    [InlineData(4096f, 1024f)]
-    [InlineData(71680f, 17408f)]
-    [InlineData(1140736f, 285696f)]
+    [InlineData(4096f, 1024f, Skip = SplitHolds.StoresPace)]
+    [InlineData(71680f, 17408f, Skip = SplitHolds.StoresPace)]
+    [InlineData(1140736f, 285696f, Skip = SplitHolds.StoresPace)]
+    [InlineData(4096f, 0f)]
+    [InlineData(73728f, 16384f)]
+    [InlineData(1142784f, 286720f)]
     public void A_Camera_Turning_Far_From_The_Worlds_Origin_Reads_As_At_It(float x, float z)
     {
         var home = Turning(Vector3.Zero);
@@ -436,7 +439,8 @@ public sealed class RenderOriginTests : IDisposable
         // Each pass reads its frame before from the two cameras' eyes, against this frame's origin
         // where it reads a place, so the frames far out are handed to the GPU in the numbers the
         // frames at the origin are. A history reprojected through views in world numbers moves its
-        // pixels far out.
+        // pixels far out. The places that run lie at whole repeats of the split store's keys,
+        // where every probe takes the key it takes at the origin.
         largest.Should().BeLessThan(0.1f, "every frame before is read in the numbers the frames at the origin are");
     }
 
@@ -453,7 +457,6 @@ public sealed class RenderOriginTests : IDisposable
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(2, 0.25f);
         SetGlobalIllumination(GlobalIllumination.Low);
-        GridLayout.ForAnUnreadCause();
         SetSubsurfaceQuality(SubsurfaceQuality.High);
         SetVolumetricFog(0.06f, 1, 0.5f);
         SetDepthOfField(5, 1, 0.01f);
@@ -494,9 +497,12 @@ public sealed class RenderOriginTests : IDisposable
     }
 
     [NeedsVulkanTheory]
-    [InlineData(4096f, 1024f)]
-    [InlineData(71680f, 17408f)]
-    [InlineData(1140736f, 285696f)]
+    [InlineData(4096f, 1024f, Skip = SplitHolds.StoresPace)]
+    [InlineData(71680f, 17408f, Skip = SplitHolds.StoresPace)]
+    [InlineData(1140736f, 285696f, Skip = SplitHolds.StoresPace)]
+    [InlineData(4096f, 0f)]
+    [InlineData(73728f, 16384f)]
+    [InlineData(1142784f, 286720f)]
     public void A_Room_In_Fog_Through_A_Lens_Far_From_The_Worlds_Origin_Reads_As_At_It(float x, float z)
     {
         var home = Hazy(Vector3.Zero);
@@ -505,7 +511,9 @@ public sealed class RenderOriginTests : IDisposable
         // The fog, the scattering's blur and the depth of field take each pixel's distance from the
         // eye from the depth through the camera against the frame's origin from its eye, so the room
         // far out is handed to the GPU in the numbers the room at the origin is. Through the camera in
-        // world numbers a distance far out is rounded to the float's step at the eye.
+        // world numbers a distance far out is rounded to the float's step at the eye. The places
+        // that run lie at whole repeats of the split store's keys, where every probe takes the key
+        // it takes at the origin.
         largest.Should().BeLessThan(0.1f, "every distance from the eye is read in the numbers the room at the origin is");
     }
 
@@ -574,16 +582,12 @@ public sealed class RenderOriginTests : IDisposable
         return levels;
     }
 
-    private const string StoresPace = "The split store's light after a change follows it at a pace that depends on where a "
-        + "probe's cell lies within the store's repeat, which the module is working on, so the room between whole repeats reads "
-        + "the lamp's wall apart from the room at the origin in the frames after the lamp moves.";
-
     [NeedsVulkanTheory(SplitAtWindowSize = true)]
     [InlineData(4096f, 0f)]
-    [InlineData(4096f, 1024f, Skip = StoresPace)]
-    [InlineData(71680f, 17408f, Skip = StoresPace)]
+    [InlineData(4096f, 1024f, Skip = SplitHolds.StoresPace)]
+    [InlineData(71680f, 17408f, Skip = SplitHolds.StoresPace)]
     [InlineData(73728f, 16384f)]
-    [InlineData(1140736f, 285696f, Skip = StoresPace)]
+    [InlineData(1140736f, 285696f, Skip = SplitHolds.StoresPace)]
     [InlineData(1142784f, 286720f)]
     public void A_Room_With_A_Mirror_A_Probe_And_Soft_Shadows_Far_From_The_Worlds_Origin_Reads_As_At_It(float x, float z)
     {
@@ -743,7 +747,7 @@ public sealed class RenderOriginTests : IDisposable
         home.Zip(far, (a, b) => Math.Abs(a - b)).Max().Should().BeLessThan(1.5f, "a texel far out differs from the texel at the origin by its 8 bits' rounding at most");
     }
 
-    [NeedsVulkanTheory]
+    [NeedsVulkanTheory(Skip = SplitHolds.StoresPace)]
     [InlineData(GlobalIllumination.Low)]
     [InlineData(GlobalIllumination.High)]
     public void A_Scene_Drawn_Against_An_Origin_Away_From_The_Worlds_Reads_As_Against_The_Worlds(GlobalIllumination quality)

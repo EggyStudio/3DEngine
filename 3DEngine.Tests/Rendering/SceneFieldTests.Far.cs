@@ -130,21 +130,4 @@ public sealed partial class SceneFieldTests
         held.Should().OnlyContain(d => d > 0.1f * cell, "a cell a quarter of a far cell over the floor lies in the open");
         UnloadModel(floor);
     }
-
-    [Fact]
-    [Trait("Category", "Unit")]
-    public void The_Last_Cascade_Of_Probes_Stands_In_The_Far_Cascade_With_As_Many_Directions_As_The_One_Before()
-    {
-        // Low traces the first two of four counted cascades, and its third, the far cascade's,
-        // stands in the field's fifth.
-        var plan = new SceneFieldPlan(4, 0.5f, 1, farCell: 16);
-        plan.CascadeOfProbes(0, 3).Should().Be(0);
-        plan.CascadeOfProbes(1, 3).Should().Be(1);
-        plan.CascadeOfProbes(2, 3).Should().Be(4, "the probes' last cascade stands in the far one");
-        new SceneFieldPlan(4, 0.5f, 1).CascadeOfProbes(1, 2).Should().Be(1, "with no far cascade each stands in its own");
-
-        Illumination.TexelsFor(GlobalIllumination.Low, 3, far: true).Should().Equal(8, 8, 8);
-        Illumination.TexelsFor(GlobalIllumination.High, 5, far: true).Should().Equal(8, 8, 16, 16, 16);
-        Illumination.TexelsFor(GlobalIllumination.Medium, 2, far: false).Should().Equal(8, 8);
-    }
 }

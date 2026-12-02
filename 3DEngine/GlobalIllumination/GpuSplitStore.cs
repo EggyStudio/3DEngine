@@ -9,7 +9,7 @@ namespace Engine;
 /// <summary>
 /// The RadianceCascades module's split cascades' store on the device, its uints, its rays' sums and
 /// its light laid out by <see cref="Shape"/>, empty when made and kept from frame to frame, which
-/// <c>gi_split.slang</c> keeps the window's probes in where <c>gi.layout split</c> asks.
+/// <c>gi_split.slang</c> keeps the window's probes in.
 /// </summary>
 internal sealed class GpuSplitStore : IDisposable
 {
@@ -139,15 +139,18 @@ internal sealed class GpuSplitStore : IDisposable
     }
 
     /// <summary>
-    /// Makes the store of <paramref name="shape"/>, every uint and every light 0.
+    /// Makes the store of <paramref name="shape"/>, every uint and every light 0. The clear is
+    /// recorded into <paramref name="frame"/> where it is given, the frame's own commands, as the
+    /// frame that first runs the split makes its store, and else submitted alone and waited for.
     /// </summary>
-    public static GpuSplitStore Create(GraphicsDevice device, SplitStoreShape shape)
+    public static GpuSplitStore Create(GraphicsDevice device, SplitStoreShape shape, ICommandBuffer? frame = null)
     {
         var bytes = Bytes(shape);
         var buffers = new IBuffer[bytes.Length];
         string[] names = ["Split cascades' uints", "Split cascades' light sums", "Split cascades' rays' sums", "Split cascades' own light",
             "Split cascades' merged light"];
-        var cmd = device.BeginSingleTimeCommands();
+        var own = (frame as VulkanCommandBuffer)?.Handle;
+        var cmd = own ?? device.BeginSingleTimeCommands();
         for (int i = 0; i < buffers.Length; i++)
         {
             buffers[i] = device.CreateBuffer(new BufferDesc(bytes[i], BufferUsage.Storage | BufferUsage.TransferDst));
@@ -156,7 +159,7 @@ internal sealed class GpuSplitStore : IDisposable
         }
         device.MemoryBarrier(cmd, VkPipelineStageFlags2.Transfer, VkAccessFlags2.TransferWrite, VkPipelineStageFlags2.ComputeShader,
             VkAccessFlags2.ShaderRead | VkAccessFlags2.ShaderWrite);
-        device.EndSingleTimeCommands(cmd);
+        if (own is null) device.EndSingleTimeCommands(cmd);
         var changes = device.CreateBuffer(new BufferDesc(ChangesBytes, BufferUsage.Uniform | BufferUsage.TransferDst));
         device.Name(changes, "Split cascades' changes");
         return new GpuSplitStore(shape, buffers[0], buffers[1], buffers[2], buffers[3], buffers[4], changes);

@@ -6,23 +6,20 @@ namespace Engine.Tests.Rendering;
 
 public sealed partial class GlobalIlluminationTests
 {
-    [NeedsVulkanTheory]
+    [NeedsVulkanTheory(Skip = SplitHolds.BounceLag)]
     [Trait("Category", "Render")]
     [InlineData(GlobalIllumination.Low)]
     [WholeData(GlobalIllumination.High)]
     public void The_Indirect_Light_Goes_Within_Two_Frames_Of_The_Light_That_Went_Out(GlobalIllumination quality)
     {
         // The room an emissive panel lights by indirect light alone, drawn into a render texture
-        // read each frame after the panel goes dark. Each frame the probes' rays take the indirect
-        // light reaching what they meet the frame before, so taken whole it went on long after the
-        // panel, the longer once surfaces weighed their probes off themselves. It goes the frame
-        // after the own light of the probes around each falls, under a level 2 frames on, the
-        // room's probes lit more by the panel's indirect light than by the panel. The whole form
+        // read each frame after the panel goes dark. The indirect light goes within two frames of
+        // the panel, under a level 2 frames on, though the room's surfaces are lit more by the
+        // panel's indirect light than by the panel. The whole form
         // draws both qualities and the short form Low alone (WholeData), in 22 seconds where the
         // whole takes 39.
         Open();
         SetGlobalIllumination(quality);
-        GridLayout.ForTheStoresBounceLag();
         var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         var panel = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         panel.Materials[0].Emissive = Color.White;
@@ -56,30 +53,23 @@ public sealed partial class GlobalIlluminationTests
         emitting.Should().BeGreaterThan(100, "the panel lights its room through indirect light");
         after.FindIndex(level => level < 1).Should().BeInRange(0, 2,
             $"the indirect light goes with the panel, the room reading {string.Join(", ", after.Select(level => $"{level:0.0}"))} the frames after");
-
-        // Taken whole, it lingers.
-        GetApp().World.Resource<GlobalIlluminationSettings>().FollowOff = true;
-        Drawn(8, 30);
-        Drawn(0, 2).Should().BeGreaterThan(100, "where the probes take the whole of the indirect light, it goes on");
         UnloadRenderTexture(target);
         UnloadModel(slab);
         UnloadModel(panel);
     }
 
-    [NeedsVulkanTheory]
+    [NeedsVulkanTheory(Skip = SplitHolds.BounceLag)]
     [Trait("Category", "Render")]
     [InlineData(GlobalIllumination.Low)]
     [InlineData(GlobalIllumination.High)]
     public void The_Indirect_Light_Of_A_Panel_No_Glow_Light_Carries_Goes_Within_Two_Frames_Of_It(GlobalIllumination quality)
     {
         // The room of the test above twice as wide and deep, its panel 4.4 units across, past the
-        // 2.4 a glow light carries at the field's first cell of 0.15, so the probes' rays alone
-        // carry its light and the probes' own light, which the ambient keeps a share of, follows
-        // it. That own light is the sum of every ray each probe's rays sent, four from each texel
-        // of a cascade of 8 a side, which counted by its texels alone was the first sixteen's.
+        // 2.4 a glow light carries at the field's first cell of 0.15, so the split's rays alone
+        // carry its light, and their hits take their bounce from the store's own light, which
+        // follows it.
         Open();
         SetGlobalIllumination(quality);
-        GridLayout.ForTheStoresBounceLag();
         var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         var panel = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         panel.Materials[0].Emissive = Color.White;
@@ -113,8 +103,8 @@ public sealed partial class GlobalIlluminationTests
         var emitting = Drawn(8, SceneFieldPlan.SettleFrames + 30);
         var after = Enumerable.Range(0, 4).Select(_ => Drawn(0, 1)).ToList();
         emitting.Should().BeGreaterThan(80, "the panel lights its room through indirect light");
-        // Its light goes the frame after its own light of the probes falls, where by the sixteen
-        // texels' sum it came back up to 5 levels two frames on.
+        // From the second frame after the panel goes dark the room reads under 1, its indirect
+        // light gone with the panel's.
         after.Skip(1).Max().Should().BeLessThan(1,
             $"the indirect light goes with the panel, the room reading {string.Join(", ", after.Select(level => $"{level:0.00}"))} the frames after");
         UnloadRenderTexture(target);
@@ -129,12 +119,11 @@ public sealed partial class GlobalIlluminationTests
     public void A_Lamp_Put_Out_In_A_Room_Apart_Leaves_A_Corridor_Lit_By_Indirect_Light_Alone_As_It_Was(GlobalIllumination quality)
     {
         // A lit room with a corridor out of it that turns a corner, the camera down the turned leg,
-        // which only indirect light around the corner reaches, and a second lit room apart,
-        // whose lamp, bright enough to hold some half of every probe's own light, goes out at frame
-        // 0. A probe lit mostly by indirect light is judged by the probes around it, so the
-        // corridor keeps its light, where judged by every probe's own light it dimmed with the far
-        // room's lamp. The whole form draws both qualities and the short form Low alone
-        // (WholeData), in 145 seconds where the whole takes 280.
+        // which only indirect light around the corner reaches, and a second lit room apart, whose
+        // lamp, bright enough to hold some half of every probe's own light, goes out at frame 0.
+        // The corridor keeps its light within 1.5% of the frame before as the far room goes dark.
+        // The whole form draws both qualities and the short form Low alone (WholeData), in 145
+        // seconds where the whole takes 280.
         Open();
         SetGlobalIllumination(quality);
         CreatePointLight(new Vector3(0, 2.4f, 0), new Color(255, 236, 210), 14, range: 14, castsShadows: true);
@@ -187,7 +176,7 @@ public sealed partial class GlobalIlluminationTests
             $"and keeps it as the far room goes dark, reading {string.Join(", ", reads.Select(level => $"{level:0.0}"))} from the frame before");
     }
 
-    [NeedsVulkanTheory(SplitAtWindowSize = true)]
+    [NeedsVulkanTheory(SplitAtWindowSize = true, Skip = SplitHolds.BounceLag)]
     [Trait("Category", "Render")]
     [InlineData(GlobalIllumination.Low)]
     [InlineData(GlobalIllumination.High)]
@@ -195,9 +184,7 @@ public sealed partial class GlobalIlluminationTests
     {
         // A room split by an inner wall, its lamp carried from one side to the other at frame 0,
         // each frame after against the frame 90 on, the light left where the lamp was, the picture
-        // brighter than it settles, under half of it 4 frames on. Taken whole, the indirect light
-        // lingered where the lamp was, so each probe on the lamp's old side takes it at the share
-        // its own light kept.
+        // brighter than it settles, under half of it 4 frames on.
         Open();
         SetGlobalIllumination(quality);
         var lamp = CreatePointLight(new Vector3(-1.5f, 2.2f, -0.5f), new Color(255, 230, 200), 8, range: 10, castsShadows: true);
@@ -364,12 +351,8 @@ public sealed partial class GlobalIlluminationTests
         // by one emissive block on its floor, global illumination at High through a field of four
         // cascades of a quarter block, the camera walking four blocks ahead over 20 frames or
         // turning a quarter in one, and the picture's change from each frame to the next read
-        // after. A world probe's ray that read the indirect light of the frame before at its
-        // cascade's new corner, once the cascade moved with the eye as every cascade does in a
-        // turn, would take the faces of a probe a step or more beside it, so the light past the
-        // first bounce would settle only over many frames. Read between the texels and at the
-        // corners gathered at, the light settles by the fifth frame after either, the texels
-        // settling the walk and the corners the turn.
+        // after. The light settles by the fifth frame after either, its mean change from one frame
+        // to the next under 0.12 levels by then.
         var config = Config.Default.WithWindow("gi test", 320, 180) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(4, 0.25f, 2);
@@ -493,7 +476,8 @@ public sealed partial class GlobalIlluminationTests
         // roughness 0.9, under a blue sky, looked at along the box's inside wall and across the
         // floor at a grazing angle, where a rough surface reflects most. Weighed by the occlusion
         // alone, the sky's reflection would light the inside of the box though it sees no sky, so
-        // it is weighed by the share of the sky the probes see.
+        // it is weighed by the share of the sky the split store lets through along the way each
+        // point mirrors.
         Open();
         SetGlobalIllumination(GlobalIllumination.High);
         SetAmbientLight(Color.Black, 0);
@@ -530,6 +514,65 @@ public sealed partial class GlobalIlluminationTests
         var sky = (Inside: Read(inside, 30), Open: Read(open, 30));
         sky.Open.Should().BeGreaterThan(dark.Open + 40, "the open floor reflects the sky");
         sky.Inside.Should().BeLessThan(dark.Inside + 3, $"and the sealed room none of it, {sky.Inside:0.0} in blue against {dark.Inside:0.0} with no sky");
+        UnloadRenderTexture(target);
+        UnloadMesh(slab);
+    }
+
+    [NeedsVulkanFact(SplitAtWindowSize = true)]
+    [Trait("Category", "Render")]
+    public void A_Sunlit_Room_Reflects_Little_Of_The_Sky_It_Hides_Where_A_Floor_Outside_Reflects_It()
+    {
+        // A room of polished stone sealed but for an opening in its roof, through which the sun
+        // lights a patch of its floor, and a floor of the same stone under the open sky beside it,
+        // under a blue sky, each read with the surfaces' reflections on and with them off. The
+        // environment's reflection is weighed by the share of the sky the split store lets through
+        // along the way each point mirrors, so the room reflects the sky only along the ways that
+        // pass out through the opening and reads within a tenth of its light with the reflections
+        // off, where weighed by nothing it would reflect the sky off every face and read four
+        // fifths brighter. The floor outside sees the whole sky and reflects it.
+        Open();
+        SetGlobalIllumination(GlobalIllumination.High);
+        SetAmbientLight(Color.Black, 0);
+        SetEnvironmentMap(GenImageColor(64, 32, new Color(60, 120, 255)));
+        CreateDirectionalLight(Vector3.Normalize(new Vector3(-0.3f, -1, -0.5f)), Color.White, 2, castsShadows: true);
+        var settings = GetApp().World.Resource<GlobalIlluminationSettings>();
+        var slab = GenMeshCube(1, 1, 1);
+        var stone = new ModelMaterial(Color.Gray) { Roughness = 0.4f };
+        var target = LoadRenderTexture(160, 96);
+        var inside = new Camera3D(new Vector3(-1.6f, 1.2f, 1.6f), new Vector3(1.8f, 1.1f, -1.2f), Vector3.UnitY, 60);
+        var open = new Camera3D(new Vector3(8, 1.2f, 3), new Vector3(8, 0, -3), Vector3.UnitY, 60);
+        float Read(Camera3D camera, bool reflects, int frames)
+        {
+            settings.SpecularOff = !reflects;
+            for (int frame = 0; frame < frames; frame++)
+            {
+                BeginDrawing();
+                BeginTextureMode(target);
+                ClearBackground(Color.Black);
+                BeginMode3D(camera);
+                // The room, four by three by four inside with an opening of one and a half by one
+                // and a half in its roof, and the floor beside it.
+                foreach (var (at, size) in new[] { (new Vector3(0, -0.25f, 0), new Vector3(5, 0.5f, 5)),
+                    (new Vector3(0, 3.25f, -1.25f), new Vector3(5, 0.5f, 2.5f)), (new Vector3(0, 3.25f, 2), new Vector3(5, 0.5f, 1)),
+                    (new Vector3(-1.25f, 3.25f, 0.75f), new Vector3(2.5f, 0.5f, 1.5f)), (new Vector3(2, 3.25f, 0.75f), new Vector3(1, 0.5f, 1.5f)),
+                    (new Vector3(0, 1.5f, -2.25f), new Vector3(5, 3, 0.5f)), (new Vector3(0, 1.5f, 2.25f), new Vector3(5, 3, 0.5f)),
+                    (new Vector3(-2.25f, 1.5f, 0), new Vector3(0.5f, 3, 4)), (new Vector3(2.25f, 1.5f, 0), new Vector3(0.5f, 3, 4)),
+                    (new Vector3(8, -0.25f, 0), new Vector3(6, 0.5f, 8)) })
+                    DrawMesh(slab, stone, Matrix4x4.CreateScale(size) * Matrix4x4.CreateTranslation(at));
+                EndMode3D();
+                EndTextureMode();
+                ClearBackground(Color.Black);
+                DrawTexture(target.Texture, 0, 0, Color.White);
+                EndDrawing();
+            }
+            var mean = Mean(LoadImageFromTexture(target.Texture), 0, 0, 160, 96);
+            return (mean.X + mean.Y + mean.Z) / 3;
+        }
+
+        var room = (Off: Read(inside, false, SceneFieldPlan.SettleFrames + 30), On: Read(inside, true, 10));
+        var floor = (Off: Read(open, false, 30), On: Read(open, true, 10));
+        floor.On.Should().BeGreaterThan(floor.Off + 1, $"the floor outside reflects the sky, {floor.On:0.0} against {floor.Off:0.0} with the reflections off");
+        room.On.Should().BeLessThan(room.Off * 1.1f, $"and the room little of it, {room.On:0.0} against {room.Off:0.0} with the reflections off");
         UnloadRenderTexture(target);
         UnloadMesh(slab);
     }

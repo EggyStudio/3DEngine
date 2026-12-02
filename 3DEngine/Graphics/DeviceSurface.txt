@@ -4,7 +4,6 @@ sealed class Engine.GraphicsDevice : IDisposable, IGraphicsDevice
   DeviceUsage Usage { get; }
   Extent2D ShownExtent { get; }
   GpuPlanarReflection CreatePlanarReflection(uint width, uint height)
-  GpuReflectionHistory CreateReflectionHistory(uint width, uint height)
   GpuSkin CreateSkin(ReadOnlySpan<ModelVertex> rest, ReadOnlySpan<ushort> joints, ReadOnlySpan<float> weights, int jointCount, int ring, ReadOnlySpan<Vector4> morphs = default, int morphCount = 0)
   GraphicsAdapterInfo AdapterInfo { get; }
   GraphicsDevice()
@@ -177,7 +176,6 @@ sealed class Engine.GraphicsDevice : IDisposable, IGraphicsDevice
   void OnResize()
   void PushConstants(ICommandBuffer commandBuffer, IPipeline pipeline, ShaderStageFlags stageFlags, uint offset, ReadOnlySpan<byte> data)
   void ReadReadback(ShaderReadbackTicket ticket, Span<byte> destination)
-  void RecordKeepFrame(ICommandBuffer commandBuffer, IImageView scene, IImageView depth, GpuReflectionHistory history)
   void RecordPlanarReflection(ICommandBuffer commandBuffer, GpuPlanarReflection planar)
   void RecordSkin(ICommandBuffer commands, GpuSkin skin, ReadOnlySpan<Matrix4x4> joints, ReadOnlySpan<float> morphWeights = default)
   void ReleaseReadback(ShaderReadbackTicket ticket)

@@ -16,7 +16,7 @@ public sealed partial class BounceRoomsTests
     [Trait("Category", "Render")]
     public void A_Lamp_Switched_On_Under_The_Split_Settles_Alike_Its_Ways_Starting_Again_Or_Keeping_Their_Mean()
     {
-        // The first room at High at 320 by 180 under the split layout, its lamp out and settled,
+        // The first room at High at 320 by 180 under the split cascades, its lamp out and settled,
         // then the lamp switched on, the probes' indirect light read by 32 parts of the frame, 8
         // across and 4 up, against the room's settled with the lamp lit from the start, the mean
         // of 16 frames. A frame lies as far off as its part furthest from that light by the log of
@@ -35,7 +35,6 @@ public sealed partial class BounceRoomsTests
             SetSceneField(3, 0.15f, 2);
             SetGlobalIllumination(GlobalIllumination.High);
             var settings = GetApp().World.Resource<GlobalIlluminationSettings>();
-            settings.Layout = ProbeLayout.Split;
             settings.SplitAgree = agree;
             settings.Term = 1;
             var rooms = new Rooms();

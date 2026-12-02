@@ -10,32 +10,30 @@ namespace Engine;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A probe's rays meet a small emitter seldom and take it for a whole texel of the sky where they
-/// do, and the world's probes stand above a floor at their spacing, so the faces a floor reads see
-/// none of a lamp lying on it. Carried as a light, its light reaches a surface in closed form from
-/// the faces of its box.
+/// The split's rays meet a small emitter seldom and take it for a whole way of the sky where they
+/// do. Carried as a light, its light reaches a surface in closed form from the faces of its box.
 /// </para>
 /// <para>
 /// Each pixel takes it in the model pass by marching the field to the halves of each face of the
-/// four brightest lights in reach, a soft shadow from the field's distances. A probe's ray's hit
+/// four brightest lights in reach, a soft shadow from the field's distances. A split ray's hit
 /// takes the brightest and the rest as one group shadowed as its brightest is, so the walls a lamp
 /// lights reflect its light on, at two marches a hit, since every lamp in reach of a hit is weighed
-/// and marched to at every ray of every probe, and its light reaches the window only after the
+/// and marched to at every ray of every point, and its light reaches the window only after the
 /// bounce. Emitters square to the axes that touch and emit the same light are one light, so a stack
 /// of emissive blocks is not four lights each hidden by the others. The field marks the cells such
-/// an emitter paints, so a ray that meets it does not take its light a second time, where a
-/// reflection keeps it.
+/// an emitter paints, so a ray that meets it does not take its light a second time.
 /// </para>
 /// <para>
-/// An emitter is carried where its box's longest side in the world is no more than twice the first
-/// cascade's probe spacing, which does not change while it stands still, so the field's mark holds
+/// An emitter is carried where its box's longest side in the world is no more than
+/// <see cref="LongestCells"/> cells of the field's first cascade, which do not change while it
+/// stands still, so the field's mark holds
 /// between its builds. A mesh of many separate emitters is cut into its parts, its triangles joined
 /// where they share a corner, and is carried where each part is, each a light of its own
 /// (<see cref="PartsOf"/>). Its light reaches as far as a surface there takes a 300th of the light
-/// it emits, the share below, or a 300th of what a surface takes half the first cascade's probe
-/// spacing from it where that is further, as for a lamp's small bulb. The <see cref="Most"/>
+/// it emits, the share below, or a 300th of what a surface takes four cells of the first cascade
+/// from it where that is further, as for a lamp's small bulb. The <see cref="Most"/>
 /// carried emitters that send the most about the eye, each one's light over its squared distance
-/// from the eye, are lights each frame; one past them lights nothing a probe carries to a floor,
+/// from the eye, are lights each frame, and one past them lights nothing a ray carries to a floor,
 /// its cells marked all the same, so a level of more lamps than that lights only those. The field
 /// marks a mesh whole, so a mesh of many parts past them lights none of the ground around those
 /// parts.
@@ -52,8 +50,11 @@ internal static class GlowLights
     /// <summary>The bytes of a light, its middle and reach, its three half sides and its light.</summary>
     public const int Bytes = 80;
 
-    /// <summary>Where the lights start in the lights of global illumination, after the sun, the sky, the lamps and the cascades' corners, their count first.</summary>
-    public const int Offset = 64 + 16 * 64 + Illumination.MostCascades * 16;
+    /// <summary>
+    /// Where the lights start in the lights of global illumination, after the sun, the sky, the
+    /// counts and the lamps, their count first.
+    /// </summary>
+    public const int Offset = 64 + 16 * 64;
 
     /// <summary>
     /// The bytes ahead of the lights, the count and the least corner of the box every light's
@@ -73,13 +74,18 @@ internal static class GlowLights
     // far less light than one lit by one (GlowLightsTests).
     private const float Faint = 1f / 300;
 
-    // How far from an emitter, in the first cascade's probe spacings, a surface's light is the one
+    // How far from an emitter, in cells of the field's first cascade, a surface's light is the one
     // the reach is measured against where that reaches further than the emitter's own light does.
     // An emitter smaller than the probes resolve lights the surfaces about it as a point does, its
     // light falling with the square of the distance, so a reach measured against its own light
     // alone lies a few of its widths from it, short of the floor under a lamp's bulb however
     // bright it burns, and one measured here lies past it.
-    private const float MeasuredAt = 0.5f;
+    private const float MeasuredAt = 4;
+
+    /// <summary>
+    /// The most cells of the field's first cascade a carried emitter's box is long.
+    /// </summary>
+    public const int LongestCells = 16;
 
     /// <summary>
     /// Whether an instance emitting <paramref name="emission"/> is carried as lights, every part of
@@ -107,8 +113,8 @@ internal static class GlowLights
     /// <remarks>
     /// A mesh may hold many small emitters apart from one another in a box as wide as the land,
     /// which taken whole is too large to be carried, so the ground beside each emitter would take
-    /// its light through the probes' rays alone, in patches. Cut into parts, each
-    /// group of triangles that share a corner is an emitter of its own.
+    /// its light through the split's rays alone, which meet it seldom. Cut into parts, each group
+    /// of triangles that share a corner is an emitter of its own.
     /// </remarks>
     public static Part[] PartsOf(Vector3[]? corners, SceneFieldPlan.Box box, float share)
     {
@@ -206,14 +212,17 @@ internal static class GlowLights
     // The faces the bits name seen from the other side of the box, as a mesh drawn from both sides emits.
     private static int Mirrored(int faces) => ((faces & 0b010101) << 1) | ((faces & 0b101010) >> 1);
 
-    /// <summary>Whether an instance emitting <paramref name="emission"/> is carried as a light, its box in the world no longer than twice the first cascade's spacing.</summary>
+    /// <summary>
+    /// Whether an instance emitting <paramref name="emission"/> is carried as a light, its box in
+    /// the world at most <see cref="LongestCells"/> cells of the first cascade long.
+    /// </summary>
     public static bool Carries(Vector3 emission, SceneFieldPlan.Box box, Matrix4x4 world, float firstCell)
     {
         if (emission is { X: <= 0, Y: <= 0, Z: <= 0 }) return false;
         var size = box.Max - box.Min;
         var longest = MathF.Max(size.X * new Vector3(world.M11, world.M12, world.M13).Length(),
             MathF.Max(size.Y * new Vector3(world.M21, world.M22, world.M23).Length(), size.Z * new Vector3(world.M31, world.M32, world.M33).Length()));
-        return longest <= 2 * Illumination.ProbeSpacing * firstCell;
+        return longest <= LongestCells * firstCell;
     }
 
     /// <summary>A light as it is written, the middle of its box, half its side along each of the box's axes, its light and its surface over its box's.</summary>
@@ -285,7 +294,7 @@ internal static class GlowLights
             var middle = lights[n].Key;
             places?.Note(placeOf[n], lights[n].Middle, origin);
             var surface = 4 * FacesSurface(new Vector3(x.Length(), y.Length(), z.Length()), faces == 0 ? All : faces) * share;
-            var reach = MathF.Max(MathF.Sqrt(surface / (4 * Faint)), MeasuredAt * Illumination.ProbeSpacing * firstCell / MathF.Sqrt(Faint));
+            var reach = MathF.Max(MathF.Sqrt(surface / (4 * Faint)), MeasuredAt * firstCell / MathF.Sqrt(Faint));
             var light = floats.Slice(Head / 4 + placeOf[n] * Bytes / 4, Bytes / 4);
             (light[0], light[1], light[2], light[3]) = (middle.X, middle.Y, middle.Z, reach);
             (low, high) = (Vector3.Min(low, middle - new Vector3(reach)), Vector3.Max(high, middle + new Vector3(reach)));

@@ -565,9 +565,9 @@ public sealed partial class SceneFieldTests : IDisposable
         // behind it, which the field blends with those in front where it is read at the sheet, are
         // painted by the wall, nearer them, and emit what the sheet lends them. Lent to the
         // cells within half a cell at a share of its thickness over the cell, the face emitted
-        // less than the sheet's whole light. The sheet is wider than twice the probes' spacing, so
-        // global illumination leaves it to the rays and does not carry it as a glow light, whose
-        // cells lend nothing.
+        // less than the sheet's whole light. The sheet is longer than 16 of the first cascade's
+        // cells (GlowLights.LongestCells), so global illumination leaves it to the rays and does
+        // not carry it as a glow light, whose cells lend nothing.
         var config = Config.Default.WithWindow("scene field sheet", 96, 64) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(1, 0.15f);

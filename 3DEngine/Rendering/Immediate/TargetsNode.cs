@@ -13,7 +13,7 @@ namespace Engine;
 /// own has the shadow map drawn for that camera before it (<see cref="TargetShadows"/>), and the
 /// window's is drawn after every target. Its depth at half its size and its ambient occlusion are
 /// worked out before it (<see cref="AmbientOcclusionRenderer.DrawTarget"/>), and where global
-/// illumination is on its pixels are gathered on that depth, after the frame's world probes
+/// illumination is on its pixels are gathered on that depth from the split cascades' store
 /// (<see cref="IIlluminationPasses.DrawTarget"/>), and its particles laid over by alpha are
 /// sorted from its camera (<see cref="ParticleRenderer.SortFor"/>).
 /// </remarks>

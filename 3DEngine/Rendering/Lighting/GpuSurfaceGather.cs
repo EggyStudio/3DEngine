@@ -4,21 +4,22 @@ using static Engine.GraphicsDevice;
 namespace Engine;
 
 /// <summary>
-/// The window's surfaces lit by the world's probes as the RadianceCascades module gathers a surface
-/// point, a texel a pixel, which <c>gi_surface.slang</c> writes and the model pass reads in place
-/// of the probes' faces where <c>gi.surface</c> asks, and the view it was gathered through.
+/// The window's surfaces lit by the split cascades as the RadianceCascades module gathers a surface
+/// point, a texel a pixel, which <c>gi_split.slang</c> writes and the model pass reads as its
+/// indirect light, and the view it was gathered through.
 /// </summary>
 internal sealed unsafe class GpuSurfaceGather : IDisposable
 {
-    private GpuSurfaceGather(uint width, uint height, IImage light, IImageView lightView, IBuffer view, ISampler sampler, IImage? causes,
-        IImageView? causesView) =>
-        (Width, Height, Light, LightView, View, Sampler, Causes, CausesView) = (width, height, light, lightView, view, sampler, causes, causesView);
+    private GpuSurfaceGather(uint width, uint height, IImage light, IImageView lightView, IImage skies, IImageView skiesView, IBuffer view,
+        ISampler sampler, IImage? causes, IImageView? causesView) =>
+        (Width, Height, Light, LightView, Skies, SkiesView, View, Sampler, Causes, CausesView) =
+        (width, height, light, lightView, skies, skiesView, view, sampler, causes, causesView);
 
     /// <summary>
     /// The bytes of the view a gather reads its points through, as <c>screenmarch.slang</c>'s
-    /// <c>ScreenView</c> lays them out, three matrices and three float4s.
+    /// <c>ScreenView</c> lays them out, three matrices and two float4s.
     /// </summary>
-    public const int ViewBytes = 3 * 64 + 3 * 16;
+    public const int ViewBytes = 3 * 64 + 2 * 16;
 
     /// <summary>The pixels across.</summary>
     public uint Width { get; }
@@ -27,14 +28,24 @@ internal sealed unsafe class GpuSurfaceGather : IDisposable
     public uint Height { get; }
 
     /// <summary>
-    /// The light each pixel's point takes over pi in rgb, -1 where the depth holds no surface or no
-    /// level of probes stands about the point, and the point's distance from the eye in alpha, -1
+    /// The light each pixel's point takes over pi in rgb, -1 where the depth holds no surface or
+    /// the store holds no probe about the point, and the point's distance from the eye in alpha, -1
     /// where the depth holds no surface.
     /// </summary>
     public IImage Light { get; }
 
     /// <summary>The view of <see cref="Light"/>.</summary>
     public IImageView LightView { get; }
+
+    /// <summary>
+    /// The share of the sky the split's store lets through along the way each pixel's point
+    /// reflects the eye's in red, which the model pass weighs the environment's reflection by, 1
+    /// where the depth holds no surface or the store does not hold the point.
+    /// </summary>
+    public IImage Skies { get; }
+
+    /// <summary>The view of <see cref="Skies"/>.</summary>
+    public IImageView SkiesView { get; }
 
     /// <summary>
     /// What each pixel's gather from the split cascades is read by, four half floats a pixel kept
@@ -56,10 +67,11 @@ internal sealed unsafe class GpuSurfaceGather : IDisposable
 
     /// <summary>
     /// Makes the gather of a window <paramref name="width"/> by <paramref name="height"/> pixels,
-    /// every texel -1 until the first frame gathers it, so the model pass reads the probes' faces
-    /// there, and where <paramref name="causes"/> is set the image its causes are read into. The
-    /// clear is recorded into <paramref name="frame"/> where it is given, the frame's own commands,
-    /// as a view first drawn in a frame makes its gather, and else submitted alone and waited for.
+    /// every texel -1 until the first frame gathers it, so the model pass takes the light from
+    /// beyond the probes there, and its sky's share 1, and where <paramref name="causes"/> is set
+    /// the image its causes are read into. The clear is recorded into <paramref name="frame"/>
+    /// where it is given, the frame's own commands, as a view first drawn in a frame makes its
+    /// gather, and else submitted alone and waited for.
     /// </summary>
     public static GpuSurfaceGather Create(GraphicsDevice device, uint width, uint height, bool causes = false, ICommandBuffer? frame = null)
     {
@@ -81,6 +93,16 @@ internal sealed unsafe class GpuSurfaceGather : IDisposable
         device.Api.vkCmdClearColorImage(cmd, image, VkImageLayout.General, &none, 1, &whole);
         device.PipelineBarrier(cmd, [ImageBarrier(image, whole, VkImageLayout.General, VkImageLayout.ShaderReadOnlyOptimal,
             VkPipelineStageFlags2.Transfer, VkAccessFlags2.TransferWrite, VkPipelineStageFlags2.AllCommands, VkAccessFlags2.ShaderRead)]);
+        var skies = device.CreateImage(new ImageDesc(new Extent2D(width, height), ImageFormat.R8G8B8A8_UNorm,
+            ImageUsage.Sampled | ImageUsage.Storage | ImageUsage.TransferDst));
+        device.Name(skies, "Surfaces' share of the sky along their mirror ways");
+        var sky = ((VulkanImage)skies).Image;
+        device.PipelineBarrier(cmd, [ImageBarrier(sky, whole, VkImageLayout.Undefined, VkImageLayout.General,
+            VkPipelineStageFlags2.None, VkAccessFlags2.None, VkPipelineStageFlags2.Transfer, VkAccessFlags2.TransferWrite)]);
+        var all = new VkClearColorValue(1f, 1f, 1f, 1f);
+        device.Api.vkCmdClearColorImage(cmd, sky, VkImageLayout.General, &all, 1, &whole);
+        device.PipelineBarrier(cmd, [ImageBarrier(sky, whole, VkImageLayout.General, VkImageLayout.ShaderReadOnlyOptimal,
+            VkPipelineStageFlags2.Transfer, VkAccessFlags2.TransferWrite, VkPipelineStageFlags2.AllCommands, VkAccessFlags2.ShaderRead)]);
         IImage? cause = null;
         if (causes)
         {
@@ -91,8 +113,10 @@ internal sealed unsafe class GpuSurfaceGather : IDisposable
         }
         if (own is null) device.EndSingleTimeCommands(cmd);
         ((VulkanImage)light).Layout = VkImageLayout.ShaderReadOnlyOptimal;
+        ((VulkanImage)skies).Layout = VkImageLayout.ShaderReadOnlyOptimal;
         if (cause is not null) ((VulkanImage)cause).Layout = VkImageLayout.General;
-        return new GpuSurfaceGather(width, height, light, lightView, view, sampler, cause, cause is null ? null : device.CreateImageView(cause));
+        return new GpuSurfaceGather(width, height, light, lightView, skies, device.CreateImageView(skies), view, sampler, cause,
+            cause is null ? null : device.CreateImageView(cause));
     }
 
     /// <inheritdoc />
@@ -102,6 +126,8 @@ internal sealed unsafe class GpuSurfaceGather : IDisposable
         View.Dispose();
         LightView.Dispose();
         Light.Dispose();
+        SkiesView.Dispose();
+        Skies.Dispose();
         CausesView?.Dispose();
         Causes?.Dispose();
     }

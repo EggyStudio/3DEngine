@@ -81,42 +81,20 @@ internal sealed class LightingUboPrepare : IPrepareSystem
             windowUbo.AmbientOcclusion.Z = moved.Jitter.M41 * shown.Extent.Width / 2;
             windowUbo.AmbientOcclusion.W = moved.Jitter.M42 * shown.Extent.Height / 2;
         }
-        // And its light from all around the indirect light the probes hold.
-        if (Illumination.CascadesIn(renderWorld) is > 0 and var cascades)
+        // And its light from all around the indirect light the split cascades gather.
+        if (Illumination.BouncesIn(renderWorld))
         {
-            // z: the probes a side of the grid the probes' images hold, the most any cascade holds.
-            windowUbo.Indirect = new System.Numerics.Vector4(1, Illumination.ProbeSpacing,
-                renderWorld.TryGet<GlobalIlluminationSettings>()!.GridSide(cascades), cascades);
-            var quality = renderWorld.TryGet<GlobalIlluminationSettings>()!.Quality;
             var settings = renderWorld.TryGet<GlobalIlluminationSettings>()!;
-            // The switches a reading sets, and 128 where the window's pixels take the probes'
-            // light as the module gathers their points.
-            windowUbo.Switches.X = (settings.AlbedoOff ? 1 : 0) + (settings.SpecularOff ? 2 : 0) + (settings.FacesMovedToward ? 32 : 0)
-                + (settings.UnderOff ? 64 : 0) + (Illumination.SurfaceGatherOn(renderWorld) ? 128 : 0) + settings.Term * 256;
+            windowUbo.Indirect = new System.Numerics.Vector4(1, 0, 0, 0);
+            // The switches a reading sets, and 128 where the window's pixels take the light the
+            // split cascades gather at their points.
+            windowUbo.Switches.X = (settings.AlbedoOff ? 1 : 0) + (settings.SpecularOff ? 2 : 0) + 128 + settings.Term * 256;
             // And how far from the window's eye the split cascades' store holds a point, past which
             // a view's pixels take the light from beyond the probes alone, and that eye, which
-            // every view's fade is about.
-            var splitReach = Illumination.SurfaceGatherOn(renderWorld) ? renderWorld.TryGet<IIlluminationPasses>()?.SplitReach(renderWorld, renderContext.Device) ?? 0 : 0;
+            // every view's fade is about, none while the store waits for the field.
+            var splitReach = renderWorld.TryGet<IIlluminationPasses>()?.SplitReach(renderWorld, renderContext.Device) ?? 0;
             var storeEye = Illumination.SplitEyeIn(renderWorld) is { } splitEye ? origin.Against(splitEye) : System.Numerics.Vector3.Zero;
             windowUbo.Split = new System.Numerics.Vector4(splitReach, storeEye.X, storeEye.Y, storeEye.Z);
-            // And a glossy surface's reflection traced through the field, and through its depth
-            // first and looked up in the frame before's picture where the renderer kept it, where
-            // gi.screen_reflection is on.
-            // Both through the camera without temporal antialiasing's move, the camera the window's
-            // depth and the frame kept are taken through, and both against the frame's origin from
-            // their eyes, the frame before's as this frame's.
-            if (renderWorld.TryGet<WindowView>() is { } view && System.Numerics.Matrix4x4.Invert(view.UnjitteredAgainst(origin), out var inverse)
-                && renderWorld.TryGet<IIlluminationPasses>() is { } gi)
-            {
-                var (steps, reach) = Illumination.ReflectionStepsAt(quality);
-                windowUbo.ReflectViewProjection = view.UnjitteredAgainst(origin);
-                windowUbo.ReflectInverseViewProjection = inverse;
-                windowUbo.ReflectLastViewProjection = (gi.HistoryView ?? view).UnjitteredAgainst(origin);
-                windowUbo.ReflectLastInverseViewProjection = System.Numerics.Matrix4x4.Invert(windowUbo.ReflectLastViewProjection, out var lastInverse)
-                    ? lastInverse : inverse;
-                windowUbo.Reflection = new System.Numerics.Vector4(1, Illumination.GlossyRoughness, steps, gi.HistoryViewProjection is null ? 0 : 1);
-                windowUbo.ReflectionReach = new System.Numerics.Vector4(reach, gi.TracesRays ? 1 : 0, settings.ReflectionOnScreen ? 1 : 0, 0);
-            }
         }
         // And the materials' normal maps left out for a reading, with global illumination on or off.
         if (renderWorld.TryGet<GlobalIlluminationSettings>() is { NormalMapsOff: true })
@@ -144,9 +122,9 @@ internal sealed class LightingUboPrepare : IPrepareSystem
         var capture = ubo;
         capture.Output.X = 1;
         // A probe's faces take the indirect light as the window does, each face the split's gather
-        // of its own depth where the window takes the split's (ModelRenderer.CaptureProbes), and
-        // the world's probes' faces otherwise. The view mirrored in a plane takes this buffer with
-        // no gather of its own, and so the light from beyond the probes alone under the split.
+        // of its own depth (ModelRenderer.CaptureProbes), none while the store waits for the field.
+        // The view mirrored in a plane takes this buffer with no gather of its own, and so the
+        // light from beyond the probes alone.
         capture.Indirect = windowUbo.Indirect;
         capture.Split = windowUbo.Split;
         if (windowUbo.Split.X > 0) capture.Switches.X = 128;
@@ -168,17 +146,13 @@ internal sealed class LightingUboPrepare : IPrepareSystem
                 var own = shared.GetValueOrDefault(target);
                 var targetUbo = unshadowed;
                 if (own is not null) Apply(ref targetUbo, own);
-                // And the indirect light, its glossy surfaces reflecting the probes and the
-                // environment alone, since a reflection is traced through the window's depth, and
-                // where it draws through a camera of its own, the window's switches, its pixels
-                // reading the split's gather of its own depth where the window takes the split's
-                // (IIlluminationPasses.GatherView), and the probes' faces where the window takes
-                // gi.surface's gather, which is the window's alone.
+                // And the indirect light, and where it draws through a camera of its own the
+                // window's switches, its pixels reading the split's gather of its own depth
+                // (IIlluminationPasses.GatherView).
                 targetUbo.Indirect = windowUbo.Indirect;
                 targetUbo.Split = windowUbo.Split;
                 if (windowUbo.Indirect.X > 0 && draws.ViewProjectionOf(target) is not null)
-                    targetUbo.Switches = windowUbo.Split.X > 0 ? windowUbo.Switches
-                        : windowUbo.Switches with { X = windowUbo.Switches.X - ((int)windowUbo.Switches.X & 128) };
+                    targetUbo.Switches = windowUbo.Switches;
                 // And its occlusion and the sun's contact shadows, worked out from its own depth.
                 if (draws.ViewProjectionOf(target) is not null)
                     targetUbo.AmbientOcclusion = windowUbo.AmbientOcclusion with { Z = 0, W = 0 };

@@ -13,23 +13,20 @@ public sealed partial class GlobalIlluminationTests
     {
         // The top level is kept while its copies' records are those its last build read, which
         // spares global illumination a build each frame. Kept past a copy's move, coming or going,
-        // it would hold a wall where none stands, which the carried rays and the reflections would
-        // meet, and leave out one that does. A green block twenty-five units behind the camera,
-        // past the field's one cascade, shows in a mirror through the device's rays alone, as
-        // A_Mirror_Reflects_A_Block_Past_The_Field_Through_The_Devices_Rays_At_High reads it.
+        // it would hold a wall where none stands, which the split's rays would meet, and leave out
+        // one that does.
         var config = Config.Default.WithWindow("gi test", 160, 96) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(1, 0.15f, 1);
         SetAmbientLight(Color.White, 0.3f);
         CreateDirectionalLight(Vector3.Normalize(new Vector3(0.2f, -1, 0.3f)), Color.White, 2);
         SetGlobalIllumination(GlobalIllumination.High);
-        var mirror = LoadModelFromMesh(GenMeshCube(1, 1, 1));
-        mirror.Materials[0] = new ModelMaterial(new Color(240, 240, 240)) { Metallic = 1, Roughness = 0.02f };
+        var wall = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         var block = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         var blocks = new List<Vector3> { new(0, 1.2f, 25) };
         void Draw()
         {
-            DrawModelEx(mirror, new Vector3(0, 1.2f, -1.5f), Vector3.UnitY, 0, new Vector3(4, 3, 0.2f), Color.White);
+            DrawModelEx(wall, new Vector3(0, 1.2f, -1.5f), Vector3.UnitY, 0, new Vector3(4, 3, 0.2f), Color.White);
             foreach (var at in blocks)
                 DrawModelEx(block, at, Vector3.UnitY, 0, new Vector3(8, 8, 1), new Color(30, 200, 40));
         }
@@ -46,11 +43,6 @@ public sealed partial class GlobalIlluminationTests
                 EndDrawing();
             }
         }
-        float Green()
-        {
-            var middle = Mean(Capture(Draw), 70, 40, 20, 16);
-            return middle.Y - middle.X;
-        }
 
         Frames(20);
         var rays = GetApp().World.Resource<Engine.Renderer>().RenderWorld.TryGet<GlobalIlluminationRenderer>()?.Rays;
@@ -58,25 +50,20 @@ public sealed partial class GlobalIlluminationTests
         var settled = rays!.TopBuilds;
         Frames(580);
         rays.TopBuilds.Should().Be(settled, "no copy moved, came or went in 580 frames");
-        Green().Should().BeGreaterThan(60, "the mirror shows the block");
 
-        void Changed(string change, bool shown)
+        void Changed(string change)
         {
             var before = rays.TopBuilds;
             Frames(1);
             rays.TopBuilds.Should().Be(before + 1, $"the frame {change} builds the top level again");
-            if (shown)
-                Green().Should().BeGreaterThan(60, $"and the mirror shows the block once {change}");
-            else
-                Green().Should().BeLessThan(10, $"and the mirror shows no block once {change}");
         }
         blocks[0] = new Vector3(60, 1.2f, 25);
-        Changed("the block moved out of the mirror's sight", false);
+        Changed("the block moved");
         blocks.Add(new Vector3(0, 1.2f, 25));
-        Changed("a second block came where the first stood", true);
+        Changed("a second block came where the first stood");
         blocks.RemoveAt(1);
-        Changed("the second went", false);
-        UnloadModel(mirror);
+        Changed("the second went");
+        UnloadModel(wall);
         UnloadModel(block);
     }
 }

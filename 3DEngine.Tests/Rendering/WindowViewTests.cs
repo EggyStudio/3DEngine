@@ -15,15 +15,6 @@ public sealed class WindowViewTests
         return new WindowView(camera.View * projection, camera.Position) { Turned = noted ? camera.TurnedView * projection : null };
     }
 
-    private static float Apart(Matrix4x4 a, Matrix4x4 b)
-    {
-        var most = 0f;
-        for (int row = 0; row < 4; row++)
-            for (int column = 0; column < 4; column++)
-                most = MathF.Max(most, MathF.Abs(a[row, column] - b[row, column]));
-        return most;
-    }
-
     [Fact]
     public void A_Camera_Moved_A_Unit_Far_Out_Is_Not_The_Same_Camera_Where_No_Eye_Was_Noted()
     {
@@ -34,18 +25,6 @@ public sealed class WindowViewTests
         // millionth of each, inside a tolerance relative to the entry.
         still.Same(View(at + Vector3.UnitZ, noted: false)).Should().BeFalse("the camera moved a unit, which temporal antialiasing reprojects by");
         View(at, noted: true).Same(View(at + Vector3.UnitZ, noted: true)).Should().BeFalse();
-    }
-
-    [Theory]
-    [InlineData(71680f, 17408f)]
-    [InlineData(1140736f, 285696f)]
-    public void The_Probes_View_Far_From_The_Worlds_Origin_Is_Drawn_Through_The_Camera_As_At_It(float x, float z)
-    {
-        var (home, far) = (View(Vector3.Zero, noted: true), View(new Vector3(x, 0, z), noted: true));
-        // Taken against the origin from the eye, where the camera's view-projection taken against
-        // it holds the eye's place rounded to the world's step.
-        Apart(BounceViewRenderer.ProbesThrough(far, RenderOrigin.Near(far.Eye)), BounceViewRenderer.ProbesThrough(home, RenderOrigin.Near(home.Eye)))
-            .Should().BeLessThan(1e-5f, $"the probes {x} units out are drawn through the camera as at the world's origin");
     }
 
     [Fact]

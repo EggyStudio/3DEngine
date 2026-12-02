@@ -6,11 +6,10 @@ namespace Engine;
 
 internal sealed partial class GlobalIlluminationRenderer
 {
-    // The window's surfaces lit by the module's gather where gi.surface asks, or by its split
-    // cascades where gi.layout split asks, or none.
+    // The window's surfaces lit by the split cascades, or none.
     private GpuSurfaceGather? _surface;
 
-    // The split cascades' store where gi.layout split asks, kept from frame to frame, or none.
+    // The split cascades' store, kept from frame to frame, or none.
     private GpuSplitStore? _split;
 
     /// <summary>The split cascades' store's shape, the module's defaults.</summary>
@@ -19,7 +18,10 @@ internal sealed partial class GlobalIlluminationRenderer
     /// <summary>The window's surfaces' gathered light, or none where no gather runs.</summary>
     internal GpuSurfaceGather? Surface => _surface;
 
-    /// <summary>The split cascades' store, or none where the probes are not split.</summary>
+    /// <summary>
+    /// The split cascades' store, or none where the device makes no stage for it or the field is
+    /// not yet whole.
+    /// </summary>
     internal GpuSplitStore? Split => _split;
 
     // The views drawn beside the window through cameras of their own whose pixels the split
@@ -54,7 +56,7 @@ internal sealed partial class GlobalIlluminationRenderer
 
     /// <inheritdoc />
     public float SplitReach(RenderWorld renderWorld, IGraphicsDevice device) =>
-        renderWorld.TryGet<GlobalIlluminationSettings>() is { Layout: ProbeLayout.Split } && device is GraphicsDevice made
+        renderWorld.TryGet<GlobalIlluminationSettings>() is not null && device is GraphicsDevice made
         && GlobalIlluminationStages.Of(made).SplitsCascades ? (float)GpuSplitStore.Reach(SplitShape) : 0;
 
     /// <inheritdoc />
@@ -69,11 +71,11 @@ internal sealed partial class GlobalIlluminationRenderer
     public void GatherView(RenderContext renderContext, RenderWorld renderWorld, int id, int lights, WindowDepth depth, Extent2D size, Matrix4x4 camera,
         bool gather)
     {
-        if (renderContext.Device is not GraphicsDevice device || _gi is null || _lights is null) return;
+        if (renderContext.Device is not GraphicsDevice device || _lights is null) return;
         if (HoldSplitView(renderContext, renderWorld, device, id, depth, size, camera, gather) is not { } surface) return;
         var targets = renderWorld.TryGet<TargetIllumination>();
         if (targets is null) renderWorld.Set(targets = new TargetIllumination());
-        targets.ByTarget[lights] = new IlluminationBinding(_gi, _lights, _splitRan!.Value.Field, depth, GlowLights: _glowCount, Surface: surface);
+        targets.ByTarget[lights] = new IlluminationBinding(_lights, _splitRan!.Value.Field, depth, GlowLights: _glowCount, Surface: surface);
     }
 
     // Keeps view id, drawn this frame through camera over depth, size of its pixels, for its points
@@ -126,39 +128,21 @@ internal sealed partial class GlobalIlluminationRenderer
         return held;
     }
 
-    /// <summary>
-    /// Whether the window's surfaces are gathered, by the split cascades where the layout is split
-    /// and the device makes their stage (split), by the module's gather where gi.surface asks and
-    /// the device makes its stage (gathersSurfaces), and else not, the grid's probes lighting the
-    /// window as <see cref="GlobalIlluminationSettings.Layout"/>'s remarks say they do under the
-    /// split layout on a device that makes no split stage.
-    /// </summary>
-    /// <remarks>
-    /// The split layout on such a device took the module's gather, which gi.surface had not asked
-    /// for, and the tests of the grid's light there read the gather's past their bounds.
-    /// </remarks>
-    internal static bool GathersWindow(GlobalIlluminationSettings? settings, bool split, bool gathersSurfaces) =>
-        split || settings is { SurfaceGather: true } && gathersSurfaces;
-
-    // Lights the window's surfaces by the module's gather after the world's probes are traced and
-    // merged, or runs its split cascades over the window where the layout is split, the grid's
-    // probes lighting what their rays meet, each pixel's point read from the window's depth through
-    // its camera without temporal antialiasing's move, as the occlusion reads it, where the window
-    // has a depth, and lets the gather go otherwise. Where the window has no camera of its own the
-    // split's frame runs over the first view kept the frame before in its place, as where a program
-    // draws its scene into a render texture alone.
+    // Runs the split cascades over the window, each pixel's point read from the window's depth
+    // through its camera without temporal antialiasing's move, as the occlusion reads it, where the
+    // window has a depth, and lets the gather go otherwise. Where the window has no camera of its
+    // own the split's frame runs over the first view kept the frame before in its place, as where a
+    // program draws its scene into a render texture alone. A device that makes no split stage
+    // gathers nothing, its frames lit by the light from beyond the probes alone.
     private void GatherSurfaces(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, GpuSceneField field, IImageView environment,
         ISampler environmentSampler)
     {
-        var stages = GlobalIlluminationStages.Of(device);
-        var settings = renderWorld.TryGet<GlobalIlluminationSettings>();
-        var split = settings is { Layout: ProbeLayout.Split } && stages.SplitsCascades;
-        if (!split) RetireSplit();
+        var settings = renderWorld.TryGet<GlobalIlluminationSettings>()!;
         // A way of the split's keeps the mean of its rays, and a ray marched through a field that
         // does not yet hold the scene meets none of it, so the store is made once the field is
         // whole, every view taking the light from beyond the probes alone until then.
-        var waits = split && _split is null && renderWorld.TryGet<SceneFieldRenderer>()?.Plan is not { Whole: true };
-        if (_gi is null || !SurfaceGatherOn(renderWorld) || !GathersWindow(settings, split, stages.GathersSurfaces) || waits)
+        var waits = _split is null && renderWorld.TryGet<SceneFieldRenderer>()?.Plan is not { Whole: true };
+        if (!GlobalIlluminationStages.Of(device).SplitsCascades || waits)
         {
             if (_surface is not null) _retired.Add((_frame, _surface));
             _surface = null;
@@ -166,30 +150,28 @@ internal sealed partial class GlobalIlluminationRenderer
             return;
         }
         // The views drawn this frame are kept for the split's frame after.
-        if (split) _splitHoldsAt = _frame;
+        _splitHoldsAt = _frame;
         var origin = renderWorld.TryGet<RenderOrigin>();
         if (renderWorld.TryGet<WindowDepth>() is { } depth && renderWorld.TryGet<WindowView>() is { } window
             && renderWorld.TryGet<SwapchainTarget>() is { } swapchain && Matrix4x4.Invert(window.Unjittered, out var inverse))
         {
             var (width, height) = (swapchain.Extent.Width, swapchain.Extent.Height);
-            var causes = split && settings!.SplitCauseRead;
+            var causes = settings.SplitCauseRead;
             if (_surface is null || _surface.Width != width || _surface.Height != height || (_surface.Causes is not null) != causes)
             {
                 if (_surface is not null) _retired.Add((_frame, _surface));
-                _surface = GpuSurfaceGather.Create(device, width, height, causes);
+                // Cleared by the frame's own commands, as the views' gathers are, so the frame that
+                // first gathers the window or meets it resized waits on no submit of its own.
+                _surface = GpuSurfaceGather.Create(device, width, height, causes, renderContext.CommandBuffer);
             }
             var seen = window.Turned is { } turned ? new ViewEye(window.Eye, turned * window.Back) : (ViewEye?)null;
             var bytes = ViewBytes(window.Unjittered, inverse, window.Eye, seen, depth.Extent, swapchain.Extent, origin);
-            if (split)
-                RunSplit(renderContext, renderWorld, device, field, environment, environmentSampler, origin, window.Eye,
-                    new GlobalIlluminationStages.SplitView(_surface, depth.View, depth.Sampler, depth.Normals, bytes), HeldSplitViews(origin));
-            else
-                _retired.Add((_frame, stages.RecordSurfaceGather(renderContext.CommandBuffer, _gi, _surface, field, depth.View, depth.Sampler, bytes)));
+            RunSplit(renderContext, renderWorld, device, field, environment, environmentSampler, origin, window.Eye,
+                new GlobalIlluminationStages.SplitView(_surface, depth.View, depth.Sampler, depth.Normals, bytes), HeldSplitViews(origin));
             return;
         }
         if (_surface is not null) _retired.Add((_frame, _surface));
         _surface = null;
-        if (!split) return;
         // No window's points, the first view kept takes their place, its gather made again over
         // its own depth as it is drawn after, and the store is kept while no view is.
         var held = HeldSplitViews(origin);
@@ -201,7 +183,7 @@ internal sealed partial class GlobalIlluminationRenderer
     private void RunSplit(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, GpuSceneField field, IImageView environment,
         ISampler environmentSampler, RenderOrigin origin, Vector3 eye, GlobalIlluminationStages.SplitView first, List<GlobalIlluminationStages.SplitView> others)
     {
-        _split ??= GpuSplitStore.Create(device, SplitShape);
+        _split ??= GpuSplitStore.Create(device, SplitShape, renderContext.CommandBuffer);
         // The store holds its probes about the eye, which the views drawn after it gather about
         // too.
         var storeOrigin = GpuSplitStore.OriginAgainst(SplitShape, origin);

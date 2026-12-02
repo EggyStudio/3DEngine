@@ -546,8 +546,8 @@ The mesh is drawn by `DrawMesh`, casts its shadow and is culled by the box `SetM
 gives it, drawn wherever it is until it has one. The model pass's own shader lights it by a zero
 normal, as it lights any mesh of positions alone, so a shader of the program's own unpacks its
 normal from the stream it reads as `CUSTOM0`, as the example's `packed.slang` does. Its vertices
-are on the GPU alone, so picking and bodies pass it over, and a reflection traced through the
-device's rays does not see it. `UnloadMesh` frees the mesh and not its buffers, and a buffer
+are on the GPU alone, so picking and bodies pass it over, and the split cascades' rays traced
+through the device's rays do not see it. `UnloadMesh` frees the mesh and not its buffers, and a buffer
 unloaded first unloads the meshes over it.
 
 Global illumination reads its triangles into the scene's distance field, in the color of its
