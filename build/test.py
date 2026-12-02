@@ -34,6 +34,13 @@ and their slowest tests taken together. --only runs the parts of those labels al
 part but those, so two jobs given the same labels, one with each, run the whole suite between them,
 a part added later in the second, and --system names the job on its page.
 
+A test whose message says a pipeline's compile failed, as MoltenVK logs it, may leave Metal's
+compiler dead for the rest of its process, so that each test after it fails to make its pipelines.
+The tests that failed after it in that process then run again in a process of their own, and again
+where a compile fails in that one, twice at most, their results standing in place of those they
+gave before, so one failed compile costs its own test and no other. The page names the test whose
+compile failed, how many ran again and how many of them passed.
+
 The page has the run's counts, with the cases skipped where the device draws the split cascades
 on its CPU, the lost processes, the failures by cause, the most frequent first,
 the tests that took more than half the time a test is given before it is called hung, the slowest
@@ -87,6 +94,11 @@ SHUFFLE_SEED = "E3D_SCHEDULE_SHUFFLE_SEED"
 # The words of a skip's cause where the device draws the split cascades on its CPU, which the
 # suite's SplitOnTheCpu.Cause holds, so the head counts the cases a job on such a device left out.
 SPLIT_ON_CPU = "draws the split cascades on its CPU"
+# The words of a test's message where a pipeline's compile failed, as MoltenVK logs it and the
+# suite's check of the errors a test logged carries it into the message.
+COMPILE_FAILED = "pipeline compile failed"
+# The times the tests that failed after a failed compile run again, each in a process of their own.
+AGAIN = 2
 # The system the page names, the platform's unless --system gives another.
 SYSTEM = {"Darwin": "macOS"}.get(platform.system(), platform.system())
 BEGIN = "=" * 30 + " the page " + "=" * 30
@@ -104,6 +116,9 @@ class Process:
         self.classes = None       # the test classes it holds, where a split part names them
         self.methods = None       # the methods it holds, where it runs some of a class's
         self.group = None         # the class it runs some of, as the page reports it
+        self.again = None         # the test whose failed compile it runs the tests after, where it does
+        self.again_in = None      # the process that test ran in
+        self.again_names = set()  # the tests it runs again, whose results stand for those they gave before
         self.name = "results" if label == "the suite" else "results-" + re.sub(r"\W+", "-", label).strip("-")
         self.output = self.name.replace("results", "output", 1) + ".txt"
         self.exit_code = None
@@ -411,6 +426,60 @@ def without_result(names, results):
     return [name for name in names if name not in results and name.split("(")[0] not in methods]
 
 
+def after_failed_compile(path):
+    """
+    The first test in a results file, by the time each started, whose message says a pipeline's
+    compile failed, and the tests that failed after it, or None and none where no compile failed.
+    """
+    try:
+        run_ = ET.parse(path).getroot()
+    except (OSError, ET.ParseError):
+        return None, []
+    tests = sorted((result.get("startTime", ""), result.get("testName", "?"), result.get("outcome", ""),
+                    result.findtext("t:Output/t:ErrorInfo/t:Message", default="", namespaces=NS))
+                   for result in run_.iterfind("t:Results/t:UnitTestResult", NS))
+    first = next((i for i, (_, _, outcome, message) in enumerate(tests) if outcome == "Failed" and COMPILE_FAILED in message), None)
+    if first is None:
+        return None, []
+    return tests[first][1], [name for _, name, outcome, _ in tests[first + 1:] if outcome == "Failed"]
+
+
+def again_filter(names):
+    """
+    A filter taking the tests named by their methods' names, a theory's every case with its method,
+    or None where that comes to more than FILTER_LENGTH characters.
+    """
+    clauses = "|".join(f"FullyQualifiedName={method}" for method in sorted({name.split("(")[0] for name in names}))
+    return clauses if len(clauses) <= FILTER_LENGTH else None
+
+
+def run_again(dotnet, process, args, results, done):
+    """
+    Runs the tests that failed after a failed compile in the process given in a process of their
+    own, and those that fail after a failed compile in that one in another, AGAIN times at most, as
+    Metal's compiler may die with the process whose kernel it failed, and every pipeline after it
+    then fails to be made.
+    """
+    label = process.label
+    for times in range(1, AGAIN + 1):
+        first, left = after_failed_compile(os.path.join(results, process.name + ".trx"))
+        if not left:
+            return
+        filter_ = again_filter(left)
+        if filter_ is None:
+            print(f"{process.label}: {len(left):,} tests failed after `{first}` failed its compile, more than a filter names, so they are not run again", flush=True)
+            return
+        print(f"{process.label}: {len(left):,} tests failed after `{first}` failed its compile, so they run again in a process of their own", flush=True)
+        again = Process(f"{label} after a failed compile" + (f" {times}" if times > 1 else ""), filter_)
+        # Named past the process it follows, so a folder read by its files' names reads it after.
+        again.name = process.name + "_again"
+        again.output = again.name.replace("results", "output", 1) + ".txt"
+        again.again, again.again_in, again.again_names = first, process.label, set(left)
+        done.append(run(dotnet, again, args, results))
+        print(again.summary(), flush=True)
+        process = again
+
+
 def list_tests(dotnet, args):
     command = dotnet + ["test", args.project, "--list-tests"] + (["--no-build"] if args.no_build else [])
     text = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, errors="replace").stdout
@@ -715,7 +784,7 @@ def repeated_lines(texts):
 
 def digest(results_dir, processes, listed, seconds, hang_seconds):
     """What the run comes to, as the page and its annotations read it."""
-    parts_ran = any(p.label != "the suite" for p in processes)
+    parts_ran = any(p.label != "the suite" and p.again is None for p in processes)
     trx = [os.path.join(results_dir, p.name + ".trx") for p in processes if p.label != "the suite" or not parts_ran] if processes \
         else [os.path.join(results_dir, f) for f in sorted(os.listdir(results_dir)) if f.endswith(".trx")]
     outputs = [os.path.join(results_dir, p.output) for p in processes] if processes \
@@ -727,8 +796,11 @@ def digest(results_dir, processes, listed, seconds, hang_seconds):
     for p in processes:
         if p.label == "the suite" and p.lost:
             results.update(p.finished)
+    # A process that ran the tests after a failed compile again gives the results of those alone,
+    # the other cases of a theory's method it ran standing as the process before it gave them.
+    again = {os.path.join(results_dir, p.name + ".trx"): p.again_names for p in processes if p.again}
     for path in trx:
-        results.update(read_results(path))
+        results.update((name, result) for name, result in read_results(path).items() if path not in again or name in again[path])
     outcomes = Counter(outcome for outcome, _, _ in results.values())
     split_skipped = sum(1 for outcome, message, _ in results.values() if outcome == "NotExecuted" and SPLIT_ON_CPU in message)
     causes = {}
@@ -766,6 +838,8 @@ def digest(results_dir, processes, listed, seconds, hang_seconds):
         "repeated": repeated_lines(read_text(path) for path in outputs),
         "hang_seconds": round(hang_seconds),
         "near_bound": near,
+        "again": [{"label": p.label, "in": p.again_in, "after": p.again, "count": len(p.again_names),
+                   "passed": sum(1 for name in p.again_names if results.get(name, ("",))[0] == "Passed")} for p in processes if p.again],
     }
 
 
@@ -863,6 +937,10 @@ def page(d):
         lines.append("The processes:")
         lines += [f"- {p['summary']}" for p in d["processes"]]
         lines.append("")
+    if d.get("again"):
+        lines.append("### Run again after a failed compile")
+        lines += [f"- {again_line(a)}" for a in d["again"]]
+        lines.append("")
 
     causes = d["causes"]
     if causes:
@@ -878,6 +956,12 @@ def page(d):
         lines.append("### Repeated most in the output")
         lines += [f"- {count:,} × `{line}`" for line, count in d["repeated"]]
     return fit(lines)
+
+
+def again_line(a):
+    """What a process that ran the tests after a failed compile again ran, and how many passed."""
+    return (f"`{a['after']}` failed its compile, and the {a['count']:,} tests that failed after it in {a['in']} "
+            f"ran again in a process of their own, {a['passed']:,} of them passing")
 
 
 def near_bound(d):
@@ -898,6 +982,7 @@ def merged_page(digests):
     lines = ["## Tests by system", ""]
     lines += [f"- {head(d)}" for d in digests] or ["No system wrote a page, so each job ended before its tests did."]
     lines += [f"- Lost on {d['system']}: {p['summary']}" for d in digests for p in d["processes"] if p["lost"]]
+    lines += [f"- Run again on {d['system']}: {again_line(a)}" for d in digests for a in d.get("again", [])]
     for d in digests:
         if near := d.get("near_bound"):
             names = ", ".join(f"`{name}` {duration(seconds)}" for name, seconds in near[:NEAR_BOUND_SHOWN])
@@ -1065,6 +1150,7 @@ def main():
     for process in processes:
         done.append(run(dotnet, process, args, results))
         print(process.summary(), flush=True)
+        run_again(dotnet, process, args, results, done)
     if not args.parts and not args.all_parts and done[0].lost:
         # Run again in parts, each a process, so a part that is lost costs only its own tests, and
         # only the parts holding a test the whole run gave no result, each with those tests alone,
@@ -1083,6 +1169,7 @@ def main():
                 print(f"{process.label}: {len(left):,} of its {len(held):,} tests had no result in the whole run, so those alone run again", flush=True)
             done.append(run(dotnet, process, args, results))
             print(process.summary(), flush=True)
+            run_again(dotnet, process, args, results, done)
 
     d = digest(results, done, listed, time.monotonic() - started, args.hang_minutes * 60)
     # A run whose every test has a result and none failed passes where a process was lost to its

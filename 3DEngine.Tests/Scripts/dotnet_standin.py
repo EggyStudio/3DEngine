@@ -14,7 +14,11 @@ filter takes and writes their results file, a filter of clauses joined by | taki
 them takes. Told shuffle-fails, the suite whole passes, unless E3D_SCHEDULE_SHUFFLE_SEED is set,
 when one test of NormTests fails, as a test leaning on the order of an app's systems does in
 another order. Where E3D_STANDIN_HANG names a class, a part whose tests are all that class's ends
-each of them, the later in the list the longer each took, and then hangs.
+each of them, the later in the list the longer each took, and then hangs. Told compile, a run that
+holds Drawing's fourth test fails it as a pipeline's failed compile does, and every test of
+Rendering after it as a process whose compiler died fails them, and Drawing's second with a cause
+of its own, and a run that does not hold the fourth passes. Each result says when its test started,
+a second after the one before it.
 """
 
 import os
@@ -32,6 +36,24 @@ def duration_of(name):
     """A test's time as a results file holds it, seven seconds for each place it stands at in the list."""
     seconds = TESTS.index(name) * 7
     return f"00:{seconds // 60:02}:{seconds % 60:02}.0000000"
+
+
+# A failed compile's message as the suite's check of the errors a test logged gives it.
+COMPILE = ("N 3.7: the engine logged 2 errors during this test, the first: [Vulkan.Validation] [Validation] Validation Error: "
+           "VK_ERROR_INITIALIZATION_FAILED: Compute pipeline compile failed (Error code 2):\nCompilation failed.")
+
+
+def failure(name, shuffled, compiled):
+    """The message a test fails with, or None where it passes."""
+    if shuffled and name.endswith("N_1_3"):
+        return f"Expected the order to hold, but seed {shuffled} broke it."
+    if compiled and name == "Engine.Tests.Rendering.Drawing.Draws_1":
+        return "Expected the floor to be lit, but it was dark."
+    if compiled and name == "Engine.Tests.Rendering.Drawing.Draws_3":
+        return COMPILE
+    if compiled and ".Rendering." in name and TESTS.index(name) > 3:
+        return "[-3] ErrorInitializationFailed - Vulkan error occured"
+    return None
 
 
 def value(flag):
@@ -114,11 +136,14 @@ def main():
     logger = next(arg for arg in sys.argv if arg.startswith("trx;LogFileName="))
     path = os.path.join(results, logger.split("=", 1)[1])
     shuffled = os.environ.get("E3D_STANDIN") == "shuffle-fails" and os.environ.get("E3D_SCHEDULE_SHUFFLE_SEED")
-    rows = "".join(
-        f'<UnitTestResult testName="{name}" outcome="Failed"><Output><ErrorInfo><Message>Expected the order to hold, '
-        f'but seed {shuffled} broke it.</Message><StackTrace>   at Engine.Tests.NormTests.N_1_3()</StackTrace></ErrorInfo></Output></UnitTestResult>'
-        if shuffled and name.endswith("N_1_3") else f'<UnitTestResult testName="{name}" outcome="Passed" duration="{duration_of(name)}" />'
-        for name in names)
+    compiled = os.environ.get("E3D_STANDIN") == "compile" and "Engine.Tests.Rendering.Drawing.Draws_3" in names
+    rows = ""
+    for i, name in enumerate(names):
+        started = f"2000-01-01T00:{i // 60:02}:{i % 60:02}.0000000+00:00"
+        message = failure(name, shuffled, compiled)
+        rows += (f'<UnitTestResult testName="{name}" outcome="Failed" startTime="{started}"><Output><ErrorInfo><Message>{message}'
+                 f'</Message><StackTrace>   at {name}()</StackTrace></ErrorInfo></Output></UnitTestResult>' if message
+                 else f'<UnitTestResult testName="{name}" outcome="Passed" startTime="{started}" duration="{duration_of(name)}" />')
     with open(path, "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="utf-8"?><TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">'
                 f"<Results>{rows}</Results></TestRun>")

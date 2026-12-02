@@ -76,8 +76,8 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
             // indirect light but the light from beyond the probes.
             var splits = !device.AdapterInfo.FaultsSplitTrace;
             if (splits && spirv[SplitStage] is { Length: > 0 } fieldSplit)
-                made.Add((SplitStage, () => device.MakeComputeStage(fieldSplit, [.. split, VkDescriptorType.UniformBuffer,
-                    VkDescriptorType.StorageImage], SplitPushBytes)));
+                made.Add((SplitStage, () => Logged(fieldSplit, () => device.MakeComputeStage(fieldSplit, [.. split, VkDescriptorType.UniformBuffer,
+                    VkDescriptorType.StorageImage], SplitPushBytes))));
             if (splits && spirv[RaySplitStage] is { Length: > 0 } raySplit && device.CanQueryRays)
                 made.Add((RaySplitStage, () => device.MakeComputeStage(raySplit, [.. split, VkDescriptorType.AccelerationStructureKHR,
                     VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.UniformBuffer, VkDescriptorType.StorageImage],
@@ -89,6 +89,27 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
                 _giStages[made[i].Stage] = stages[i];
             _stagesMade = true;
             return _giStages;
+        }
+    }
+
+    private static readonly ILogger Logger = Log.Category("Engine.GlobalIllumination");
+
+    // Makes the split's build through the field and logs the milliseconds its pipeline took by its
+    // shader's name, whether the driver made it or failed it, so a compile the driver ends is read
+    // against the time it ran.
+    private static ComputeStage Logged(byte[] spirv, Func<ComputeStage> make)
+    {
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        try
+        {
+            var stage = make();
+            Logger.Info($"The split's build through the field, {ShaderNames.Of(spirv)}, was made in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms.");
+            return stage;
+        }
+        catch (Exception e)
+        {
+            Logger.Info($"The split's build through the field, {ShaderNames.Of(spirv)}, failed after {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms, {e.Message}");
+            throw;
         }
     }
 

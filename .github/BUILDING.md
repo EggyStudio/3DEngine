@@ -55,8 +55,12 @@ is lost costs only its own tests. Only the parts holding a test the whole run ga
 again, the rest counted as the whole run printed them, so a run lost near its end does not start
 over. A run whose every test has a result and none failed passes where a process was lost to its
 time limit alone, the loss said in a notice, and fails where one was lost to a crash, a hang or its
-memory, whatever the parts gave after. `python3 build/test.py Rendering` runs one part, and
-`--parts` all of them.
+memory, whatever the parts gave after. A test whose message says a pipeline's compile failed, as
+MoltenVK logs it, may leave Metal's compiler dead for the rest of its process, so the tests that
+failed after it there run again in a process of their own, twice at most, their results standing in
+place of those they gave before, and the page says the test whose compile failed and how many of
+those run again passed, so one failed compile costs its own test and no other. `python3
+build/test.py Rendering` runs one part, and `--parts` all of them.
 
 `E3D_SCHEDULE_SHUFFLE_SEED` set to a whole number shuffles the order each stage of an app runs its
 systems in, once as the app starts, and the app's log says the seed. A stage runs its systems in the
@@ -518,7 +522,12 @@ to keep is turned off where it arises, with its reason. A Vulkan instance asks f
 devices where the loader offers them, and a device of the portability subset, as MoltenVK is, has
 the subset enabled. On macOS the job installs `dotnet-gcdump` and names it in `E3D_GCDUMP`, with
 which `AppLeakTests` counts the heap's objects by type after its twentieth app and its hundredth, so
-a failure there names the types that grew.
+a failure there names the types that grew. Where its suite fails, `build/metal-compile.py` writes
+the lines Metal's compiler service gave the unified log during the job, copies the service's crash
+and jetsam reports, and runs the first test whose compile failed alone with MoltenVK's shaders
+dumped (`MVK_CONFIG_SHADER_DUMP_DIR`), compiling the split cascades' dumped MSL with `xcrun metal`,
+whose message says why Metal failed it where MoltenVK gives its error code alone, all into
+`TestResults/metal` among the results the job keeps.
 
 On Linux, the `examples` job, which runs after the Linux tests on every push and in the pack run,
 then checks the package as a player and a reader meet it. It packs the engine, publishes Slide

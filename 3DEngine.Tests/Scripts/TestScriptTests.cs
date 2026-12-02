@@ -237,6 +237,26 @@ public sealed class TestScriptTests : IDisposable
     }
 
     [NeedsPythonFact]
+    public void The_Tests_That_Failed_After_A_Failed_Compile_Run_Again_In_A_Process_Of_Their_Own()
+    {
+        // Metal's compiler may fail one kernel and die with its process, every pipeline after it
+        // failing to be made, so the tests that failed after it run again where the compiler is
+        // whole, and the test whose compile failed and one that failed before it keep their causes.
+        var (exit, log) = Script(new Dictionary<string, string> { ["GITHUB_ACTIONS"] = "true", ["GITHUB_STEP_SUMMARY"] = _folder.File("summary.md") },
+            "compile", "--dotnet", $"{Probes.Python.Value} 3DEngine.Tests/Scripts/dotnet_standin.py", "--results", _folder.Path);
+
+        exit.Should().Be(1, "two tests failed");
+        var page = File.ReadAllLines(_folder.File("digest.md"));
+        page[0].Should().Contain("78 passed, 2 failed, 0 skipped, 0 without a result", "the tests after the failed compile passed in a process of their own");
+        Lines(log).Should().Contain("the suite: 36 tests failed after `Engine.Tests.Rendering.Drawing.Draws_3` failed its compile, so they run again in a process of their own")
+            .And.Contain(line => line.StartsWith("the suite after a failed compile: 36 passed, 0 failed", StringComparison.Ordinal), "Rendering's tests after it run alone");
+        page.Should().Contain("- `Engine.Tests.Rendering.Drawing.Draws_3` failed its compile, and the 36 tests that failed after it in the suite "
+            + "ran again in a process of their own, 36 of them passing");
+        string.Join("\n", page).Should().Contain("Compute pipeline compile failed").And.Contain("Expected the floor to be lit, but it was dark.")
+            .And.NotContain("ErrorInitializationFailed", "no test that failed after the compile keeps that failure");
+    }
+
+    [NeedsPythonFact]
     public void A_Class_Named_In_A_Split_Runs_In_A_Process_Of_Its_Own_And_The_Rest_Are_Dealt_Without_It()
     {
         // Global illumination's one class takes most of the time of the part it falls in, and no

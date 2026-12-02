@@ -490,6 +490,7 @@ jobs:
           echo "VK_DRIVER_FILES=$(brew --prefix molten-vk)/etc/vulkan/icd.d/MoltenVK_icd.json" >> "$GITHUB_ENV"
           echo "VK_ICD_FILENAMES=$(brew --prefix molten-vk)/etc/vulkan/icd.d/MoltenVK_icd.json" >> "$GITHUB_ENV"
           echo "VK_LAYER_PATH=$(brew --prefix vulkan-validationlayers)/share/vulkan/explicit_layer.d" >> "$GITHUB_ENV"
+          echo "E3D_METAL_SINCE=$(date '+%Y-%m-%d %H:%M:%S')" >> "$GITHUB_ENV"
 
       # dotnet-gcdump, at the version tried, with which the leak tests count the heap's objects by
       # type after their twentieth app and their hundredth, since a hundred apps that draw grew the
@@ -535,6 +536,17 @@ jobs:
         env:
           E3D_REQUIRE_VALIDATION: '1'
           E3D_REQUIRE_VULKAN: '1'
+
+      # Where the suite failed, Metal's side of a failed compile, which MoltenVK says by Metal's
+      # error code alone. build/metal-compile.py writes the compiler service's lines in the
+      # unified log since MoltenVK was installed, copies the service's crash and jetsam reports,
+      # and runs the first test whose compile failed alone with MoltenVK's shaders dumped,
+      # compiling the split's MSL it dumped with xcrun metal, all into TestResults/metal, which
+      # the results below take.
+      - name: Read Metal's side of a failed compile
+        if: failure()
+        timeout-minutes: 15
+        run: python3 build/metal-compile.py --results 3DEngine.Tests/TestResults --since "$E3D_METAL_SINCE"
 
       # The games, the README and the first game in the first half alone, as on Windows.
       - name: Build a game from the package and draw it under the validation layer
