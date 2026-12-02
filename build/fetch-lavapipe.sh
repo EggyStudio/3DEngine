@@ -12,9 +12,11 @@
 # keeps by this file holds the device alone and serves from any folder.
 #
 # The build needs a C and C++ compiler, ninja, pkg-config, bison, flex, glslang's tools, Python's
-# venv, and the headers of LLVM 18, zstd, zlib and expat, which the Linux job installs from the
-# image's packages. Meson and Mako come from PyPI into a venv of the build's own, since Mesa needs
-# Meson 1.5 and the image has 1.3.
+# venv, and the headers of LLVM 18, libdrm, zstd, zlib and expat, which the Linux job installs from
+# the image's packages. Mesa takes libdrm for any Vulkan driver on Linux, lavapipe alone too, and
+# lavapipe's library links it, so a job that names that library installs libdrm beside the loader.
+# Meson and Mako come from PyPI into a venv of the build's own, since Mesa needs Meson 1.5 and the
+# image has 1.3.
 #
 # The version and the source's checksum are pinned so a change of device comes in a commit, as
 # the validation layer's does. Pass --force to build it again over what is there.
