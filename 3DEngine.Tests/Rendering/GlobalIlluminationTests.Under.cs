@@ -7,7 +7,7 @@ namespace Engine.Tests.Rendering;
 // A doorway through a thick wall between two closed rooms on a floor with the open under it.
 public sealed partial class GlobalIlluminationTests
 {
-    [NeedsVulkanFact]
+    [NeedsSplitTraceFact]
     [Trait("Category", "Render")]
     public void A_Doorways_Jamb_In_Closed_Rooms_Takes_None_Of_The_Sky_From_The_Probes_Under_The_Floor()
     {

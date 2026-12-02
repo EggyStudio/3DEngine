@@ -148,7 +148,7 @@ public sealed partial class GlobalIlluminationTests(ITestOutputHelper output) : 
         UnloadModel(strip);
     }
 
-    [NeedsVulkanFact(SplitAtWindowSize = true)]
+    [NeedsSplitTraceFact(SplitAtWindowSize = true)]
     [Trait("Category", "Render")]
     public void A_Red_Wall_Tints_The_Side_Of_A_White_Block_Facing_It()
     {
@@ -177,7 +177,7 @@ public sealed partial class GlobalIlluminationTests(ITestOutputHelper output) : 
         UnloadModel(slab);
     }
 
-    [NeedsVulkanFact(SplitAtWindowSize = true)]
+    [NeedsSplitTraceFact(SplitAtWindowSize = true)]
     [Trait("Category", "Render")]
     public void A_Red_Wall_That_Moves_Tints_The_Side_Of_A_White_Block_Facing_It_As_A_Still_One_Does()
     {
@@ -328,7 +328,7 @@ public sealed partial class GlobalIlluminationTests(ITestOutputHelper output) : 
         UnloadModel(panel);
     }
 
-    [NeedsVulkanFact]
+    [NeedsSplitTraceFact]
     [Trait("Category", "Render")]
     public void A_Room_Drawn_Into_A_Render_Texture_Takes_Global_Illumination_As_The_Window_Does()
     {

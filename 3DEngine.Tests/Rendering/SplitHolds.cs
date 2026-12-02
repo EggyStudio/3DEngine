@@ -27,6 +27,11 @@ internal static class SplitHolds
         + "lies within the store's repeat, so a scene placed off a whole repeat reads apart from the same scene at the origin in "
         + "the frames this test reads until the store follows a change at one pace across its repeat.";
 
+    // A ray of the split's that leaves the field brings the sky's light and none of its share.
+    internal const string SkyLeftUnshared = "A ray of the split's that leaves the field brings the sky's light but none of the share of "
+        + "the sky the store lets through along its way, so a floor under the open sky reflects none of the sky until such a ray "
+        + "counts in that share.";
+
     // The split reads over a bound the grid's probes met, for a cause not yet read.
     internal const string OverTheGrid = "The split cascades read over the bound the grid's probes met in this test, for a cause "
         + "not yet read, so the test is held until the split meets that bound.";

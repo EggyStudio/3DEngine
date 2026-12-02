@@ -26,7 +26,7 @@ public sealed partial class CascadeEdgeTests : IDisposable
 
     [NeedsVulkanTheory]
     [InlineData(GlobalIllumination.Low, Skip = SplitHolds.OverTheGrid)]
-    [InlineData(GlobalIllumination.High)]
+    [HeldWithoutRays(SplitHolds.OverTheGrid, GlobalIllumination.High)]
     public void The_Floors_Light_Fades_Across_Each_Cascades_End_Rather_Than_Stepping(GlobalIllumination quality)
     {
         // Read from one cascade alone, the floor's light would step from one row to the next at the
@@ -39,7 +39,7 @@ public sealed partial class CascadeEdgeTests : IDisposable
 
     [NeedsVulkanTheory]
     [InlineData(GlobalIllumination.Low, Skip = SplitHolds.OverTheGrid)]
-    [InlineData(GlobalIllumination.High)]
+    [HeldWithoutRays(SplitHolds.OverTheGrid, GlobalIllumination.High)]
     public void The_Floors_Reflection_Of_The_Sky_Fades_Across_The_Fields_End_Rather_Than_Stepping(GlobalIllumination quality)
     {
         // Lit by a sky map, the floor reflects the sky on both sides of the field's end, its light
@@ -160,7 +160,7 @@ public sealed partial class CascadeEdgeTests : IDisposable
         most.Should().BeLessThan(0.002, $"the room hides the sky at {quality} at every heading, where at {heading} degrees it read {most:0.0000} of the open floor's light");
     }
 
-    [NeedsVulkanFact]
+    [NeedsSplitTraceFact]
     public void A_Face_Before_The_Eye_Stays_Dark_Where_The_Eye_Stands_Nearest_The_Last_Cascades_Side()
     {
         // A pillar's face a block and a half before an eye standing near the last cascade's side

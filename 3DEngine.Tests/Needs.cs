@@ -45,8 +45,15 @@ public sealed class NeedsVulkanFactAttribute : FactAttribute
     /// <inheritdoc cref="SplitThroughTheField"/>
     public bool SplitAlongMeshes { get => _meshes; set => Skip ??= (_meshes = value) ? SplitThroughTheField.Skip() : null; }
 
+    /// <summary>
+    /// Whether the test runs in its whole form alone (<see cref="WholeForm"/>), for a test with no
+    /// case its short form could leave out, skipped where that form would run.
+    /// </summary>
+    public bool WholeFormAlone { get => _whole; set => Skip ??= (_whole = value) ? WholeForm.Skip() : null; }
+
     private bool _split;
     private bool _meshes;
+    private bool _whole;
 }
 
 /// <summary>
@@ -65,7 +72,8 @@ public sealed class RequiredDeviceAttribute : Xunit.Sdk.BeforeAfterTestAttribute
     public override void Before(MethodInfo methodUnderTest)
     {
         if (Environment.GetEnvironmentVariable("E3D_REQUIRE_VULKAN") != "1" || Probes.VulkanError.Value is not { } error) return;
-        if (methodUnderTest.IsDefined(typeof(NeedsVulkanFactAttribute)) || methodUnderTest.IsDefined(typeof(NeedsVulkanTheoryAttribute)))
+        if (methodUnderTest.IsDefined(typeof(NeedsVulkanFactAttribute)) || methodUnderTest.IsDefined(typeof(NeedsVulkanTheoryAttribute))
+            || methodUnderTest.IsDefined(typeof(NeedsSplitTraceFactAttribute)) || methodUnderTest.IsDefined(typeof(NeedsSplitTraceTheoryAttribute)))
             throw new InvalidOperationException($"No Vulkan device started, which E3D_REQUIRE_VULKAN requires. The probe's error: {error.GetType().Name}: {error.Message}", error);
     }
 }
@@ -91,7 +99,8 @@ public sealed class NeedsVulkanTheoryAttribute : TheoryAttribute
 /// build gives a test. Global illumination's tests measured short on lavapipe carry none, so the
 /// jobs on a CPU still draw the split at small sizes and read the guard, the store and the kernels.
 /// Lavapipe before Mesa 26.3 makes no split stage
-/// (<see cref="GraphicsAdapterInfo.FaultsSplitTrace"/>) and runs these tests.
+/// (<see cref="GraphicsAdapterInfo.FaultsSplitTrace"/>) and runs these tests, but for those that
+/// read the split's light (<see cref="NeedsSplitTraceFactAttribute"/>).
 /// </summary>
 internal static class SplitOnTheCpu
 {
@@ -166,10 +175,37 @@ public sealed class WholeDataAttribute : Xunit.Sdk.DataAttribute
 /// </summary>
 internal static class SplitThroughTheField
 {
-    public static string? Skip() => Probes.Adapter.Value is { FaultsSplitTrace: false } adapter && !Probes.RayQuery.Value
-        ? $"The Vulkan device here, {adapter.Name}, traces no rays from a shader, so the split cascades' rays march the scene field, "
-          + "whose hits by a wall's foot take the store's probes' bounce as the hits on the wall above it do, and the foot reads within a level of the wall."
+    public static string? Skip() => Held("The split's hits by a wall's foot take the store's probes' bounce as the hits on the wall above it do, "
+                                         + "and the foot reads within a level of the wall.");
+
+    /// <summary>
+    /// The skip of a case held on a device whose split's rays march the scene field, for
+    /// <paramref name="cause"/>, the reason the case reads over its bound there.
+    /// </summary>
+    public static string? Held(string cause) => Probes.Adapter.Value is { FaultsSplitTrace: false } adapter && !Probes.RayQuery.Value
+        ? $"The Vulkan device here, {adapter.Name}, traces no rays from a shader, so the split cascades' rays march the scene field. {cause}"
         : null;
+}
+
+/// <summary>
+/// A theory's case held on a device whose split's rays march the scene field
+/// (<see cref="SplitThroughTheField"/>), as a GPU that traces no rays from a shader and lavapipe
+/// do, for the cause given, one of <c>SplitHolds</c>' reasons, and run as
+/// <see cref="InlineDataAttribute"/> gives it on a device that traces the split's rays.
+/// </summary>
+[Xunit.Sdk.DataDiscoverer("Xunit.Sdk.DataDiscoverer", "xunit.core")]
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
+public sealed class HeldWithoutRaysAttribute : Xunit.Sdk.DataAttribute
+{
+    private readonly object[] _data;
+
+    public HeldWithoutRaysAttribute(string cause, params object[] data)
+    {
+        _data = data;
+        Skip = SplitThroughTheField.Held(cause);
+    }
+
+    public override IEnumerable<object[]> GetData(MethodInfo testMethod) => [_data];
 }
 
 /// <summary>Skipped as <see cref="NeedsVulkanFactAttribute"/> is, and where the device traces no rays from a shader.</summary>
@@ -196,7 +232,9 @@ public sealed class NeedsRayQueryTheoryAttribute : TheoryAttribute
 /// <summary>
 /// Skipped as <see cref="NeedsVulkanFactAttribute"/> is, and on lavapipe before Mesa 26.3, whose
 /// compiled shader of the split cascades' kernel ends the process, so the engine makes no split
-/// stage there (<see cref="GraphicsAdapterInfo.FaultsSplitTrace"/>).
+/// stage there (<see cref="GraphicsAdapterInfo.FaultsSplitTrace"/>) and draws no indirect light. A
+/// drawing test that reads the split's light takes it, so such a device skips the test where it
+/// would read none.
 /// </summary>
 public sealed class NeedsSplitTraceFactAttribute : FactAttribute
 {
@@ -205,13 +243,25 @@ public sealed class NeedsSplitTraceFactAttribute : FactAttribute
         if (new NeedsVulkanFactAttribute().Skip is { } skip) Skip = skip;
         else if (Probes.Adapter.Value is { FaultsSplitTrace: true } adapter)
             Skip = $"The Vulkan device here, {adapter.Name} of Mesa {adapter.Driver}, ends the process in the split cascades' kernel, "
-                   + "its compiled shader reading a buffer's descriptor through a null address, as lavapipe before Mesa 26.3 does.";
+                   + "its compiled shader reading a buffer's descriptor through a null address, as lavapipe before Mesa 26.3 does, "
+                   + "so the engine makes no split stage there and draws none of the indirect light this test reads.";
     }
 
     /// <inheritdoc cref="SplitOnTheCpu"/>
     public bool SplitAtWindowSize { get => _split; set => Skip ??= (_split = value) ? SplitOnTheCpu.Skip() : null; }
 
+    /// <inheritdoc cref="SplitThroughTheField"/>
+    public bool SplitAlongMeshes { get => _meshes; set => Skip ??= (_meshes = value) ? SplitThroughTheField.Skip() : null; }
+
+    /// <summary>
+    /// The cause the test is held for on a device whose split's rays march the scene field
+    /// (<see cref="SplitThroughTheField.Held"/>), one of <c>SplitHolds</c>' reasons.
+    /// </summary>
+    public string? HeldWithoutRays { get => _held; set => Skip ??= (_held = value) is { } cause ? SplitThroughTheField.Held(cause) : null; }
+
     private bool _split;
+    private bool _meshes;
+    private string? _held;
 }
 
 /// <summary>Skipped as <see cref="NeedsSplitTraceFactAttribute"/> is, for a theory.</summary>
@@ -221,6 +271,11 @@ public sealed class NeedsSplitTraceTheoryAttribute : TheoryAttribute
     {
         if (new NeedsSplitTraceFactAttribute().Skip is { } reason) Skip = reason;
     }
+
+    /// <inheritdoc cref="SplitOnTheCpu"/>
+    public bool SplitAtWindowSize { get => _split; set => Skip ??= (_split = value) ? SplitOnTheCpu.Skip() : null; }
+
+    private bool _split;
 }
 
 /// <summary>

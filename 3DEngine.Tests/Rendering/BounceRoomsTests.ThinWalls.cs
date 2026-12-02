@@ -7,7 +7,7 @@ namespace Engine.Tests.Rendering;
 // The thin room of the bounce rooms at Low.
 public sealed partial class BounceRoomsTests
 {
-    [NeedsVulkanFact]
+    [NeedsVulkanFact(WholeFormAlone = true)]
     public void At_Low_The_Lamp_Outside_The_Thin_Room_Lights_None_Of_Its_Floor_Along_The_Walls_Foot()
     {
         // The room of walls a tenth of a unit thick, under the field's cell of 0.15, seen from inside,
@@ -16,6 +16,8 @@ public sealed partial class BounceRoomsTests
         // walls seen, the point it judges their reach from lying within the walls' cells, and took
         // the lamp's light in triangles, until a pixel by a wall thinner than a cell read the probes
         // through the field (byThinWall in lights.slang).
+        // Its frames take 16 minutes where the split is drawn on the CPU, so it runs in its whole
+        // form alone (WholeFormAlone).
         const int width = 480, height = 270;
         var config = Config.Default.WithWindow("thin room", width, height) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));

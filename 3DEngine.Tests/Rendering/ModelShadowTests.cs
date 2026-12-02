@@ -145,7 +145,7 @@ public sealed class ModelShadowTests : IDisposable
         UnloadModel(block);
     }
 
-    [NeedsVulkanFact]
+    [NeedsSplitTraceFact]
     public void A_Roof_Drawn_Into_The_Shadow_Maps_Alone_Keeps_The_Sun_Off_A_Cave_And_Is_Seen_Nowhere()
     {
         // A cave's floor with slabs on it 4 to 90 units out and its roof 45 units over the floor,

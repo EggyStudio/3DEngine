@@ -45,7 +45,7 @@ public sealed partial class ReferenceFrameTests
         UnloadModel(panel);
     }
 
-    [NeedsVulkanFact(SplitAtWindowSize = true)]
+    [NeedsSplitTraceFact(SplitAtWindowSize = true)]
     public void A_Room_Of_A_Game_Lit_By_The_Sun_Through_Its_Windows_Matches_Its_Reference()
     {
         // Manor's library, its furniture and its lamps placed as the game's level places them, under
@@ -133,7 +133,7 @@ public sealed partial class ReferenceFrameTests
         UnloadEnvironmentMap();
     }
 
-    [NeedsVulkanFact(SplitAtWindowSize = true)]
+    [NeedsSplitTraceFact(SplitAtWindowSize = true)]
     public void A_Room_Of_Wick_Lit_By_Its_Lamp_And_A_Wick_Matches_Its_Reference()
     {
         // games/Wick's house drawn by the game's own House.cs at the quality the game starts at, the

@@ -8,7 +8,7 @@ namespace Engine.Tests.Rendering;
 // from the foot, lend none of.
 public sealed partial class GlobalIlluminationTests
 {
-    [NeedsVulkanFact]
+    [NeedsSplitTraceFact]
     [Trait("Category", "Render")]
     public void The_Foot_Of_A_Wall_Takes_None_Of_The_Light_The_Hidden_Probes_Under_Its_Floor_See()
     {

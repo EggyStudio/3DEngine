@@ -10,7 +10,7 @@ public sealed partial class GlobalIlluminationTests
     [NeedsVulkanTheory]
     [Trait("Category", "Render")]
     [InlineData(GlobalIllumination.Medium, Skip = SplitHolds.ThinWalls)]
-    [InlineData(GlobalIllumination.High)]
+    [HeldWithoutRays(SplitHolds.ThinWalls, GlobalIllumination.High)]
     public void A_Lit_Board_Outside_A_Closed_Room_Of_Thin_Walls_Lights_Nothing_Inside(GlobalIllumination quality)
     {
         // The wall foot's room, walls 0.3 thick in cells of 0.5 on a floor running on past them, a

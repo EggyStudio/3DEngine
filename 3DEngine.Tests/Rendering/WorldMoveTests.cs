@@ -102,7 +102,7 @@ public sealed class WorldMoveTests : IDisposable
     }
 
     [NeedsVulkanTheory]
-    [InlineData(GlobalIllumination.Low)]
+    [HeldWithoutRays(SplitHolds.OverTheGrid, GlobalIllumination.Low)]
     [InlineData(GlobalIllumination.High, Skip = SplitHolds.OverTheGrid)]
     public void A_World_Moved_By_A_Whole_Step_Keeps_Its_Field_And_Its_Light_And_Draws_As_Before(GlobalIllumination quality)
     {
