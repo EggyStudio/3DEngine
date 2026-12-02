@@ -90,6 +90,16 @@ internal static class Illumination
         renderWorld.TryGet<GlobalIlluminationSettings>() is { SurfaceGather: true } or { Layout: ProbeLayout.Split };
 
     /// <summary>
+    /// The eye the split cascades' store holds its probes about this frame, the window's, or where
+    /// the window has no camera of its own the first render target's, as the frame's origin
+    /// follows it, or none where no view draws through a camera.
+    /// </summary>
+    internal static Vector3? SplitEyeIn(RenderWorld renderWorld) =>
+        renderWorld.TryGet<WindowView>() is { } window ? window.Eye
+        : renderWorld.TryGet<ModelDrawList>() is { } draws && draws.Targets() is [var first, ..] && draws.ViewProjectionOf(first) is { } camera
+            ? LightingUboPrepare.EyeOf(camera, draws) : null;
+
+    /// <summary>
     /// The size of the gather by pixel's grid where the views gather by pixel this frame, in place
     /// of the light of the screen's probes, which stand beside it for the glow lights alone, or 0
     /// where they take the probes' light or have none (<see

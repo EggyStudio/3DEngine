@@ -77,24 +77,34 @@ the cascades and not with the lights or the meshes. With the probes on grids abo
 and a mesh moved casts its new shadow into the indirect light at once.
 
 By default the probes a pixel takes the world's light from are the RadianceCascades module's split
-cascades, as `gi.layout split` lays them, kept near the points of the window's depth the eye sees.
-Each point the eye sees sends a ray a frame, four while its finest probe is under 16 frames old, and
-each pixel gathers the probes about its point, the probes on the grids still lighting what those
-rays meet. Each way of a split probe keeps the mean of its last 256 rays. The split cascades' store
-holds the points within 63.5 units of the eye along each axis, 254 of its finest cascade's spacing,
-and past that box a pixel takes the light from beyond the probes alone, which fades in across the
-box's outer eighth. A pixel whose gather took none, as where its texel of the depth shows the sky
-past an edge, takes the light of the nearest of the eight texels around it whose gather took any,
-and the light from beyond the probes where none did. The engine gives the split
-cascades the boxes of the world each frame changed, the box of what came or went in each build of
-the scene's distance field grown by its cell, the reach of a lamp that changed about its place
+cascades, as `gi.layout split` lays them, kept near the points the eye sees in the window's depth,
+in the depth of each render texture drawn through a camera of its own and in the depth of each face
+a reflection probe captures. Each point the eye sees sends a ray a frame, four while its finest
+probe is under 16 frames old, and each pixel gathers the probes about its point, the probes on the
+grids still lighting what those rays meet. Each way of a split probe keeps the mean of its last 256
+rays. The split cascades' store holds the points within 63.5 units of the window's eye along each
+axis, or of the first render texture's where the window draws no meshes through a camera, 254 of its
+finest cascade's spacing, and past that box a pixel takes the light from beyond the probes alone,
+which fades in across the box's outer eighth. A pixel whose gather took none, as where its texel of
+the depth shows the sky past an edge, takes the light of the nearest of the eight texels around it
+whose gather took any, and the light from beyond the probes where none did. The engine gives the
+split cascades the boxes of the world each frame changed, the box of what came or went in each build
+of the scene's distance field grown by its cell, the reach of a lamp that changed about its place
 before and after, and the field's whole extent where the sun, the sky or the gain changed, a glow
 light giving none, and each way whose rays may cross one lets its light go and takes the frame's
 rays. What those rays meet is lit by the probes on the grids, whose bounce takes frames to settle
 after a change, so a room seen open and then closed keeps 0.015 of the open floor's light 16 frames
-after at `High` and 0.006 after 60, where the probes on the grids keep none. On a device whose
-driver ends the process in the split's kernel, as lavapipe's before Mesa 26.3 does, the engine makes
-no split stage and the probes on the grids light the window.
+after at `High` and 0.006 after 60, where the probes on the grids keep none. A render texture's
+points ask for the store's probes and send their rays in the window's frame after the texture is
+drawn, and its pixels gather the store as that frame left it over the texture's own depth, so a
+scene drawn into a render texture alone is lit as the window is. A reflection probe draws each
+face's depth and normals in the frame before it draws the face, so a capture takes seven frames
+where it takes six under `gi.layout dense`. A mirror plane's view takes the light from beyond the
+probes alone, the split's store gathering no view of its own for it, until the split cascades trace
+their reflection. Until the scene's distance field is whole the store waits, and every view takes
+the light from beyond the probes alone. On a device whose driver ends the process in the split's
+kernel, as lavapipe's before Mesa 26.3 does, the engine makes no split stage and the probes on the
+grids light the window.
 
 ## The scene's distance field
 

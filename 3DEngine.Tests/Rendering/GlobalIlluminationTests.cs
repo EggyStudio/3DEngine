@@ -441,6 +441,7 @@ public sealed partial class GlobalIlluminationTests(ITestOutputHelper output) : 
         }
 
         SetGlobalIllumination(GlobalIllumination.Low);
+        GridLayout.ForTheStoresBounceLag();
         var emitting = Mean(Drawn(8, SceneFieldPlan.SettleFrames + 10), 0, 0, 160, 96);
         // The panel's indirect light goes with it the frame after the own light of the probes around
         // each falls (The_Indirect_Light_Goes_Within_Two_Frames_Of_The_Light_That_Went_Out).

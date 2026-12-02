@@ -737,6 +737,12 @@ internal sealed partial class ModelRenderer : IDisposable
         _noIrradiance?.Dispose();
         if (_probeFaces is not null)
             foreach (var face in _probeFaces) face.Dispose();
+        if (_probeFaceDepths is not null)
+            foreach (var (depth, normals) in _probeFaceDepths)
+            {
+                depth.Dispose();
+                normals.Dispose();
+            }
         foreach (var sets in _shaderSets.Values) sets.Dispose();
         foreach (var (_, retired) in _retiredShaderSets) retired.Dispose();
         DisposeSubsurface();

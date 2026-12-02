@@ -362,7 +362,9 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
     /// </summary>
     /// <remarks>
     /// Each target has probes and a history of its own, let go the frame after one it is not drawn
-    /// in. A reflection probe's faces read the world's probes alone.
+    /// in. Where the window's frame of the split cascades ran, the target's pixels are gathered
+    /// from their store over its depth, its points asking for probes and tracing their rays in the
+    /// window's frame after (<see cref="IIlluminationPasses.GatherView"/>).
     /// </remarks>
     public void DrawTarget(RenderContext renderContext, RenderWorld renderWorld, int id, Extent2D size, Matrix4x4 camera)
     {
@@ -372,13 +374,14 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
             || !Matrix4x4.Invert(camera, out var inverse)) return;
         var targets = renderWorld.TryGet<TargetIllumination>();
         if (targets is null) renderWorld.Set(targets = new TargetIllumination());
+        var surface = HoldSplitView(renderContext, renderWorld, device, id, depth, size, camera, gather: true);
         // Where the screen's probes are left out the target reads the world's probes alone, and at
         // Low its glow lights from probes standing for them alone while some are lit, as the window.
         var glowOnly = GlowOnly(renderWorld);
         if (!ScreenProbesOn(renderWorld) && !glowOnly)
         {
             if (_targets.Remove(id, out var left)) _retired.Add((_frame, left));
-            targets.ByTarget[id] = new IlluminationBinding(_gi, _lights, field.Field, null, depth, GlowLights: _glowCount);
+            targets.ByTarget[id] = new IlluminationBinding(_gi, _lights, field.Field, null, depth, GlowLights: _glowCount, Surface: surface);
             return;
         }
         var tile = TileAt(settings.Quality, renderWorld.TryGet<SwapchainTarget>()?.Extent.Height ?? size.Height);
@@ -402,15 +405,16 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordScreenProbes(renderContext.CommandBuffer, _gi, _lights, state.Screen, field.Field, depth.View, depth.Sampler, bytes, _glowCount > 0,
             glowOnly: glowOnly, lightThrough: _lightThrough, rays: GatherRays(renderWorld))));
         state.Last = (camera, at, seen);
-        targets.ByTarget[id] = new IlluminationBinding(_gi, _lights, field.Field, state.Screen, depth, GlowLights: _glowCount);
+        targets.ByTarget[id] = new IlluminationBinding(_gi, _lights, field.Field, state.Screen, depth, GlowLights: _glowCount, Surface: surface);
     }
 
     /// <summary>
     /// Moves what global illumination keeps by place by a whole step a program moved its world by:
     /// the world probes' corners with the field's cascades, so the probes and their light are kept,
     /// the box of what changed in the field, the lights' places the frame before, so the step is no
-    /// change of the lights, the glow lights' places, the cameras the screen's probes and the
-    /// reflections' history were made through, and the sun's map the frame before.
+    /// change of the lights, the glow lights' places, the cameras the screen's probes, the views
+    /// the split's store gathers and the reflections' history were made through, and the sun's
+    /// map the frame before.
     /// </summary>
     public void Move(WorldStep step)
     {
@@ -423,6 +427,11 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
             last is var (viewProjection, eye, seen) ? (step.MovedView(viewProjection), step.Moved(eye), seen is { } noted ? step.Moved(noted) : null) : null;
         _lastScreen = Moved(_lastScreen, step);
         foreach (var state in _targets.Values) state.Last = Moved(state.Last, step);
+        foreach (var state in _splitViews.Values)
+        {
+            (state.Camera, state.Eye, state.Seen) = (step.MovedView(state.Camera), step.Moved(state.Eye), state.Seen is { } noted ? step.Moved(noted) : null);
+            if (Matrix4x4.Invert(state.Camera, out var inverse)) state.Inverse = inverse;
+        }
         HistoryView = HistoryView?.Moved(step);
         if (_sunBefore is { } sun) _sunBefore = sun with { Origin = new RenderOrigin(sun.Origin.X + step.X, sun.Origin.Y + step.Y, sun.Origin.Z + step.Z) };
     }
@@ -699,6 +708,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         _split?.Dispose();
         _cascades?.Dispose();
         foreach (var state in _targets.Values) state.Dispose();
+        foreach (var state in _splitViews.Values) state.Dispose();
         _black?.Dispose();
     }
 }

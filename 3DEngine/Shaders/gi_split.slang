@@ -5,7 +5,10 @@
 // field's march where it does not, and a face they meet is shaded as the screen's probes shade it
 // (gi_screen_cascades.slang). The store's places are the frame's taken against an origin of the
 // store's own, which moves by whole repeats of the probes' keys, so a probe keeps its key and its
-// light as the frame's origin moves with the eye (GpuSplitStore).
+// light as the frame's origin moves with the eye (GpuSplitStore). A render target or a probe's
+// face drawn through a camera of its own has its pixels gathered from the same store by the
+// gather's pass alone, run over its depth after the window's frame, and its points ask for probes
+// and trace their rays beside the window's the frame after.
 import gi;
 import probelight;
 import scenefield;
@@ -41,8 +44,8 @@ RWStructuredBuffer<Atomic<uint>> sumsLight;
 [[vk::binding(7, 0)]]
 RWStructuredBuffer<Atomic<uint>> sumsRays;
 
-// The window's camera and its eye, and its depth's size and the window's
-// (GlobalIlluminationRenderer.ViewBytes).
+// The camera of the view whose points a pass runs over and its eye, and its depth's size and its
+// own, the window's or a view's drawn beside it (GlobalIlluminationRenderer.ViewBytes).
 [[vk::binding(8, 0)]]
 ConstantBuffer<ScreenView> view;
 
@@ -127,7 +130,8 @@ struct SplitPush
     // x: the most probes of the finest cascade the store holds. y: its cascades. z: 1 where each
     // way starts again from the frame once its frames disagree with its light (gi.split_agree).
     uint4 shape;
-    // x: the finest cascade's spacing.
+    // x: the finest cascade's spacing. yzw: the window's eye in the store's places, about which the
+    // store holds its probes whichever view's points a pass runs over.
     float4 spacing;
     // xyz: the frame's origin against the store's, added to a place of the frame to give the
     // store's place.
@@ -137,8 +141,8 @@ struct SplitPush
 [[vk::push_constant]]
 ConstantBuffer<SplitPush> push;
 
-// The window's pixels' points as the module's passes take them, a pixel an index, row by row,
-// each read from the window's depth as gi_surface.slang reads its own (WindowPoints).
+// The view's pixels' points as the module's passes take them, a pixel an index, row by row,
+// each read from the view's depth as gi_surface.slang reads its own (WindowPoints).
 struct DepthPoints : IVisiblePoints
 {
     uint2 pixelOf(uint index) { return uint2(index % uint(view.sizes.z), index / uint(view.sizes.z)); }
@@ -343,7 +347,7 @@ void computeMain(uint3 id : SV_DispatchThreadID)
 {
     uint index = id.y * 65536u + id.x;
     uint pass = push.pass.x, cascade = push.pass.y;
-    SplitFrame at = { view.eye.xyz + push.origin.xyz, uint(lights.counts.y) };
+    SplitFrame at = { push.spacing.yzw, uint(lights.counts.y) };
     SplitStore shape = { push.shape.x, push.spacing.x, push.shape.y };
     StoreUints store = { uints };
     StoreSums sums = { sumsLight, sumsRays };

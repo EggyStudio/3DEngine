@@ -94,7 +94,7 @@ public float2 screenPlace(ModelVertexOutput input)
     return input.position.xy - lighting.ambientOcclusion.zw;
 }
 
-// The light the module's gather took at the point of the window's depth a fragment's pixel shows
+// The light the module's gather took at the point of the view's depth a fragment's pixel shows
 // (gi_surface.slang, gi_split.slang), its own surface's at an edge (windowGathered in
 // windowgather.slang), or -1 where it took none.
 public float3 surfaceGatheredAt(ModelVertexOutput input) { return windowGathered(input, screenPlace(input)); }
@@ -545,7 +545,9 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
     // The share of the sky the probes around the surface see along its mirror direction, taken in
     // the world probes' gather where the pixel reads them, or -1 where it does not.
     float skyHere = -1.0;
-    // Whether the pixel takes the split's gather, its store made, whose reach it fades by.
+    // Whether the pixel takes the split's gather, whose reach it fades by, the view's own over its
+    // depth, or none while the store waits for the field, the light from beyond the probes then
+    // lighting it alone.
     bool split = (switches & 128u) != 0u && lighting.split.x > 0.0;
     bool screen = Bouncing && lighting.indirect.x > 0.0 && lighting.screen.y > 0.0;
     // Looked up along the normal turned to the eye, which the shading takes too, so the back of a
@@ -591,7 +593,7 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
             // that thin.
             bool edge = screen && (bouncedHere.x < 0.0 || matched < 0.25) && probes.near[0] + probes.near[1] + probes.near[2] + probes.near[3] > 0.0
                 && byThinWallPlaced(input.place, n);
-            // Where the module gathers the window's points, the light its gather took at the
+            // Where the module gathers the view's points, the light its gather took at the
             // pixel's point of the depth. Where the split's took none there, the nearest texel's
             // around that took any, and none past them, so past the store's reach the pixel takes
             // the light from beyond the probes alone (splitHold). Where gi.surface's gather took
@@ -617,7 +619,7 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
     // add their share of.
     bool distant = Bouncing && lighting.indirect.x > 0.0;
     float held = !bounces ? 0.0
-        : split ? splitHold(input.toEye, lighting.split.x)
+        : split ? splitHold(input.place - lighting.split.yzw, lighting.split.x)
         : bouncedHold(bouncedField, input.place, n, lighting.indirect.y, lighting.indirect.w);
     if (bounces)
         light.diffuse += termTaken(only, 1u) * occlusion * diffuseColor * bouncedHere * held;

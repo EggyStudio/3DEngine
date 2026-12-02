@@ -103,10 +103,12 @@ internal sealed class LightingUboPrepare : IPrepareSystem
                 (settings.AlbedoOff ? 1 : 0) + (settings.SpecularOff ? 2 : 0) + (gather > 0 ? 16 : 0) + (settings.FacesMovedToward ? 32 : 0) + (settings.UnderOff ? 64 : 0)
                 + (Illumination.SurfaceGatherOn(renderWorld) ? 128 : 0) + settings.Term * 256);
             windowUbo.ScreenGlow = new System.Numerics.Vector4(GpuScreenProbes.GlowTexelAt(tall), 0, 0, 0);
-            // And how far the window's split gather holds a point, past which its pixels take the
-            // light from beyond the probes alone.
-            var splitReach = Illumination.SurfaceGatherOn(renderWorld) ? renderWorld.TryGet<IIlluminationPasses>()?.SplitReach ?? 0 : 0;
-            windowUbo.Split = new System.Numerics.Vector4(splitReach, 0, 0, 0);
+            // And how far from the window's eye the split cascades' store holds a point, past which
+            // a view's pixels take the light from beyond the probes alone, and that eye, which
+            // every view's fade is about.
+            var splitReach = Illumination.SurfaceGatherOn(renderWorld) ? renderWorld.TryGet<IIlluminationPasses>()?.SplitReach(renderWorld, renderContext.Device) ?? 0 : 0;
+            var storeEye = Illumination.SplitEyeIn(renderWorld) is { } splitEye ? origin.Against(splitEye) : System.Numerics.Vector3.Zero;
+            windowUbo.Split = new System.Numerics.Vector4(splitReach, storeEye.X, storeEye.Y, storeEye.Z);
             // And a glossy surface's reflection traced through the field, and through its depth
             // first and looked up in the frame before's picture where the renderer kept it, where
             // gi.screen_reflection is on.
@@ -151,8 +153,13 @@ internal sealed class LightingUboPrepare : IPrepareSystem
         // reflection, and a probe's second pass carries on the light of its first.
         var capture = ubo;
         capture.Output.X = 1;
-        // A probe's faces take the indirect light from the world's probes.
+        // A probe's faces take the indirect light as the window does, each face the split's gather
+        // of its own depth where the window takes the split's (ModelRenderer.CaptureProbes), and
+        // the world's probes' faces otherwise. The view mirrored in a plane takes this buffer with
+        // no gather of its own, and so the light from beyond the probes alone under the split.
         capture.Indirect = windowUbo.Indirect;
+        capture.Split = windowUbo.Split;
+        if (windowUbo.Split.X > 0) capture.Screen.W = 128;
         if (renderWorld.TryGet<BoundProbes>() is { } boundForCapture)
             for (int i = 0; i < boundForCapture.Slots.Count; i++)
                 if (boundForCapture.Slots[i].Captured != boundForCapture.Slots[i].Wanted) capture.Probes[i].CenterAndIntensity.W = 0;
@@ -174,11 +181,15 @@ internal sealed class LightingUboPrepare : IPrepareSystem
                 // And the indirect light, read from the target's own screen probes where it draws
                 // through a camera of its own, and its glossy surfaces reflecting the probes and the
                 // environment alone, since a reflection is traced through the window's depth, and
-                // its pixels reading the probes' faces, since the module's gather is the window's.
+                // its pixels reading the split's gather of its own depth where the window takes the
+                // split's (IIlluminationPasses.GatherView), and the probes' faces where the window
+                // takes gi.surface's gather, which is the window's alone.
                 targetUbo.Indirect = windowUbo.Indirect;
+                targetUbo.Split = windowUbo.Split;
                 if (windowUbo.Indirect.X > 0 && draws.ViewProjectionOf(target) is not null)
                 {
-                    targetUbo.Screen = windowUbo.Screen with { W = windowUbo.Screen.W - ((int)windowUbo.Screen.W & 128) };
+                    targetUbo.Screen = windowUbo.Split.X > 0 ? windowUbo.Screen
+                        : windowUbo.Screen with { W = windowUbo.Screen.W - ((int)windowUbo.Screen.W & 128) };
                     targetUbo.ScreenGlow = windowUbo.ScreenGlow;
                 }
                 // And its occlusion and the sun's contact shadows, worked out from its own depth.

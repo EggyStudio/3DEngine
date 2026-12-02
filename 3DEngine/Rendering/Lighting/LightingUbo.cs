@@ -165,9 +165,11 @@ internal struct LightingUbo
     public Vector4 Origin;
 
     /// <summary>
-    /// x: how far from the eye along each axis the window's split gather holds a point
+    /// x: how far from the window's eye along each axis the split cascades' store holds a point
     /// (<see cref="IIlluminationPasses.SplitReach"/>), across whose outer band its light fades to
-    /// the light from beyond the probes, in the window's view alone and 0 where it takes none.
+    /// the light from beyond the probes, 0 where the view takes no split gather. yzw: the window's
+    /// eye against the frame's origin, about which the store holds its points in every view,
+    /// written as it is.
     /// </summary>
     public Vector4 Split;
 }

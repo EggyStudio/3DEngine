@@ -9,14 +9,14 @@ internal sealed partial class ModelRenderer
     // Whether a view has nothing to light it, no lights, environment, probes or cascades, so its
     // models take the set over the empty buffer. The window and a probe's faces are always lit.
     private static bool Unlit(RenderWorld renderWorld, FrameLightingBinding frame, int target) =>
-        frame.LightCount == 0 && !frame.HasEnvironment && target != 0 && target != ProbeCaptureLights
+        frame.LightCount == 0 && !frame.HasEnvironment && target != 0 && target != ProbeCaptureLights && target != MirrorLights
         && renderWorld.TryGet<BoundProbes>() is not { Slots.Count: > 0 } && Illumination.CascadesIn(renderWorld) == 0;
 
     // A view's lighting buffer and shadow. A render target with a camera of its own has a buffer
-    // and a shadow of its own, and a probe's faces the window's at the exposure they are captured
-    // at.
+    // and a shadow of its own, and a probe's faces and the view mirrored in a plane the window's at
+    // the exposure a probe's faces are captured at.
     private static (UniformBufferBinding Binding, FrameShadow? Shadow) LightsOf(RenderWorld renderWorld, FrameLightingBinding frame, int target) =>
-        target == ProbeCaptureLights && renderWorld.TryGet<BoundProbes>()?.CaptureBinding is { } capture
+        target is ProbeCaptureLights or MirrorLights && renderWorld.TryGet<BoundProbes>()?.CaptureBinding is { } capture
             ? (capture, renderWorld.TryGet<FrameShadow>())
             : target != 0 && renderWorld.TryGet<TargetShadows>() is { } targets && targets.ByTarget.TryGetValue(target, out var own)
             ? (own.Binding, own.Shadow)
@@ -100,13 +100,15 @@ internal sealed partial class ModelRenderer
             : Lit(white, whiteSampler, MirrorBinding));
         // And the indirect light, the window's with its screen's probes and what its glossy
         // surfaces trace through, a render target's with screen probes of its own where it draws
-        // meshes through a camera, and a probe capture's from the world's probes alone, which no
-        // camera places, all of this frame's.
+        // meshes through a camera, and the split's gather of its own depth where the window takes
+        // the split's, as a probe's face does, all of this frame's. Any other view reads the
+        // world's probes alone, which no camera places, or under the split the light from beyond
+        // the probes alone, as the view mirrored in a plane does.
         if (gfx is GraphicsDevice bouncing)
             BindBounced(bouncing, set, renderWorld.TryGet<IlluminationBinding>() is { } bounced
                 ? target == 0 ? bounced
                 : renderWorld.TryGet<TargetIllumination>()?.ByTarget.GetValueOrDefault(target)
-                  ?? bounced with { Screen = null, Depth = null, History = null, Rays = null }
+                  ?? bounced with { Screen = null, Depth = null, History = null, Rays = null, Surface = null }
                 : null, renderWorld.TryGet<SceneFieldBinding>() is { On: true } built ? built.Field : null);
         BindSamplers(gfx, set, white);
         // The environment as the frame's filter left it, or black and no light where it has none.
@@ -408,9 +410,21 @@ internal sealed partial class ModelRenderer
     /// </summary>
     internal int ProbeFacesSamples => _probeFaces is null ? 0 : _probeFacesSamples;
 
-    // The key a probe's faces take their lights by, apart from every render target's id, which the
-    // view mirrored in a program's plane takes them by too (MirrorRenderer).
+    // The key a probe's faces take their lights by, apart from every render target's id.
     internal const int ProbeCaptureLights = int.MinValue;
+
+    // The key the view mirrored in a program's plane takes its lights by (MirrorRenderer), the
+    // probe's faces' buffer with no gather of its own.
+    internal const int MirrorLights = int.MinValue + 1;
+
+    // The ids a probe's faces are kept by where the split's store gathers them, a face each, apart
+    // from every render target's id (IIlluminationPasses.GatherView).
+    private const int ProbeFaceViews = int.MinValue + 2;
+
+    // Each face's depth with the normals beside it, drawn the frame ahead of the face where the
+    // window takes the split's gather, so its points ask for the store's probes and trace their
+    // rays in the window's frame of the face's own, or none before the first.
+    private (ShadowMap Depth, RenderTarget Normals)[]? _probeFaceDepths;
 
     /// <summary>The width in texels of each face a probe is captured into.</summary>
     internal const int ProbeFaceSize = 64;
@@ -496,6 +510,22 @@ internal sealed partial class ModelRenderer
             : ClearColor.Black;
 
         var capture = _capture;
+        // Where the window takes the split's gather each face is gathered from its store over its
+        // own depth drawn the frame before, and the next face's depth drawn after it. A capture's
+        // first face, or one the split began under, has its depth drawn alone in its first frame.
+        var gi = renderWorld.TryGet<IIlluminationPasses>();
+        if (gi is { GathersViews: true })
+        {
+            if (capture.Ahead != capture.Next)
+            {
+                DrawProbeFaceDepth(renderContext, renderWorld, gi, source.Value, capture, capture.Next);
+                return;
+            }
+            var (depth, normals) = _probeFaceDepths![capture.Next];
+            draws.NoteEye(capture.ViewProjections[capture.Next], new ViewEye(capture.Wanted.Position, capture.Turned[capture.Next]));
+            gi.GatherView(renderContext, renderWorld, ProbeFaceViews + capture.Next, ProbeCaptureLights,
+                new WindowDepth(depth.DepthView, depth.Sampler, depth.Extent, normals.ColorView), normals.Extent, capture.ViewProjections[capture.Next], gather: true);
+        }
         var face = capture.Next++;
         var target = _probeFaces[face];
         var pass = renderContext.BeginTrackedRenderPass(new RenderPassDescriptor(
@@ -511,6 +541,8 @@ internal sealed partial class ModelRenderer
         renderWorld.TryGet<ParticleRenderer>()?.Draw(pass, target.RenderPass, renderContext, renderWorld, ProbeCaptureLights,
             capture.ViewProjections[face], capture.Wanted.Position);
         pass.EndRenderPass();
+        if (gi is { GathersViews: true } && capture.Next < 6)
+            DrawProbeFaceDepth(renderContext, renderWorld, gi, source.Value, capture, capture.Next);
         if (capture.Next < 6) return;
 
         // The last face drawn, the probe's map is filtered from all six, and the next probe waits
@@ -527,7 +559,35 @@ internal sealed partial class ModelRenderer
     /// <summary>The width in texels of each face of a probe's prefiltered cube.</summary>
     internal const int ProbeMapSize = 32;
 
-    // A probe's capture under way, its faces drawn so far, a face a frame.
+    // Draws the depth and the normals of face of a capture through its camera, of the window's
+    // meshes or those of the render target source, and keeps it for its points to ask for the
+    // split store's probes in the window's frame after.
+    private void DrawProbeFaceDepth(RenderContext renderContext, RenderWorld renderWorld, IIlluminationPasses gi, int source, ProbeCapture capture, int face)
+    {
+        var device = (GraphicsDevice)renderContext.Device;
+        if (_probeFaceDepths is null)
+        {
+            _probeFaceDepths = new (ShadowMap, RenderTarget)[6];
+            for (int f = 0; f < 6; f++)
+            {
+                _probeFaceDepths[f] = (device.CreateDepthTarget(ProbeFaceSize, ProbeFaceSize),
+                    device.CreateRenderTarget(ProbeFaceSize, ProbeFaceSize, ImageFormat.R16G16B16A16_Float, multisampled: false));
+                device.Name(_probeFaceDepths[f].Depth.DepthView.Image, $"Reflection probe face depth {f}");
+                device.Name(_probeFaceDepths[f].Normals.ColorView.Image, $"Reflection probe face normals {f}");
+            }
+        }
+        var (depth, normals) = _probeFaceDepths[face];
+        var camera = capture.ViewProjections[face];
+        renderWorld.TryGet<ModelDrawList>()?.NoteEye(camera, new ViewEye(capture.Wanted.Position, capture.Turned[face]));
+        DrawDepth(renderContext, renderWorld, depth, source, viewProjection: camera);
+        DrawSurfaceNormals(renderContext, renderWorld, normals, depth.DepthView, source, viewProjection: camera);
+        gi.GatherView(renderContext, renderWorld, ProbeFaceViews + face, ProbeCaptureLights,
+            new WindowDepth(depth.DepthView, depth.Sampler, depth.Extent, normals.ColorView), normals.Extent, camera, gather: false);
+        capture.Ahead = face;
+    }
+
+    // A probe's capture under way, its faces drawn so far, a face a frame, and the face whose
+    // depth was drawn ahead of it, or -1.
     private sealed class ProbeCapture(ReflectionProbes.Probe probe, (Vector3 Position, Vector3 Size, int Capture) wanted, Matrix4x4[] viewProjections,
         Matrix4x4[] turned)
     {
@@ -536,6 +596,7 @@ internal sealed partial class ModelRenderer
         public Matrix4x4[] ViewProjections { get; } = viewProjections;
         public Matrix4x4[] Turned { get; } = turned;
         public int Next;
+        public int Ahead = -1;
     }
 
     private ProbeCapture? _capture;

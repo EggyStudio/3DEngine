@@ -25,7 +25,8 @@ internal sealed partial class ModelRenderer
     /// Draws the normals the model pass shades the meshes of <paramref name="target"/> with, the
     /// window's unless another is named, into <paramref name="normals"/>, where
     /// <paramref name="depth"/>, as <see cref="DrawDepth"/> drew it through the same cameras each
-    /// followed by <paramref name="back"/>, shows their surface (<c>surface_normals.slang</c>), and
+    /// followed by <paramref name="back"/>, or through <paramref name="viewProjection"/> in their
+    /// place where it is given, shows their surface (<c>surface_normals.slang</c>), and
     /// clears every other texel to nothing. Of the fragments that lie near the depth at a texel the
     /// one nearest it is kept, in the depth <paramref name="normals"/> holds.
     /// </summary>
@@ -37,7 +38,7 @@ internal sealed partial class ModelRenderer
     /// normal.
     /// </remarks>
     internal void DrawSurfaceNormals(RenderContext renderContext, RenderWorld renderWorld, RenderTarget normals, IImageView depth, int target = 0,
-        Matrix4x4? back = null)
+        Matrix4x4? back = null, Matrix4x4? viewProjection = null)
     {
         using var pass = renderContext.BeginTrackedRenderPass(new RenderPassDescriptor(
             normals.RenderPass, normals.Framebuffer, normals.Extent, LoadOp.Clear, StoreOp.Store, new ClearColor(0, 0, 0, 0)));
@@ -62,7 +63,8 @@ internal sealed partial class ModelRenderer
             // A see-through batch is one the depth draws through the masked stage though its
             // material cuts nothing out.
             if (batch.Shadow == ShadowKind.None || IsAlone(batch.Shadow) || IsMasked(batch.Shadow) && !batch.Masked || batch.Custom >= 0 || batch.Points || batch.Mesh.PositionsOnly) continue;
-            if (frustum is null || !frustum.IsOf(batch.ViewProjection)) frustum = new Frustum(Placed(batch.ViewProjection), batch.ViewProjection, depth: false);
+            ref readonly var through = ref viewProjection.HasValue ? ref Nullable.GetValueRefOrDefaultRef(in viewProjection) : ref batch.ViewProjection;
+            if (frustum is null || !frustum.IsOf(through)) frustum = new Frustum(Placed(through), through, depth: false);
             if (!frustum.SeesAny(batch, view.Blocks)) continue;
             var streams = batch.Mesh.Colors is null ? Streams.Default : Streams.PerVertex;
             var wanted = NormalsPipeline(gfx, normals.RenderPass, renderWorld, batch.Cull, streams);
@@ -74,7 +76,7 @@ internal sealed partial class ModelRenderer
                 pass.SetBindGroup(pipeline, set, index: 2);
             }
             // Without temporal antialiasing's move where back takes it out, as the depth was drawn.
-            PushView(pass, pipeline, batch.ViewProjection, back);
+            PushView(pass, pipeline, through, back);
             pass.SetBindGroup(pipeline, batch.Set ?? MaterialSet(gfx, textures, NoDraw));
             var (colors, texcoords2) = streams == Streams.PerVertex ? (batch.Mesh.Colors!, batch.Mesh.Texcoords2!) : DefaultStreams(gfx);
             pass.SetVertexBuffer(0, [batch.Mesh.Vertices, view.Ring!, colors, texcoords2], [0, view.Offset, 0, 0]);

@@ -707,15 +707,17 @@ SetReflectionPlane(0, Vector3.UnitY);
 ```
 
 The mirrored view is drawn each frame at half the window's size, cut at the plane so nothing under
-it shows, and lit by the window's lights and shadows. A surface of the model pass's own shader
-within a tenth of a unit of the plane, facing along its normal and with a roughness under a half
-takes it at its pixel's place, blurred as it grows rough, over the probe's, the environment's and
-the traced reflection. A blended surface takes it as an opaque one does, so water drawn translucent
-mirrors its shore. A shader of the program's own reads it through `mirrored(input.position,
-input.world, n, roughness)` from the `lights` module, the light in its first three components and
-how much of it holds there in the fourth, so a water shader lays it over its own color by its
-fresnel term. A zero normal takes the plane away, and nothing is drawn while the camera stands under
-it.
+it shows, and lit by the window's lights and shadows. Under the split cascades its indirect light is
+the light from beyond the probes alone, the environment's, since the split's store gathers no view
+of its own for it ([Global illumination](global-illumination.md)). A surface of the model pass's own
+shader within a tenth of a unit of the plane, facing along its normal and with a roughness under a
+half takes it at its pixel's place, blurred as it grows rough, over the probe's, the environment's
+and the traced reflection. A blended surface takes it as an opaque one does, so water drawn
+translucent mirrors its shore. A shader of the program's own reads it through
+`mirrored(input.position, input.world, n, roughness)` from the `lights` module, the light in its
+first three components and how much of it holds there in the fourth, so a water shader lays it over
+its own color by its fresnel term. A zero normal takes the plane away, and nothing is drawn while
+the camera stands under it.
 
 One plane is mirrored at a time, so it suits the one water level or floor a scene has; a probe suits
 a room whose walls and metal reflect what is around them wherever in it they stand; and the traced

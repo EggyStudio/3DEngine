@@ -52,9 +52,11 @@ internal sealed unsafe class GpuSurfaceGather : IDisposable
     /// <summary>
     /// Makes the gather of a window <paramref name="width"/> by <paramref name="height"/> pixels,
     /// every texel -1 until the first frame gathers it, so the model pass reads the probes' faces
-    /// there, and where <paramref name="causes"/> is set the image its causes are read into.
+    /// there, and where <paramref name="causes"/> is set the image its causes are read into. The
+    /// clear is recorded into <paramref name="frame"/> where it is given, the frame's own commands,
+    /// as a view first drawn in a frame makes its gather, and else submitted alone and waited for.
     /// </summary>
-    public static GpuSurfaceGather Create(GraphicsDevice device, uint width, uint height, bool causes = false)
+    public static GpuSurfaceGather Create(GraphicsDevice device, uint width, uint height, bool causes = false, ICommandBuffer? frame = null)
     {
         // Copied out too, where a test reads what each pixel gathered.
         var light = device.CreateImage(new ImageDesc(new Extent2D(width, height), ImageFormat.R16G16B16A16_Float,
@@ -64,7 +66,8 @@ internal sealed unsafe class GpuSurfaceGather : IDisposable
         var view = device.CreateBuffer(new BufferDesc(GpuScreenProbes.ViewBytes, BufferUsage.Uniform | BufferUsage.TransferDst));
         var sampler = device.CreateSampler(new SamplerDesc(SamplerFilter.Nearest, SamplerFilter.Nearest,
             SamplerAddressMode.ClampToEdge, SamplerAddressMode.ClampToEdge, SamplerAddressMode.ClampToEdge));
-        var cmd = device.BeginSingleTimeCommands();
+        var own = (frame as VulkanCommandBuffer)?.Handle;
+        var cmd = own ?? device.BeginSingleTimeCommands();
         var image = ((VulkanImage)light).Image;
         var whole = ColorLevels(0, 1);
         device.PipelineBarrier(cmd, [ImageBarrier(image, whole, VkImageLayout.Undefined, VkImageLayout.General,
@@ -81,7 +84,7 @@ internal sealed unsafe class GpuSurfaceGather : IDisposable
             device.PipelineBarrier(cmd, [ImageBarrier(((VulkanImage)cause).Image, whole, VkImageLayout.Undefined, VkImageLayout.General,
                 VkPipelineStageFlags2.None, VkAccessFlags2.None, VkPipelineStageFlags2.ComputeShader, VkAccessFlags2.ShaderWrite)]);
         }
-        device.EndSingleTimeCommands(cmd);
+        if (own is null) device.EndSingleTimeCommands(cmd);
         ((VulkanImage)light).Layout = VkImageLayout.ShaderReadOnlyOptimal;
         if (cause is not null) ((VulkanImage)cause).Layout = VkImageLayout.General;
         return new GpuSurfaceGather(width, height, light, lightView, view, sampler, cause, cause is null ? null : device.CreateImageView(cause));

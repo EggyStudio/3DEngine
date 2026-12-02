@@ -9,14 +9,15 @@ namespace Engine;
 internal sealed unsafe partial class GlobalIlluminationStages
 {
     // What gi_split.slang is pushed, the pass and its cascade, the store's shape, whether each way
-    // starts again from the frame once its frames disagree with its light, and the frame's origin
-    // against the store's.
+    // starts again from the frame once its frames disagree with its light, the window's eye and the
+    // frame's origin, each in the store's places.
     [StructLayout(LayoutKind.Sequential)]
     private struct SplitPush
     {
         public uint Pass, Cascade, Unused0, Unused1;
         public uint Slots, Cascades, Agree, Unused3;
-        public float Spacing, Unused4, Unused5, Unused6;
+        public float Spacing;
+        public Vector3 Eye;
         public Vector3 Origin;
         public float Unused7;
     }
@@ -28,6 +29,14 @@ internal sealed unsafe partial class GlobalIlluminationStages
     private const uint SplitRow = 65536;
 
     /// <summary>
+    /// A view drawn beside the window through a camera of its own whose points ask for the split
+    /// store's probes and trace their rays in the window's frame, its depth and the normals beside
+    /// it, its camera's bytes (<see cref="GlobalIlluminationRenderer"/>'s view buffer) and its
+    /// gathered light, whose view buffer the bytes are written into.
+    /// </summary>
+    internal readonly record struct SplitView(GpuSurfaceGather Surface, IImageView Depth, ISampler DepthSampler, IImageView Normals, byte[] View);
+
+    /// <summary>
     /// Whether the split cascades' build through the field was given and its pipeline made.
     /// </summary>
     internal bool SplitsCascades => GiStages[SplitStage].Pipeline.Handle != 0;
@@ -35,32 +44,33 @@ internal sealed unsafe partial class GlobalIlluminationStages
     /// <summary>
     /// Records a frame of the RadianceCascades module's split cascades over the window
     /// (<c>gi_split.slang</c>) after the frame's lights are written, in the order its passes run,
-    /// the store's probes asked for by the points of <paramref name="depth"/> the eye sees, a ray
-    /// traced from each point, the rays' light kept and merged from the coarsest cascade down, and
-    /// gathered onto each pixel of <paramref name="surface"/>, left ready for the model pass to
-    /// read, and each pixel's gather read by its causes into the surface's
-    /// <see cref="GpuSurfaceGather.Causes"/> where it holds them. Each point takes the normal
-    /// <paramref name="normals"/> holds beside the depth where it holds one
-    /// (<see cref="WindowDepth.Normals"/>). Each way whose rays may cross a box of
+    /// the store's probes asked for by the points of <paramref name="depth"/> the eye sees and by
+    /// those of each of <paramref name="others"/>, a ray traced from each point, the rays' light
+    /// kept and merged from the coarsest cascade down, and gathered onto each pixel of
+    /// <paramref name="surface"/>, left ready for the model pass to read, and each pixel's gather
+    /// read by its causes into the surface's <see cref="GpuSurfaceGather.Causes"/> where it holds
+    /// them. Each point takes the normal <paramref name="normals"/> holds beside the depth where it
+    /// holds one (<see cref="WindowDepth.Normals"/>). Each way whose rays may cross a box of
     /// <paramref name="changes"/>, the store's <see cref="GpuSplitStore.Changes"/> bytes, lets the
-    /// light it kept go.
+    /// light it kept go. The store holds its probes about <paramref name="eye"/>, the window's eye
+    /// in its places.
     /// The rays meet the meshes through <paramref name="rays"/> where it is given and its build was
     /// made, and else the field.
     /// </summary>
     /// <returns>What the recording holds, to free once no frame in flight reads it.</returns>
     public IDisposable RecordSplitGather(ICommandBuffer commandBuffer, GpuGiLights lights, GpuSurfaceGather surface, GpuSplitStore store, GpuSceneField field,
         IImageView depth, ISampler depthSampler, IImageView normals, ReadOnlySpan<byte> view, IImageView environment, ISampler environmentSampler,
-        GpuRayScene? rays, Vector3 origin, ReadOnlySpan<byte> changes, bool agree = false)
+        GpuRayScene? rays, Vector3 origin, Vector3 eye, ReadOnlySpan<byte> changes, bool agree = false, IReadOnlyList<SplitView>? others = null)
     {
         var meshes = rays is not null && GiStages[RaySplitStage].Pipeline.Handle != 0;
         var stage = meshes ? RaySplitStage : SplitStage;
-        var run = new ProbeRun(this, device, commandBuffer, [(stage, 1)]);
+        var viewed = others ?? [];
+        var run = new ProbeRun(this, device, commandBuffer, [(stage, 1 + viewed.Count)]);
         var cmd = run.Commands;
         var readers = VkPipelineStageFlags2.VertexShader | VkPipelineStageFlags2.FragmentShader | VkPipelineStageFlags2.ComputeShader;
         device.MemoryBarrier(cmd, readers, VkAccessFlags2.UniformRead, VkPipelineStageFlags2.Transfer, VkAccessFlags2.TransferWrite);
-        var bytes = view[..(Math.Min(view.Length, GpuScreenProbes.ViewBytes) & ~3)];
-        fixed (byte* data = bytes)
-            device.Api.vkCmdUpdateBuffer(cmd, ((VulkanBuffer)surface.View).Buffer, 0, (ulong)bytes.Length, data);
+        WriteView(cmd, surface, view);
+        foreach (var other in viewed) WriteView(cmd, other.Surface, other.View);
         fixed (byte* data = changes)
             device.Api.vkCmdUpdateBuffer(cmd, ((VulkanBuffer)store.Changes).Buffer, 0, (ulong)changes.Length, data);
         device.MemoryBarrier(cmd, VkPipelineStageFlags2.Transfer, VkAccessFlags2.TransferWrite, VkPipelineStageFlags2.ComputeShader, VkAccessFlags2.UniformRead);
@@ -68,52 +78,36 @@ internal sealed unsafe partial class GlobalIlluminationStages
         device.PipelineBarrier(cmd, [ImageBarrier(light, ColorLevels(0, 1), VkImageLayout.ShaderReadOnlyOptimal, VkImageLayout.General,
             readers, VkAccessFlags2.ShaderRead, VkPipelineStageFlags2.ComputeShader, VkAccessFlags2.ShaderWrite | VkAccessFlags2.ShaderRead)]);
 
-        var set = run.Set(stage);
-        if (meshes) device.WriteRayScene(set, RayScreenFirst, rays!);
-        run.Image(set, 0, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)depth).View, depthSampler, VkImageLayout.ShaderReadOnlyOptimal);
-        run.Image(set, 1, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)field.View).View, field.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
-        run.Buffer(set, 2, VkDescriptorType.UniformBuffer, field.Info);
-        run.Image(set, 3, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)field.AlbedoView).View, field.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
-        run.Image(set, 4, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)field.GlowView).View, field.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
-        run.Buffer(set, 5, VkDescriptorType.UniformBuffer, lights.Lights);
-        run.Buffer(set, 6, VkDescriptorType.StorageBuffer, store.SumsLight);
-        run.Buffer(set, 7, VkDescriptorType.StorageBuffer, store.SumsRays);
-        run.Buffer(set, 8, VkDescriptorType.UniformBuffer, surface.View);
-        run.Image(set, 9, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)environment).View, environmentSampler, VkImageLayout.ShaderReadOnlyOptimal);
-        run.Image(set, 10, VkDescriptorType.SampledImage, ((VulkanImageView)field.SecondView).View, null, VkImageLayout.ShaderReadOnlyOptimal);
-        run.Image(set, 11, VkDescriptorType.SampledImage, ((VulkanImageView)field.FacesView).View, null, VkImageLayout.ShaderReadOnlyOptimal);
-        run.Buffer(set, 12, VkDescriptorType.StorageBuffer, store.Uints);
-        run.Buffer(set, 13, VkDescriptorType.StorageBuffer, store.Light);
-        run.Buffer(set, 16, VkDescriptorType.StorageBuffer, store.Merged);
-        run.Image(set, 17, VkDescriptorType.SampledImage, ((VulkanImageView)normals).View, null, VkImageLayout.ShaderReadOnlyOptimal);
-        run.Buffer(set, (uint)(meshes ? RayScreenFirst + 3 : RayScreenFirst), VkDescriptorType.UniformBuffer, store.Changes);
-        run.Image(set, 14, VkDescriptorType.StorageImage, ((VulkanImageView)surface.LightView).View, null, VkImageLayout.General);
-        // The gathered light stands in for the causes where the surface holds none, the pass that
-        // writes them not dispatched.
-        run.Image(set, 15, VkDescriptorType.StorageImage, ((VulkanImageView)(surface.CausesView ?? surface.LightView)).View, null, VkImageLayout.General);
+        // The window's set, and each other view's over its own depth, normals and camera, the
+        // window's gathered light standing in for its own, which the passes it runs in leave alone.
+        var set = SplitSet(run, stage, meshes, lights, surface, store, field, depth, depthSampler, normals, environment, environmentSampler, rays, surface);
+        var sets = new VkDescriptorSet[viewed.Count];
+        for (int i = 0; i < viewed.Count; i++)
+            sets[i] = SplitSet(run, stage, meshes, lights, viewed[i].Surface, store, field, viewed[i].Depth, viewed[i].DepthSampler, viewed[i].Normals,
+                environment, environmentSampler, rays, surface);
         var (pipeline, layout, _) = GiStages[stage];
         device.Api.vkCmdBindPipeline(cmd, VkPipelineBindPoint.Compute, pipeline);
-        device.Api.vkCmdBindDescriptorSets(cmd, VkPipelineBindPoint.Compute, layout, 0, 1, &set, 0, null);
+        void Bind(VkDescriptorSet bound) => device.Api.vkCmdBindDescriptorSets(cmd, VkPipelineBindPoint.Compute, layout, 0, 1, &bound, 0, null);
+        Bind(set);
 
         // The passes a frame runs in the module's order, each over what it runs on
-        // (gi_split.slang).
+        // (gi_split.slang), the passes over the points run over the other views' after the
+        // window's.
         var shape = store.Shape;
         var push = new SplitPush
         {
-            Slots = (uint)shape.Slots, Cascades = (uint)shape.Cascades, Agree = agree ? 1u : 0u, Spacing = shape.Spacing, Origin = origin,
+            Slots = (uint)shape.Slots, Cascades = (uint)shape.Cascades, Agree = agree ? 1u : 0u, Spacing = shape.Spacing, Eye = eye, Origin = origin,
         };
         var points = (long)surface.Width * surface.Height;
-        void Pass(uint pass, int cascade, long threads)
+        void Pass(uint pass, int cascade, long threads) => SplitPass(cmd, layout, ref push, pass, cascade, threads);
+        void Viewed(uint pass)
         {
-            push.Pass = pass;
-            push.Cascade = (uint)cascade;
-            var groups = (uint)((threads + 63) / 64);
-            var row = SplitRow / 64;
-            var p = push;
-            device.Api.vkCmdPushConstants(cmd, layout, VkShaderStageFlags.Compute, 0, SplitPushBytes, &p);
-            device.Api.vkCmdDispatch(cmd, Math.Min(groups, row), (groups + row - 1) / row, 1);
-            device.MemoryBarrier(cmd, VkPipelineStageFlags2.ComputeShader, VkAccessFlags2.ShaderWrite, VkPipelineStageFlags2.ComputeShader,
-                VkAccessFlags2.ShaderRead | VkAccessFlags2.ShaderWrite);
+            for (int i = 0; i < viewed.Count; i++)
+            {
+                Bind(sets[i]);
+                Pass(pass, 0, (long)viewed[i].Surface.Width * viewed[i].Surface.Height);
+            }
+            if (viewed.Count > 0) Bind(set);
         }
         // Each pass timed apart where gi.passes asks, the cascades' asks and merges each as one.
         Pass(0, 0, shape.TableSlots);
@@ -121,11 +115,13 @@ internal sealed unsafe partial class GlobalIlluminationStages
         Pass(1, 0, shape.Entries);
         MarkGlobalIllumination(commandBuffer, "gi_split_keep");
         Pass(2, 0, points);
+        Viewed(2);
         MarkGlobalIllumination(commandBuffer, "gi_split_ask");
         for (int c = 0; c + 1 < shape.Cascades; c++)
             Pass(3, c, shape.PoolProbes(c));
         MarkGlobalIllumination(commandBuffer, "gi_split_ask_cascades");
         Pass(4, 0, points);
+        Viewed(4);
         MarkGlobalIllumination(commandBuffer, "gi_split_trace");
         Pass(10, 0, shape.TableSlots);
         Pass(11, 0, shape.TableSlots);
@@ -148,5 +144,100 @@ internal sealed unsafe partial class GlobalIlluminationStages
         device.PipelineBarrier(cmd, [ImageBarrier(light, ColorLevels(0, 1), VkImageLayout.General, VkImageLayout.ShaderReadOnlyOptimal,
             VkPipelineStageFlags2.ComputeShader, VkAccessFlags2.ShaderWrite, readers, VkAccessFlags2.ShaderRead)]);
         return run;
+    }
+
+    /// <summary>
+    /// Records the split cascades' gather alone onto each pixel of <paramref name="surface"/>, a
+    /// view drawn through a camera of its own after the window's frame of them
+    /// (<see cref="RecordSplitGather"/>), from the points of <paramref name="depth"/> through the
+    /// camera of <paramref name="view"/>, reading the store's light as that frame left it, the
+    /// store's probes about <paramref name="eye"/>, the window's eye in its places, and its
+    /// gathered light left ready for the model pass to read. The view's points ask for probes and
+    /// trace their rays in the window's frame after (<see cref="SplitView"/>).
+    /// </summary>
+    /// <returns>What the recording holds, to free once no frame in flight reads it.</returns>
+    public IDisposable RecordSplitView(ICommandBuffer commandBuffer, GpuGiLights lights, GpuSurfaceGather surface, GpuSplitStore store, GpuSceneField field,
+        IImageView depth, ISampler depthSampler, IImageView normals, ReadOnlySpan<byte> view, IImageView environment, ISampler environmentSampler,
+        GpuRayScene? rays, Vector3 origin, Vector3 eye)
+    {
+        var meshes = rays is not null && GiStages[RaySplitStage].Pipeline.Handle != 0;
+        var stage = meshes ? RaySplitStage : SplitStage;
+        var run = new ProbeRun(this, device, commandBuffer, [(stage, 1)]);
+        var cmd = run.Commands;
+        var readers = VkPipelineStageFlags2.VertexShader | VkPipelineStageFlags2.FragmentShader | VkPipelineStageFlags2.ComputeShader;
+        device.MemoryBarrier(cmd, readers, VkAccessFlags2.UniformRead, VkPipelineStageFlags2.Transfer, VkAccessFlags2.TransferWrite);
+        WriteView(cmd, surface, view);
+        device.MemoryBarrier(cmd, VkPipelineStageFlags2.Transfer, VkAccessFlags2.TransferWrite, VkPipelineStageFlags2.ComputeShader, VkAccessFlags2.UniformRead);
+        var light = ((VulkanImage)surface.Light).Image;
+        device.PipelineBarrier(cmd, [ImageBarrier(light, ColorLevels(0, 1), VkImageLayout.ShaderReadOnlyOptimal, VkImageLayout.General,
+            readers, VkAccessFlags2.ShaderRead, VkPipelineStageFlags2.ComputeShader, VkAccessFlags2.ShaderWrite | VkAccessFlags2.ShaderRead)]);
+        var set = SplitSet(run, stage, meshes, lights, surface, store, field, depth, depthSampler, normals, environment, environmentSampler, rays, surface);
+        var (pipeline, layout, _) = GiStages[stage];
+        device.Api.vkCmdBindPipeline(cmd, VkPipelineBindPoint.Compute, pipeline);
+        device.Api.vkCmdBindDescriptorSets(cmd, VkPipelineBindPoint.Compute, layout, 0, 1, &set, 0, null);
+        var shape = store.Shape;
+        var push = new SplitPush
+        {
+            Slots = (uint)shape.Slots, Cascades = (uint)shape.Cascades, Spacing = shape.Spacing, Eye = eye, Origin = origin,
+        };
+        SplitPass(cmd, layout, ref push, 7, 0, (long)surface.Width * surface.Height);
+        MarkGlobalIllumination(commandBuffer, "gi_split_view");
+        device.PipelineBarrier(cmd, [ImageBarrier(light, ColorLevels(0, 1), VkImageLayout.General, VkImageLayout.ShaderReadOnlyOptimal,
+            VkPipelineStageFlags2.ComputeShader, VkAccessFlags2.ShaderWrite, readers, VkAccessFlags2.ShaderRead)]);
+        return run;
+    }
+
+    // Writes a view's camera's bytes into its surface's view buffer.
+    private void WriteView(VkCommandBuffer cmd, GpuSurfaceGather surface, ReadOnlySpan<byte> view)
+    {
+        var bytes = view[..(Math.Min(view.Length, GpuScreenProbes.ViewBytes) & ~3)];
+        fixed (byte* data = bytes)
+            device.Api.vkCmdUpdateBuffer(cmd, ((VulkanBuffer)surface.View).Buffer, 0, (ulong)bytes.Length, data);
+    }
+
+    // Dispatches a split pass over threads, a thread an index, and waits for its writes.
+    private void SplitPass(VkCommandBuffer cmd, VkPipelineLayout layout, ref SplitPush push, uint pass, int cascade, long threads)
+    {
+        push.Pass = pass;
+        push.Cascade = (uint)cascade;
+        var groups = (uint)((threads + 63) / 64);
+        var row = SplitRow / 64;
+        var p = push;
+        device.Api.vkCmdPushConstants(cmd, layout, VkShaderStageFlags.Compute, 0, SplitPushBytes, &p);
+        device.Api.vkCmdDispatch(cmd, Math.Min(groups, row), (groups + row - 1) / row, 1);
+        device.MemoryBarrier(cmd, VkPipelineStageFlags2.ComputeShader, VkAccessFlags2.ShaderWrite, VkPipelineStageFlags2.ComputeShader,
+            VkAccessFlags2.ShaderRead | VkAccessFlags2.ShaderWrite);
+    }
+
+    // A split pass's set over a view's depth, normals and camera (surface's view buffer), the
+    // store, the field and the lights, writing the gathered light and the causes into gathered's.
+    private VkDescriptorSet SplitSet(ProbeRun run, int stage, bool meshes, GpuGiLights lights, GpuSurfaceGather surface, GpuSplitStore store,
+        GpuSceneField field, IImageView depth, ISampler depthSampler, IImageView normals, IImageView environment, ISampler environmentSampler,
+        GpuRayScene? rays, GpuSurfaceGather gathered)
+    {
+        var set = run.Set(stage);
+        if (meshes) device.WriteRayScene(set, RayScreenFirst, rays!);
+        run.Image(set, 0, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)depth).View, depthSampler, VkImageLayout.ShaderReadOnlyOptimal);
+        run.Image(set, 1, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)field.View).View, field.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
+        run.Buffer(set, 2, VkDescriptorType.UniformBuffer, field.Info);
+        run.Image(set, 3, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)field.AlbedoView).View, field.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
+        run.Image(set, 4, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)field.GlowView).View, field.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
+        run.Buffer(set, 5, VkDescriptorType.UniformBuffer, lights.Lights);
+        run.Buffer(set, 6, VkDescriptorType.StorageBuffer, store.SumsLight);
+        run.Buffer(set, 7, VkDescriptorType.StorageBuffer, store.SumsRays);
+        run.Buffer(set, 8, VkDescriptorType.UniformBuffer, surface.View);
+        run.Image(set, 9, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)environment).View, environmentSampler, VkImageLayout.ShaderReadOnlyOptimal);
+        run.Image(set, 10, VkDescriptorType.SampledImage, ((VulkanImageView)field.SecondView).View, null, VkImageLayout.ShaderReadOnlyOptimal);
+        run.Image(set, 11, VkDescriptorType.SampledImage, ((VulkanImageView)field.FacesView).View, null, VkImageLayout.ShaderReadOnlyOptimal);
+        run.Buffer(set, 12, VkDescriptorType.StorageBuffer, store.Uints);
+        run.Buffer(set, 13, VkDescriptorType.StorageBuffer, store.Light);
+        run.Buffer(set, 16, VkDescriptorType.StorageBuffer, store.Merged);
+        run.Image(set, 17, VkDescriptorType.SampledImage, ((VulkanImageView)normals).View, null, VkImageLayout.ShaderReadOnlyOptimal);
+        run.Buffer(set, (uint)(meshes ? RayScreenFirst + 3 : RayScreenFirst), VkDescriptorType.UniformBuffer, store.Changes);
+        run.Image(set, 14, VkDescriptorType.StorageImage, ((VulkanImageView)gathered.LightView).View, null, VkImageLayout.General);
+        // The gathered light stands in for the causes where the surface holds none, the pass that
+        // writes them not dispatched.
+        run.Image(set, 15, VkDescriptorType.StorageImage, ((VulkanImageView)(gathered.CausesView ?? gathered.LightView)).View, null, VkImageLayout.General);
+        return set;
     }
 }

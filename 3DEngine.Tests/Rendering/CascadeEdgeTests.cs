@@ -240,6 +240,7 @@ public sealed partial class CascadeEdgeTests : IDisposable
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(4, 0.25f, 1);
         SetGlobalIllumination(GlobalIllumination.High);
+        GridLayout.ForTheGridsOwnReading();
         SetAmbientLight(new Color(140, 170, 220), 1);
         var block = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         var camera = new Camera3D(new Vector3(0, 2.5f, 3), new Vector3(0, 0.5f, -2), Vector3.UnitY, 70);

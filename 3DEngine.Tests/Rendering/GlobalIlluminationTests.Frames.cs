@@ -22,6 +22,7 @@ public sealed partial class GlobalIlluminationTests
         // whole takes 39.
         Open();
         SetGlobalIllumination(quality);
+        GridLayout.ForTheStoresBounceLag();
         var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         var panel = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         panel.Materials[0].Emissive = Color.White;
@@ -53,7 +54,7 @@ public sealed partial class GlobalIlluminationTests
         var emitting = Drawn(8, SceneFieldPlan.SettleFrames + 30);
         var after = Enumerable.Range(0, 6).Select(_ => Drawn(0, 1)).ToList();
         emitting.Should().BeGreaterThan(100, "the panel lights its room through indirect light");
-        after.FindIndex(level => level < 1).Should().BeLessThanOrEqualTo(2,
+        after.FindIndex(level => level < 1).Should().BeInRange(0, 2,
             $"the indirect light goes with the panel, the room reading {string.Join(", ", after.Select(level => $"{level:0.0}"))} the frames after");
 
         // Taken whole, it lingers.
@@ -78,6 +79,7 @@ public sealed partial class GlobalIlluminationTests
         // of a cascade of 8 a side, which counted by its texels alone was the first sixteen's.
         Open();
         SetGlobalIllumination(quality);
+        GridLayout.ForTheStoresBounceLag();
         var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         var panel = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         panel.Materials[0].Emissive = Color.White;

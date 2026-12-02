@@ -1,5 +1,6 @@
-// The light the RadianceCascades module's gather took at the point of the window's depth a
-// fragment's pixel shows, as the model pass reads it (surfaceGatheredAt in modelpass.slang).
+// The light the RadianceCascades module's gather took at the point of the view's depth a
+// fragment's pixel shows, the window's, a render target's or a probe's face's, as the model pass
+// reads it (surfaceGatheredAt in modelpass.slang).
 module windowgather;
 
 import lightset;
@@ -16,7 +17,7 @@ bool gatheredHere(ModelVertexOutput input, float4 gathered, float2 middle, float
     return gathered.a >= 0.0 && exp(-abs(gathered.a - expected) / (0.02 * length(input.toEye) + 0.05)) >= 0.25;
 }
 
-// The light the module's gather took at the point of the window's depth the pixel at place shows
+// The light the module's gather took at the point of the view's depth the pixel at place shows
 // (gi_surface.slang, gi_split.slang), or -1 where it took none. Each pixel's gather stands at the
 // middle of the depth's texel its own middle falls in, which at the depth's half size may show the
 // surface behind where the pixel lies at an edge, so a pixel whose gather stands on another
@@ -88,11 +89,12 @@ public float3 windowGatheredNear(float2 place)
 }
 
 // How much of the light from all around a point the split's gather gives rather than the light
-// from beyond the probes, across the outer eighth of the box about the eye its store holds points
-// in, reach along each axis, toEye being the point's way to the eye. Past the box the gather takes
-// none, so the fade keeps a floor from stepping where the store ends.
-public float splitHold(float3 toEye, float reach)
+// from beyond the probes, across the outer eighth of the box about the window's eye its store holds
+// points in, reach along each axis, fromEye being the point's way from that eye, whichever view
+// draws the point. Past the box the gather takes none, so the fade keeps a floor from stepping
+// where the store ends.
+public float splitHold(float3 fromEye, float reach)
 {
-    float3 off = abs(toEye);
+    float3 off = abs(fromEye);
     return saturate((reach - max(off.x, max(off.y, off.z))) / (0.25 * reach));
 }

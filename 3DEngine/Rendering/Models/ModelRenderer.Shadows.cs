@@ -234,14 +234,17 @@ internal sealed partial class ModelRenderer
     /// Draws the depth of the meshes that cast a shadow into <paramref name="target"/>, the window's
     /// unless another is named, into <paramref name="depth"/>, through the cameras they were
     /// recorded with, ahead of that view's pass, for the ambient occlusion worked out from it and
-    /// the screen's probes stood on it. Each camera is followed by <paramref name="back"/> where it is
-    /// given, which takes temporal antialiasing's move out of the window's.
+    /// the screen's probes stood on it. Each camera is followed by <paramref name="back"/> where it
+    /// is given, which takes temporal antialiasing's move out of the window's, and the meshes are
+    /// drawn through <paramref name="viewProjection"/> in their place where it is given, as a
+    /// reflection probe's face draws the window's.
     /// </summary>
     /// <remarks>
     /// It draws with the shadow pass's pipelines, whose depth-only pass is the same at any size, so a
     /// mesh that casts no shadow is left out, and a blended one keeps texels as often as it is opaque.
     /// </remarks>
-    internal void DrawDepth(RenderContext renderContext, RenderWorld renderWorld, ShadowMap depth, int target = 0, Matrix4x4? back = null)
+    internal void DrawDepth(RenderContext renderContext, RenderWorld renderWorld, ShadowMap depth, int target = 0, Matrix4x4? back = null,
+        Matrix4x4? viewProjection = null)
     {
         var draws = renderWorld.TryGet<ModelDrawList>();
         var meshes = renderWorld.TryGet<GpuMeshes>();
@@ -266,7 +269,8 @@ internal sealed partial class ModelRenderer
             ref readonly var batch = ref batches[i];
             // A mesh drawn into the shadow maps alone is seen nowhere, so the view's depth holds none.
             if (IsAlone(batch.Shadow)) continue;
-            if (frustum is null || !frustum.IsOf(batch.ViewProjection)) frustum = new Frustum(Placed(batch.ViewProjection), batch.ViewProjection, depth: false);
+            ref readonly var through = ref viewProjection.HasValue ? ref Nullable.GetValueRefOrDefaultRef(in viewProjection) : ref batch.ViewProjection;
+            if (frustum is null || !frustum.IsOf(through)) frustum = new Frustum(Placed(through), through, depth: false);
             if (!frustum.SeesAny(batch, view.Blocks)) continue;
             ref readonly var own = ref ownShadows[i];
             var pipeline = ShadowPipeline(batch, in own, clamp: false);
@@ -278,7 +282,7 @@ internal sealed partial class ModelRenderer
             // Every pipeline of the pass takes the push in one range, so a view pushed with one is
             // kept for the next and pushed again only where the view changes.
             // Without temporal antialiasing's move where back takes it out.
-            PushView(pass, pipeline, batch.ViewProjection, back);
+            PushView(pass, pipeline, through, back);
             if (IsMasked(batch.Shadow)) pass.SetBindGroup(pipeline, batch.Set!);
             BindShadowVertices(pass, device, batch, in own, ring, offset);
             Count("depth", DrawSeen(pass, batch, view.Blocks, frustum));

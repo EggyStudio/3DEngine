@@ -140,9 +140,11 @@ internal sealed class MirrorRenderer : IDisposable
             target.RenderPass, target.Framebuffer, target.Extent, LoadOp.Clear, StoreOp.Store, clear));
         pass.SetViewport(0, 0, target.Extent.Width, target.Extent.Height, 0, 1);
         pass.SetScissor(0, 0, target.Extent.Width, target.Extent.Height);
-        models.Draw(pass, target.RenderPass, renderContext, renderWorld, 0, viewProjection, ModelRenderer.ProbeCaptureLights, depth: true, waitless: true);
+        // By a probe's faces' lights, its indirect light the world's probes' or under the split the
+        // light from beyond the probes alone, the split's gather standing on no depth of its own.
+        models.Draw(pass, target.RenderPass, renderContext, renderWorld, 0, viewProjection, ModelRenderer.MirrorLights, depth: true, waitless: true);
         Whole |= !models.PipelinesPending;
-        renderWorld.TryGet<ParticleRenderer>()?.Draw(pass, target.RenderPass, renderContext, renderWorld, ModelRenderer.ProbeCaptureLights, viewProjection, eye);
+        renderWorld.TryGet<ParticleRenderer>()?.Draw(pass, target.RenderPass, renderContext, renderWorld, ModelRenderer.MirrorLights, viewProjection, eye);
         pass.EndRenderPass();
         device.RecordPlanarReflection(renderContext.CommandBuffer, _planar);
     }
