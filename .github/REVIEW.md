@@ -641,6 +641,14 @@ changes.
     whose sight changes between two eyes a quarter unit apart counted by cascade, the field's build
     and march times before and after, and the host's three views at the pin unchanged.
 
+329. **The fog's air lit from the store's own probes.** Written on 2026-12-02 from item 327's fog
+    seam, whose air away from faces scatters the sun's light alone and reads a quarter of the pin's
+    in the lit room. When the module's item 39 lands, the fog asks the store for probes at its cells
+    on a stride and reads them as it reads the finest ones, the stride and the rays a frame set from
+    the module's sizing, read on the lit room and the open ground against the pin's probes on the
+    grids and against a trace of the air, with the fog's time and the store's memory before and
+    after. After item 328.
+
 ## Verdicts
 
 Verdicts up to 145 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled. Verdicts 146
@@ -674,6 +682,18 @@ and 147 are settled at 05:40 on 2026-12-02, the build run on `c607f188` green on
     whole form running on a hardware device and under the ladder's set, each test's time read from
     the digests before and after, the Windows dealing adjusted by those times, no limit raised. Its
     run is read again on that commit.
+
+148. **The build on `80cceb51` is red in both Linux jobs on 2026-12-02.** The run started at 07:30.
+    In each the suite's single process ended at its memory limit, in order after 1 m 48 s holding
+    4,185 MB and shuffled after 2 m 1 s holding 4,114 MB, with no test failed; in order the script
+    ran the parts again by namespace and all passed, 2,488 with 81 skipped in 85 minutes, Rendering
+    at 1,395 MB at most, and shuffled ended there with 1,602 passed. The seven Windows and macOS
+    jobs are green. The seam's desktop runs held 2,137 to 2,401 MB with one reaching 4,083 in the
+    ray scene's top level test, so the seam holds something across the suite's tests that the parts'
+    processes do not meet, the probe faces' depths and normals, the render textures' own gathers or
+    their kept depths. The mend is one commit that reads the suite's resident memory by test before
+    and after on the desktop under the same 4 GB limit, names the holder, and releases it with its
+    test, no limit raised; its run is read again on that commit, which comes before seam 4's push.
 
 ## Decisions
 
@@ -958,3 +978,27 @@ seam's code. The fog, idle and docs tests pass 47 of 47 with the store's read a 
 test passes 4 of 4 with the single pass beside the idle window's and the docs' tests. The device's
 teardown lines, 16 of two leaked objects and one each of 4 and 62, show alike in each of the third
 seam's runs and predate the seam.
+169. Verdict 148's mend, on b57ad965, with no sheet since it draws nothing. No test holds memory
+from one test to the next. Both losses fell in the suite's first two minutes, where the compiles of
+the generator, scene file and code fix tests run beside the first frames, and the peaks follow the
+runner's processor. The collector lets a process make as many bytes between collections of its
+youngest generation as its largest cache gives it, `GC.GetConfigurationVariables` reading
+`GCGen0MaxBudget` 18,874,368 on the desktop's cache of 36 MB, and the hosted runners' Xeons come of
+families with 300 to 480 MB of cache. Of the 16 Linux jobs of the last eight pushes the 10 on Xeon
+runners, the 6975P, 6973P and 8573C by the Mesa cache's key, peaked at 2,606 to 4,185 MB with both
+losses among them, and the 6 on EPYC runners, with 32 MB of cache to each group of cores, at 2,026
+to 2,627 MB. With the budget at 128 MB, the most the collector takes when asked for more, the
+suite's first five minutes reach 3,232 MB on the desktop against 2,510 and 3,155 MB on lavapipe on
+four cores against 1,944, and the five classes that compile against the platform's assemblies reach
+3,252 MB alone against 1,913. The test project sets `System.GC.Gen0MaxBudget` to 16,777,216 in its
+runtime configuration, the budget a cache of 32 MB gives, and under the 128 MB budget the first five
+minutes then reach 2,516 MB on the desktop and 2,099 MB on lavapipe. On the desktop the suite whole
+in one process at 1bef3d82 passed 2,614 with 5 skipped in 2,848 s at 3,131 MB at most, and with the
+mend under the 128 MB budget 2,614 with 5 skipped in 3,165 s at 3,238 MB at most, neither past 4 GB.
+By class at its first test's start and its last test's end, none of the 85 classes that ran with no
+other beside them rose by more than 394 MB, and in both runs the suite's low rose from about 1,950
+MB to 2,600 and 2,700 MB over 45 minutes and fell at once by 1,359 and 1,735 MB as the audio tests
+began after the last frames, the mend's run's anonymous memory from 2,421 to 1,064 MB, memory the
+process hands back there by a release I have not traced, and no class keeps a step. The 4,083 MB of
+the second seam's Rendering part was one sample that its second run did not repeat, at 2,370 MB.
+test.py's 4 GB stands.

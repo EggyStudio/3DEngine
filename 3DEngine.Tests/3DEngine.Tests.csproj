@@ -31,6 +31,13 @@
         <ProjectReference Include="..\modules\RadianceCascades\RadianceCascades\RadianceCascades.csproj" />
     </ItemGroup>
 
+    <!-- The collector takes the bytes the suite may make between collections of its youngest
+         generation as a cache of 32 MB has it, the same on every runner, rather than from the
+         host's largest cache. -->
+    <ItemGroup>
+        <RuntimeHostConfigurationOption Include="System.GC.Gen0MaxBudget" Value="16777216" />
+    </ItemGroup>
+
     <!-- The Diagnostics module, whose registry the tests run console lines through and whose
          [Command] marks their own commands. -->
     <ItemGroup>
