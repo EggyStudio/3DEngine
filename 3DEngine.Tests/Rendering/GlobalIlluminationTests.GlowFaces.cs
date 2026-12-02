@@ -171,13 +171,13 @@ public sealed partial class GlobalIlluminationTests
     [NeedsVulkanTheory]
     [Trait("Category", "Render")]
     [InlineData("flush in the east wall", false, 0f)]
-    [InlineData("flush in the east wall", true, 0f)]
-    [InlineData("flush in the east wall", true, 0.1f)]
-    [InlineData("in the west wall a block thick", false, 0f)]
-    [InlineData("in the ledge's inner corner", false, 0f)]
+    [WholeData("flush in the east wall", true, 0f)]
+    [WholeData("flush in the east wall", true, 0.1f)]
+    [WholeData("in the west wall a block thick", false, 0f)]
+    [WholeData("in the ledge's inner corner", false, 0f)]
     [InlineData("in the ledge's inner corner", true, 0f)]
-    [InlineData("on the floor", false, 0f)]
-    [InlineData("hung in the air", false, 0f)]
+    [WholeData("on the floor", false, 0f)]
+    [WholeData("hung in the air", false, 0f)]
     [InlineData("three joined in the ceiling", false, 0f)]
     public void A_Lamps_Faces_Against_The_Blocks_Around_It_Are_Closed_And_The_Rest_Kept(string room, bool culled, float shift)
     {
@@ -185,7 +185,8 @@ public sealed partial class GlobalIlluminationTests
         // the field's to close. A lamp keeps the face toward the room alone flush in a wall two
         // blocks thick, that and the back toward the air outside in a wall one block thick, two in
         // a corner, five on the floor and six in the air, and three lamps in a row in the roof are
-        // one light whose bottom alone shows.
+        // one light whose bottom alone shows. The whole form places the lamps of every room and the
+        // short form three of them (WholeData), in 254 seconds where the whole takes 668.
         var places = RoomPlaces(room, culled, shift);
         places.Select(place => place.Faces).Should().Equal(Placed(room).Faces,
             $"a lamp {room}, the faces toward it {(culled ? "left out" : "drawn")}, keeps the faces that show");

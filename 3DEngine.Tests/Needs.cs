@@ -106,6 +106,58 @@ internal static class SplitOnTheCpu
 }
 
 /// <summary>
+/// The form a drawing test takes whose frames the split cascades lengthen on a device that draws
+/// them on its CPU (<see cref="SplitOnTheCpu"/>). Its whole form runs on a device that draws on its
+/// GPU, on lavapipe before Mesa 26.3, which draws the grid's probes in their place, and wherever
+/// RC_LADDER is set, as in the RadianceCascades module's ladder's run. Elsewhere, as in the
+/// Windows job, it takes its short form, fewer of its cases, qualities or sizes, so the job keeps
+/// within the time the build gives it. The times such a test gives for its two forms are of the
+/// test alone in its process on lavapipe of Mesa 26.3 on four of a desktop's cores
+/// (LP_NUM_THREADS=4 taskset -c 0,2,4,6 dotnet test 3DEngine.Tests --filter, with VK_DRIVER_FILES
+/// naming lavapipe and RC_LADDER set for the whole form).
+/// </summary>
+internal static class WholeForm
+{
+    /// <summary>Whether the whole form runs here.</summary>
+    public static bool Here => Skip() is null;
+
+    /// <summary>
+    /// The cases of <paramref name="whole"/> where the whole form runs here, else those of
+    /// <paramref name="brief"/>.
+    /// </summary>
+    public static T[] Cases<T>(T[] whole, T[] brief) => Here ? whole : brief;
+
+    /// <summary>
+    /// The skip of a case the short form leaves out, whose cause <c>build/test.py</c> counts as it
+    /// counts <see cref="SplitOnTheCpu"/>'s.
+    /// </summary>
+    public static string? Skip() => string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RC_LADDER"))
+                                    && Probes.Adapter.Value is { DeviceType: GraphicsDeviceType.Cpu, FaultsSplitTrace: false } adapter
+        ? $"The Vulkan device here, {adapter.Name}, {SplitOnTheCpu.Cause}, where this case runs in its test's whole form alone, on a device that draws on its GPU or where RC_LADDER is set."
+        : null;
+}
+
+/// <summary>
+/// A theory's case that runs in its test's whole form alone (<see cref="WholeForm"/>), and is
+/// skipped where the test takes its short form, as <see cref="InlineDataAttribute"/> gives it
+/// otherwise.
+/// </summary>
+[Xunit.Sdk.DataDiscoverer("Xunit.Sdk.DataDiscoverer", "xunit.core")]
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
+public sealed class WholeDataAttribute : Xunit.Sdk.DataAttribute
+{
+    private readonly object[] _data;
+
+    public WholeDataAttribute(params object[] data)
+    {
+        _data = data;
+        Skip = WholeForm.Skip();
+    }
+
+    public override IEnumerable<object[]> GetData(MethodInfo testMethod) => [_data];
+}
+
+/// <summary>
 /// The skip of a drawing test that reads what the split cascades' rays meet of the window's
 /// meshes, which <c>SplitAlongMeshes</c> sets, on a device that makes a split stage and traces no
 /// rays from a shader, as MoltenVK does, where the split's rays march the scene field and their

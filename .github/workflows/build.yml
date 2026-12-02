@@ -289,19 +289,27 @@ jobs:
       # lavapipe, and the limit is there to find a hang. The Rendering part runs in several
       # processes by its classes, since whole it runs out its 70 minutes on a slow runner, and its
       # classes are dealt by their names, which keeps no two slow classes apart. Global
-      # illumination's class runs in four processes of its own, its methods dealt between them, and
-      # the scene field's, the render origin's, the bounce rooms' and the glow lights' each in one of
-      # its own, the slowest of the rest, and the rest of the part runs in seven. The first job runs
-      # two of global illumination's, the scene field's, Core and Graphics, the third the render
-      # origin's, the bounce rooms' and the Rendering part's first two, the fourth the glow lights'
-      # and the Rendering part's third and its last three, and the second every part but those, two
-      # of global illumination's and the Rendering part's fourth among them, so a part added later
-      # runs there.
+      # illumination's class runs in five processes of its own, its methods dealt between them, and
+      # the scene field's, the render origin's, the bounce rooms' and the glow lights' each in one
+      # of its own, the slowest of the rest, and the rest of the part runs in seven. The first job
+      # runs the first of global illumination's, the scene field's, Core and Graphics, the third the
+      # fifth of global illumination's, the render origin's, the bounce rooms' and the Rendering
+      # part's first two, the fourth the third of global illumination's, the glow lights' and the
+      # Rendering part's third and its last three, and the second every part but those, the second
+      # and fourth of global illumination's and the Rendering part's fourth among them, so a part
+      # added later runs there. The tests whose frames the split cascades lengthen on this lavapipe
+      # take their short form here (WholeForm in the suite's Needs.cs). By the times each part last
+      # took on the slowest runner read, with those tests at their short form's share of their time
+      # on a desktop's lavapipe and global illumination's methods that gave no time here at 2.4
+      # times theirs there, the first job's suite runs about 60 minutes before its games, the
+      # second's 81, the third's 79 and the fourth's 68, and global illumination's five parts 26 to
+      # 41 each.
       - run: |
-          first=(--only "Rendering GlobalIlluminationTests 1" --only "Rendering GlobalIlluminationTests 4" --only "Rendering SceneFieldTests"
-            --only Core --only Graphics)
-          third=(--only "Rendering RenderOriginTests" --only "Rendering BounceRoomsTests" --only "Rendering 1" --only "Rendering 2")
-          fourth=(--only "Rendering GlowLightsTests" --only "Rendering 3" --only "Rendering 5" --only "Rendering 6" --only "Rendering 7")
+          first=(--only "Rendering GlobalIlluminationTests 1" --only "Rendering SceneFieldTests" --only Core --only Graphics)
+          third=(--only "Rendering GlobalIlluminationTests 5" --only "Rendering RenderOriginTests" --only "Rendering BounceRoomsTests"
+            --only "Rendering 1" --only "Rendering 2")
+          fourth=(--only "Rendering GlobalIlluminationTests 3" --only "Rendering GlowLightsTests" --only "Rendering 3" --only "Rendering 5"
+            --only "Rendering 6" --only "Rendering 7")
           second=()
           for given in "${first[@]}" "${third[@]}" "${fourth[@]}"; do
             [ "$given" = --only ] && second+=(--except) || second+=("$given")
@@ -311,7 +319,7 @@ jobs:
           if [ "${{ matrix.half }}" = 3 ]; then share=("${third[@]}"); fi
           if [ "${{ matrix.half }}" = 4 ]; then share=("${fourth[@]}"); fi
           python build/test.py --no-build --parts \
-            --split Rendering=7+GlobalIlluminationTests/4+SceneFieldTests+RenderOriginTests+BounceRoomsTests+GlowLightsTests "${share[@]}" \
+            --split Rendering=7+GlobalIlluminationTests/5+SceneFieldTests+RenderOriginTests+BounceRoomsTests+GlowLightsTests "${share[@]}" \
             --system "Windows, half ${{ matrix.half }}" --timeout-minutes 70 --hang-minutes 10
         env:
           E3D_REQUIRE_VALIDATION: '1'

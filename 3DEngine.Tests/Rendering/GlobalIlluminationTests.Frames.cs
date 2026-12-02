@@ -9,7 +9,7 @@ public sealed partial class GlobalIlluminationTests
     [NeedsVulkanTheory]
     [Trait("Category", "Render")]
     [InlineData(GlobalIllumination.Low)]
-    [InlineData(GlobalIllumination.High)]
+    [WholeData(GlobalIllumination.High)]
     public void The_Indirect_Light_Goes_Within_Two_Frames_Of_The_Light_That_Went_Out(GlobalIllumination quality)
     {
         // The room an emissive panel lights by indirect light alone, drawn into a render texture
@@ -17,7 +17,9 @@ public sealed partial class GlobalIlluminationTests
         // light reaching what they meet the frame before, so taken whole it went on long after the
         // panel, the longer once surfaces weighed their probes off themselves. It goes the frame
         // after the own light of the probes around each falls, under a level 2 frames on, the
-        // room's probes lit more by the panel's indirect light than by the panel.
+        // room's probes lit more by the panel's indirect light than by the panel. The whole form
+        // draws both qualities and the short form Low alone (WholeData), in 22 seconds where the
+        // whole takes 39.
         Open();
         SetGlobalIllumination(quality);
         var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
@@ -121,7 +123,7 @@ public sealed partial class GlobalIlluminationTests
     [NeedsVulkanTheory]
     [Trait("Category", "Render")]
     [InlineData(GlobalIllumination.Low)]
-    [InlineData(GlobalIllumination.High)]
+    [WholeData(GlobalIllumination.High)]
     public void A_Lamp_Put_Out_In_A_Room_Apart_Leaves_A_Corridor_Lit_By_Indirect_Light_Alone_As_It_Was(GlobalIllumination quality)
     {
         // A lit room with a corridor out of it that turns a corner, the camera down the turned leg,
@@ -129,7 +131,8 @@ public sealed partial class GlobalIlluminationTests
         // whose lamp, bright enough to hold some half of every probe's own light, goes out at frame
         // 0. A probe lit mostly by indirect light is judged by the probes around it, so the
         // corridor keeps its light, where judged by every probe's own light it dimmed with the far
-        // room's lamp.
+        // room's lamp. The whole form draws both qualities and the short form Low alone
+        // (WholeData), in 145 seconds where the whole takes 280.
         Open();
         SetGlobalIllumination(quality);
         CreatePointLight(new Vector3(0, 2.4f, 0), new Color(255, 236, 210), 14, range: 14, castsShadows: true);
@@ -362,7 +365,7 @@ public sealed partial class GlobalIlluminationTests
     [NeedsVulkanTheory]
     [Trait("Category", "Render")]
     [InlineData(GlobalIllumination.Medium)]
-    [InlineData(GlobalIllumination.High)]
+    [WholeData(GlobalIllumination.High)]
     public void In_A_Still_View_Each_Screen_Probe_Takes_The_Frame_Befores_Light_From_Where_It_Stood(GlobalIllumination quality)
     {
         // A lit wall against a black sky, the camera still. A screen probe stands on the middle of
@@ -372,7 +375,9 @@ public sealed partial class GlobalIlluminationTests
         // share of the probes to its right and below, and a probe at the wall's right or bottom
         // edge, whose neighbor there stands on the sky, took more of its light from this frame than
         // its blend gives, which its alpha reads, one more than the share the frames before gave.
-        // Each probe keeps sixteen frames of its light, so its alpha is 2 less a sixteenth.
+        // Each probe keeps sixteen frames of its light, so its alpha is 2 less a sixteenth. The
+        // whole form draws both qualities and the short form Medium alone (WholeData), in 68
+        // seconds where the whole takes 127.
         Open();
         SetGlobalIllumination(quality);
         GetApp().World.Resource<GlobalIlluminationSettings>().ScreenProbes = true;

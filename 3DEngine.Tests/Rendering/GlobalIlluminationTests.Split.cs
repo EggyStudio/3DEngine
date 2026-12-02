@@ -53,8 +53,10 @@ public sealed partial class GlobalIlluminationTests
         // A floor under a sky of 1 and nothing else takes the whole sky over its upward half, so
         // each pixel of it gathers 1 once the split probes about it have settled, at Low through
         // the field's march and at High through the device's rays where it traces them. A pixel of
-        // the sky holds no surface and gathers none, the model pass reading its faces there.
-        foreach (var quality in new[] { GlobalIllumination.Low, GlobalIllumination.High })
+        // the sky holds no surface and gathers none, the model pass reading its faces there. The
+        // whole form draws both qualities and the short form Low alone (WholeForm), in 41 seconds
+        // where the whole takes 71.
+        foreach (var quality in WholeForm.Cases(new[] { GlobalIllumination.Low, GlobalIllumination.High }, [GlobalIllumination.Low]))
         {
             Open();
             SetAmbientLight(Color.White, 1);
@@ -98,8 +100,10 @@ public sealed partial class GlobalIlluminationTests
         // Unless set, the probes stand as the split cascades at Low and at High. Where the
         // device's driver ends the process in their kernel, as lavapipe's before Mesa 26.3 does,
         // the engine makes no split stage and keeps no store, and the grid's probes light the
-        // window there. A floor under an even sky is drawn at each quality and both are read.
-        foreach (var quality in new[] { GlobalIllumination.Low, GlobalIllumination.High })
+        // window there. A floor under an even sky is drawn at each quality and both are read. The
+        // whole form draws both qualities and the short form Low alone (WholeForm), in 38 seconds
+        // where the whole takes 74.
+        foreach (var quality in WholeForm.Cases(new[] { GlobalIllumination.Low, GlobalIllumination.High }, [GlobalIllumination.Low]))
         {
             Open();
             SetAmbientLight(Color.White, 1);
@@ -126,11 +130,11 @@ public sealed partial class GlobalIlluminationTests
     [InlineData(GlobalIllumination.Low, "of positions", 1f)]
     [InlineData(GlobalIllumination.Low, "under a film", 1f)]
     [InlineData(GlobalIllumination.Low, "over a slab", 1f)]
-    [InlineData(GlobalIllumination.High, "level", 1f)]
-    [InlineData(GlobalIllumination.High, "leaning", 0.75f)]
-    [InlineData(GlobalIllumination.High, "of positions", 1f)]
-    [InlineData(GlobalIllumination.High, "under a film", 1f)]
-    [InlineData(GlobalIllumination.High, "over a slab", 1f)]
+    [WholeData(GlobalIllumination.High, "level", 1f)]
+    [WholeData(GlobalIllumination.High, "leaning", 0.75f)]
+    [WholeData(GlobalIllumination.High, "of positions", 1f)]
+    [WholeData(GlobalIllumination.High, "under a film", 1f)]
+    [WholeData(GlobalIllumination.High, "over a slab", 1f)]
     public void Split_A_Floor_s_Points_Take_The_Normal_Its_Surface_Is_Shaded_With_And_Else_The_Depth_s_From_Inside_Its_Edge(
         GlobalIllumination quality, string name, float expected)
     {
@@ -144,7 +148,9 @@ public sealed partial class GlobalIlluminationTests
         // see-through film of normals leaning as much, laid over the level floor, leaves the floor
         // its own normal, which the model pass shades it by under the film, and the whole sky, as
         // does a slab of such normals close under the floor and drawn after it, its depth near
-        // enough the floor's to pass the pass's bound but further than the floor's own.
+        // enough the floor's to pass the pass's bound but further than the floor's own. The whole
+        // form draws each floor at both qualities and the short form at Low alone (WholeData), in
+        // 210 seconds where the whole takes 387.
         var leaning = Vector3.Normalize(new Vector3(MathF.Sqrt(3), 1, 0));
         Vector3[] corners = [new(-20, 0, -20), new(20, 0, -20), new(20, 0, 20), new(-20, 0, 20)];
         uint[] faces = [0, 2, 1, 0, 3, 2];
@@ -207,8 +213,10 @@ public sealed partial class GlobalIlluminationTests
         // the window's pixels gather on the whole what the module's gather takes from the grid's
         // probes (gi.surface), at Low through the field's march and at High through the device's
         // rays where it traces them, each pixel a surface. The bound is 10% of the grid's light,
-        // over the 6.8% this test measured at Low and the 6.4% at High.
-        foreach (var quality in new[] { GlobalIllumination.Low, GlobalIllumination.High })
+        // over the 6.8% this test measured at Low and the 6.4% at High. The whole form draws both
+        // qualities and the short form Low alone (WholeForm), in 57 seconds where the whole
+        // takes 91.
+        foreach (var quality in WholeForm.Cases(new[] { GlobalIllumination.Low, GlobalIllumination.High }, [GlobalIllumination.Low]))
         {
             Open();
             SetSceneField(3, 0.25f, 2);

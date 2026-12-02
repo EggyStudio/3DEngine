@@ -13119,6 +13119,59 @@ at `36cae0c2`.
     And the Linux suite ended after 71 and 84 minutes of its 90, so the next light test added may
     end it at its limit. Say what the split or the bound should become.
 
+144. **The build on `52aa46fb` is red in windows (3) at 48 minutes on 2026-11-28**, run 46137891938,
+    job 140957177742. The Rendering BounceRoomsTests file was lost to a test that hung after 12
+    minutes 20 seconds, the new
+    `Split_Ways_Starting_Again_Once_Their_Frames_Disagree_Show_A_Lamp_Switched_On_Sooner`, which had
+    got as far as the device's word that it traces no rays and draws on its CPU; 2 passed, 4
+    skipped, 15 without a result, the other halves and macOS green, Linux still running. The test
+    takes 14.7 minutes on lavapipe 26.3.1 on the desk, past the job's hang limit on the Windows
+    device, and its time on the CPU devices was not read before the push, as the rule for a new
+    drawing test asks. The mend goes into the default's commit under Decision 127: the test's long
+    frames run on the desk's device alone behind the ladder's setting, as the module's switch test
+    does, and the Windows and lavapipe devices read a short form within the hang limit or skip with
+    the cause named, its time on both devices stated in the reply; the hang limit is not raised. The
+    run ended red at 13:54, windows (2) lost as well, job 140957177872: the Rendering
+    GlobalIlluminationTests file hung after 78 minutes 12 seconds in item 323's `Split_A_Floor_s_Poi
+    nts_Take_The_Normal_Its_Surface_Is_Shaded_With_And_Else_The_Depth_s_From_Inside_Its_Edge`, 48
+    passed, 8 skipped, 11 without a result, the half 108 minutes whole; Linux and macOS green. The
+    same mend covers it, every split test that draws at a window's size reading its time on the
+    Windows device before the push and running short or skipping there with its cause. ## Decisions
+    Read wider on 2026-11-28 under the split default, the global illumination tests alone take 3,989
+    s for 80 cases on the desk's lavapipe 26.3.1, which at the Windows device's 2.48 to 5.86 of that
+    puts each of the job's four parts at 68 to 162 minutes against the 70 it is held to, so a short
+    form a case would not do and measuring every case takes four to six hours of the device. The
+    split's window-size tests skip on a CPU device with the cause named, the cases measured at 102 s
+    or under on the desk's lavapipe staying as they are so the CPU jobs still draw the split at
+    small sizes, the whole set under the ladder's setting on the desk's device, the job's notice
+    counting the split cases skipped.  Settled with Verdict 145 on 2026-11-29, 13df9598's run green
+    on every job, the split tests skipping on the CPU devices by the cause named.
+145. **The build on `75847d10` is red in both macOS halves on 2026-11-28**, run 46173310937, jobs
+    141066378463 and 141066378398, Windows's four halves green and Linux still running past 90
+    minutes. Three tests fail on the macOS device under the split default, each a light leak the
+    grid did not have there:
+    `GlowPenumbraTests.With_No_Screen_Probe_The_Floor_Behind_The_Wall_Stays_In_Its_Shadow`, the
+    floor behind the wall at 0.011, 0.008 and 0.003 of the peak against 0.02 (half 2);
+    `BounceRoomsTests.The_Thin_Rooms_Corner_Takes_No_Light_From_The_Lamp_Outside`, the corner
+    brighter than beside it (half 2); `GlobalIlluminationTests.The_Foot_Of_A_Rough_Wall_Reflects_Non
+    e_Of_The_Sky_The_Probes_Under_Its_Floor_See`, the foot 172.5 against the wall's 161.2 (half 1).
+    Each passes on the desk's device and on Windows, so the device's difference is read first, the
+    split's kernels on the macOS runner's Vulkan against the desk's, by the three scenes' dumps from
+    the run; the mend is one commit ahead of 325's engine share, the three tests reading the same on
+    the three systems or skipping there with the device's cause named, no bound widened.  The run
+    ended red at 20:50 with both Linux jobs red as well, jobs 141066378086 and 141066378367, 9 and
+    10 tests failing on the Linux device, lavapipe Mesa 25.2.8, where the guard makes no split
+    stage, the macOS three among them, with the thin wall's foot, the closed corridor's far end and
+    its light while the walk's slabs are built (0.0147 of the open floor at frame 55 against 0.002),
+    the glow lights far from the origin and the glow's smoothness there, the camera slide's
+    stillness, the sun room's and the reference frames' matches, the double-sided sheets' dark room,
+    and the shuffled job's coarser cascades in halves and a shipped shader cache. The Linux device
+    under the split default has no probe light at all, so every test that reads the lighting there
+    reads the grid's bound against none; the mend reads those on the device as the macOS three, each
+    test skipping on a device without the split stage with that cause named, or reading the split
+    where the device has it, no bound widened. Settled at 02:52 on 2026-11-29, the run of 13df9598,
+    46201363740, green on every job, Linux in 105 minutes.
+
 ## Decisions
 
 1. **Commits stay local.** The owner pushes `main` by hand, and the working session commits and does

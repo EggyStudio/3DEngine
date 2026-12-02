@@ -274,7 +274,9 @@ public sealed partial class GlobalIlluminationTests
         // The red wall's light on the block's side read through the screen's probes, through the
         // gather by pixel at each size of its grid, and with no global illumination. One ray a
         // texel blended within the frame brings about the light the probes' sixteen kept over the
-        // frames bring, and leaves no pixel black that they light.
+        // frames bring, and leaves no pixel black that they light. The whole form gathers at each
+        // size and the short form at a pixel's and an eighth's (WholeForm), in 123 seconds where
+        // the whole takes 158.
         Open();
         SetGlobalIllumination(GlobalIllumination.Medium);
         GetApp().World.Resource<GlobalIlluminationSettings>().ScreenProbes = true;
@@ -304,7 +306,7 @@ public sealed partial class GlobalIlluminationTests
         Illumination().Screen!.Gathered.Should().BeNull("the screen's probes gather unless gi.gather says otherwise");
         gi.Gather = ScreenGather.Pixels;
         var gathered = new List<(GatherSize Size, Image Image)>();
-        foreach (var size in Enum.GetValues<GatherSize>())
+        foreach (var size in WholeForm.Cases(Enum.GetValues<GatherSize>(), [GatherSize.Full, GatherSize.Eighth]))
         {
             gi.GatherSize = size;
             gathered.Add((size, Capture(Draw)));
