@@ -13,7 +13,7 @@ namespace Engine;
 /// </summary>
 internal static class GlobalIlluminationCommands
 {
-    [Command("gi.state", "How much global illumination is worked out, with the quality, the cascades of world probes and their rays, the screen's probes, the reflections, the GPU memory each takes, and the small emitters carried as lights")]
+    [Command("gi.state", "How much global illumination is worked out, with the quality, the cascades of world probes and their rays, the reflections, the GPU memory each takes, and the small emitters carried as lights")]
     internal static string IlluminationState() => IlluminationState(ConsoleHost.World!);
 
     // What gi.state says, which the global illumination window shows too, the probes carried with
@@ -61,26 +61,6 @@ internal static class GlobalIlluminationCommands
         lines.Add(renderer.RenderWorld.TryGet<GlobalIlluminationSettings>() is { PointsOff: true }
             ? "a probe's ray's hit takes every glow light by its own form"
             : "a probe's ray's hit takes a glow light giving it under a 32nd of the largest before it as one point");
-        // A screen probe's nine texels of eight bytes, its light, surface, blend and the frame
-        // before's two, and its places' cycle's four, and its words of the glow lights; and for
-        // each texel of the depth the glow
-        // lights' light on it, six texels of eight bytes, this frame's and the frame before's, and
-        // its normal in four.
-        static double Megabytes(GpuScreenProbes screen) =>
-            ((11.0 * 8 + GpuScreenProbes.GlowSeenBytes) * screen.Across * screen.Down
-             + (6.0 * 8 + 4) * screen.Glow.Light.Description.Extent.Width * screen.Glow.Light.Description.Extent.Height) / 1024 / 1024;
-        // Put in at Low, probes stand for the glow lights alone while some are lit (GlowOnly),
-        // placed and marching to them once a tile with no ray traced.
-        if (renderer.RenderWorld.TryGet<GlobalIlluminationSettings>() is { ScreenProbes: false })
-            lines.Add("no screen probes, which gi.screen puts in, the cascades' light read alone and each pixel marching to the glow lights");
-        else if (!Illumination.ScreenProbesAt(quality))
-            lines.Add(gi.Screen is { } alone
-                ? $"no screen probes at {quality}, the cascades' light read alone, and probes every {alone.Tile} pixels, {alone.Across} by {alone.Down}, "
-                  + $"standing for the glow lights alone, {Megabytes(alone):0.00} MB"
-                : $"no screen probes at {quality}, the cascades' light read alone");
-        else if (gi.Screen is { } screen)
-            lines.Add($"screen probes every {screen.Tile} pixels, {screen.Across} by {screen.Down}, {screen.Across * screen.Down * 16} rays a frame, "
-                      + $"{Megabytes(screen):0.00} MB");
         var (steps, reach) = Illumination.ReflectionStepsAt(quality);
         // The frame before at half the window's size in half floats, its mips a third more, and its
         // depth beside it in floats.
@@ -116,29 +96,6 @@ internal static class GlobalIlluminationCommands
     [Command("gi.probe", "The light arriving at the probe of a cascade nearest a point against a path-traced reference of it, where its own rays met a surface, over every way merged with the cascades above, and each face's light as the model pass reads it, with the ways that carry most of the face furthest from the reference's, each with how far its rays went against where the reference's path through the texel's middle first met a surface, and how many ways met theirs within a tenth of as far, and whether the frame carried the probe past its interval with its rays moving, its paths' bounces counted after the probe's first hit, 0 as the probes' hits are lit with gi.again off: gi.probe <x> <y> <z> [samples] [bounces] [cascade]")]
     internal static string Probe(float x, float y, float z, int samples = 256, int bounces = -1, int cascade = 0) =>
         BounceReference.Probe(ConsoleHost.World!, new System.Numerics.Vector3(x, y, z), samples, bounces, cascade);
-
-    [Command("gi.screenprobe", "The rays of the window's screen probe under a pixel against a path-traced reference along each, where each was met, on the screen, in the field or beyond its reach, and the light the probe sums against the reference's: gi.screenprobe <x> <y> [samples] [bounces]")]
-    internal static string ScreenProbe(int x, int y, int samples = 256, int bounces = -1)
-    {
-        var world = ConsoleHost.World!;
-        if (!world.TryGetResource<GlobalIlluminationSettings>(out var settings) || settings.Quality == GlobalIllumination.Off)
-            return "global illumination is off, and SetGlobalIllumination turns it on";
-        if (!world.TryGetResource<Renderer>(out var renderer) || renderer.RenderWorld.TryGet<GlobalIlluminationRenderer>()?.Screen is not { } screen)
-            return "the window has no screen probes";
-        if (x < 0 || y < 0 || x / screen.Tile >= screen.Across || y / screen.Tile >= screen.Down)
-            return $"no screen probe stands under {x}, {y}, the window's probes being {screen.Across} by {screen.Down} tiles of {screen.Tile} pixels";
-        // The probe's rays are written from the next frame on, and read once the frames in flight
-        // that might not have written them yet have finished.
-        settings.LoggedScreenProbe = y / screen.Tile * screen.Across + x / screen.Tile;
-        var from = ConsoleHost.Time.FrameCount;
-        ConsoleHost.Later(() =>
-        {
-            if (ConsoleHost.Time.FrameCount < from + 4) return null;
-            settings.LoggedScreenProbe = -1;
-            return BounceReference.ScreenProbe(world, screen, x, y, samples, bounces);
-        });
-        return $"reading the screen probe under {x}, {y}";
-    }
 
     [Command("gi.split_cause", "What each pixel's gather from the split cascades is read by, its weights by the share its probes let through toward its point and by their trilinear weights alone with the share of the first lent from behind its plane into <path>-weights.pfm, and the frames since its youngest probe was taken into <path>-age.pfm, with how many of the pixels seen gather nothing, take their probes by their trilinear weights alone, hold a probe younger than 16 frames or are lent half or more from behind their plane: gi.split_cause <path>")]
     internal static string SplitCause(string path)
@@ -194,10 +151,6 @@ internal static class GlobalIlluminationCommands
     internal static string Shown(GlobalIlluminationSettings settings) => settings.Shown switch
     {
         BounceView.None => "showing the window as it is",
-        BounceView.Tiles => "showing the screen's probes as tiles, each a dot of its light",
-        BounceView.Light => "showing the light each screen probe's rays brought",
-        BounceView.Filtered => "showing each screen probe's light filtered, as the model pass reads it",
-        BounceView.History => "showing how much of each screen probe's light the frames before gave, red for none and green for fifteen sixteenths",
         BounceView.Rays => $"showing cascade {settings.ShownCascade}'s rays' light",
         BounceView.Merged => $"showing cascade {settings.ShownCascade} merged with those above",
         BounceView.Probes => $"showing cascade {settings.ShownCascade}'s probes as cubes",
@@ -210,8 +163,6 @@ internal static class GlobalIlluminationCommands
     internal static string Switches(GlobalIlluminationSettings settings)
     {
         var off = new List<string>();
-        if (settings.HistoryOff) off.Add("the frame before's light");
-        if (settings.FilterOff) off.Add("the screen's filter");
         if (settings.MergeOff) off.Add("the merge");
         if (settings.AgainOff) off.Add("the light past the first bounce");
         if (settings.FollowOff) off.Add("indirect light following a light out");
@@ -231,9 +182,7 @@ internal static class GlobalIlluminationCommands
         if (settings.FacesMovedToward) said += ", each pixel reading its probes' faces moved toward the surfaces their rays met";
         if (settings.SurfaceGather) said += ", each pixel taking the probes' light as the module gathers its point";
         if (settings.SplitAgree) said += ", each split way starting again once its frames disagree with its light";
-        if (settings.ScreenProbes) said += ", the screen's probes traced and read";
         if (settings.ReflectionOnScreen) said += ", a glossy surface's reflection marching the window's depth before the field";
-        if (settings.ScreenCascades) said += ", the screen's probes standing in cascades traced by the device's rays";
         if (!settings.MeshesTraced) return said;
         var device = ConsoleHost.World is { } world && world.TryGetResource<Renderer>(out var renderer) && renderer.Context.Graphics is GraphicsDevice { CanQueryRays: true };
         return settings.RaysLeftOff is not null ? $"{said}, the probes' rays traced through the field, the device's rays left off since its memory did not hold their structures"

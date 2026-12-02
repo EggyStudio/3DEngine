@@ -251,10 +251,10 @@ public sealed partial class GlobalIlluminationTests
     {
         // The red wall and the block of the test above, the lamp held out of its reach and brought
         // in at frame 30, the camera between the two looking at the block's side facing the wall,
-        // which only the wall's light reaches, so the screen's probes stand on it. The side is read
-        // each frame from frame 28, and the frames after 30 it takes to come and stay within a
-        // tenth of the way from its light before to its light at frame 59 are how far global
-        // illumination lags the lamp, a lag that blending a fifth of each frame's light drew out.
+        // which only the wall's light reaches. The side is read each frame from frame 28, and the
+        // frames after 30 it takes to come and stay within a tenth of the way from its light before
+        // to its light at frame 59 are how far global illumination lags the lamp, a lag that
+        // blending a fifth of each frame's light drew out.
         Open();
         SetGlobalIllumination(GlobalIllumination.Low);
         var lamp = CreatePointLight(new Vector3(0.5f, 60, 0.8f), Color.White, 6, range: 10);
@@ -293,24 +293,19 @@ public sealed partial class GlobalIlluminationTests
     [Trait("Category", "Render")]
     public void Global_Illumination_Holds_Still_As_The_Camera_Slides()
     {
-        // A Cornell box the camera slides through a hundredth of a unit a frame, along x either way,
-        // up, ahead and askew, the picture's change from frame to frame with global illumination
-        // set against its change with none. The screen's probes stand on whatever surface each
-        // tile's middle shows, so as the camera slides they slide over the surfaces and their light
-        // changes with them, which blending each with the frame before's where its surface was
-        // holds still. One slide's change differs from the next's by as much as global illumination
-        // adds, so the change is read over the five. One app draws every slide, each from thirty
-        // frames still, since an app opened for each of the fifteen compiles its shaders again at
-        // its first frame, which takes the test past the five minutes without a result the runner
-        // allows on Windows' lavapipe.
+        // A Cornell box the camera slides through a hundredth of a unit a frame, along x either
+        // way, up, ahead and askew, the picture's change from frame to frame with global
+        // illumination set against its change with none. One slide's change differs from the next's
+        // by as much as global illumination adds, so the change is read over the five. One app
+        // draws every slide, each from thirty frames still, since an app opened for each of the
+        // fifteen compiles its shaders again at its first frame.
         var slide = Vector3.UnitX;
         Open();
         CreatePointLight(new Vector3(0, 4.2f, 0), new Color(255, 236, 210), 9, range: 12);
         var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
-        double Change(GlobalIllumination quality, bool held = true)
+        double Change(GlobalIllumination quality)
         {
             SetGlobalIllumination(quality);
-            GetApp().World.Resource<GlobalIlluminationSettings>().HistoryOff = !held;
             var shots = new List<string>();
             for (int frame = 0; frame < 50; frame++)
             {
@@ -346,66 +341,17 @@ public sealed partial class GlobalIlluminationTests
             return changes.Average();
         }
 
-        // What global illumination adds to the change, held by the frame before's light and not.
-        // Each ray of a screen probe reads the world's probes' light between the four texels of
-        // their octahedron around it, since taken from the one texel it fell in, a ray near a
-        // texel's border flipped to the next as its probe slid and global illumination added to
-        // the slide's own change.
-        var (adds, unhelds) = (new List<double>(), new List<double>());
+        // What global illumination adds to the change.
+        var adds = new List<double>();
         foreach (var way in new[] { Vector3.UnitX, -Vector3.UnitX, Vector3.UnitY, -Vector3.UnitZ, new Vector3(0.7f, 0.3f, -0.6f) })
         {
             slide = way;
             var still = Change(GlobalIllumination.Off);
             adds.Add(Change(GlobalIllumination.Medium) - still);
-            unhelds.Add(Change(GlobalIllumination.Medium, held: false) - still);
         }
         UnloadModel(slab);
         adds.Average().Should().BeLessThan(0.15,
-            $"indirect light does not crawl as the camera slides, adding {adds.Average():0.00} levels a frame ({adds.Min():0.00} to {adds.Max():0.00}) and unheld {unhelds.Average():0.00} ({unhelds.Min():0.00} to {unhelds.Max():0.00})");
-    }
-
-    [NeedsVulkanTheory]
-    [Trait("Category", "Render")]
-    [InlineData(GlobalIllumination.Medium)]
-    [WholeData(GlobalIllumination.High)]
-    public void In_A_Still_View_Each_Screen_Probe_Takes_The_Frame_Befores_Light_From_Where_It_Stood(GlobalIllumination quality)
-    {
-        // A lit wall against a black sky, the camera still. A screen probe stands on the middle of
-        // the half-sized depth's texel under its tile's middle, a pixel past it, and read by the
-        // tiles' middles the frame before's light was found a pixel along each axis off where the
-        // probe stood, a sixteenth of a tile at Low and an eighth at High, so each blend took that
-        // share of the probes to its right and below, and a probe at the wall's right or bottom
-        // edge, whose neighbor there stands on the sky, took more of its light from this frame than
-        // its blend gives, which its alpha reads, one more than the share the frames before gave.
-        // Each probe keeps sixteen frames of its light, so its alpha is 2 less a sixteenth. The
-        // whole form draws both qualities and the short form Medium alone (WholeData), in 68
-        // seconds where the whole takes 127.
-        Open();
-        SetGlobalIllumination(quality);
-        GetApp().World.Resource<GlobalIlluminationSettings>().ScreenProbes = true;
-        CreatePointLight(new Vector3(0, 0, 2), new Color(255, 236, 210), 6, range: 8);
-        var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
-        for (int frame = 0; frame < 40; frame++)
-        {
-            BeginDrawing();
-            ClearBackground(Color.Black);
-            BeginMode3D(new Camera3D(new Vector3(0, 0, 5), Vector3.Zero, Vector3.UnitY, 45));
-            DrawModelEx(slab, new Vector3(0, 0, -0.1f), Vector3.UnitY, 0, new Vector3(3, 2, 0.2f), Color.White);
-            EndMode3D();
-            EndDrawing();
-        }
-        var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var screen = renderer.RenderWorld.TryGet<GlobalIlluminationRenderer>()!.Screen!;
-        var device = (GraphicsDevice)renderer.Context.Graphics!;
-        var (blended, geometry) = (device.ReadFloats(screen.Blended), device.ReadFloats(screen.Geometry));
-        UnloadModel(slab);
-        var held = Enumerable.Range(0, screen.Across * screen.Down)
-            .Where(probe => geometry[probe * 4 + 3] >= 0 && blended[probe * 4 + 3] > 1)
-            .Select(probe => (Across: probe % screen.Across, Down: probe / screen.Across, Share: blended[probe * 4 + 3]))
-            .ToList();
-        held.Should().HaveCountGreaterThan(8, "the wall holds probes that blend with the frame before");
-        held.Should().OnlyContain(probe => Math.Abs(probe.Share - 1.9375f) < 0.01f,
-            $"each keeps sixteen frames of its light where it stood, the wall's edges too; {string.Join(", ", held.Where(probe => Math.Abs(probe.Share - 1.9375f) >= 0.01f).Select(probe => $"{probe.Across},{probe.Down} {probe.Share:0.000}"))}");
+            $"indirect light does not crawl as the camera slides, adding {adds.Average():0.00} levels a frame ({adds.Min():0.00} to {adds.Max():0.00})");
     }
 
     [NeedsVulkanTheory(SplitAtWindowSize = true)]
@@ -418,14 +364,12 @@ public sealed partial class GlobalIlluminationTests
         // by one emissive block on its floor, global illumination at High through a field of four
         // cascades of a quarter block, the camera walking four blocks ahead over 20 frames or
         // turning a quarter in one, and the picture's change from each frame to the next read
-        // after. A screen probe's ray that read the world's probes' light from the texel it fell
-        // in alone would flip for a ray near a texel's border as the camera moved, and the frame
-        // before's light averaged in would carry it for frames after. A world probe's ray that read
-        // the indirect light of the frame before at its cascade's new corner, once the cascade
-        // moved with the eye as every cascade does in a turn, would take the faces of a probe a
-        // step or more beside it, so the light past the first bounce would settle only over many
-        // frames. Read between the texels and at the corners gathered at, the light settles by the
-        // fifth frame after either, the texels settling the walk and the corners the turn.
+        // after. A world probe's ray that read the indirect light of the frame before at its
+        // cascade's new corner, once the cascade moved with the eye as every cascade does in a
+        // turn, would take the faces of a probe a step or more beside it, so the light past the
+        // first bounce would settle only over many frames. Read between the texels and at the
+        // corners gathered at, the light settles by the fifth frame after either, the texels
+        // settling the walk and the corners the turn.
         var config = Config.Default.WithWindow("gi test", 320, 180) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(4, 0.25f, 2);

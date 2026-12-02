@@ -1002,3 +1002,20 @@ began after the last frames, the mend's run's anonymous memory from 2,421 to 1,0
 process hands back there by a release I have not traced, and no class keeps a step. The 4,083 MB of
 the second seam's Rendering part was one sample that its second run did not repeat, at 2,370 MB.
 test.py's 4 GB stands.
+170. Item 327's fifth seam, on 1e12604e, with its sheet `2026-12-02-item-327-views-seam5.webp`. The
+screen layer goes with the grid as reply 162's item 5 set it, the screen's probes with their
+history, filter and glow pass, the gather by pixel and the traced screen cascades, 5,668 lines out
+in all and 14 files gone, and with them the settings `gi.screen`, `gi.history`, `gi.filter`,
+`gi.screen_cascades` and the five of `gi.gather`, the command `gi.screenprobe`, the views `tiles`,
+`light`, `filtered` and `history`, and the model pass's bindings 17, 18 and 33 to 35.
+`screenmarch.slang` stays for the reflections. A pixel takes the glow lights by its own marches to
+the halves of the faces of the four brightest in reach, as every quality did by default, and the
+docs drop the layer's section, rows and figures. 21 tests that read the layer go, and those that put
+it in read the default path. The layer stood off by default, and no view moves with the seam past
+what a second run moves it. View 1's second run at the pin lies within 0.0008 of both runs with the
+seam at the lit blocks' median, where its first lies 0.0045 to 0.0047 off all three, and the
+Bistro's street lies 0.0036 off the pin against 0.0033 between the seam's two runs. The affected
+classes ran 429 tests, 421 passing, 5 skipped and 3 failing, which pass with their mends, 35 of 35
+in their three classes. The mends are the settings panel's `gi` page at 27 settings, the model
+pass's binding types, and the bounce view's bound on the merge left out from 5 to 3, the frame
+moving 3.60 on the default path where the screen's probes put in moved it past 5.

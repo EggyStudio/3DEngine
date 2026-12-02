@@ -468,21 +468,11 @@ public float3 ambientReflected(float3 f0, float roughness, float nv)
     return f0 * ab.x + ab.y;
 }
 
-// How much of the indirect light reaching a surface at p facing n the screen's probes give rather
-// than the world's, which they take the light from beyond their rays from, all of it inside the
-// world's last counted cascade, falling to none across its outer band (CascadeBand in gi.slang),
-// since the screen's probes do not stand in the far cascade (gi_screen.slang).
-public float screenHoldPlaced(float3 p, float3 n)
-{
-    int cascades = int(lighting.indirect.w);
-    return probesHold(bouncedField, p, n, lighting.indirect.y, cascades - (bouncedField.counts.w > 0.5 ? 2 : 1), cascades);
-}
-
 // Whether a surface's probes below every surface that it does not see lend it nothing, where
 // gi.under off has them keep a twentieth of their weight (bouncedIn).
 bool probesUnder()
 {
-    return (uint(lighting.screen.w + 0.5) & 64u) == 0u;
+    return (uint(lighting.switches.x + 0.5) & 64u) == 0u;
 }
 
 // The indirect light reaching a surface at p facing n, irradiance over pi, from the world's probes
@@ -505,7 +495,7 @@ public float3 bouncedAndSkyPlaced(float3 p, float3 n, float3 r, out float sky)
     int c = fieldCascade(bouncedField, p, 1.0, int(lighting.indirect.w));
     if (c < 0 || c >= int(lighting.indirect.w))
         return float3(-1.0);
-    bool toward = (uint(lighting.screen.w + 0.5) & 32u) != 0u;
+    bool toward = (uint(lighting.switches.x + 0.5) & 32u) != 0u;
     return bouncedAndSkyAt(SplitVolume(bouncedLight, lightNearest), SplitVolume(bouncedAtSurface, lightNearest), SplitVolume(bouncedSky, lightNearest),
         SplitVolume(bouncedReach, lightNearest), bouncedField, p, n, r, lighting.indirect.z, lighting.indirect.y, lighting.indirect.w, toward,
         probesUnder(), sky) / 3.14159265;
@@ -513,14 +503,13 @@ public float3 bouncedAndSkyPlaced(float3 p, float3 n, float3 r, out float sky)
 
 // Whether a surface at p facing n lies by a wall thinner than a cell, whose probes beyond it the
 // reach takes for seen (probeSees), so the world's probes are read through the field there
-// (bouncedSeen) where no screen probe stands. The reach is judged from 0.3 of the probes' spacing
-// off the surface, and by a wall's foot that point lies within the wall's cells, as far from a
-// probe beyond the wall as the probe's rays reached, so read from the reach alone, a lamp outside a
-// room of walls a tenth of a unit thick lights the floor and the walls along each foot in
-// triangles. Where another surface lies nearer that point than the pixel's own, the field a cell
-// through that surface tells a thin wall, outside it again, from a solid one, inside, so solid
-// blocks leave their corners to the reach, and the pixels by a thin wall march rather than every
-// pixel another surface stands by.
+// (bouncedSeen). The reach is judged from 0.3 of the probes' spacing off the surface, and by a
+// wall's foot that point lies within the wall's cells, as far from a probe beyond the wall as the
+// probe's rays reached, so read from the reach alone, a lamp outside a room of walls a tenth of a
+// unit thick lights the floor and the walls along each foot in triangles. Where another surface
+// lies nearer that point than the pixel's own, the field a cell through that surface tells a thin
+// wall, outside it again, from a solid one, inside, so solid blocks leave their corners to the
+// reach, and the pixels by a thin wall march rather than every pixel another surface stands by.
 public bool byThinWallPlaced(float3 p, float3 n)
 {
     float cell = fieldCell(bouncedField, p);
@@ -543,11 +532,11 @@ public bool byThinWallPlaced(float3 p, float3 n)
 // The indirect light reaching a surface at p facing n, irradiance over pi, from those of the
 // world's probes around it it sees with nothing the field holds between (bouncedSeenAt), or from
 // them all as bounced reads them where it sees none, or -1 where no cascade of probes holds p. A
-// pixel no screen probe on a surface like its own stands near, as where two walls meet, reads it,
-// since a probe beyond a wall thinner than the probes' spacing is seen by bounced's reach where the
-// point it judges from lies in the other wall's cells, and lends the thin room's corner the lamp's
-// light outside. Marched to its probes, faded across a cascade's outer band as bounced fades, it
-// costs the groups of those few pixels alone.
+// pixel by a wall thinner than a cell reads it (byThinWall), since a probe beyond a wall thinner
+// than the probes' spacing is seen by bounced's reach where the point it judges from lies in the
+// other wall's cells, and lends the thin room's corner the lamp's light outside. Marched to its
+// probes, faded across a cascade's outer band as bounced fades, it costs the groups of those few
+// pixels alone.
 public float3 bouncedSeenPlaced(float3 p, float3 n)
 {
     int cascades = int(lighting.indirect.w);
@@ -555,8 +544,7 @@ public float3 bouncedSeenPlaced(float3 p, float3 n)
     if (c < 0 || c >= cascades)
         return float3(-1.0);
     // Faded to the next cascade across this one's outer band, as bouncedAt fades, since read from
-    // one cascade alone a far floor that no screen probe like it holds steps where a cascade ends
-    // (CascadeEdgeTests).
+    // one cascade alone a far floor steps where a cascade ends (CascadeEdgeTests).
     float own = fadesOn(bouncedField, c, cascades) ? cascadeHold(bouncedField, c, p, cascades) : 1.0;
     float3 light = float3(0.0);
     [loop]
@@ -576,8 +564,8 @@ public float3 bouncedSeenPlaced(float3 p, float3 n)
 
 // The light the glow lights send a surface at p facing n straight, irradiance over pi, which no
 // probe above a floor holds of a lamp lying on it, the four brightest at p marched to, with halves
-// by their faces' halves as the screen's probes march, or else to their middles (glowLightsAt in
-// gi.slang).
+// by their faces' halves as a pixel marches, or else to their middles as a probe's ray's hit does
+// (glowLightsAt in gi.slang).
 public float3 glowLightsPlaced(float3 p, float3 n, bool halves)
 {
     return glowLightsAt(SplitVolume(reflectField, lightLinear), bouncedField, reflectLights, p, n, 4, halves) / 3.14159265;
@@ -782,7 +770,6 @@ public float pointLightReaching(float3 world, float3 n, float3 lightPosition, in
 public float3 fromLight(Light light, float3 world) { return fromLightPlaced(light, placeOf(world)); }
 public int probeAt(float3 world) { return probeAtPlaced(placeOf(world)); }
 public float3 boxProjected(int i, float3 world, float3 r) { return boxProjectedPlaced(i, placeOf(world), r); }
-public float screenHold(float3 world, float3 n) { return screenHoldPlaced(placeOf(world), n); }
 public float3 bounced(float3 world, float3 n) { return bouncedPlaced(placeOf(world), n); }
 public float3 bouncedAndSky(float3 world, float3 n, float3 r, out float sky) { return bouncedAndSkyPlaced(placeOf(world), n, r, sky); }
 public bool byThinWall(float3 world, float3 n) { return byThinWallPlaced(placeOf(world), n); }

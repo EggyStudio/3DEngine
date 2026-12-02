@@ -8,16 +8,15 @@ public sealed partial class BounceRoomsTests
     // Each view at each quality against its reference traced with every face's gloss, each face
     // after the first sending on its diffuse share of what its gloss leaves, as the probes' rays
     // light what they meet by its gloss and its diffuse share of what the gloss leaves
-    // (reflectedShare in probelight.slang). Each view is read with no screen layer, the world's
-    // probes lighting every pixel and each pixel marching to the glow lights itself, so Low and
-    // Medium, whose cascades differ in the third alone, read alike. Each bound is 15% over the
-    // difference the view read. The strip's room and the corridor stand furthest from their
-    // references. The light the strip throws on the wall it is mounted on lies within a fifth of
-    // a block of the strip, a band the probes' rays, through the same points of each texel at
-    // every probe of a row, pass over, and its room reads the light past its first two bounces
-    // further under its reference than the first two, the shortfall each bounce through the
-    // probes takes on. The corridor's walls read under their reference, and no probe of a coarser
-    // cascade stands inside it.
+    // (reflectedShare in probelight.slang). The world's probes light every pixel and each pixel
+    // marches to the glow lights itself, so Low and Medium, whose cascades differ in the third
+    // alone, read alike. Each bound is 15% over the difference the view read. The strip's room and
+    // the corridor stand furthest from their references. The light the strip throws on the wall it
+    // is mounted on lies within a fifth of a block of the strip, a band the probes' rays, through
+    // the same points of each texel at every probe of a row, pass over, and its room reads the
+    // light past its first two bounces further under its reference than the first two, the
+    // shortfall each bounce through the probes takes on. The corridor's walls read under their
+    // reference, and no probe of a coarser cascade stands inside it.
     [NeedsRayQueryTheory]
     [InlineData(1, GlobalIllumination.Low, 0.093)]
     [InlineData(1, GlobalIllumination.Medium, 0.093)]

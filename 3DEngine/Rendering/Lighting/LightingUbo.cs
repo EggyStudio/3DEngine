@@ -93,16 +93,16 @@ internal struct LightingUbo
     public Vector4 Indirect;
 
     /// <summary>
-    /// x: the pixels along each side of a screen probe's tile. y: 1 when the screen's probes are
-    /// read before the world's. z: 1 where they are put in at <see cref="GlobalIllumination.Low"/>
-    /// and stand for the glow lights alone, whose light on the depth's texels is read. w: the
-    /// switches a reading sets, 1 every surface white, 2 the reflection of the indirect light left
-    /// out and 4 the materials' normal maps left out (<c>gi.albedo</c>, <c>gi.specular</c> and
-    /// <c>gi.normals</c>), 8 the surfaces' roughness left unwidened, where specular antialiasing
-    /// is off (<c>SetSpecularAntialiasing</c>), and 64 a pixel's probes below every surface that it
-    /// does not see kept at a twentieth of their weight (<c>gi.under off</c>).
+    /// x: the switches a reading sets, 1 every surface white, 2 the reflection of the indirect
+    /// light left out and 4 the materials' normal maps left out (<c>gi.albedo</c>,
+    /// <c>gi.specular</c> and <c>gi.normals</c>), 8 the surfaces' roughness left unwidened, where
+    /// specular antialiasing is off (<c>SetSpecularAntialiasing</c>), 32 a pixel's probes' faces
+    /// moved toward the surfaces their rays met (<c>gi.toward</c>), 64 a pixel's probes below every
+    /// surface that it does not see kept at a twentieth of their weight (<c>gi.under off</c>), and
+    /// 128 the light the module's gather took at a pixel's point read, with the one term of the
+    /// light alone <c>light.terms</c> asks for in 256ths. yzw: unused.
     /// </summary>
-    public Vector4 Screen;
+    public Vector4 Switches;
 
     /// <summary>The window's camera this frame, world to clip space, which a glossy surface's reflection is traced through the window's depth with.</summary>
     public Matrix4x4 ReflectViewProjection;
@@ -157,9 +157,6 @@ internal struct LightingUbo
 
     /// <summary>xy: one over the window's width and height, which a pixel's place in the mirrored picture is read by.</summary>
     public Vector4 MirrorScreen;
-
-    /// <summary>x: the window's pixels along each side of a texel of the glow lights' images (<see cref="GpuScreenProbes.GlowTexelAt"/>).</summary>
-    public Vector4 ScreenGlow;
 
     /// <summary>xyz: the frame's render origin (RenderOrigin), which every place in the buffer is against.</summary>
     public Vector4 Origin;

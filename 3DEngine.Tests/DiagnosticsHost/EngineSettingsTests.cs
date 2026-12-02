@@ -49,7 +49,7 @@ public sealed class EngineSettingsTests : IDisposable
             .ToDictionary(page => page.Key, page => page.Count());
         pages.Should().Equal(new Dictionary<string, int>
         {
-            ["ao"] = 8, ["gi"] = 36, ["field"] = 1, ["window"] = 6, ["render"] = 5, ["interface"] = 1, ["imgui"] = 1, ["time"] = 1,
+            ["ao"] = 8, ["gi"] = 27, ["field"] = 1, ["window"] = 6, ["render"] = 5, ["interface"] = 1, ["imgui"] = 1, ["time"] = 1,
             ["live"] = 1, ["log"] = 1, ["scenes"] = 1, ["sky"] = 1, ["run"] = 10,
         });
         EngineSettings.All.Should().OnlyContain(setting => ReferenceEquals(ConsoleHost.Registry.FindSetting(setting.Name), setting),
@@ -87,7 +87,7 @@ public sealed class EngineSettingsTests : IDisposable
         Run("run.frames 123456").Should().Be("run.frames is read only.");
         Run("run.frames").Should().StartWith("run.frames is 0", "the run's config gives it");
         Run("run.headless").Should().StartWith("run.headless is on");
-        Run("gi.show tiles").Should().Be("The program runs no global illumination, which SetGlobalIllumination turns on.");
+        Run("gi.show rays").Should().Be("The program runs no global illumination, which SetGlobalIllumination turns on.");
         Run("gi.show").Should().StartWith("gi.show is None", "a refused set leaves the value as it read");
         Run("gi.side 8,9").Should().Be("The probes a side are even counts from 8 to 24 joined by commas, as 8,8,12, not 8,9.");
         Run("gi.side 8,26").Should().Be("The probes a side are even counts from 8 to 24 joined by commas, as 8,8,12, not 8,26.");

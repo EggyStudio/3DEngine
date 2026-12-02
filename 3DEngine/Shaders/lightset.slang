@@ -74,18 +74,16 @@ public struct Lighting
     // in every view where global illumination is on. y: the probes' spacing in cells of the
     // field. z: the probes along each side of a cascade. w: how many cascades.
     public float4 indirect;
-    // x: the pixels along each side of a screen probe's tile. y: 1 when the screen's probes, in
-    // screenLight and screenSurfaces, are read before the world's. z: 1 at Low, which leaves them
-    // out, where they stand for the glow lights alone, whose light on the depth's texels is read.
-    // w: the switches a reading sets, 1 where every surface is drawn white, the light alone
+    // x: the switches a reading sets, 1 where every surface is drawn white, the light alone
     // (gi.albedo off), 2 where the reflection of the indirect light is left out (gi.specular off)
     // and 4 where the materials' normal maps are, the faces lit by their own normals (gi.normals
     // off), set with global illumination off as well. 8 where the surfaces' roughness is left as
-    // the materials give it, 16 where the screen's texels are the gather by pixel's, 32 where a
-    // pixel reads its probes' faces moved toward the surfaces their rays met (gi.toward), and 64
-    // where its probes below every surface that it does not see keep a twentieth of their weight
-    // (gi.under off).
-    public float4 screen;
+    // the materials give it, 32 where a pixel reads its probes' faces moved toward the surfaces
+    // their rays met (gi.toward), 64 where its probes below every surface that it does not see
+    // keep a twentieth of their weight (gi.under off), and 128 where it takes the light the
+    // module's gather took at its point. The one term of the light alone light.terms asks for,
+    // numbered as termTaken lists them, in 256ths. yzw: unused.
+    public float4 switches;
     // The window's camera this frame, a place to clip space and back, and the frame before's, both
     // ways, which a glossy surface's reflection is traced through the window's depth with and
     // looked up in the frame before's picture by.
@@ -117,9 +115,6 @@ public struct Lighting
     public float4 mirror;
     // xy: one over the window's width and height, which a pixel's place in mirrorMap is read by.
     public float4 mirrorScreen;
-    // x: the window's pixels along each side of a texel of screenGlow, two up to 1,080 rows and more
-    // past them (GpuScreenProbes.GlowTexelAt).
-    public float4 screenGlow;
     // xyz: the frame's render origin, which every place here is against, a world point being the
     // place plus it (placeOf).
     public float4 origin;
@@ -242,30 +237,6 @@ public Texture2D surfaceGathered;
 // roughness down (SpecularShares), read through lightLinear.
 [[vk::binding(40, 1)]]
 public Texture2D specularShares;
-
-// The light arriving at each of the screen's probes, irradiance, its alpha 1 where the probe holds
-// it, and each probe's surface's normal and distance from the eye, a texel a probe of the tiles
-// the window is cut into, as gi_screen.slang leaves them, or zeros where light does not bounce.
-[[vk::binding(17, 1)]]
-public Texture2D screenLight;
-
-[[vk::binding(18, 1)]]
-public Texture2D screenSurfaces;
-
-// rgb: the glow lights' light on the window's surfaces, irradiance, a texel of the window's depth
-// each, half its size, as gi_screen_glow.slang blends it over the frames. a: the texel's point's
-// distance from the eye, or -1 where it lies on no surface.
-[[vk::binding(33, 1)]]
-public Texture2D screenGlow;
-
-// xyz: the normal of each texel of screenGlow, a half and a half of it. w: 1 for a texel on a surface.
-[[vk::binding(34, 1)]]
-public Texture2D screenGlowNormal;
-
-// rgb: the light of the glow lights far from each texel's point, irradiance, as gi_screen_glow.slang
-// blends it.
-[[vk::binding(35, 1)]]
-public Texture2D screenGlowFar;
 
 // The scene's distance field, its surfaces' colors and emission, and the lights
 // that light them, which a reflection is traced through past the window's depth and shaded from,

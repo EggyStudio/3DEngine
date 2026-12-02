@@ -109,11 +109,11 @@ internal sealed partial class SceneFieldPlan
     // While a cascade the eye went past by its whole box waits for its build, as after a cut, the
     // frame builds every cascade and the most triangles the budget is raised to, since until then
     // the view lies in coarser cascades that hold none of the walls around it, the sky reaches it
-    // through them, and the screen's probes gather that light and ease the right light in over a
-    // cycle once it comes. The lift holds on after them while what the cut brought in still
-    // arrives, since a program may mesh its world's sections as the new view comes in, after those
-    // cascades are built, and the ground they shade reads unshaded until they are built in, which
-    // under the base budget takes many frames.
+    // through them, and the probes ease the right light in over a cycle once it comes. The lift
+    // holds on after them while what the cut brought in still arrives, since a program may mesh its
+    // world's sections as the new view comes in, after those cascades are built, and the ground
+    // they shade reads unshaded until they are built in, which under the base budget takes many
+    // frames.
     private bool[] Splat(Vector3 eye)
     {
         (Splatted, Spent) = (0, 0);

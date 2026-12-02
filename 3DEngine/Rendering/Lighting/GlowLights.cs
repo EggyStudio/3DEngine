@@ -12,22 +12,19 @@ namespace Engine;
 /// <para>
 /// A probe's rays meet a small emitter seldom and take it for a whole texel of the sky where they
 /// do, and the world's probes stand above a floor at their spacing, so the faces a floor reads see
-/// none of a lamp lying on it, and the screen probes' sixteen rays alone would light the floor
-/// beside it in lobes where some rays meet it, and no farther than those rays reach. Carried as a
-/// light, its light reaches a surface in closed form from the faces of its box.
+/// none of a lamp lying on it. Carried as a light, its light reaches a surface in closed form from
+/// the faces of its box.
 /// </para>
 /// <para>
-/// Each pixel takes it in the model pass as the screen probes around the pixel saw it, each of
-/// which marches the field to the halves of each face of each light in reach and keeps sixteen
-/// levels of how much of it it sees, a soft shadow from the field's distances; a pixel no screen
-/// probe stands on a surface like its own, and a pixel past the screen's probes, marches to the
-/// four brightest itself, once each. A probe's ray's hit takes the brightest and the rest as one
-/// group shadowed as its brightest is, so the walls a lamp lights reflect its light on, at two
-/// marches a hit, since every lamp in reach of a hit is weighed and marched to at every ray of every
-/// probe, and its light reaches the window only after the bounce. Emitters square to the axes that
-/// touch and emit the same light are one light, so a stack of emissive blocks is not four lights
-/// each hidden by the others. The field marks the cells such an emitter paints, so a ray that meets
-/// it does not take its light a second time; a reflection keeps it.
+/// Each pixel takes it in the model pass by marching the field to the halves of each face of the
+/// four brightest lights in reach, a soft shadow from the field's distances. A probe's ray's hit
+/// takes the brightest and the rest as one group shadowed as its brightest is, so the walls a lamp
+/// lights reflect its light on, at two marches a hit, since every lamp in reach of a hit is weighed
+/// and marched to at every ray of every probe, and its light reaches the window only after the
+/// bounce. Emitters square to the axes that touch and emit the same light are one light, so a stack
+/// of emissive blocks is not four lights each hidden by the others. The field marks the cells such
+/// an emitter paints, so a ray that meets it does not take its light a second time, where a
+/// reflection keeps it.
 /// </para>
 /// <para>
 /// An emitter is carried where its box's longest side in the world is no more than twice the first
@@ -110,7 +107,7 @@ internal static class GlowLights
     /// <remarks>
     /// A mesh may hold many small emitters apart from one another in a box as wide as the land,
     /// which taken whole is too large to be carried, so the ground beside each emitter would take
-    /// its light through the screen probes' sixteen rays alone, in patches. Cut into parts, each
+    /// its light through the probes' rays alone, in patches. Cut into parts, each
     /// group of triangles that share a corner is an emitter of its own.
     /// </remarks>
     public static Part[] PartsOf(Vector3[]? corners, SceneFieldPlan.Box box, float share)
@@ -363,7 +360,7 @@ internal static class GlowLights
             // hundredth of its size thick about its face, which lights each side by the face's
             // whole surface. A box of no thickness would leave its faces along its thin side out of
             // its light and count its surface on both sides at half, and the model pass would draw
-            // the face itself dark where the screen's probes read it.
+            // the face itself dark.
             var size = box.Max - box.Min;
             var largest = MathF.Max(size.X, MathF.Max(size.Y, size.Z));
             var least = 0.01f * largest;
@@ -544,9 +541,9 @@ internal static class GlowLights
 }
 
 /// <summary> The place each glow light is written in, kept from frame to frame. A light among the
-/// frame before's keeps its place and a new one takes the first that is free, so what the screen's
-/// probes saw of a light the frame before is found in its place as the lights move nearer the eye
-/// and farther in the order they are taken in. </summary>
+/// frame before's keeps its place and a new one takes the first that is free, so what the glow
+/// faces' gather held of a light the frame before is found in its place as the lights move nearer
+/// the eye and farther in the order they are taken in. </summary>
 internal sealed class GlowPlaces
 {
     private readonly Dictionary<Vector3, int> _before = [];

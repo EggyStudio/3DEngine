@@ -98,17 +98,16 @@ internal sealed partial class ModelRenderer
         gfx.UpdateDescriptorSet(set, null, target == 0 && MirrorRenderer.Shows(renderWorld) && renderWorld.TryGet<MirrorRenderer>()?.Picture is { } mirror
             ? Lit(mirror.View, mirror.Sampler, MirrorBinding)
             : Lit(white, whiteSampler, MirrorBinding));
-        // And the indirect light, the window's with its screen's probes and what its glossy
-        // surfaces trace through, a render target's with screen probes of its own where it draws
-        // meshes through a camera, and the split's gather of its own depth where the window takes
-        // the split's, as a probe's face does, all of this frame's. Any other view reads the
-        // world's probes alone, which no camera places, or under the split the light from beyond
-        // the probes alone, as the view mirrored in a plane does.
+        // And the indirect light, the window's with what its glossy surfaces trace through, a
+        // render target's where it draws meshes through a camera with the module's gather of its
+        // own depth, as a probe's face does, all of this frame's. Any other view reads the world's
+        // probes alone, which no camera places, or under the split the light from beyond the
+        // probes alone, as the view mirrored in a plane does.
         if (gfx is GraphicsDevice bouncing)
             BindBounced(bouncing, set, renderWorld.TryGet<IlluminationBinding>() is { } bounced
                 ? target == 0 ? bounced
                 : renderWorld.TryGet<TargetIllumination>()?.ByTarget.GetValueOrDefault(target)
-                  ?? bounced with { Screen = null, Depth = null, History = null, Rays = null, Surface = null }
+                  ?? bounced with { Depth = null, History = null, Rays = null, Surface = null }
                 : null, renderWorld.TryGet<SceneFieldBinding>() is { On: true } built ? built.Field : null);
         BindSamplers(gfx, set, white);
         // The environment as the frame's filter left it, or black and no light where it has none.
@@ -212,10 +211,8 @@ internal sealed partial class ModelRenderer
     private const uint MirrorBinding = 38;
 
     // Where modelpass.slang binds the probes' indirect light and the field they lie in, the
-    // screen's probes' light and surfaces, the probes' reach and sky, the glow lights' light on the
-    // window's surfaces, their normals and the far lights' light, and the probes' light by way.
-    private const uint BouncedLightBinding = 15, BouncedFieldBinding = 16, ScreenLightBinding = 17, ScreenSurfacesBinding = 18,
-        BouncedReachBinding = 31, BouncedSkyBinding = 32, ScreenGlowBinding = 33, ScreenGlowNormalBinding = 34, ScreenGlowFarBinding = 35,
+    // probes' reach and sky, and the probes' light by way.
+    private const uint BouncedLightBinding = 15, BouncedFieldBinding = 16, BouncedReachBinding = 31, BouncedSkyBinding = 32,
         BouncedWaysBinding = 39, BouncedAtSurfaceBinding = 41;
 
     // Where it binds the window's surfaces lit by the module's gather.
@@ -227,13 +224,13 @@ internal sealed partial class ModelRenderer
     private const uint ReflectFieldBinding = 19, ReflectAlbedoBinding = 20, ReflectGlowBinding = 21, ReflectLightsBinding = 22,
         ReflectDepthBinding = 23, ReflectHistoryBinding = 24, ReflectHistoryDepthBinding = 25, ReflectFacesBinding = 36;
 
-    // A field of one cell and no cascade, screen probes of one probe holding nothing and lights of
-    // none, bound where global illumination is off, since the set must hold them.
+    // A field of one cell and no cascade and lights of none, bound where global illumination is
+    // off, since the set must hold them.
     private GpuSceneField? _noBounce;
-    private GpuScreenProbes? _noScreen;
     private IBuffer? _noGiLights;
     // A texel of the module's gather holding -1, bound where the window's surfaces are not lit so,
-    // which a pixel reads its probes' faces at.
+    // which a pixel reads its probes' faces at, and where a view has no depth or scene the frame
+    // before for its reflection, which no such view reads.
     private GpuSurfaceGather? _noSurface;
 
     // Binds the probes' faces and their field, and what a reflection is traced through, or where
@@ -241,25 +238,17 @@ internal sealed partial class ModelRenderer
     // the light that comes through a mesh by, or else the field of nothing.
     private void BindBounced(GraphicsDevice device, IDescriptorSet set, IlluminationBinding? bounced, GpuSceneField? built)
     {
-        var screen = bounced?.Screen ?? (_noScreen ??= GpuScreenProbes.Create(device, 1, 1, 1));
-        // The gather by pixel's light and surfaces where the views gather so, the probes beside it
-        // giving the glow lights' light alone.
-        device.UpdateDescriptorSet(set, null, Lit(screen.Gathered?.BlendedView ?? screen.BlendedView, screen.Sampler, ScreenLightBinding));
-        device.UpdateDescriptorSet(set, null, Lit(screen.Gathered?.GeometryView ?? screen.GeometryView, screen.Sampler, ScreenSurfacesBinding));
-        device.UpdateDescriptorSet(set, null, Lit(screen.Glow.LightView, screen.Sampler, ScreenGlowBinding));
-        device.UpdateDescriptorSet(set, null, Lit(screen.Glow.NormalView, screen.Sampler, ScreenGlowNormalBinding));
-        device.UpdateDescriptorSet(set, null, Lit(screen.Glow.FarView, screen.Sampler, ScreenGlowFarBinding));
+        var unlit = _noSurface ??= GpuSurfaceGather.Create(device, 1, 1);
         if (LightsHolds(SurfaceGatheredBinding))
         {
-            var surface = bounced?.Surface ?? (_noSurface ??= GpuSurfaceGather.Create(device, 1, 1));
+            var surface = bounced?.Surface ?? unlit;
             device.UpdateDescriptorSet(set, null, Lit(surface.LightView, surface.Sampler, SurfaceGatheredBinding));
         }
-        _noScreen ??= GpuScreenProbes.Create(device, 1, 1, 1);
-        var (depthView, depthSampler) = bounced?.Depth is { } depth ? (depth.View, depth.Sampler) : (_noScreen.BlendedView, _noScreen.Sampler);
-        var (historyView, historySampler) = bounced?.History is { } history ? (history.View, history.Sampler) : (_noScreen.BlendedView, _noScreen.Sampler);
+        var (depthView, depthSampler) = bounced?.Depth is { } depth ? (depth.View, depth.Sampler) : (unlit.LightView, unlit.Sampler);
+        var (historyView, historySampler) = bounced?.History is { } history ? (history.View, history.Sampler) : (unlit.LightView, unlit.Sampler);
         device.UpdateDescriptorSet(set, null, Lit(depthView, depthSampler, ReflectDepthBinding));
         device.UpdateDescriptorSet(set, null, Lit(historyView, historySampler, ReflectHistoryBinding));
-        var (historyDepthView, historyDepthSampler) = bounced?.History is { } held ? (held.DepthView, held.DepthSampler) : (_noScreen.BlendedView, _noScreen.Sampler);
+        var (historyDepthView, historyDepthSampler) = bounced?.History is { } held ? (held.DepthView, held.DepthSampler) : (unlit.LightView, unlit.Sampler);
         device.UpdateDescriptorSet(set, null, Lit(historyDepthView, historyDepthSampler, ReflectHistoryDepthBinding));
         GpuSceneField field;
         if (bounced is not null)

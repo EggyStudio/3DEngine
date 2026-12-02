@@ -146,9 +146,7 @@ public static partial class E3D
     /// lights in view. The qualities differ in their cascades, the third at
     /// <see cref="GlobalIllumination.Medium"/> holding four times the directions it holds at
     /// <see cref="GlobalIllumination.Low"/>, and <see cref="GlobalIllumination.High"/> adding a
-    /// fourth. The probes a view can stand on its surfaces every few pixels, which trace the near
-    /// light through the window's depth and blend with the frames before, are left out at every
-    /// quality and put in for debugging alone, as <c>gi.screen on</c> puts them in.
+    /// fourth.
     /// </para>
     /// <para>
     /// A value the enum names none of, as <c>(GlobalIllumination)7</c>, is refused with an error
@@ -254,10 +252,6 @@ public static partial class E3D
         ImGuiNET.ImGui.TextUnformatted(GlobalIlluminationCommands.Shown(settings));
 
         // Each part on while it is ticked, and the cascade chosen alone while that is.
-        var history = !settings.HistoryOff;
-        if (ImGuiNET.ImGui.Checkbox("The frame before's light", ref history)) settings.HistoryOff = !history;
-        var filter = !settings.FilterOff;
-        if (ImGuiNET.ImGui.Checkbox("The screen's filter", ref filter)) settings.FilterOff = !filter;
         var merge = !settings.MergeOff;
         if (ImGuiNET.ImGui.Checkbox("The merge of the cascades", ref merge)) settings.MergeOff = !merge;
         var again = !settings.AgainOff;
@@ -269,12 +263,6 @@ public static partial class E3D
         var alone = settings.Alone >= 0;
         ImGuiNET.ImGui.Checkbox("The cascade chosen alone", ref alone);
         settings.Alone = alone ? settings.ShownCascade : -1;
-        // The screen's probes, off unless set and traced at Medium and High where set, put in here
-        // for debugging, so what they cost and give can be read (ScreenProbes).
-        var screen = settings.ScreenProbes;
-        if (ImGuiNET.ImGui.Checkbox("The screen's probes", ref screen)) settings.ScreenProbes = screen;
-        ImGuiNET.ImGui.TextUnformatted("Ticked for debugging alone, the screen's probes traced at Medium and High and standing for the glow lights "
-            + "at Low, each pixel marching to the glow lights itself without them.");
         ImGuiNET.ImGui.Separator();
 
         ImGuiNET.ImGui.InputText("Reference", ref _bouncePath, 1024);

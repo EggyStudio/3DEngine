@@ -17,16 +17,15 @@ public sealed partial class GlobalIlluminationTests
     {
         // A gray floor lit by the sky alone, read in linear light under a dark green slab a unit
         // thick and twenty across, two units over it or five, with no slab, with a solid one, and
-        // with one letting half the light through a unit and one letting all of it through, at Low
-        // through the cascades' rays and at High through the screen's probes' too. A ray keeps half
-        // its light a unit of slab, and one at a slant crosses more of it, so the half slab lets
-        // the share of the sky's light the solid one holds back reach the floor that the slab's
-        // depth along each way the floor's sky comes from gives, 0.36 two units up and 0.41 five,
-        // and a slab letting all of it through lets nearly all of it reach the floor. Each crossing
-        // is taken once, by the cascade whose interval it is entered in, since the cascades'
-        // overlapping intervals cross the slab twice where it straddles one's end, and the merge
-        // sees the probes above past the leaves, without which the floor would take too little,
-        // least of all five up at High, past the screen's probes' reach.
+        // with one letting half the light through a unit and one letting all of it through, through
+        // the cascades' rays. A ray keeps half its light a unit of slab, and one at a slant crosses
+        // more of it, so the half slab lets the share of the sky's light the solid one holds back
+        // reach the floor that the slab's depth along each way the floor's sky comes from gives,
+        // 0.36 two units up and 0.41 five, and a slab letting all of it through lets nearly all of
+        // it reach the floor. Each crossing is taken once, by the cascade whose interval it is
+        // entered in, since the cascades' overlapping intervals cross the slab twice where it
+        // straddles one's end, and the merge sees the probes above past the leaves, without which
+        // the floor would take too little, least of all five up at High.
         Open();
         SetGlobalIllumination(quality);
         GridLayout.ForASurfaceLettingLightThrough();
@@ -103,16 +102,15 @@ public sealed partial class GlobalIlluminationTests
 
     [NeedsVulkanFact]
     [Trait("Category", "Render")]
-    public void A_Floor_Under_Leaves_Past_The_Screen_Probes_Reach_Takes_The_Sky_Light_They_Let_Through()
+    public void A_Floor_Under_Leaves_Five_Units_Up_Takes_The_Sky_Light_They_Let_Through()
     {
-        // A green floor under a canopy thirty units across, a unit thick and five over it, past
-        // the four units the screen's probes reach at High, read with no canopy, with a solid one
-        // and with one letting half the light through a unit. The probes of each cascade under the
-        // canopy took no light from those of the cascade above while the canopy hid them from them,
-        // so the screen's probes read the cascades' light past their reach as black, and the floor
-        // took next to none of the sky's light the solid canopy holds back, where the canopy's
-        // depth along each way gives 0.38. The merge sees past the leaves (seesPastLeaves) and each
-        // crossing is taken once by one cascade.
+        // A green floor under a canopy thirty units across, a unit thick and five over it, read
+        // with no canopy, with a solid one and with one letting half the light through a unit. The
+        // probes of each cascade under the canopy took no light from those of the cascade above
+        // while the canopy hid them from them, so the floor took next to none of the sky's light
+        // the solid canopy holds back, where the canopy's depth along each way gives 0.38. The
+        // merge sees past the leaves (seesPastLeaves) and each crossing is taken once by one
+        // cascade.
         Open();
         SetSceneField(4, 0.25f);
         SetGlobalIllumination(GlobalIllumination.High);
@@ -145,7 +143,7 @@ public sealed partial class GlobalIlluminationTests
         var solid = Floor(solidRoof);
         var half = Floor(halfway);
         ((half - solid) / (open - solid)).Should().BeGreaterThan(0.33f,
-            $"the leaves let the sky's light through to the floor past the screen's probes' reach, {half:0.0000} between {solid:0.0000} and {open:0.0000}");
+            $"the leaves let the sky's light through to the floor, {half:0.0000} between {solid:0.0000} and {open:0.0000}");
         foreach (var model in new[] { ground, solidRoof, halfway }) UnloadModel(model);
     }
 
@@ -164,11 +162,11 @@ public sealed partial class GlobalIlluminationTests
         // light the solid canopy holds back two and a half units under it and 0.21 five and a half
         // under it, at the point read three units before the eye in the finest cascade's middle,
         // and the bounds lie around those, the least at High two and a half under it 15% further
-        // from the reference than the 0.131 the world's probes alone give, with no screen probe.
-        // The floor under the solid canopy sees the sky below the canopy's edges, 5 units off on
-        // its near side, which a sky even over the directions below those edges gives about a
-        // twelfth of the open floor's light, and read from the probes above alone it would be dark,
-        // so the rays those probes see no sky along are traced on to the sky past them.
+        // from the reference than the 0.131 the world's probes give. The floor under the solid
+        // canopy sees the sky below the canopy's edges, 5 units off on its near side, which a sky
+        // even over the directions below those edges gives about a twelfth of the open floor's
+        // light, and read from the probes above alone it would be dark, so the rays those probes
+        // see no sky along are traced on to the sky past them.
         Open();
         SetSceneField(4, 0.25f);
         SetGlobalIllumination(quality);

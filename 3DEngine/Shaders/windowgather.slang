@@ -8,8 +8,8 @@ import modelvertex;
 
 // Whether a pixel's gather (surfaceGathered) stands on the fragment's own surface, its point's
 // distance from the eye near the distance the fragment's plane lies at under the middle of the
-// depth's texel it was taken at, within the bound screenTexelLike in modelpass.slang weighs a
-// screen probe's distance by.
+// depth's texel it was taken at, the gap between them weighed against a fiftieth of the distance
+// from the eye and a twentieth of a unit and the weight a quarter at least.
 bool gatheredHere(ModelVertexOutput input, float4 gathered, float2 middle, float2 place, float3 acrossOne, float3 downOne)
 {
     float2 toTexel = middle - place;

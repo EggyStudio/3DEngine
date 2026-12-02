@@ -4,7 +4,7 @@ using static Engine.E3D;
 
 namespace Engine.Tests.Rendering;
 
-// The thin room of the bounce rooms at Low, where no screen probe stands.
+// The thin room of the bounce rooms at Low.
 public sealed partial class BounceRoomsTests
 {
     [NeedsVulkanFact]

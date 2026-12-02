@@ -5,8 +5,8 @@ using static Engine.E3D;
 namespace Engine.Tests.Rendering;
 
 /// <summary>
-/// A still view of a room lit by a glow light alone, read for how many frames its glow texels'
-/// blend holds and how much its light changes from one frame to the next.
+/// A still view of a room lit by a glow light alone, read for how much its light changes from one
+/// frame to the next.
 /// </summary>
 [Collection("E3D")]
 [Trait("Category", "Render")]
@@ -19,17 +19,14 @@ public sealed class GlowStillTests : IDisposable
     }
 
     // GlowFarFromOriginTests' lantern room at the origin, its lantern the one light, held still in a
-    // window of the size given at the quality given, settled and then drawn on for as many frames as
-    // a still view's blend takes to hold its 32 and a few more. The mean over the room's glow texels
-    // of the frames each blend holds, and the mean change of the frame's level in sRGB's 255ths
-    // between the last two frames.
-    private static (double Frames, double Change) Still(GlobalIllumination quality, int width, int height)
+    // window of the size given at the quality given, settled and then drawn on for 80 frames more.
+    // The mean change of the frame's level in sRGB's 255ths between the last two frames.
+    private static double Still(GlobalIllumination quality, int width, int height)
     {
         var config = Config.Default.WithWindow("glow still", width, height) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(4, 0.25f);
         SetGlobalIllumination(quality);
-        GetApp().World.Resource<GlobalIlluminationSettings>().ScreenProbes = true;
         SetAmbientLight(Color.Black, 0);
         var block = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         Vector3[] square = [new(5, 0, 0), new(6, 0, 0), new(6, 1, 0), new(5, 1, 0)];
@@ -57,8 +54,6 @@ public sealed class GlowStillTests : IDisposable
             if (frame == Frames - 2) first = Frame();
             if (frame == Frames - 1) second = Frame();
         }
-        var state = device.ReadFloats(renderer.RenderWorld.TryGet<GlobalIlluminationRenderer>()!.Screen!.Glow.State);
-        var held = Enumerable.Range(0, state.Length / 4).Select(i => state[i * 4 + 1]).Where(f => f > 0).ToList();
         static float Level(float l) => 255 * Math.Clamp(l <= 0.0031308f ? 12.92f * l : 1.055f * MathF.Pow(l, 1 / 2.4f) - 0.055f, 0, 1);
         var change = Enumerable.Range(0, width * height).Average(i =>
             Enumerable.Range(0, 3).Average(c => Math.Abs(Level(first![i * 4 + c]) - Level(second![i * 4 + c]))));
@@ -66,7 +61,7 @@ public sealed class GlowStillTests : IDisposable
         UnloadModel(lantern);
         CloseWindow();
         UseApp(null);
-        return (held.Count > 0 ? held.Average() : 0, change);
+        return change;
     }
 
     [NeedsVulkanTheory(SplitAtWindowSize = true)]
@@ -74,15 +69,11 @@ public sealed class GlowStillTests : IDisposable
     [InlineData(GlobalIllumination.High)]
     public void A_Still_View_Holds_Its_Glow_Lights_Light_From_Frame_To_Frame(GlobalIllumination quality)
     {
-        // At 1,440 rows a glow texel spans a part of the depth's texels, so its point lies off its
-        // texel's middle, and a still view reads as still where the frame before is looked up at
-        // the texel's own place; at 720 rows a texel is a whole count of them. The rows alone set
-        // that, so each window is a strip a few tens of pixels wide, which a device that draws on
-        // its CPU draws in the time a test has.
+        // Each window is a strip a few tens of pixels wide, which a device that draws on its CPU
+        // draws in the time a test has.
         foreach (var (width, height) in new[] { (48, 720), (48, 1440) })
         {
-            var (frames, change) = Still(quality, width, height);
-            frames.Should().BeGreaterThan(30, $"at {quality} and {height} rows a still view's glow texels hold their blend's 32 frames");
+            var change = Still(quality, width, height);
             change.Should().BeLessThan(0.1, $"at {quality} and {height} rows a still view's light holds from frame to frame");
         }
     }

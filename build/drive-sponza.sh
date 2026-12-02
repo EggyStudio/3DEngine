@@ -10,12 +10,10 @@
 # Each picture is <folder>/sponza-<view>-<hour>.png, at the example's fixed camera, which the
 # readings of its light take, and <folder>/sponza-<view>-<hour>-metered.png, metered view by view as
 # the example starts, center-weighted between EV -1 and 14, for the look as a player sees it, and
-# <folder>/times.tsv holds each fixed one's frame in
-# milliseconds. A view is held until the field is built around it and its light has run 60 frames
-# on it (field.wait), so the screen's probes and their history settle on it too, and 60 more
-# metered. At 2:00 the vestibule's floor under its lamp by the wooden door is read with the lamps
-# off, as the example starts, and on, the night's pictures sponza-door-2-off.png and
-# sponza-door-2-on.png.
+# <folder>/times.tsv holds each fixed one's frame in milliseconds. A view is held until the field is
+# built around it and its light has run 60 frames on it (field.wait), and 60 more metered. At 2:00
+# the vestibule's floor under its lamp by the wooden door is read with the lamps off, as the example
+# starts, and on, the night's pictures sponza-door-2-off.png and sponza-door-2-on.png.
 set -euo pipefail
 
 mkdir -p "$1"

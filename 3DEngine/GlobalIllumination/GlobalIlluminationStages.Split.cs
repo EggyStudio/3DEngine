@@ -190,7 +190,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
     // Writes a view's camera's bytes into its surface's view buffer.
     private void WriteView(VkCommandBuffer cmd, GpuSurfaceGather surface, ReadOnlySpan<byte> view)
     {
-        var bytes = view[..(Math.Min(view.Length, GpuScreenProbes.ViewBytes) & ~3)];
+        var bytes = view[..(Math.Min(view.Length, GpuSurfaceGather.ViewBytes) & ~3)];
         fixed (byte* data = bytes)
             device.Api.vkCmdUpdateBuffer(cmd, ((VulkanBuffer)surface.View).Buffer, 0, (ulong)bytes.Length, data);
     }
@@ -216,7 +216,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
         GpuRayScene? rays, GpuSurfaceGather gathered)
     {
         var set = run.Set(stage);
-        if (meshes) device.WriteRayScene(set, RayScreenFirst, rays!);
+        if (meshes) device.WriteRayScene(set, RaySceneFirst, rays!);
         run.Image(set, 0, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)depth).View, depthSampler, VkImageLayout.ShaderReadOnlyOptimal);
         run.Image(set, 1, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)field.View).View, field.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
         run.Buffer(set, 2, VkDescriptorType.UniformBuffer, field.Info);
@@ -233,7 +233,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
         run.Buffer(set, 13, VkDescriptorType.StorageBuffer, store.Light);
         run.Buffer(set, 16, VkDescriptorType.StorageBuffer, store.Merged);
         run.Image(set, 17, VkDescriptorType.SampledImage, ((VulkanImageView)normals).View, null, VkImageLayout.ShaderReadOnlyOptimal);
-        run.Buffer(set, (uint)(meshes ? RayScreenFirst + 3 : RayScreenFirst), VkDescriptorType.UniformBuffer, store.Changes);
+        run.Buffer(set, (uint)(meshes ? RaySceneFirst + 3 : RaySceneFirst), VkDescriptorType.UniformBuffer, store.Changes);
         run.Image(set, 14, VkDescriptorType.StorageImage, ((VulkanImageView)gathered.LightView).View, null, VkImageLayout.General);
         // The gathered light stands in for the causes where the surface holds none, the pass that
         // writes them not dispatched.

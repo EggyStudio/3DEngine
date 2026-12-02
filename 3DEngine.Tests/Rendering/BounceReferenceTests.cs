@@ -71,46 +71,6 @@ public sealed partial class BounceReferenceTests : IDisposable
     }
 
     [NeedsRayQueryFact]
-    public void A_Screen_Probe_Inside_The_Emissive_Box_Reads_Each_Ray_As_The_Reference_Does()
-    {
-        // Every way inside the box carries the walls' light over one less their color, so each of a
-        // screen probe's rays reads it, met on the screen, in the field or past its reach in the
-        // world's cascade, as the reference along the same way does, and the probe's light is pi
-        // times it.
-        var world = default(World);
-        GpuScreenProbes? screen = null;
-        var share = EmissiveBox(frame =>
-        {
-            if (frame == 0) GetApp().World.Resource<GlobalIlluminationSettings>().ScreenProbes = true;
-            if (frame != 6) return;
-            world = GetApp().World;
-            screen = world.Resource<Engine.Renderer>().RenderWorld.TryGet<GlobalIlluminationRenderer>()!.Screen!;
-            world.Resource<GlobalIlluminationSettings>().LoggedScreenProbe = screen.Down / 2 * screen.Across + screen.Across / 2;
-        });
-        var probe = BounceReference.MeasureScreenProbe(world!, screen!, 256, -1, out var why);
-        probe.Should().NotBeNull(why);
-        var report = BounceReference.ScreenProbeReport(probe!, screen!.Tile, screen.Across / 2 * screen.Tile, screen.Down / 2 * screen.Tile, 256);
-        var expected = 1 / (1 - share);
-        probe!.Rays.Should().HaveCount(16);
-        var summed = Vector3.Zero;
-        foreach (var ray in probe.Rays)
-        {
-            ray.Reference.X.Should().BeApproximately(expected, expected * 0.06f, $"the light along every way is that of every wall\n{report}");
-            ray.OverCell.X.Should().BeApproximately(expected, expected * 0.03f, $"and over every way of its cell\n{report}");
-            // A ray the field meets on a wall near the ceiling's edge reads short, and the bound
-            // leaves it room.
-            ray.Light.X.Should().BeApproximately(expected, expected * 0.15f, $"every ray reads the walls' light wherever it was met\n{report}");
-            if (ray.Met < 2) ray.Own.X.Should().BeApproximately(1, 0.02f, $"what a ray meets on the screen or in the field emits 1\n{report}");
-            summed += ray.Light * ray.Share;
-        }
-        summed.X.Should().BeApproximately(probe.Light.X, probe.Light.X * 0.01f, $"the probe's light is its rays' by their shares, as the pass wrote both\n{report}");
-        probe.AlongWays.X.Should().BeApproximately(MathF.PI * expected, MathF.PI * expected * 0.03f, report);
-        probe.OverCells.X.Should().BeApproximately(MathF.PI * expected, MathF.PI * expected * 0.03f, report);
-        probe.Hemisphere.X.Should().BeApproximately(MathF.PI * expected, MathF.PI * expected * 0.03f, report);
-        probe.Light.X.Should().BeApproximately(probe.AlongWays.X, probe.AlongWays.X * 0.08f, $"the probe sums every way's light over its hemisphere\n{report}");
-    }
-
-    [NeedsRayQueryFact]
     public void A_Probe_Beside_A_Block_Carried_As_A_Glow_Light_Reads_None_Of_Its_Emission_In_The_Reference()
     {
         // An emissive block two units on a side, which global illumination carries as a light,
@@ -299,13 +259,8 @@ public sealed partial class BounceReferenceTests : IDisposable
         // reflects the light its probes hold, where reflecting the environment's alone, of which
         // there is none here, read it well under the reference.
         Math.Abs(floor.Share).Should().BeLessThan(0.06f, $"the slab reads in the frame {floor.Frame} as in the reference {floor.Reference}");
-        // The screen's rays past their reach are read where they end, holding the dark the
-        // reference does, rather than taking the light of the world's probes around the point
-        // they left the wall from, nearer the slab, which lent the upper wall's rays toward the
-        // open side a red the reference along their ways does not hold. A probe's sixteen ways
-        // there miss the slab's red their cells hold, a fault of the rays' fixed ways, so the
-        // wall's red over its green reads a little under the reference's, and the bound leaves
-        // room for it.
+        // The wall takes the slab's red over its green as the reference does, and the bound leaves
+        // room for the probes' coarser ways reading it a little apart from the reference.
         float Tint(Vector3 light) => light.X / light.Y;
         Tint(front.Frame).Should().BeApproximately(Tint(front.Reference), Tint(front.Reference) * 0.03f,
             $"the wall takes the slab's red as it bounces, the frame's {front.Frame} against the reference's {front.Reference}");

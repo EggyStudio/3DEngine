@@ -7,23 +7,21 @@ namespace Engine;
 
 /// <summary>
 /// The probes' compute stages on the device and the passes that make, trace, merge and gather them,
-/// with the screen's probes (GlobalIlluminationStages.ScreenProbes.cs) and the reads a test or a
-/// command takes of them (GlobalIlluminationStages.Readback.cs), a part the device keeps
-/// (<see cref="GraphicsDevice.Part{T}"/>) and lets go with itself.
+/// with the reads a test or a command takes of them (GlobalIlluminationStages.Readback.cs), a part
+/// the device keeps (<see cref="GraphicsDevice.Part{T}"/>) and lets go with itself.
 /// </summary>
 internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice device) : IDisposable
 {
     /// <summary>The device's probe stages, made the first time they are asked for.</summary>
     internal static GlobalIlluminationStages Of(GraphicsDevice device) => device.Part(static device => new GlobalIlluminationStages(device));
 
-    private const int TraceStage = 0, MergeStage = 1, AmbientStage = 2, ScreenStage = 3, FilterStage = 4, GlowStage = 5, SolidTraceStage = 6, RayTraceStage = 7,
-        RayCrossStage = 8, GlowFacesStage = 9, RayScreenStage = 10, SurfaceStage = 11, CascadeStage = 12, SplitStage = 13, RaySplitStage = 14;
-    private readonly ComputeStage[] _giStages = new ComputeStage[15];
+    private const int TraceStage = 0, MergeStage = 1, AmbientStage = 2, SolidTraceStage = 3, RayTraceStage = 4, RayCrossStage = 5,
+        GlowFacesStage = 6, SurfaceStage = 7, SplitStage = 8, RaySplitStage = 9;
+    private readonly ComputeStage[] _giStages = new ComputeStage[10];
 
-    // The binding the screen pass's build with the device's rays takes the ray scene at, as
-    // meshrays.slang has it, the screen pass's own bindings from it on moved past the scene's
-    // three.
-    private const int RayScreenFirst = 18;
+    // The binding the split's build with the device's rays takes the ray scene at, as
+    // meshrays.slang has it, the split's own bindings from it on moved past the scene's three.
+    private const int RaySceneFirst = 18;
 
     /// <summary>What <c>gi_trace.slang</c> is pushed.</summary>
     [StructLayout(LayoutKind.Sequential)]
@@ -78,33 +76,12 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
     {
         get
         {
-            if (_giStages[GlowStage].Pipeline.Handle != 0 || _giSpirv is not { } spirv) return _giStages;
-            var (trace, merge, ambient, screen, filter, glow) = (spirv[0], spirv[1], spirv[2], spirv[3], spirv[4], spirv[5]);
+            if (_giStages[TraceStage].Pipeline.Handle != 0 || _giSpirv is not { } spirv) return _giStages;
+            var (trace, merge, ambient) = (spirv[TraceStage], spirv[MergeStage], spirv[AmbientStage]);
             // Made together on workers and kept once all are, the frame waiting for them, since made
             // one after another on the frame's thread the first frame waits for the sum of the
-            // driver's compiles, the trace's builds and the screen's probes' longest among them.
+            // driver's compiles, the trace's builds the longest among them.
             var made = new List<(int Stage, Func<ComputeStage> Make)>();
-            made.Add((GlowStage, () => device.MakeComputeStage(glow, [VkDescriptorType.CombinedImageSampler, VkDescriptorType.SampledImage,
-                VkDescriptorType.UniformBuffer, VkDescriptorType.UniformBuffer, VkDescriptorType.UniformBuffer, VkDescriptorType.StorageBuffer,
-                VkDescriptorType.StorageImage, VkDescriptorType.SampledImage, VkDescriptorType.StorageImage, VkDescriptorType.SampledImage,
-                VkDescriptorType.StorageImage, VkDescriptorType.StorageImage, VkDescriptorType.SampledImage], 16)));
-            made.Add((FilterStage, () => device.MakeComputeStage(filter, [VkDescriptorType.SampledImage, VkDescriptorType.SampledImage, VkDescriptorType.StorageImage,
-                VkDescriptorType.SampledImage, VkDescriptorType.SampledImage, VkDescriptorType.UniformBuffer, VkDescriptorType.CombinedImageSampler,
-                VkDescriptorType.SampledImage, VkDescriptorType.SampledImage, VkDescriptorType.StorageImage, VkDescriptorType.StorageImage,
-                VkDescriptorType.SampledImage, VkDescriptorType.StorageImage], 16)));
-            VkDescriptorType[] screened = [VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler,
-                VkDescriptorType.UniformBuffer, VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler, VkDescriptorType.UniformBuffer,
-                VkDescriptorType.CombinedImageSampler, VkDescriptorType.SampledImage, VkDescriptorType.StorageImage, VkDescriptorType.StorageImage,
-                VkDescriptorType.UniformBuffer, VkDescriptorType.CombinedImageSampler, VkDescriptorType.SampledImage, VkDescriptorType.StorageBuffer,
-                VkDescriptorType.StorageBuffer, VkDescriptorType.SampledImage, VkDescriptorType.SampledImage, VkDescriptorType.SampledImage,
-                VkDescriptorType.SampledImage, VkDescriptorType.SampledImage, VkDescriptorType.CombinedImageSampler];
-            made.Add((ScreenStage, () => device.MakeComputeStage(screen, screened, 32)));
-            // The screen pass's build whose gather by pixel meets the meshes through the device's
-            // rays, the ray scene bound where meshrays.slang has it and the images that stood there
-            // after it.
-            if (spirv.Length > RayScreenStage && spirv[RayScreenStage] is { Length: > 0 } rayScreen && device.CanQueryRays)
-                made.Add((RayScreenStage, () => device.MakeComputeStage(rayScreen, [.. screened[..RayScreenFirst], VkDescriptorType.AccelerationStructureKHR,
-                    VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, .. screened[RayScreenFirst..]], 32)));
             VkDescriptorType[] traced = [VkDescriptorType.CombinedImageSampler, VkDescriptorType.UniformBuffer,
                 VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler, VkDescriptorType.UniformBuffer,
                 VkDescriptorType.StorageImage, VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler,
@@ -112,15 +89,15 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
                 VkDescriptorType.SampledImage, VkDescriptorType.CombinedImageSampler, VkDescriptorType.SampledImage, VkDescriptorType.CombinedImageSampler,
                 VkDescriptorType.StorageImage, VkDescriptorType.StorageImage];
             made.Add((TraceStage, () => device.MakeComputeStage(trace, traced, (uint)sizeof(IlluminationTrace))));
-            made.Add((SolidTraceStage, () => device.MakeComputeStage(spirv[6], traced, (uint)sizeof(IlluminationTrace))));
+            made.Add((SolidTraceStage, () => device.MakeComputeStage(spirv[SolidTraceStage], traced, (uint)sizeof(IlluminationTrace))));
             // The builds that trace the meshes through the device's rays, without and with the
             // crossing of what lets light through, the ray scene bound after the field's images,
             // where the device traces rays and the builds were given.
-            for (int k = 7; k <= 8; k++)
+            foreach (var k in (ReadOnlySpan<int>)[RayTraceStage, RayCrossStage])
             {
                 var build = spirv[k];
                 if (build.Length > 0 && device.CanQueryRays)
-                    made.Add((k == 7 ? RayTraceStage : RayCrossStage, () => device.MakeComputeStage(build, [.. traced, VkDescriptorType.AccelerationStructureKHR,
+                    made.Add((k, () => device.MakeComputeStage(build, [.. traced, VkDescriptorType.AccelerationStructureKHR,
                         VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer], (uint)sizeof(IlluminationTrace))));
             }
             made.Add((MergeStage, () => device.MakeComputeStage(merge, [VkDescriptorType.SampledImage, VkDescriptorType.SampledImage, VkDescriptorType.StorageImage,
@@ -138,16 +115,6 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
             if (spirv.Length > SurfaceStage && spirv[SurfaceStage] is { Length: > 0 } surface)
                 made.Add((SurfaceStage, () => device.MakeComputeStage(surface, [VkDescriptorType.CombinedImageSampler, VkDescriptorType.UniformBuffer,
                     VkDescriptorType.UniformBuffer, .. Enumerable.Repeat(VkDescriptorType.SampledImage, 17), VkDescriptorType.StorageImage], 32)));
-            // The screen's cascades traced by the device's rays (gi_screen_cascades.slang), the
-            // depth, the field's distance, info, albedo and glow, the lights, the probes' faces and
-            // their light at surfaces, the light arriving at the first level's probes, the levels
-            // past it, the view, the light from all around, six bindings unbound and the ray scene.
-            if (spirv.Length > CascadeStage && spirv[CascadeStage] is { Length: > 0 } cascades && device.CanQueryRays)
-                made.Add((CascadeStage, () => device.MakeComputeStage(cascades, [VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler,
-                    VkDescriptorType.UniformBuffer, VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler, VkDescriptorType.UniformBuffer,
-                    VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler, VkDescriptorType.StorageImage, VkDescriptorType.StorageImage,
-                    VkDescriptorType.UniformBuffer, VkDescriptorType.CombinedImageSampler, .. Enumerable.Repeat(VkDescriptorType.SampledImage, 6),
-                    VkDescriptorType.AccelerationStructureKHR, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer], 16)));
             // The module's split cascades over the window (gi_split.slang), the depth, the field's
             // distance, info, albedo and glow, the lights, the rays' sums of the light and of the
             // rays, the view, the light from all around, the field's second sheets and faces, the
@@ -183,32 +150,25 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
     }
 
     /// <summary>
-    /// Makes the probes' pipelines from <c>gi_trace.slang</c>, <c>gi_merge.slang</c>,
-    /// <c>gi_ambient.slang</c>, <c>gi_screen.slang</c>, <c>gi_screen_filter.slang</c> and
-    /// <c>gi_screen_glow.slang</c>, once, with <paramref name="solidTrace"/>, <c>gi_trace.slang</c>
+    /// Makes the probes' pipelines from <c>gi_trace.slang</c>, <c>gi_merge.slang</c> and
+    /// <c>gi_ambient.slang</c>, once, with <paramref name="solidTrace"/>, <c>gi_trace.slang</c>
     /// built with <c>NO_LIGHT_THROUGH</c>, for a frame where no surface lets light through, or the
     /// trace itself where there is none, and <paramref name="glowFaces"/>, <c>glow_faces.slang</c>,
     /// which reads the glow lights' faces open or closed in the field, every face open without it,
-    /// and <paramref name="rayScreen"/>, <c>gi_screen.slang</c> built with <c>RAY_QUERY</c>, whose
-    /// gather by pixel meets the meshes through the device's rays where <c>gi.gather_rays</c> asks,
     /// and <paramref name="surface"/>, <c>gi_surface.slang</c>, which lights the window's surfaces
-    /// by the module's gather where <c>gi.surface</c> asks, and <paramref name="cascades"/>,
-    /// <c>gi_screen_cascades.slang</c> built with <c>RAY_QUERY</c>, which traces the screen's
-    /// cascades through the device's rays where <c>gi.screen_cascades</c> asks, and
-    /// <paramref name="split"/>, <c>gi_split.slang</c>, which runs the module's split cascades
-    /// over the window where <c>gi.layout split</c> asks, and <paramref name="raySplit"/>, its
-    /// build with <c>RAY_QUERY</c>, whose rays meet the meshes through the device's rays.
+    /// by the module's gather where <c>gi.surface</c> asks, and <paramref name="split"/>,
+    /// <c>gi_split.slang</c>, which runs the module's split cascades over the window where
+    /// <c>gi.layout split</c> asks, and <paramref name="raySplit"/>, its build with
+    /// <c>RAY_QUERY</c>, whose rays meet the meshes through the device's rays.
     /// </summary>
-    public void InitializeGlobalIllumination(ReadOnlySpan<byte> trace, ReadOnlySpan<byte> merge, ReadOnlySpan<byte> ambient, ReadOnlySpan<byte> screen,
-        ReadOnlySpan<byte> filter, ReadOnlySpan<byte> glow, ReadOnlySpan<byte> solidTrace = default, ReadOnlySpan<byte> rayTrace = default,
-        ReadOnlySpan<byte> rayCross = default, ReadOnlySpan<byte> glowFaces = default, ReadOnlySpan<byte> rayScreen = default,
-        ReadOnlySpan<byte> surface = default, ReadOnlySpan<byte> cascades = default, ReadOnlySpan<byte> split = default,
+    public void InitializeGlobalIllumination(ReadOnlySpan<byte> trace, ReadOnlySpan<byte> merge, ReadOnlySpan<byte> ambient,
+        ReadOnlySpan<byte> solidTrace = default, ReadOnlySpan<byte> rayTrace = default, ReadOnlySpan<byte> rayCross = default,
+        ReadOnlySpan<byte> glowFaces = default, ReadOnlySpan<byte> surface = default, ReadOnlySpan<byte> split = default,
         ReadOnlySpan<byte> raySplit = default)
     {
         if (!device.IsInitialized || CanBounceLight) return;
-        _giSpirv = [trace.ToArray(), merge.ToArray(), ambient.ToArray(), screen.ToArray(), filter.ToArray(), glow.ToArray(),
-            solidTrace.IsEmpty ? trace.ToArray() : solidTrace.ToArray(), rayTrace.ToArray(), rayCross.ToArray(), glowFaces.ToArray(), rayScreen.ToArray(),
-            surface.ToArray(), cascades.ToArray(), split.ToArray(), raySplit.ToArray()];
+        _giSpirv = [trace.ToArray(), merge.ToArray(), ambient.ToArray(), solidTrace.IsEmpty ? trace.ToArray() : solidTrace.ToArray(), rayTrace.ToArray(),
+            rayCross.ToArray(), glowFaces.ToArray(), surface.ToArray(), split.ToArray(), raySplit.ToArray()];
     }
 
     /// <summary>

@@ -420,10 +420,10 @@ public float fieldDistanceIn<V : IVolume>(V field, SceneFieldInfo info, int i, f
 // plane from either side wherever it lies between the cells' middles, where the cells' blend holds
 // it no nearer than half a cell, and two sheets two cells apart leave the cells between them open,
 // where held within half a cell either side every cell between them would read a surface and a
-// screen probe there would meet its own wall at its rays' start. The probes'
-// rays alone take it, since where each sample reads the plane the model pass's march costs more
-// even with no sheet near. A cell where a second double-sided face of another way passes near, as
-// where two walls cross, keeps its plane too.
+// probe there would meet its own wall at its rays' start. The probes' rays alone take it, since
+// where each sample reads the plane the model pass's march costs more even with no sheet near. A
+// cell where a second double-sided face of another way passes near, as where two walls cross, keeps
+// its plane too.
 public float fieldDistanceSheetIn<S : ISheetVolume>(S field, SceneFieldInfo info, int i, float3 p)
 {
     return fieldDistanceSheetIn(CascadeRead<S>(field, info.cascades[i].originAndCell, info.counts, i), i, p);

@@ -101,8 +101,7 @@ window of a hidden program's is never shown either.
 slowest frame since it was last asked, every stage, system and render phase measured in it, so a
 stall of one frame shows with what held it, the program's own work or a wait on the GPU or the
 display (BUILDING.md, Timing a program). The setting `gi.passes on` splits global illumination's
-GPU time there by pass, each cascade's trace, the merges, the gather and the screen's probes as
-`gpu.gi_` lines, which `gi.passes off` takes back to the one `gpu.global_illumination`.
+GPU time there by pass, each cascade's trace, the merges and the gather as `gpu.gi_` lines, which `gi.passes off` takes back to the one `gpu.global_illumination`.
 
 `model.room house 6 3 5 0.2`, `model.select house +z`, `model.cut house window 1.2 1 4.5 1` and the
 other `model.*` commands run the lines of an edit mesh's recipe on a model by its name, each
@@ -124,7 +123,7 @@ so `profile` gives what a build costs, and `field.march 17 1 1 -0.86 0.51 0 sun`
 from a point along a way as global illumination's passes march it, answering where it met a surface,
 in which cascade and cell, and each step, then marches on from that surface toward the sun as a
 probe's hit does where the window's shadow map does not hold it. Where global illumination is on, `gi.state` says the quality,
-the cascades of probes and their rays, the screen's probes, the reflections, and the GPU memory each
+the cascades of probes and their rays, the reflections, and the GPU memory each
 takes, the setting `gi.rays off` or `on` turns off or on the GPU's own rays High traces what the field misses
 through ([Materials, light and shadows](materials-light-and-shadows.md)), and on a GPU that traces
 rays `gi.reference ref.png 1024` path traces the view as a reference, 1,024 paths a pixel,
@@ -138,25 +137,17 @@ above, and on each of its six faces, each face also by where its ways were met, 
 interval, before it began or in the cascade above, with the ways that carry most of the face
 furthest from the reference's, each with how far its rays went against what the reference's path
 through the texel's middle first met and how far along, and whether the probe was carried past its
-interval with its rays moving, and `gi.screenprobe 400 300 256` reads the screen's probe under a
-pixel, each of its sixteen rays where it was met, on the screen, in the field or past its reach,
-against the reference's light along the same way, both printing light to three significant
-figures, so a scene lit in physical units, whose shade holds a ten-thousandth of a unit of light
+interval with its rays moving, printing light to three significant figures, so a scene lit in physical units, whose shade holds a ten-thousandth of a unit of light
 or less, reads. `light.terms 400 300` reads a pixel's linear light by the model pass's terms,
 each drawn alone in turn, the probes' indirect light, the glow lights', the reflections, the
 environment's, the ambient lights', the lights' own and what the surface gives off, less what the
 frame holds there with none of them, as a fog's light past the surface, beside their sum and the
 light drawn with every term, so a pixel brighter than its surfaces shows which term carries it.
 The setting `gi.show` draws what the light holds over the
-window, `tiles`, `light`, `filtered` and `history` the screen's probes, `rays`, `merged` and `probes`
-the cascade `gi.show_cascade` names, and `none` the window again, and `gi.difference ref.png` draws
-the frame against a reference. The setting `gi.merge off` leaves the merge of the cascades out, as
-`gi.history off` and `gi.filter off` do the screen's probes' parts, `gi.screen on` puts the
-screen's probes in, off unless set, so what they cost and give can be read,
-`gi.screen_reflection on` steps a glossy surface's reflection through the window's depth before
-the field, off unless set, `gi.gather pixels` takes one ray from each
-texel of a grid of the window's pixels in their place at the size `gi.gather_size` sets, traced as far as `gi.gather_reach` sets, half its ways drawn toward the cascades' light with `gi.gather_guide cascades`, and its rays meeting the meshes through the device's own ray tracing at High with `gi.gather_rays on`,
-`gi.again off` the light past the first bounce from the frame before's probes, so light bounces once, `gi.follow off` the probes taking the
+window, `rays`, `merged` and `probes` the cascade `gi.show_cascade` names, and `none` the window again, and `gi.difference ref.png` draws
+the frame against a reference. The setting `gi.merge off` leaves the merge of the cascades out, so what it
+costs and gives can be read, `gi.screen_reflection on` steps a glossy surface's reflection through the window's depth before
+the field, off unless set, `gi.again off` the light past the first bounce from the frame before's probes, so light bounces once, `gi.follow off` the probes taking the
 indirect light at the share their own light kept, so the indirect light of a light switched off
 fades over the frames each bounce takes, `gi.glow off` the small emissive surfaces carried as
 lights, whose light the rays leave out all the same, so what they give can be seen and timed,
@@ -204,17 +195,10 @@ corridor's points before its lintel swinging by 0.116 of their light as the casc
 0.043, and a lamp switched on gives its reach as a box the frame changed either way, the first of
 the bounce rooms seen at 320 by 180 lying 0.087 off its settled light 32 frames after with the ways
 starting again and 0.062 keeping their mean, and `off` has each way keep the mean of its last 256
-rays. `gi.screen_cascades on` has the screen's probes stand in cascades of their own at `High` where
-the device traces rays, each level's probes twice as far apart with twice as many ways along each
-side, each tracing a stretch twice as long through the device's rays and the last on to the scene's
-end, with nothing kept from the frames before, a step that stays off since, though it reads a shaded
-court, a far doorway and a wall beside a door nearer a path-traced reference, a turn moves the light
-of eighteen times as many pixels and the frame takes 0.44 ms more on Sponza and 1.69 ms more on the
-Bistro, and `off` puts the screen probes' rays back. `gi.side 8` holds every cascade to 8 probes a
-side, `gi.side 8,8,16` the first two to 8 and the rest to 16, and `reset gi.side` 8 for the first
-two and 12 past them on any device, the default on a GPU, where a device that draws on its CPU holds
-8 a side unless set, and `gi.shell_parts 4` traces the probes past each cascade's inner eight a side
-a quarter a frame, `0` every frame.
+rays. `gi.side 8` holds every cascade to 8 probes a side, `gi.side 8,8,16` the first two to 8 and
+the rest to 16, and `reset gi.side` 8 for the first two and 12 past them on any device, the default
+on a GPU, where a device that draws on its CPU holds 8 a side unless set, and `gi.shell_parts 4`
+traces the probes past each cascade's inner eight a side a quarter a frame, `0` every frame.
 
 `entity.set` writes vectors, quaternions and colors as numbers joined by commas, enums by name,
 and an array as its items split by semicolons, so

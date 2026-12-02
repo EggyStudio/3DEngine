@@ -67,7 +67,7 @@ public sealed class GlowPillarTests : IDisposable
         Frames(150);
 
         // The wall's light, linear, along x from 9 to 11.5 blocks at the lamp's height, a point a
-        // tenth of a block, over eight frames, which the screen probes' points move about in.
+        // tenth of a block, the mean of eight frames.
         var line = new double[26];
         var renderer = GetApp().World.Resource<Engine.Renderer>();
         for (int frame = 0; frame < 8; frame++)

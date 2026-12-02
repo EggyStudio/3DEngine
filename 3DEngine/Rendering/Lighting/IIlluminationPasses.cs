@@ -10,12 +10,6 @@ namespace Engine;
 internal interface IIlluminationPasses
 {
     /// <summary>
-    /// Whether the screen's probes stand for the glow lights alone this frame, as at
-    /// <see cref="GlobalIllumination.Low"/> where they are put in, while some glow light is lit.
-    /// </summary>
-    bool GlowOnly(RenderWorld renderWorld);
-
-    /// <summary>
     /// Moves what global illumination keeps by place by a whole step a program moved its world by,
     /// so the light it gathered holds through the move.
     /// </summary>
@@ -45,9 +39,8 @@ internal interface IIlluminationPasses
     void KeepFrame(RenderContext renderContext, RenderWorld renderWorld, IImageView scene, Extent2D extent);
 
     /// <summary>
-    /// Traces and holds the screen's probes of render target <paramref name="id"/> ahead of its
-    /// pass, and gathers its pixels from the split cascades' store where the window's frame of them
-    /// ran (<see cref="GatherView"/>).
+    /// Gathers the pixels of render target <paramref name="id"/> ahead of its pass from the split
+    /// cascades' store where the window's frame of them ran (<see cref="GatherView"/>).
     /// </summary>
     void DrawTarget(RenderContext renderContext, RenderWorld renderWorld, int id, Extent2D size, Matrix4x4 camera);
 

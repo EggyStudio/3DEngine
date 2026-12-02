@@ -15,8 +15,7 @@ internal static class SceneFieldCommands
 
     /// <summary>
     /// The frames the light is given once the field is built, before <c>field.wait</c> answers. The
-    /// screen's probes keep up to sixteen frames of their light, and the world's probes add a
-    /// bounce a frame from the light of the frame before.
+    /// world's probes add a bounce a frame from the light of the frame before.
     /// </summary>
     internal const int LightFrames = 60;
 

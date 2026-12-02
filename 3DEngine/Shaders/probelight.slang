@@ -1,6 +1,6 @@
 // The light the world's probes lend a surface, the eight probes of a cascade around a point
-// gathered as the model pass, the screen's probes and the world's probes' own hits read them, and
-// the light a surface the field holds sends back along a ray that met it, which reads them.
+// gathered as the model pass and the world's probes' own hits read them, and the light a surface
+// the field holds sends back along a ray that met it, which reads them.
 module probelight;
 
 import scenefield;
@@ -441,40 +441,34 @@ float4 seenSumIn<V : IVolume, let At : bool>(V field, SceneFieldInfo info, Scene
 // gives it, with the lamps that cast shadows hidden where the field stands between, so a lamp's
 // light is not reflected off the far side of a wall, and where seen is set the indirect light
 // reaching it from the probes it sees alone (bouncedSeenAt). The world's probes set it, since every
-// surface's light comes to them. The screen's probes, whose rays are many and short, do not where
-// they stand in the first two cascades, because a march to the probes at each of their hits is dear
-// for so many rays, and a closed room under a lamp holds little of its light without it. Past them
-// they do where the surface is a wall thinner than a cell of the field there (thinOnly), since a
-// hit weighs probes 4 to 16 units apart by a reach whose slack is a cell, and the far end of a
-// closed corridor would take much of the open one's light. Marching at every such hit gains the
-// corridor little and costs a scene whose walls are all thick a march at each of its hits. Weighed
-// by the probes' reach instead, as bouncedAt does, the world's probes would let the light of a lamp
-// under a closed room's floor into it, which the marches hold out. The model pass's reflections
-// call shadeHit, which hides the lamps as this does and marches to no probe. The indirect light is
-// taken at kept's share of it, from the faces where gathered says the probes stood, and own holds
-// the light the surface sends on of what reaches it straight from the sun, the lights and the
-// brightest glow light with the rest gathered as one, with its emission but a glow light's, which a
-// world probe weighs the frame before's light by (gi_ambient.slang). The probes' rays meet a
-// double-sided face at its plane (fieldDistanceSheetIn), where the held field's gradient cancels
-// across the sheet, so the hit's normal is the plane's (fieldNormalSheet), since one turned up
-// there lights an upright sheet as a floor from the sun. The sun is found through sun where it
-// holds the hit, the window's shadow map for the world's probes, and through the field elsewhere.
+// surface's light comes to them. Weighed by the probes' reach instead, as bouncedAt does, the
+// world's probes would let the light of a lamp under a closed room's floor into it, which the
+// marches hold out. The model pass's reflections call shadeHit, which hides the lamps as this does
+// and marches to no probe. The indirect light is taken at kept's share of it, from the faces where
+// gathered says the probes stood, and own holds the light the surface sends on of what reaches it
+// straight from the sun, the lights and the brightest glow light with the rest gathered as one,
+// with its emission but a glow light's, which a world probe weighs the frame before's light by
+// (gi_ambient.slang). The probes' rays meet a double-sided face at its plane
+// (fieldDistanceSheetIn), where the held field's gradient cancels across the sheet, so the hit's
+// normal is the plane's (fieldNormalSheet), since one turned up there lights an upright sheet as a
+// floor from the sun. The sun is found through sun where it holds the hit, the window's shadow map
+// for the world's probes, and through the field elsewhere.
 public float3 shadeProbeHit<V : IVolume, S : ISheetVolume, Sun : ISunShadow>(V field, S sheets, SceneFieldInfo info, SceneFieldInfo gathered, V albedo,
     Texture3D<uint> faces, V glow, GiLights lights, V cubes, V cubesAt, V reach, float3 p, float3 way, float probes, float spacing, float cascades, bool seen, float3 kept,
-    Sun sun, out float3 own, bool thinOnly = false, float widen = 0.0)
+    Sun sun, out float3 own, float widen = 0.0)
 {
     float3 n;
-    return shadeProbeHitN(field, sheets, info, gathered, albedo, faces, glow, lights, cubes, cubesAt, reach, p, way, probes, spacing, cascades, seen, kept, sun, own, n, thinOnly, widen);
+    return shadeProbeHitN(field, sheets, info, gathered, albedo, faces, glow, lights, cubes, cubesAt, reach, p, way, probes, spacing, cascades, seen, kept, sun, own, n, widen);
 }
 
 // The same, handing out the normal it lit the hit by, which the world's probes' trace keeps for
 // each texel (gi_trace.slang).
 public float3 shadeProbeHitN<V : IVolume, S : ISheetVolume, Sun : ISunShadow>(V field, S sheets, SceneFieldInfo info, SceneFieldInfo gathered, V albedo,
     Texture3D<uint> faces, V glow, GiLights lights, V cubes, V cubesAt, V reach, float3 p, float3 way, float probes, float spacing, float cascades, bool seen, float3 kept,
-    Sun sun, out float3 own, out float3 n, bool thinOnly = false, float widen = 0.0)
+    Sun sun, out float3 own, out float3 n, float widen = 0.0)
 {
     n = fieldNormalSheet(sheets, info, p);
-    return shadeProbeHitFacing(field, info, gathered, albedo, faces, glow, lights, cubes, cubesAt, reach, p, n, way, probes, spacing, cascades, seen, kept, sun, own, thinOnly, widen);
+    return shadeProbeHitFacing(field, info, gathered, albedo, faces, glow, lights, cubes, cubesAt, reach, p, n, way, probes, spacing, cascades, seen, kept, sun, own, widen);
 }
 
 // What a face of a color and a gloss, its roughness and metallic share, sends back of the light
@@ -511,10 +505,10 @@ public float3 glossShare(float3 f0, float roughness, float nv)
 // loop, the two summing to one at most as reflectedShare's do, so the gloss of a wall the ray meets
 // carries light between bounces as the reference's paths carry it at every face (ReferenceGloss).
 // The glow lights go by reflectedShare's even shares and the lamps the field hides by each one's
-// own reflection, as directReflected lights them. Every hit a probe's ray lights, the field's, the
-// screen's and the device's rays', is lit this way. With the even shares alone a metal's reflection
-// of a light, thrown along its mirror way, spreads over every way, and a probe a unit from a sunlit
-// metal wall reads its face toward it too dark, where beside a dielectric wall it reads too bright.
+// own reflection, as directReflected lights them. Every hit a probe's ray lights, the field's and
+// the device's rays', is lit this way. With the even shares alone a metal's reflection of a light,
+// thrown along its mirror way, spreads over every way, and a probe a unit from a sunlit metal wall
+// reads its face toward it too dark, where beside a dielectric wall it reads too bright.
 float3 glossyHit<V : IVolume, Sun : ISunShadow>(V field, SceneFieldInfo info, SceneFieldInfo gathered, V albedo, V glow, GiLights lights, V cubes,
     V cubesAt, V reach, float3 p, float3 n, float3 paint, float2 gloss, float3 way, float probes, float spacing, float cascades, bool marched,
     float3 kept, Sun sun, float widen, out float3 own)
@@ -549,20 +543,14 @@ public float3 hitOwnLight<V : IVolume, Sun : ISunShadow>(V field, SceneFieldInfo
         + reflectedShare(paint, gloss, dot(n, v)) * glowLightsAt(field, info, lights, p, n, 1, false, way) / Pi + surfaceGlowUncarried(glow, albedo, info, p);
 }
 
-// The same at a face whose normal is given, its color the field's facing it, as the screen's
-// probes light a hit on a surface the window's depth holds by the normal the depth gives there
-// (gi_screen.slang).
+// The same at a face whose normal is given, its color the field's facing it.
 public float3 shadeProbeHitFacing<V : IVolume, Sun : ISunShadow>(V field, SceneFieldInfo info, SceneFieldInfo gathered, V albedo,
     Texture3D<uint> faces, V glow, GiLights lights, V cubes, V cubesAt, V reach, float3 p, float3 n, float3 way, float probes, float spacing, float cascades, bool seen, float3 kept,
-    Sun sun, out float3 own, bool thinOnly = false, float widen = 0.0)
+    Sun sun, out float3 own, float widen = 0.0)
 {
     float2 gloss;
     float3 paint = surfaceFacing(faces, albedo, info, p, n, gloss);
-    // Where thinOnly is set the march is made only where the surface is a wall thinner than a cell
-    // of the field there, the point a cell behind it in the open, past which the probes' reach,
-    // whose slack is a cell, takes a probe beyond the wall for one that sees the surface.
-    bool marched = seen && (!thinOnly || fieldDistance(field, info, p - n * fieldCell(info, p)) > 0.0);
-    return glossyHit(field, info, gathered, albedo, glow, lights, cubes, cubesAt, reach, p, n, paint, gloss, way, probes, spacing, cascades, marched, kept, sun,
+    return glossyHit(field, info, gathered, albedo, glow, lights, cubes, cubesAt, reach, p, n, paint, gloss, way, probes, spacing, cascades, seen, kept, sun,
         widen, own);
 }
 

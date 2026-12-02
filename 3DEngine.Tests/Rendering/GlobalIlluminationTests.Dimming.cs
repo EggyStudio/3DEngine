@@ -68,9 +68,9 @@ public sealed partial class GlobalIlluminationTests
         UseApp(null);
 
         // Each frame's fall from the one before, and the typical fall, which the lamp's own dimming
-        // gives a frame, three times of which a step at a cycle's first frame passes. Read with the
-        // world's probes alone, with no screen probe, the fall still steps within each cycle, the
-        // largest 6.3 times the typical with a rise beside it, and the bound is 15% over that.
+        // gives a frame, three times of which a step at a cycle's first frame passes. The fall
+        // steps within each cycle, the largest 6.3 times the typical with a rise beside it, and the
+        // bound is 15% over that.
         var falls = means.Zip(means.Skip(1), (a, b) => a - b).ToList();
         var typical = falls.Order().ElementAt(falls.Count / 2);
         typical.Should().BeGreaterThan(0, "the lamp dims the room");

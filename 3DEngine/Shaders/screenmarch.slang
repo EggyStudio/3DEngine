@@ -1,6 +1,6 @@
 // The window's view and a camera's depth, and the march of a ray through a depth image, which the
-// screen's probes and the model pass's reflections share, apart from the rest of global
-// illumination (gi.slang), which carries it on to every pass that imports that.
+// module's gather of a view's points and the model pass's reflections share, apart from the rest
+// of global illumination (gi.slang), which carries it on to every pass that imports that.
 module screenmarch;
 
 // A 2D image a ray is traced through as a depth, as IVolume is for the field's images.
@@ -43,47 +43,20 @@ public struct SplitPicture : IPicture
     }
 }
 
-// The view the screen's probes are placed through, which gi_screen.slang traces them through and
-// gi_screen_filter.slang blends them through, every place and matrix in it against the frame's
-// origin (RenderOrigin), the frame before's against this frame's.
+// The view the module's gather of a view's points reads them through (gi_surface.slang,
+// gi_split.slang), every place and matrix in it against the frame's origin (RenderOrigin).
 public struct ScreenView
 {
-    // World to clip space, and back, as the window's camera has it this frame.
+    // World to clip space, and back, as the view's camera has it this frame.
     public float4x4 viewProjection;
     public float4x4 inverseViewProjection;
-    // xyz: the eye. w: how far the gather by pixel's rays are traced through the field, 0 for as
-    // far as the field reaches.
+    // xyz: the eye. w: unused.
     public float4 eye;
-    // x: a tile's pixels along each side. y: the probes across. z: the probes down. w: 1 where the
-    // frame before's light is left out, plus 2 where each probe keeps its own light, its neighbors'
-    // left out.
-    public float4 grid;
-    // x: where the first interval ends. y: the world's probes along each side. z: their spacing in
-    // cells. w: how many cascades the world's probes have.
+    // x: unused. y: the world's probes along each side. z: their spacing in cells. w: how many
+    // cascades the world's probes have.
     public float4 trace;
-    // xy: the depth's texels across and down. zw: the window's pixels across and down.
+    // xy: the depth's texels across and down. zw: the view's pixels across and down.
     public float4 sizes;
-    // World to clip space as the frame before had it, which a probe's place then is found through.
-    public float4x4 lastViewProjection;
-    // xyz: the frame before's eye. w: 1 where the probes of the frame before may be read, as they
-    // may not be on the first frame or the first after the probes were laid out again, and 2 where
-    // the view is the frame before's, each probe lying where it lay.
-    public float4 last;
-    // xy: how far from its tile's middle each probe marches to the glow lights from this frame, in
-    // pixels, the same for every probe and moved from frame to frame so a probe's points cover its
-    // tile. z: how far along the sixteen places in their texels the probes' rays leave from this
-    // frame, moved on by one each frame. w: 1 through the sixteen frames after the window's lights
-    // changed or the field was built again, which begins every probe's cycle of places again
-    // (gi_screen_filter.slang).
-    public float4 jitter;
-    // x: how many places of glow lights there are. y: 1 where the gather by pixel's guide draws
-    // half its ways toward the light the world's probes hold (gi.gather_guide). z: unused. w: the
-    // field's cascades built this frame as meshes came or went within them or for the first time, a
-    // bit a cascade, as uint bits.
-    public float4 glows;
-    // xyz: the corners of the box around the meshes that came or went within those cascades.
-    public float4 changedMin;
-    public float4 changedMax;
     // Clip space back to the way from the eye, the eye at the origin, so a point of the depth is
     // found as its offset from the eye in numbers as small as the view, and the ways between
     // neighboring texels keep their precision far from the world's origin.

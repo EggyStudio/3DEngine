@@ -40,13 +40,6 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
     // The lights the probes' rays and the split cascades' light what they meet by, made with the
     // probes and let go with them.
     private GpuGiLights? _lights;
-    private GpuScreenProbes? _screen;
-    // Whether the window's screen probes stand for the glow lights alone.
-    private bool _screenGlowOnly;
-
-    // The window's camera the screen's probes were last placed through, which their blend finds a
-    // probe's place in the frame before by, or null where the probes were laid out again since.
-    private (Matrix4x4 ViewProjection, Vector3 Eye, ViewEye? Seen)? _lastScreen;
     // The places the glow lights were written in, kept from frame to frame, and how many there were.
     private readonly GlowPlaces _glowPlaces = new();
     private int _glowCount;
@@ -66,23 +59,6 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
     // blends start again.
     private uint _fieldRebuilt;
     private SceneFieldPlan.Box _fieldChanged;
-    // How far the screen's probes trace, the first cascade's probes' spacing, this frame.
-    private float _screenReach;
-    // The frame's settings, whose switches the screen's blend reads.
-    private GlobalIlluminationSettings? _switches;
-
-    // A render target's screen probes, its camera the frame before and the frame it was last drawn in.
-    private sealed class TargetScreen(GpuScreenProbes screen) : IDisposable
-    {
-        public GpuScreenProbes Screen { get; } = screen;
-        public (Matrix4x4 ViewProjection, Vector3 Eye, ViewEye? Seen)? Last { get; set; }
-        public long Drawn { get; set; }
-        public bool GlowOnly { get; init; }
-
-        public void Dispose() => Screen.Dispose();
-    }
-
-    private readonly Dictionary<int, TargetScreen> _targets = [];
     private GpuReflectionHistory? _history;
     private GpuRayScene? _rays;
     private (GpuSceneField Field, GlobalIllumination Quality, int Cascades, string Sides) _made;
@@ -103,9 +79,6 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
     internal IReadOnlyList<bool> Halved => _halved;
     private bool[] _halved = [];
 
-    /// <summary>The screen's probes being placed, or null where none are.</summary>
-    internal GpuScreenProbes? Screen => _screen;
-
     /// <summary>
     /// The window's camera the frame <see cref="KeepFrame"/> last kept the scene of, which a
     /// reflection looks a surface up in that picture by, or null where none is kept.
@@ -124,26 +97,6 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
     /// <inheritdoc />
     public bool TracesRays => _rays is not null;
 
-    // The window's meshes the gather by pixel's rays meet through the device's rays where
-    // gi.gather_rays asks and they are built, or null for the field.
-    private GpuRayScene? GatherRays(RenderWorld renderWorld) =>
-        renderWorld.TryGet<GlobalIlluminationSettings>() is { GatherRays: true } ? _rays : null;
-
-    /// <summary>
-    /// Whether the screen's probes stand for the glow lights alone this frame, which they do where
-    /// they are put in at <see cref="GlobalIllumination.Low"/>, while some glow light is lit.
-    /// </summary>
-    /// <remarks>
-    /// Without them each pixel marches to every glow light in view itself, the model pass's cost
-    /// growing with the lights in view, so they are marched to once a tile, as the screen's probes
-    /// march to them, and a pixel reads the texels around it, its cost the same however many lights
-    /// there are. Unless put in for debugging
-    /// (<see cref="GlobalIlluminationSettings.ScreenProbes"/>), they stand for nothing, and each
-    /// pixel marches.
-    /// </remarks>
-    public bool GlowOnly(RenderWorld renderWorld) =>
-        _glowCount > 0 && renderWorld.TryGet<GlobalIlluminationSettings>() is { ScreenProbes: true, Quality: GlobalIllumination.Low };
-
     /// <summary>Traces, merges and gathers the frame's probes, binding them for the model pass, or lets them go where light does not bounce.</summary>
     public void Draw(RenderContext renderContext, RenderWorld renderWorld)
     {
@@ -155,15 +108,6 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
                 _retired.RemoveAt(i);
             }
         renderWorld.TryGet<TargetIllumination>()?.ByTarget.Clear();
-        _switches = renderWorld.TryGet<GlobalIlluminationSettings>();
-        // A target's probes not drawn the frame before are let go, since its history is not the
-        // frame before's. A dictionary's entries may be removed while it is read.
-        foreach (var (id, state) in _targets)
-        {
-            if (state.Drawn >= _frame - 1) continue;
-            _retired.Add((_frame, state));
-            _targets.Remove(id);
-        }
         var cascades = CascadesIn(renderWorld);
         if (cascades == 0 || renderContext.Device is not GraphicsDevice device || !GlobalIlluminationStages.Of(device).CanBounceLight
             || renderWorld.TryGet<SceneFieldBinding>() is not { On: true } field || renderWorld.TryGet<SceneFieldSettings>() is not { } fieldSettings)
@@ -226,23 +170,13 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
             var start = c == 0 ? 0 : far && c == cascades - 1 ? 2 * ProbeSpacing * fieldSettings.CellSize * (1 << (c - 1)) : spacing;
             intervals[c] = (start, c == cascades - 1 || far && c == cascades - 2 ? fieldEdge : 4 * spacing);
         }
-        // The screen's probes' rays reach twice as far as the world's probes are apart before they
-        // take the light from beyond from them, where they end in the finest cascade
-        // (gi_screen.slang), so a wall two units before a pillar sees the pillar and the floor lit
-        // around it itself where those probes, standing at the pillar's dark face, see the face
-        // alone. Reaching as far as the probes are apart, the rays leave the wall behind a pillar
-        // beside a lamp too dark, and three and four times as far leave the wall past the pillar
-        // too bright.
-        _screenReach = 2 * ProbeSpacing * fieldSettings.CellSize;
-
         var environment = renderWorld.TryGet<EnvironmentMap>() is not null ? renderWorld.TryGet<ModelRenderer>()?.Environment : null;
         _black ??= device.CreateCubeMap(1, 1, new Half[6 * 4]);
         var (view, sampler) = environment is not null ? (environment.View, environment.Sampler) : (_black.View, _black.Sampler);
         var (sunMap, sunSampler, sunShadow) = SunMap(renderWorld, device);
         var lights = Lights(renderWorld, environment is not null, sunShadow);
         // Whether the sun, the sky or a light differs from the frame before's by more than a
-        // hundredth, which with a build of the field begins every screen probe's cycle of places
-        // again (gi_screen_filter.slang).
+        // hundredth, which with a build of the field begins the carried probes' cycles again.
         NoteLights(lights);
         _sunBefore = renderWorld.TryGet<FrameShadow>();
         var switches = renderWorld.TryGet<GlobalIlluminationSettings>()!;
@@ -310,111 +244,40 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
             (moving ? 1u : 0) | (switches.MeshesTraced ? 2u : 0) | (switches.OwnFieldMarched ? 4u : 0) | (switches.OwnPlaceOff ? 0 : 8u) | (switches.FootprintOff ? 16u : 0), spread,
             lit.ShellParts)));
 
-        // The screen's probes, where the window has a depth to stand them on, the first interval
-        // theirs. Put in at Low, they stand for the glow lights alone while some are lit, each
-        // marching to the lights once a tile and tracing no ray (GlowOnly).
-        var quality = renderWorld.TryGet<GlobalIlluminationSettings>()!.Quality;
-        var glowOnly = GlowOnly(renderWorld);
-        if ((ScreenProbesOn(renderWorld) || glowOnly) && renderWorld.TryGet<WindowDepth>() is { } depth
-            && renderWorld.TryGet<WindowView>() is { } window && renderWorld.TryGet<SwapchainTarget>() is { } swapchain
-            && Matrix4x4.Invert(window.Unjittered, out var inverse))
-        {
-            var (width, height, tile) = (swapchain.Extent.Width, swapchain.Extent.Height, TileAt(quality, swapchain.Extent.Height));
-            var glowTexel = GpuScreenProbes.GlowTexelAt(height);
-            var gather = glowOnly ? 0 : GatherAt(renderWorld);
-            if (_screen is null || _screen.Tile != tile || _screen.Across != (width + tile - 1) / tile || _screen.Down != (height + tile - 1) / tile
-                || _screenGlowOnly != glowOnly || _screen.GlowTexel != glowTexel || (_screen.Gathered?.Size ?? 0) != gather)
-            {
-                if (_screen is not null) _retired.Add((_frame, _screen));
-                _screen = GpuScreenProbes.Create(device, width, height, tile, glowTexel, gather);
-                _screenGlowOnly = glowOnly;
-                _lastScreen = null;
-            }
-            var jitter = JitterAt(_frame, tile);
-            // The window's camera without its move, with its eye where the frame noted it.
-            var seen = window.Turned is { } turned ? new ViewEye(window.Eye, turned * window.Back) : (ViewEye?)null;
-            var bytes = ViewBytes(window.Unjittered, inverse, window.Eye, seen, _screen, depth.Extent, swapchain.Extent, jitter, _lastScreen, origin,
-                renderWorld.TryGet<GlobalIlluminationSettings>());
-            var screenCascades = ScreenCascades(renderWorld, device, !glowOnly && gather == 0, width, height, tile, view, sampler);
-            _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordScreenProbes(renderContext.CommandBuffer, _gi, _lights!, _screen, field.Field, depth.View, depth.Sampler, bytes, _glowCount > 0,
-                renderWorld.TryGet<GlobalIlluminationSettings>()?.LoggedScreenProbe ?? -1, glowOnly,
-                renderWorld.TryGet<GlobalIlluminationSettings>()?.LoggedScreenProbeNotANumber ?? false, _lightThrough, GatherRays(renderWorld), screenCascades)));
-            _lastScreen = (window.Unjittered, window.Eye, seen);
-        }
-        else
-        {
-            if (_screen is not null) _retired.Add((_frame, _screen));
-            _screen = null;
-            _lastScreen = null;
-            RetireScreenCascades();
-        }
-
         GatherSurfaces(renderContext, renderWorld, device, field.Field, view, sampler);
-        renderWorld.Set(new IlluminationBinding(_gi, _lights!, field.Field, _screen, renderWorld.TryGet<WindowDepth>(), _history, _rays, _glowCount, _surface));
+        renderWorld.Set(new IlluminationBinding(_gi, _lights!, field.Field, renderWorld.TryGet<WindowDepth>(), _history, _rays, _glowCount, _surface));
     }
 
     /// <summary>
-    /// Traces, blends and holds the screen's probes of render target <paramref name="id"/>, of
-    /// <paramref name="size"/>, as the window's are, stood on the depth at half its size of the
-    /// meshes it draws through <paramref name="camera"/> that its occlusion was worked out from
-    /// (<see cref="AmbientOcclusionRenderer.DrawTarget"/>), after this frame's world probes and
-    /// ahead of its pass, which reads them first as the window's model pass reads its own.
+    /// Binds the world's probes for render target <paramref name="id"/>, of <paramref
+    /// name="size"/>, with the depth at half its size of the meshes it draws through <paramref
+    /// name="camera"/> that its occlusion was worked out from (<see
+    /// cref="AmbientOcclusionRenderer.DrawTarget"/>), after this frame's world probes and ahead of
+    /// its pass.
     /// </summary>
     /// <remarks>
-    /// Each target has probes and a history of its own, let go the frame after one it is not drawn
-    /// in. Where the window's frame of the split cascades ran, the target's pixels are gathered
-    /// from their store over its depth, its points asking for probes and tracing their rays in the
+    /// Where the window's frame of the split cascades ran, the target's pixels are gathered from
+    /// their store over its depth, its points asking for probes and tracing their rays in the
     /// window's frame after (<see cref="IIlluminationPasses.GatherView"/>).
     /// </remarks>
     public void DrawTarget(RenderContext renderContext, RenderWorld renderWorld, int id, Extent2D size, Matrix4x4 camera)
     {
         if (_gi is null || _lights is null || renderContext.Device is not GraphicsDevice device || renderWorld.TryGet<SceneFieldBinding>() is not { On: true } field
-            || renderWorld.TryGet<GlobalIlluminationSettings>() is not { } settings
+            || renderWorld.TryGet<GlobalIlluminationSettings>() is null
             || renderWorld.TryGet<TargetOcclusion>()?.Depths.GetValueOrDefault(id) is not { } depth
-            || !Matrix4x4.Invert(camera, out var inverse)) return;
+            || !Matrix4x4.Invert(camera, out _)) return;
         var targets = renderWorld.TryGet<TargetIllumination>();
         if (targets is null) renderWorld.Set(targets = new TargetIllumination());
         var surface = HoldSplitView(renderContext, renderWorld, device, id, depth, size, camera, gather: true);
-        // Where the screen's probes are left out the target reads the world's probes alone, and at
-        // Low its glow lights from probes standing for them alone while some are lit, as the window.
-        var glowOnly = GlowOnly(renderWorld);
-        if (!ScreenProbesOn(renderWorld) && !glowOnly)
-        {
-            if (_targets.Remove(id, out var left)) _retired.Add((_frame, left));
-            targets.ByTarget[id] = new IlluminationBinding(_gi, _lights, field.Field, null, depth, GlowLights: _glowCount, Surface: surface);
-            return;
-        }
-        var tile = TileAt(settings.Quality, renderWorld.TryGet<SwapchainTarget>()?.Extent.Height ?? size.Height);
-        // A target's glow texels the window's, as its tile is, since the model pass reads one ratio.
-        var glowTexel = GpuScreenProbes.GlowTexelAt(renderWorld.TryGet<SwapchainTarget>()?.Extent.Height ?? size.Height);
-        var gather = glowOnly ? 0 : GatherAt(renderWorld);
-        if (!_targets.TryGetValue(id, out var state) || state.Screen.Tile != tile || state.GlowOnly != glowOnly || state.Screen.GlowTexel != glowTexel
-            || state.Screen.Across != (size.Width + tile - 1) / tile || state.Screen.Down != (size.Height + tile - 1) / tile
-            || (state.Screen.Gathered?.Size ?? 0) != gather)
-        {
-            if (state is not null) _retired.Add((_frame, state));
-            state = _targets[id] = new TargetScreen(GpuScreenProbes.Create(device, size.Width, size.Height, tile, glowTexel, gather)) { GlowOnly = glowOnly };
-        }
-        state.Drawn = _frame;
-        // The eye the frame noted the camera with, or the middle of its near plane.
-        var eye = Vector4.Transform(new Vector4(0, 0, 0, 1), inverse);
-        var seen = renderWorld.TryGet<ModelDrawList>()?.EyeOf(camera);
-        var at = seen?.Eye ?? new Vector3(eye.X, eye.Y, eye.Z) / eye.W;
-        var jitter = JitterAt(_frame, tile);
-        var bytes = ViewBytes(camera, inverse, at, seen, state.Screen, depth.Extent, size, jitter, state.Last, renderWorld.TryGet<RenderOrigin>(), settings);
-        _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordScreenProbes(renderContext.CommandBuffer, _gi, _lights, state.Screen, field.Field, depth.View, depth.Sampler, bytes, _glowCount > 0,
-            glowOnly: glowOnly, lightThrough: _lightThrough, rays: GatherRays(renderWorld))));
-        state.Last = (camera, at, seen);
-        targets.ByTarget[id] = new IlluminationBinding(_gi, _lights, field.Field, state.Screen, depth, GlowLights: _glowCount, Surface: surface);
+        targets.ByTarget[id] = new IlluminationBinding(_gi, _lights, field.Field, depth, GlowLights: _glowCount, Surface: surface);
     }
 
     /// <summary>
     /// Moves what global illumination keeps by place by a whole step a program moved its world by:
     /// the world probes' corners with the field's cascades, so the probes and their light are kept,
     /// the box of what changed in the field, the lights' places the frame before, so the step is no
-    /// change of the lights, the glow lights' places, the cameras the screen's probes, the views
-    /// the split's store gathers and the reflections' history were made through, and the sun's
-    /// map the frame before.
+    /// change of the lights, the glow lights' places, the cameras the views the split's store
+    /// gathers and the reflections' history were made through, and the sun's map the frame before.
     /// </summary>
     public void Move(WorldStep step)
     {
@@ -423,10 +286,6 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         _fieldChanged = new SceneFieldPlan.Box(step.Moved(_fieldChanged.Min), step.Moved(_fieldChanged.Max));
         MoveLightSignature(step);
         _glowPlaces.Move(step);
-        static (Matrix4x4, Vector3, ViewEye?)? Moved((Matrix4x4 ViewProjection, Vector3 Eye, ViewEye? Seen)? last, WorldStep step) =>
-            last is var (viewProjection, eye, seen) ? (step.MovedView(viewProjection), step.Moved(eye), seen is { } noted ? step.Moved(noted) : null) : null;
-        _lastScreen = Moved(_lastScreen, step);
-        foreach (var state in _targets.Values) state.Last = Moved(state.Last, step);
         foreach (var state in _splitViews.Values)
         {
             (state.Camera, state.Eye, state.Seen) = (step.MovedView(state.Camera), step.Moved(state.Eye), state.Seen is { } noted ? step.Moved(noted) : null);
@@ -436,58 +295,32 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         if (_sunBefore is { } sun) _sunBefore = sun with { Origin = new RenderOrigin(sun.Origin.X + step.X, sun.Origin.Y + step.Y, sun.Origin.Z + step.Z) };
     }
 
-    // A view's buffer for the screen's probes, as gi_screen.slang reads it, with its camera both
-    // ways and its eye, the probes' tile and how many lie across and down, the first interval's
-    // half, the world's probes, their spacing and cascades, the depth's size and the view's, its
-    // camera and eye the frame before where the probes were placed then, how far from their tiles'
-    // middles the probes march to the glow lights from, how many glow lights there are with the
-    // places whose light the frame before had there, and the field's cascades built this frame as
-    // meshes came or went within them with the box around those meshes. The matrices lie as they do
-    // in memory, which the shaders, reading them column-major, multiply a point by as the CPU does.
-    // Each place and matrix is handed against the frame's origin, the frame before's against this
-    // frame's, since the passes read them with this frame's places, and a camera whose eye the frame
-    // noted (seen) from its eye, so no float of the world's size is in it.
-    private byte[] ViewBytes(Matrix4x4 viewProjection, Matrix4x4 inverse, Vector3 eye, ViewEye? seen, GpuScreenProbes? screen, Extent2D depth,
-        Extent2D size, Vector2 jitter, (Matrix4x4 ViewProjection, Vector3 Eye, ViewEye? Seen)? last, RenderOrigin origin, GlobalIlluminationSettings? settings)
+    // A view's buffer for the module's gather of its points, as gi_surface.slang and gi_split.slang
+    // read it, with its camera both ways and its eye, the world's probes, their spacing and
+    // cascades, and the depth's size and the view's. The matrices lie as they do in memory, which
+    // the shaders, reading them column-major, multiply a point by as the CPU does. Each place and
+    // matrix is handed against the frame's origin, and a camera whose eye the frame noted (seen)
+    // from its eye, so no float of the world's size is in it.
+    private byte[] ViewBytes(Matrix4x4 viewProjection, Matrix4x4 inverse, Vector3 eye, ViewEye? seen, Extent2D depth, Extent2D size, RenderOrigin origin)
     {
-        var bytes = new byte[GpuScreenProbes.ViewBytes];
+        var bytes = new byte[GpuSurfaceGather.ViewBytes];
         var placedView = origin.Seen(viewProjection, seen);
         MemoryMarshal.Write(bytes, placedView);
         MemoryMarshal.Write(bytes.AsSpan(64), Matrix4x4.Invert(placedView, out var placedInverse) ? placedInverse : origin.Inverse(inverse));
         var floats = MemoryMarshal.Cast<byte, float>(bytes.AsSpan());
         var placed = origin.Against(eye);
-        (floats[32], floats[33], floats[34], floats[35]) = (placed.X, placed.Y, placed.Z, settings?.GatherReach ?? 0);
-        // A texel a pixel for the module's gather of the window's surfaces, which has no probes.
-        (floats[36], floats[37], floats[38]) = screen is null ? (1f, size.Width, size.Height) : ((float)screen.Tile, (float)screen.Across, (float)screen.Down);
-        // What of the screen's blend is left out, the frame before's light and the neighbors'.
-        floats[39] = _switches is { } off ? (off.HistoryOff ? 1 : 0) + (off.FilterOff ? 2 : 0) : 0;
-        (floats[40], floats[41], floats[42], floats[43]) = (_screenReach, _gi!.Probes, ProbeSpacing, _made.Cascades);
-        (floats[44], floats[45], floats[46], floats[47]) = (depth.Width, depth.Height, size.Width, size.Height);
-        (floats[68], floats[69], floats[70], floats[71]) = (jitter.X, jitter.Y, _frame % 16, Settling ? 1 : 0);
-        if (last is { } then)
-        {
-            MemoryMarshal.Write(bytes.AsSpan(192), origin.Seen(then.ViewProjection, then.Seen));
-            // 2 where the view is the frame before's, which the filter reads each probe where it
-            // stands by, as the frame before's matrices put it back off its place far from the origin.
-            var still = then.ViewProjection == viewProjection && then.Eye == eye;
-            var thenPlaced = origin.Against(then.Eye);
-            (floats[64], floats[65], floats[66], floats[67]) = (thenPlaced.X, thenPlaced.Y, thenPlaced.Z, still ? 2 : 1);
-        }
-        (floats[72], floats[73]) = (_glowCount, settings?.GatherGuide == GatherGuide.Cascades ? 1 : 0);
-        var uints = MemoryMarshal.Cast<byte, uint>(bytes.AsSpan());
-        uints[75] = _fieldRebuilt;
-        var (changedLow, changedHigh) = (origin.Against(_fieldChanged.Min), origin.Against(_fieldChanged.Max));
-        (floats[76], floats[77], floats[78]) = (changedLow.X, changedLow.Y, changedLow.Z);
-        (floats[80], floats[81], floats[82]) = (changedHigh.X, changedHigh.Y, changedHigh.Z);
+        (floats[32], floats[33], floats[34]) = (placed.X, placed.Y, placed.Z);
+        (floats[37], floats[38], floats[39]) = (_gi!.Probes, ProbeSpacing, _made.Cascades);
+        (floats[40], floats[41], floats[42], floats[43]) = (depth.Width, depth.Height, size.Width, size.Height);
         // Clip space back to the way from the eye, the inverse of the camera made at the world's
         // origin where the frame noted it, else worked out in doubles, so the eye's place cancels
-        // out of the translation. It is always found here, since both callers write a view only
+        // out of the translation. It is always found here, since every caller writes a view only
         // once its floats' inverse is, and the eye's translation has an inverse of its own, so the
         // block is never left at zeros.
         if (seen is { } noted && Matrix4x4.Invert(noted.Turned, out var turnedInverse))
-            MemoryMarshal.Write(bytes.AsSpan(336), turnedInverse);
+            MemoryMarshal.Write(bytes.AsSpan(176), turnedInverse);
         else if (InverseFromEye(viewProjection, eye) is { } fromEye)
-            MemoryMarshal.Write(bytes.AsSpan(336), fromEye);
+            MemoryMarshal.Write(bytes.AsSpan(176), fromEye);
         return bytes;
     }
 
@@ -681,15 +514,11 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
     {
         if (_gi is not null) _retired.Add((_frame, _gi));
         if (_lights is not null) _retired.Add((_frame, _lights));
-        if (_screen is not null) _retired.Add((_frame, _screen));
         if (_history is not null) _retired.Add((_frame, _history));
         if (_rays is not null) _retired.Add((_frame, _rays));
         if (_surface is not null) _retired.Add((_frame, _surface));
-        RetireScreenCascades();
         RetireSplit();
-        foreach (var state in _targets.Values) _retired.Add((_frame, state));
-        _targets.Clear();
-        (_gi, _lights, _screen, _history, _rays, _lastScreen, _surface) = (null, null, null, null, null, null, null);
+        (_gi, _lights, _history, _rays, _surface) = (null, null, null, null, null);
         _origins = [];
         HistoryView = null;
     }
@@ -701,13 +530,10 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         _retired.Clear();
         _gi?.Dispose();
         _lights?.Dispose();
-        _screen?.Dispose();
         _history?.Dispose();
         _rays?.Dispose();
         _surface?.Dispose();
         _split?.Dispose();
-        _cascades?.Dispose();
-        foreach (var state in _targets.Values) state.Dispose();
         foreach (var state in _splitViews.Values) state.Dispose();
         _black?.Dispose();
     }

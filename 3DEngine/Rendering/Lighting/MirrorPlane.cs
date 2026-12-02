@@ -26,11 +26,11 @@ internal sealed class ReflectionPlane
 /// are still left out, with its near plane laid along the plane, so what lies under a water's
 /// surface is cut away rather than mirrored up through it (Lengyel's oblique depth projection, read
 /// straight off the view-projection, whose depth row it replaces). They are lit by the window's
-/// lights and its shadow maps, with no screen's probes, ambient occlusion or traced reflection,
-/// none of which the mirrored view has, its light kept linear, and the particles drawn over them;
-/// the shapes drawn by calls in the frame are not. A batch wholly under the plane is passed over
-/// before it is drawn, the near plane culling as it clips. The picture is copied into an image
-/// with its mips, which a rough surface reads a blurred level of.
+/// lights and its shadow maps, with no ambient occlusion or traced reflection, neither of which the
+/// mirrored view has, its light kept linear, and the particles drawn over them. The shapes drawn by
+/// calls in the frame are left out. A batch wholly under the plane is passed over before it is
+/// drawn, the near plane culling as it clips. The picture is copied into an image with its mips,
+/// which a rough surface reads a blurred level of.
 /// </remarks>
 internal sealed class MirrorRenderer : IDisposable
 {

@@ -57,76 +57,6 @@ internal sealed class GlobalIlluminationSettings
     public bool MeshesTraced { get; set; }
 
     /// <summary>
-    /// Whether the screen's probes take nothing of the frame before's, as <c>gi.history off</c>
-    /// sets it.
-    /// </summary>
-    public bool HistoryOff { get; set; }
-
-    /// <summary>
-    /// Whether each screen probe keeps its own light, blended with none of its neighbors', as
-    /// <c>gi.filter off</c> sets it.
-    /// </summary>
-    public bool FilterOff { get; set; }
-
-    /// <summary>
-    /// Whether the screen's probes are made, for the window and the render targets, traced at
-    /// <see cref="GlobalIllumination.Medium"/> and <see cref="GlobalIllumination.High"/>
-    /// (<see cref="Illumination.ScreenProbesAt"/>) and standing for the glow lights alone at
-    /// <see cref="GlobalIllumination.Low"/>, as <c>gi.screen on</c> and the global illumination
-    /// window's debug toggle set it, so what they cost and give can be read. Without them every
-    /// surface reads the cascades' light alone and each pixel marches to the glow lights itself.
-    /// </summary>
-    /// <remarks>
-    /// Off unless set, a debugging switch alone, which no program's call reaches. The world's
-    /// probes light every pixel by default, and no layer read from the window's depth and the
-    /// frames before lights one. Each pixel's march costs the model pass in step with the glow
-    /// lights in view.
-    /// </remarks>
-    public bool ScreenProbes { get; set; }
-
-    /// <summary>
-    /// How the light reaches the picture where the screen's probes stand, by those probes or by the
-    /// gather by pixel, as <c>gi.gather</c> sets it.
-    /// </summary>
-    public ScreenGather Gather { get; set; }
-
-    /// <summary>The size of the gather by pixel's grid, as <c>gi.gather_size</c> sets it.</summary>
-    public GatherSize GatherSize { get; set; } = GatherSize.Half;
-
-    /// <summary>
-    /// How far the gather by pixel's rays are traced through the scene's distance field before the
-    /// cascades' light along their way is read, in units, or 0 for as far as the field reaches, as
-    /// <c>gi.gather_reach</c> sets it.
-    /// </summary>
-    public float GatherReach { get; set; }
-
-    /// <summary>
-    /// Where the gather by pixel draws its rays' ways from, as <c>gi.gather_guide</c> sets it.
-    /// </summary>
-    public GatherGuide GatherGuide { get; set; }
-
-    /// <summary>
-    /// Whether the gather by pixel's rays meet the window's meshes through the device's ray tracing
-    /// in place of the window's depth and the scene's distance field, and the faces they meet take
-    /// the sun through a ray of their own, as <c>gi.gather_rays on</c> sets it, where High builds
-    /// the meshes for the device's rays.
-    /// </summary>
-    /// <remarks>
-    /// Off unless set. Every face such a ray meets stops it, as a solid one does, a canopy's leaves
-    /// among them.
-    /// </remarks>
-    public bool GatherRays { get; set; }
-
-    /// <summary>The window's screen probe whose rays are written for <c>gi.screenprobe</c> to read, by its index, or -1 for none.</summary>
-    public int LoggedScreenProbe { get; set; } = -1;
-
-    /// <summary>
-    /// Whether the logged screen probe (<see cref="LoggedScreenProbe"/>) writes a value that is not a
-    /// number as its light, which a test feeds the probes' history and the window's blend with.
-    /// </summary>
-    public bool LoggedScreenProbeNotANumber { get; set; }
-
-    /// <summary>
     /// Whether the split cascades read each pixel's gather by its causes after gathering it
     /// (<see cref="GpuSurfaceGather.Causes"/>), which <c>gi.split_cause</c> sets for the frames it
     /// reads.
@@ -201,8 +131,8 @@ internal sealed class GlobalIlluminationSettings
 
     /// <summary>
     /// Whether the profile times global illumination's passes apart, the ray scene, each cascade's
-    /// trace, the merges, the gather and the screen's probes, as <c>gi.passes on</c> sets it, so
-    /// where its time goes can be read, the rest staying <c>gpu.global_illumination</c>.
+    /// trace, the merges and the gather, as <c>gi.passes on</c> sets it, so where its time goes can
+    /// be read, the rest staying <c>gpu.global_illumination</c>.
     /// </summary>
     public bool PassesTimed { get; set; }
 
@@ -243,7 +173,7 @@ internal sealed class GlobalIlluminationSettings
     /// Kept so, the probes in the open under the floor of a sunlit court lit the face of a doorway
     /// beside the floor at 5.29 times a path-traced reference's light with the world's probes
     /// alone, and at 28.3 times with 8 probes a side in every cascade. Left out, it reads 1.81 and
-    /// 6.88 times. With the screen probes it reads 5.80 times where 5.90.
+    /// 6.88 times.
     /// </remarks>
     public bool UnderOff { get; set; }
 
@@ -288,24 +218,6 @@ internal sealed class GlobalIlluminationSettings
     /// stage, as on lavapipe before Mesa 26.3 (<see cref="GraphicsAdapterInfo.FaultsSplitTrace"/>).
     /// </remarks>
     public ProbeLayout Layout { get; set; } = ProbeLayout.Split;
-
-    /// <summary>
-    /// Whether the screen's probes stand in cascades of their own traced by the device's rays at
-    /// <see cref="GlobalIllumination.High"/> (<c>gi_screen_cascades.slang</c>), as
-    /// <c>gi.screen_cascades on</c> sets it, each level's probes twice as far apart as the level
-    /// before's with twice as many ways along each side, each level tracing a stretch twice as long
-    /// against the meshes and the last on to the scene's end, so no light from beyond is read from
-    /// the world's probes, which give the light at a ray's hit alone. The probes are blended within
-    /// the frame and keep nothing of the frames before.
-    /// </summary>
-    /// <remarks>
-    /// Off unless set. It reads a shaded court, a far doorway and a wall beside a door nearer a
-    /// path-traced reference than the screen probes' rays do, and a gallery's near wall further,
-    /// but with nothing kept from the frames before a turn moves the light of many more pixels,
-    /// the frame takes longer in every scene timed, and five of the nine bounce rooms at High read
-    /// further from their references than their measured bounds.
-    /// </remarks>
-    public bool ScreenCascades { get; set; }
 
     /// <summary>
     /// Whether a glossy surface's reflection marches the window's depth before the scene's distance
@@ -465,8 +377,8 @@ internal sealed class GlobalIlluminationSettings
     public int Alone { get; set; } = -1;
 
     /// <summary>
-    /// Whether the rays of the world's probes and the screen's stop at a surface that lets light
-    /// through as at a solid one, the merge of the cascades still seeing past it, as
+    /// Whether the rays of the world's probes stop at a surface that lets light through as at a
+    /// solid one, the merge of the cascades still seeing past it, as
     /// <c>gi.through off</c> sets it, so what crossing a canopy's leaves costs can be read.
     /// </summary>
     public bool ThroughOff { get; set; }

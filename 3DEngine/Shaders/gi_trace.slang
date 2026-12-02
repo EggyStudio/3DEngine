@@ -396,21 +396,18 @@ void computeMain(uint3 id : SV_DispatchThreadID, uint lane : SV_GroupIndex)
     else
     {
         // A cascade of 8 texels a side sends a ray from the middle of each quarter of its texel,
-        // and the texel takes their light together (below). One from the texel's middle alone
-        // takes a lamp's bright spot under a ceiling for the whole texel, a sixty-fourth of the
-        // sphere, and a probe in a pocket between the floor and a block reads its upward face and
-        // the block's front far brighter than they are lit. Every quality's second cascade has 8 a
-        // side as well, which the screen's probes read the light beyond their reach from, and with
-        // one ray a texel they read it too dark along some ways and too bright along others.
-        // A carried probe's ray moved within its quarter, or its texel where it has one ray, to the
-        // next of sixteen places each frame, as the screen's probes move theirs, the sequence begun
-        // apart for each texel and probe, so a patch narrower than a texel that no middle meets, as
-        // the sunlit court past a vault's arch, is met over the cycle the merge keeps (settled in
-        // gi_merge.slang). Where the device traces no rays the rays keep their quarters' middles,
-        // since through the field alone the moving rays pass beside an arch's edge thinner than
-        // the finest cells, which the meshes hold, and light the vault far brighter than it is.
-        // Every other probe's rays keep their middles, so the reach and the faces the gather reads
-        // stay on fixed ways.
+        // and the texel takes their light together (below). One from the texel's middle alone takes
+        // a lamp's bright spot under a ceiling for the whole texel, a sixty-fourth of the sphere,
+        // and a probe in a pocket between the floor and a block reads its upward face and the
+        // block's front far brighter than they are lit. A carried probe's ray moved within its
+        // quarter, or its texel where it has one ray, to the next of sixteen places each frame, the
+        // sequence begun apart for each texel and probe, so a patch narrower than a texel that no
+        // middle meets, as the sunlit court past a vault's arch, is met over the cycle the merge
+        // keeps (settled in gi_merge.slang). Where the device traces no rays the rays keep their
+        // quarters' middles, since through the field alone the moving rays pass beside an arch's
+        // edge thinner than the finest cells, which the meshes hold, and light the vault far
+        // brighter than it is. Every other probe's rays keep their middles, so the reach and the
+        // faces the gather reads stay on fixed ways.
         uint place = TracePlaces[(uint(lights.counts.y) + texel.x * 5u + texel.y * 3u + probe * 7u) & 15u];
         float2 spot = carried && (push.above.z & 1u) != 0u ? (float2(float(place & 3u), float(place >> 2u)) + 0.5) / 4.0 : float2(0.5);
         float2 within = each == 1u ? spot : float2(float(quarter & 1u), float(quarter >> 1u)) * 0.5 + spot * 0.5;
@@ -449,7 +446,7 @@ void computeMain(uint3 id : SV_DispatchThreadID, uint lane : SV_GroupIndex)
             // The indirect light reaching the hit from the probes a march reaches, so the probes'
             // reach goes unread and the faces stand in its place.
             light = float4(shadeProbeHitN(sceneField, SheetVolume(sceneField, fieldSecond), fieldInfo, gatheredAt(), fieldAlbedo, fieldFaces, fieldGlow, lights, bounced, bouncedAtSurface, bounced, origin + way * t, way,
-                float(probes), push.interval.z, push.interval.w, true, share, SunShadowMap(sunShadow, cone * t, way), own, hitNormal, false, widen), t < push.interval.x ? 0.5 : 0.0);
+                float(probes), push.interval.z, push.interval.w, true, share, SunShadowMap(sunShadow, cone * t, way), own, hitNormal, widen), t < push.interval.x ? 0.5 : 0.0);
             through = 0.0;
         }
         else if (skyPast)
@@ -621,15 +618,14 @@ void computeMain(uint3 id : SV_DispatchThreadID, uint lane : SV_GroupIndex)
 #else
             float3 itsNormal;
             float3 itsLight = shadeProbeHitN(sceneField, SheetVolume(sceneField, fieldSecond), fieldInfo, gatheredAt(), fieldAlbedo, fieldFaces, fieldGlow, lights, bounced, bouncedAtSurface, bounced, origin + way * shadedAt, way,
-                float(probes), push.interval.z, push.interval.w, true, share, SunShadowMap(sunShadow, cone * shadedAt, way), itsOwn, itsNormal, false, widen);
+                float(probes), push.interval.z, push.interval.w, true, share, SunShadowMap(sunShadow, cone * shadedAt, way), itsOwn, itsNormal, widen);
             hitNormal = itsNormal;
 #endif
             float weight = shaded == 0 ? leafShare : stopShare;
             crossed += itsLight * weight;
             crossedOwn += itsOwn * weight;
         }
-        // How far it went is where it stopped, past what it crossed, which the screen's probes read
-        // the cascades' light beyond their reach by (probeReaches in gi_screen.slang).
+        // How far it went is where it stopped, past what it crossed.
         reached = t >= 0.0 ? t : push.interval.y;
         // Marked by what the ray met first that counts, a surface crossed in its interval or one it
         // stopped at, before its interval began or in it.
@@ -716,8 +712,8 @@ void computeMain(uint3 id : SV_DispatchThreadID, uint lane : SV_GroupIndex)
             normals += rayNormal[lane + q];
         hitNormals[written] = float4(dot(normals, normals) > 1e-6 ? normalize(normals) : float3(0.0), 0.0);
         // A carried probe whose rays move keeps its texel's middle way's hit through the field, up
-        // to its interval's end, in place of its rays' mean, so the reach the merge, the gather
-        // and the screen's probes read of it holds still from frame to frame (gi_merge.slang).
+        // to its interval's end, in place of its rays' mean, so the reach the merge and the gather
+        // read of it holds still from frame to frame (gi_merge.slang).
         if (moving)
         {
             float met = metPastLeaves(sceneField, fieldAlbedo, fieldInfo, origin, fromOctahedron((float2(texel) + 0.5) / float(texels)), 1e-3, push.interval.y);

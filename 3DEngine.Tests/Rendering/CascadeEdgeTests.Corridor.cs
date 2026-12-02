@@ -21,13 +21,11 @@ public sealed partial class CascadeEdgeTests
         // it does with the field ahead of the eye and the end in the third cascade, eight apart.
         // With their reach kept at eight by eight directions, each the mean of the four rays inside
         // it, some 25 degrees across, the rays that pass beside the corridor and those that meet
-        // its walls would be blended and the probes outside counted as seeing the end. With the
-        // screen's probes standing in every cascade, the end's own rays reaching as far as the
-        // fourth cascade's probes are apart, the light its rays meet on the corridor's walls is
-        // taken from the probes each hit sees through the field, where weighed by the probes'
-        // reach, whose slack past the walls the coarse probes outside pass, it would take more. At
-        // Low the end lies past both cascades of probes, where the light from beyond them takes
-        // their place, closed or open alike.
+        // its walls would be blended and the probes outside counted as seeing the end. The light
+        // the end's rays meet on the corridor's walls is taken from the probes each hit sees
+        // through the field, where weighed by the probes' reach, whose slack past the walls the
+        // coarse probes outside pass, it would take more. At Low the end lies past both cascades of
+        // probes, where the light from beyond them takes their place, closed or open alike.
         const GlobalIllumination quality = GlobalIllumination.High;
         var config = Config.Default.WithWindow("corridor", Width, Height) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));

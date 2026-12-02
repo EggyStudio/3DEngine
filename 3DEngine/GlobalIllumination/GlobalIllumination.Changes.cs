@@ -5,8 +5,8 @@ using static Engine.Illumination;
 namespace Engine;
 
 // Whether the window's lights or the field changed within a cycle of sixteen frames, which begins
-// every screen probe's cycle of places again (gi_screen_filter.slang) and every carried world
-// probe's (gi_merge.slang), and how far the world probes' cascades moved.
+// every carried world probe's cycle again (gi_merge.slang), and how far the world probes' cascades
+// moved.
 internal sealed partial class GlobalIlluminationRenderer
 {
     // As many frames after a change as its light takes to settle, the light bounced off the walls
@@ -26,7 +26,7 @@ internal sealed partial class GlobalIlluminationRenderer
     // The switches global illumination was drawn with the frame before, and whether this frame's
     // differ, which begins every cycle again as a change of the lights does, so a part left out or
     // put back shows at once where the cycles would ease into it over two of theirs.
-    private (bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, int, float, ScreenGather, GatherSize)? _switchesBefore;
+    private (bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, int, float)? _switchesBefore;
     private bool _switchesChanged;
 
     // The boxes of the world whose surfaces or light changed this frame, each build of the field's
@@ -60,7 +60,7 @@ internal sealed partial class GlobalIlluminationRenderer
 
     // Notes the frame as one the lights, the field or the switches changed in, where any did. A
     // build of any cascade counts wherever it lies, since the last cascade's rays carry a change from
-    // past the screen's probes' reach, as a roof five units over a floor seen through it.
+    // past the finer cascades' reach, as a roof five units over a floor seen through it.
     private void NoteChanged()
     {
         if (_lightsChanged || _switchesChanged || _fieldRebuilt != 0)
@@ -70,8 +70,8 @@ internal sealed partial class GlobalIlluminationRenderer
     // Notes whether a part of global illumination was left out or put back since the frame before.
     private void NoteSwitches(GlobalIlluminationSettings s)
     {
-        var now = (s.MergeOff, s.AgainOff, s.FollowOff, s.GlowOff, s.AlbedoOff, s.SpecularOff, s.NormalMapsOff, s.ThroughOff, s.HistoryOff,
-            s.FilterOff, s.ScreenProbes, s.MeshesTraced, s.OwnFieldMarched, s.OwnPlaceOff, s.FootprintOff, s.Alone, s.BounceGain, s.Gather, s.GatherSize);
+        var now = (s.MergeOff, s.AgainOff, s.FollowOff, s.GlowOff, s.AlbedoOff, s.SpecularOff, s.NormalMapsOff, s.ThroughOff,
+            s.MeshesTraced, s.OwnFieldMarched, s.OwnPlaceOff, s.FootprintOff, s.Alone, s.BounceGain);
         _switchesChanged = _switchesBefore is { } before && before != now;
         _switchesBefore = now;
     }

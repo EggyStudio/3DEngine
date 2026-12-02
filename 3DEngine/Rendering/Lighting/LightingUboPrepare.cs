@@ -74,8 +74,8 @@ internal sealed class LightingUboPrepare : IPrepareSystem
         // 2 where they are kept past the shadow map's reach alone, the default.
         if (AmbientOcclusionRenderer.ContactShadows(renderWorld) is not null)
             windowUbo.AmbientOcclusion.Y = (renderWorld.TryGet<ShadowSettings>()?.Contact ?? ContactShadows.PastShadowMap) == ContactShadows.PastShadowMap ? 2 : 1;
-        // And the pixels temporal antialiasing moved the frame by, as the occlusion, the screen's
-        // probes and their glow are worked out through the camera without the move.
+        // And the pixels temporal antialiasing moved the frame by, as the occlusion and the light
+        // gathered at the pixels' points are worked out through the camera without the move.
         if (renderWorld.TryGet<WindowView>() is { } moved && renderWorld.TryGet<SwapchainTarget>() is { } shown)
         {
             windowUbo.AmbientOcclusion.Z = moved.Jitter.M41 * shown.Extent.Width / 2;
@@ -89,20 +89,10 @@ internal sealed class LightingUboPrepare : IPrepareSystem
                 renderWorld.TryGet<GlobalIlluminationSettings>()!.GridSide(cascades), cascades);
             var quality = renderWorld.TryGet<GlobalIlluminationSettings>()!.Quality;
             var settings = renderWorld.TryGet<GlobalIlluminationSettings>()!;
-            // z: 1 where the screen's probes are put in at Low and stand for the glow lights alone,
-            // whose texels are read.
-            var glowOnly = renderWorld.TryGet<IIlluminationPasses>()?.GlowOnly(renderWorld) == true;
-            var tall = renderWorld.TryGet<SwapchainTarget>()?.Extent.Height ?? 1080;
-            // The pixels along each side of the texel the model pass reads the screen's light from
-            // first, the gather by pixel's grid's where it gathers so and the probes' tile
-            // otherwise, and 16 among the switches where the texels are the gather's, and 128 where
-            // the window's pixels take the probes' light as the module gathers their points.
-            var gather = Illumination.GatherAt(renderWorld);
-            windowUbo.Screen = new System.Numerics.Vector4(gather > 0 ? gather : Illumination.TileAt(quality, tall),
-                Illumination.ScreenProbesOn(renderWorld) ? 1 : 0, glowOnly ? 1 : 0,
-                (settings.AlbedoOff ? 1 : 0) + (settings.SpecularOff ? 2 : 0) + (gather > 0 ? 16 : 0) + (settings.FacesMovedToward ? 32 : 0) + (settings.UnderOff ? 64 : 0)
-                + (Illumination.SurfaceGatherOn(renderWorld) ? 128 : 0) + settings.Term * 256);
-            windowUbo.ScreenGlow = new System.Numerics.Vector4(GpuScreenProbes.GlowTexelAt(tall), 0, 0, 0);
+            // The switches a reading sets, and 128 where the window's pixels take the probes'
+            // light as the module gathers their points.
+            windowUbo.Switches.X = (settings.AlbedoOff ? 1 : 0) + (settings.SpecularOff ? 2 : 0) + (settings.FacesMovedToward ? 32 : 0)
+                + (settings.UnderOff ? 64 : 0) + (Illumination.SurfaceGatherOn(renderWorld) ? 128 : 0) + settings.Term * 256;
             // And how far from the window's eye the split cascades' store holds a point, past which
             // a view's pixels take the light from beyond the probes alone, and that eye, which
             // every view's fade is about.
@@ -130,11 +120,11 @@ internal sealed class LightingUboPrepare : IPrepareSystem
         }
         // And the materials' normal maps left out for a reading, with global illumination on or off.
         if (renderWorld.TryGet<GlobalIlluminationSettings>() is { NormalMapsOff: true })
-            windowUbo.Screen.W += 4;
+            windowUbo.Switches.X += 4;
         // And the surfaces' roughness left as the materials give it, where specular antialiasing is
         // off.
         if (!effects.SpecularAntialiasing)
-            windowUbo.Screen.W += 8;
+            windowUbo.Switches.X += 8;
         // And the scene mirrored in the program's plane, which a glossy surface lying in it reads.
         if (MirrorRenderer.Shows(renderWorld)
             && renderWorld.TryGet<ReflectionPlane>() is { } mirrorPlane && renderWorld.TryGet<SwapchainTarget>() is { } swapchain)
@@ -159,7 +149,7 @@ internal sealed class LightingUboPrepare : IPrepareSystem
         // no gather of its own, and so the light from beyond the probes alone under the split.
         capture.Indirect = windowUbo.Indirect;
         capture.Split = windowUbo.Split;
-        if (windowUbo.Split.X > 0) capture.Screen.W = 128;
+        if (windowUbo.Split.X > 0) capture.Switches.X = 128;
         if (renderWorld.TryGet<BoundProbes>() is { } boundForCapture)
             for (int i = 0; i < boundForCapture.Slots.Count; i++)
                 if (boundForCapture.Slots[i].Captured != boundForCapture.Slots[i].Wanted) capture.Probes[i].CenterAndIntensity.W = 0;
@@ -178,20 +168,17 @@ internal sealed class LightingUboPrepare : IPrepareSystem
                 var own = shared.GetValueOrDefault(target);
                 var targetUbo = unshadowed;
                 if (own is not null) Apply(ref targetUbo, own);
-                // And the indirect light, read from the target's own screen probes where it draws
-                // through a camera of its own, and its glossy surfaces reflecting the probes and the
+                // And the indirect light, its glossy surfaces reflecting the probes and the
                 // environment alone, since a reflection is traced through the window's depth, and
-                // its pixels reading the split's gather of its own depth where the window takes the
-                // split's (IIlluminationPasses.GatherView), and the probes' faces where the window
-                // takes gi.surface's gather, which is the window's alone.
+                // where it draws through a camera of its own, the window's switches, its pixels
+                // reading the split's gather of its own depth where the window takes the split's
+                // (IIlluminationPasses.GatherView), and the probes' faces where the window takes
+                // gi.surface's gather, which is the window's alone.
                 targetUbo.Indirect = windowUbo.Indirect;
                 targetUbo.Split = windowUbo.Split;
                 if (windowUbo.Indirect.X > 0 && draws.ViewProjectionOf(target) is not null)
-                {
-                    targetUbo.Screen = windowUbo.Split.X > 0 ? windowUbo.Screen
-                        : windowUbo.Screen with { W = windowUbo.Screen.W - ((int)windowUbo.Screen.W & 128) };
-                    targetUbo.ScreenGlow = windowUbo.ScreenGlow;
-                }
+                    targetUbo.Switches = windowUbo.Split.X > 0 ? windowUbo.Switches
+                        : windowUbo.Switches with { X = windowUbo.Switches.X - ((int)windowUbo.Switches.X & 128) };
                 // And its occlusion and the sun's contact shadows, worked out from its own depth.
                 if (draws.ViewProjectionOf(target) is not null)
                     targetUbo.AmbientOcclusion = windowUbo.AmbientOcclusion with { Z = 0, W = 0 };

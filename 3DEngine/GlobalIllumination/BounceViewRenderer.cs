@@ -19,9 +19,9 @@ namespace Engine;
 /// between the scene and the interface drawn over it.
 /// </para>
 /// <para>
-/// The view's images change from frame to frame, a cascade's or the screen's probes, which are
-/// made again when the window's size changes, so each frame writes one of a ring of sets that no
-/// frame in flight still reads.
+/// The view's images change from frame to frame, a cascade's probes and the window's decoded
+/// light, which is made again when the window's size changes, so each frame writes one of a ring
+/// of sets that no frame in flight still reads.
 /// </para>
 /// </remarks>
 internal sealed class BounceViewRenderer : IProbesView, IDisposable
@@ -30,7 +30,7 @@ internal sealed class BounceViewRenderer : IProbesView, IDisposable
     private struct ViewPush
     {
         public uint Mode, Probes, Texels, Unused;
-        public Vector4 Grid, Window;
+        public Vector4 Window;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -61,8 +61,8 @@ internal sealed class BounceViewRenderer : IProbesView, IDisposable
 
     /// <summary>
     /// Draws the view shown into the window's open pass, where one is shown that is drawn over the
-    /// window and global illumination is on this frame; the screen's views where the window has
-    /// screen probes, and the difference where a reference of the window's size was given.
+    /// window and global illumination is on this frame, the difference where a reference of the
+    /// window's size was given.
     /// </summary>
     public void Draw(RenderContext renderContext, RenderWorld renderWorld)
     {
@@ -74,8 +74,6 @@ internal sealed class BounceViewRenderer : IProbesView, IDisposable
             || renderContext.Device is not GraphicsDevice device)
             return;
         var shown = settings.Shown;
-        var screen = binding.Screen;
-        if (shown is BounceView.Tiles or BounceView.Light or BounceView.Filtered or BounceView.History && screen is null) return;
         var reference = shown == BounceView.Difference ? Reference(device, settings, decoded.Extent) : null;
         if (shown == BounceView.Difference && reference is null) return;
 
@@ -88,9 +86,7 @@ internal sealed class BounceViewRenderer : IProbesView, IDisposable
         {
             if (_viewPipeline is not null) _retired.Add((_frame, _viewPipeline));
             _viewPass = swapchain.RenderPass;
-            // Blended, as the tiles' edges lie over the picture half seen through.
-            _viewPipeline = device.CreateGraphicsPipeline(new GraphicsPipelineDesc(_viewPass, _viewVertex, _viewFragment, BlendEnabled: true,
-                Cull: CullMode.None,
+            _viewPipeline = device.CreateGraphicsPipeline(new GraphicsPipelineDesc(_viewPass, _viewVertex, _viewFragment, Cull: CullMode.None,
                 PushConstantRanges: [new PushConstantRange(ShaderStageFlags.Fragment, 0, (uint)Marshal.SizeOf<ViewPush>())],
                 DescriptorSetLayouts: [_viewLayout]));
         }
@@ -99,11 +95,6 @@ internal sealed class BounceViewRenderer : IProbesView, IDisposable
         var cascade = Math.Clamp(settings.ShownCascade, 0, probes.Cascades - 1);
         var slot = (int)(_frame % _sets.Length);
         var set = _sets[slot] ??= device.CreateDescriptorSet(_viewLayout);
-        // The gather by pixel's texels where the views gather so, in place of the probes beside it.
-        var gathered = screen?.Gathered;
-        var plane = screen is null ? decoded.ColorView : shown == BounceView.Light ? gathered?.LightView ?? screen.IrradianceView
-            : gathered?.BlendedView ?? screen.BlendedView;
-        device.UpdateDescriptorSet(set, null, new CombinedImageSamplerBinding(plane, _sampler, 0));
         GlobalIlluminationStages.Of(device).BindProbeVolume(set, 1, probes, cascade, merged: shown != BounceView.Rays);
         device.UpdateDescriptorSet(set, null, new CombinedImageSamplerBinding(decoded.ColorView, _sampler, 2));
         device.UpdateDescriptorSet(set, null, new CombinedImageSamplerBinding(reference ?? decoded.ColorView, _sampler, 3));
@@ -111,7 +102,7 @@ internal sealed class BounceViewRenderer : IProbesView, IDisposable
         var push = new ViewPush
         {
             Mode = (uint)shown, Probes = (uint)probes.Probes, Texels = (uint)probes.Texels[cascade],
-            Grid = new Vector4(gathered?.Size ?? screen?.Tile ?? 1, 0, 0, 0), Window = new Vector4(active.Extent.Width, active.Extent.Height, 0, 0),
+            Window = new Vector4(active.Extent.Width, active.Extent.Height, 0, 0),
         };
         var pass = active.Pass;
         pass.SetViewport(0, 0, active.Extent.Width, active.Extent.Height, 0, 1);

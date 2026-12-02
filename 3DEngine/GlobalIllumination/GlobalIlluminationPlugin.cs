@@ -61,16 +61,11 @@ internal sealed class GlobalIlluminationPlugin : IPlugin
                 GlobalIlluminationStages.Of(device).InitializeGlobalIllumination(server.LoadSync<ShaderProgram>("shaders/gi_trace.slang").Compute,
                     server.LoadSync<ShaderProgram>("shaders/gi_merge.slang").Compute,
                     server.LoadSync<ShaderProgram>("shaders/gi_ambient.slang").Compute,
-                    server.LoadSync<ShaderProgram>("shaders/gi_screen.slang").Compute,
-                    server.LoadSync<ShaderProgram>("shaders/gi_screen_filter.slang").Compute,
-                    server.LoadSync<ShaderProgram>("shaders/gi_screen_glow.slang").Compute,
                     Renderer.Build("gi_trace.slang", ["NO_LIGHT_THROUGH"], "The probes' rays cross what lets light through in every frame")?.Compute,
                     device.CanQueryRays ? Renderer.Build("gi_trace.slang", ["RAY_QUERY", "NO_LIGHT_THROUGH"], "The probes' rays are traced through the field alone")?.Compute : default,
                     device.CanQueryRays ? Renderer.Build("gi_trace.slang", ["RAY_QUERY"], "The probes' rays cross what lets light through in the field alone")?.Compute : default,
                     server.LoadSync<ShaderProgram>("shaders/glow_faces.slang").Compute,
-                    device.CanQueryRays ? Renderer.Build("gi_screen.slang", ["RAY_QUERY"], "The gather by pixel's rays are traced through the field alone")?.Compute : default,
                     server.LoadSync<ShaderProgram>("shaders/gi_surface.slang").Compute,
-                    device.CanQueryRays ? Renderer.Build("gi_screen_cascades.slang", ["RAY_QUERY"], "The screen's cascades are not traced")?.Compute : default,
                     server.LoadSync<ShaderProgram>("shaders/gi_split.slang").Compute,
                     device.CanQueryRays ? Renderer.Build("gi_split.slang", ["RAY_QUERY"], "The split cascades' rays are traced through the field alone")?.Compute : default);
             _illumination = new GlobalIlluminationRenderer();
@@ -84,7 +79,7 @@ internal sealed class GlobalIlluminationPlugin : IPlugin
         public void AddNodes(RenderGraph graph)
         {
             // Traced through the field before every pass that lights a view, the render targets'
-            // screen probes with each target after it.
+            // gathers with each target after it.
             graph.AddNode("global_illumination", new GlobalIlluminationNode());
             graph.AddNodeEdge("ambient_occlusion", "global_illumination");
             graph.AddNodeEdge("global_illumination", "targets");

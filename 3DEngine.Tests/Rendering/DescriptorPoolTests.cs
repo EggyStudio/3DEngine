@@ -30,9 +30,9 @@ public sealed class DescriptorPoolTests : IDisposable
         // MoltenVK refused, so the fault failed frames on macOS alone. The layer's warning on it is
         // counted with its errors. The frames here draw the sets of every pool, those of the
         // field's build, of its stamp of a moving block and of its repaint of a mesh recolored, of
-        // the probes' cascades at High and the screen's probes with a glow light, of a reflection
-        // probe's and the sky's filters, of a mesh's morph on the GPU, of particles, of the shared
-        // pools and, where the device traces rays, of the reference.
+        // the probes' cascades at High with a glow light, of a reflection probe's and the sky's
+        // filters, of a mesh's morph on the GPU, of particles, of the shared pools and, where the
+        // device traces rays, of the reference.
         var config = Config.Default.WithWindow("pool test", 160, 96) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(3, 0.15f, 2);

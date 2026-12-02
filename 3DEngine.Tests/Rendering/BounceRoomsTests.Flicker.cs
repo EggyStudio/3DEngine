@@ -3,7 +3,7 @@ using static Engine.E3D;
 
 namespace Engine.Tests.Rendering;
 
-// The screen's probes holding their light still while the view is, which the places their rays
+// The world's probes holding their light still while the view is, which the places their rays
 // leave from in turn would set flickering at surfaces whose places see light far apart.
 public sealed partial class BounceRoomsTests
 {
@@ -58,6 +58,6 @@ public sealed partial class BounceRoomsTests
             if (mean > 1e-4 && spread > 0.02 * mean)
                 flickering++;
         }
-        flickering.Should().BeLessThan(80, $"the screen's probes hold their light still while the view does, {flickering} of {Wide * Tall} pixels flickering");
+        flickering.Should().BeLessThan(80, $"the probes hold their light still while the view does, {flickering} of {Wide * Tall} pixels flickering");
     }
 }

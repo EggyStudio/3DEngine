@@ -67,7 +67,7 @@ internal static partial class EngineSettings
             s => s.BackfaceBoost, (s, v) => s.BackfaceBoost = v, low: 0, high: 1, step: 0.05);
         yield return Of("ao.screen", "The share of the picture's height a circle of the circular occluders may span.", 0.3f,
             s => s.ScreenShare, (s, v) => s.ScreenShare = v, low: 0.01, high: 1, step: 0.05);
-        yield return Of("ao.size", "Whether the window's depth the occlusion and the screen's probes read is drawn at half the window's size or at its own.",
+        yield return Of("ao.size", "Whether the window's depth the occlusion and the gather read is drawn at half the window's size or at its own.",
             DepthSize.Half, s => s.FullSize ? DepthSize.Full : DepthSize.Half, (s, v) => s.FullSize = v == DepthSize.Full);
     }
 
@@ -90,20 +90,6 @@ internal static partial class EngineSettings
             s => !s.RaysOff, (s, on) => (s.RaysOff, s.RaysLeftOff) = (!on, null));
         yield return Of("gi.passes", "Whether the profile times global illumination's passes apart, as gpu.gi_ lines, the rest staying gpu.global_illumination.", false,
             s => s.PassesTimed, (s, on) => s.PassesTimed = on);
-        yield return Part("gi.history", "Whether the screen's probes take the frame before's light.", s => s.HistoryOff, (s, off) => s.HistoryOff = off);
-        yield return Part("gi.filter", "Whether each screen probe's light is blended with its neighbors'.", s => s.FilterOff, (s, off) => s.FilterOff = off);
-        yield return Of("gi.screen", "Whether the screen's probes are traced and read, the cascades' light read alone without them.", false,
-            s => s.ScreenProbes, (s, on) => s.ScreenProbes = on);
-        yield return Of("gi.gather", "How the cascades' light reaches the picture where the screen's probes stand, by those probes or by a ray from each texel of a grid of the window's pixels.",
-            ScreenGather.Probes, s => s.Gather, (s, v) => s.Gather = v);
-        yield return Of("gi.gather_size", "The size of the grid gi.gather pixels sends a ray from each texel of, full, half, quarter or eighth.",
-            GatherSize.Half, s => s.GatherSize, (s, v) => s.GatherSize = v);
-        yield return Of("gi.gather_reach", "How far gi.gather pixels traces each ray through the scene's distance field before reading the cascades' light along its way, in units, or 0 for as far as the field reaches.",
-            0f, s => s.GatherReach, (s, v) => s.GatherReach = v, low: 0);
-        yield return Of("gi.gather_guide", "Where gi.gather pixels draws its rays' ways from, off by the cosine alone, or cascades by the cosine for half the texels and toward the light the nearest probe of the cascades holds for the rest.",
-            GatherGuide.Off, s => s.GatherGuide, (s, v) => s.GatherGuide = v);
-        yield return Of("gi.gather_rays", "Whether gi.gather pixels traces each ray through the meshes by the device's own ray tracing at High, where it has it, in place of the window's depth and the scene's distance field.", false,
-            s => s.GatherRays, (s, on) => s.GatherRays = on);
         yield return Part("gi.merge", "Whether each cascade takes the light of the cascade above.", s => s.MergeOff, (s, off) => s.MergeOff = off);
         yield return Part("gi.again", "Whether the light past the first bounce comes from the frame before's probes.", s => s.AgainOff, (s, off) => s.AgainOff = off);
         yield return Part("gi.follow", "Whether the indirect light follows a light that goes out within the frames each bounce takes.",
@@ -130,8 +116,6 @@ internal static partial class EngineSettings
             s => s.Layout, (s, layout) => s.Layout = layout);
         yield return Of("gi.split_agree", "Whether under gi.layout split each way of a probe lets the light it keeps go and starts again from the frame once its frames lie far enough past it, by the spread of its frames' light, so a lamp switched shows within frames, each way keeping the mean of its last 256 rays without it.", false,
             s => s.SplitAgree, (s, on) => s.SplitAgree = on);
-        yield return Of("gi.screen_cascades", "Whether the screen's probes stand in cascades of their own traced by the device's own rays at High, where it has it, each level's probes twice as far apart with twice as many ways along each side as the level before's, the last reaching the scene's end, in place of the screen probes' rays through the window's depth and the field.", false,
-            s => s.ScreenCascades, (s, on) => s.ScreenCascades = on);
         yield return Of("gi.screen_reflection", "Whether a glossy surface's reflection marches the window's depth before the scene's distance field and takes the light of a surface it meets there from the frame before's picture, the field alone without it.", false,
             s => s.ReflectionOnScreen, (s, on) => s.ReflectionOnScreen = on);
         yield return new Setting<string>("gi.side", $"How many probes a side each cascade of the world's probes holds, their spacing kept, from the first on as 8,8,12, the last count holding for the cascades past it, 8 for every cascade on a device that draws on its CPU unless set, each even from {GlobalIlluminationSettings.LeastSide} to {GlobalIlluminationSettings.MostSide}.",
@@ -156,7 +140,7 @@ internal static partial class EngineSettings
             s => s.OwnPlaceOff, (s, off) => s.OwnPlaceOff = off);
         yield return Of("gi.cascade", "The one cascade whose rays' light alone reaches the pixels, or -1 for every cascade.", -1,
             s => s.Alone, (s, v) => s.Alone = v, low: -1, high: Engine.Illumination.MostCascades - 1);
-        yield return Of("gi.show", "What global illumination holds drawn over the window, its screen's probes, a cascade's rays, merge or probes, the frame against a reference gi.difference reads, or nothing.",
+        yield return Of("gi.show", "What global illumination holds drawn over the window, a cascade's rays, merge or probes, the frame against a reference gi.difference reads, or nothing.",
             BounceView.None, s => s.Shown, (s, v) => s.Shown = v);
         yield return Of("gi.show_cascade", "The cascade gi.show draws the rays, the merge or the probes of.", 0,
             s => s.ShownCascade, (s, v) => s.ShownCascade = v, low: 0, high: Engine.Illumination.MostCascades - 1);

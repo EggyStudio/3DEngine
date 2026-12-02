@@ -5,9 +5,8 @@ using static Engine.E3D;
 namespace Engine.Tests.Rendering;
 
 /// <summary>
-/// Which glow lights a screen probe marches to by their faces' halves, those that give an eighth of
-/// the light the probe sees of them all or more, so a light hidden from the probe moves no other
-/// into the fainter lights' sum.
+/// A floor's light from small lamps around it, read with a stronger lamp behind a wall that hides
+/// it from the floor lit and dark, and against a path-traced reference.
 /// </summary>
 [Collection("E3D")]
 [Trait("Category", "Render")]
@@ -30,12 +29,9 @@ public sealed class GlowTierTests : IDisposable
         // Four small lamps a meter from a point of the floor, each giving it near twice what a lamp
         // two meters off the fifth way gives, which sends the point some eighth of the light it
         // sees. A block ten meters off that same way, behind a wall five off that hides it from the
-        // point, would send the point more than the fifth lamp does were it seen. The point takes
-        // the fifth lamp's light whether the far block glows or not. Taken of the lights' light
-        // unhidden, the far block's raises the sum the eighth is taken of and the fifth lamp falls
-        // to the fainter lights at every probe, and the floor takes some 3% less with it lit. Each
-        // pixel marching to the glow lights itself, with no screen probe standing for them, takes
-        // the sum so, and the bound is 15% over the 0.034 the floor read under it.
+        // point, would send the point more than the fifth lamp does were it seen. The point keeps
+        // the fifth lamp's light whether the far block glows or not, the bound 15% over the 0.034
+        // the floor read with each pixel marching to the glow lights itself.
         var with = PointLight(farGlows: true, GlobalIllumination.Low);
         var without = PointLight(farGlows: false, GlobalIllumination.Low);
         (with / without).Should().BeApproximately(1, 0.039,

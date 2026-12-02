@@ -32,14 +32,6 @@ public sealed partial class GlobalIlluminationTests(ITestOutputHelper output) : 
         Illumination.TexelsAt(GlobalIllumination.Low).Should().Equal(8, 8, 8);
         Illumination.TexelsAt(GlobalIllumination.Medium).Should().Equal(8, 8, 16);
         Illumination.TexelsAt(GlobalIllumination.High).Should().Equal(8, 8, 16, 16);
-        Illumination.TileAt(GlobalIllumination.Low).Should().BeGreaterThan(Illumination.TileAt(GlobalIllumination.High));
-        // The screen's probes' spacing holds up to 1080 pixels high and grows with the height past it.
-        new[] { 450u, 720u, 1080u, 1440u, 2160u }.Select(h => Illumination.TileAt(GlobalIllumination.High, h)).Should().Equal(8, 8, 8, 11, 16);
-        Illumination.TileAt(GlobalIllumination.Medium, 2160).Should().Be(24);
-        // Low leaves the screen's probes out, so a slow GPU has the cheaper path with no switch of its own.
-        Illumination.ScreenProbesAt(GlobalIllumination.Low).Should().BeFalse();
-        Illumination.ScreenProbesAt(GlobalIllumination.Medium).Should().BeTrue();
-        Illumination.ScreenProbesAt(GlobalIllumination.High).Should().BeTrue();
 
         var world = new RenderWorld();
         Illumination.CascadesIn(world).Should().Be(0, "nothing asked for global illumination");
@@ -131,15 +123,12 @@ public sealed partial class GlobalIlluminationTests(ITestOutputHelper output) : 
 
     [NeedsVulkanFact(SplitAtWindowSize = true)]
     [Trait("Category", "Render")]
-    public void A_Floor_Seen_At_A_Slant_Takes_The_Light_Of_The_Screens_Probes_Along_Its_Slope()
+    public void A_Floor_Seen_At_A_Slant_Takes_The_Walls_Light_Smoothly_Along_Its_Slope()
     {
         // A wide floor lit only by indirect light, from a dim sky and an emissive wall at its
-        // far end, the camera low over it, so each row of the screen's probes stands further off
-        // than the one below. Weighed by how alike their distances from the eye were, the probes
-        // around a pixel of the floor by the wall lay too far apart for any to count, the pixel
-        // took the world's probes instead, and the wall's light on the floor ended in a hard line.
-        // Weighed by how near each lies to the pixel's plane, they hold the light falling smoothly
-        // along the floor.
+        // far end, the camera low over it, so each row of the picture shows the floor further off
+        // than the one below. The wall's light on the floor falls smoothly toward the camera with
+        // no hard line where one level of probes gives way to the next.
         var config = Config.Default.WithWindow("gi test", 480, 270) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(2, 0.15f, 2);
@@ -162,38 +151,6 @@ public sealed partial class GlobalIlluminationTests(ITestOutputHelper output) : 
         steepest.Should().BeLessThan(30, $"the wall's light on the floor falls smoothly toward the camera, {steepest:0}% at most within four rows");
         UnloadModel(slab);
         UnloadModel(glow);
-    }
-
-    [NeedsVulkanFact(SplitAtWindowSize = true)]
-    [Trait("Category", "Render")]
-    public void The_Screens_Probes_Hold_Light_On_A_Floor_Past_The_Fields_First_Cascade()
-    {
-        // A floor fifty units long seen from one end, its far part past the field's first cascade,
-        // 9.6 units across at cells of 0.15. The screen's probes there held nothing, the model pass
-        // took the world's probes' light alone where they stood, and a step showed along that edge.
-        // They take the light from beyond their rays from the second cascade, 19.2 units across, so
-        // those past the first cascade within the second hold light.
-        var config = Config.Default.WithWindow("gi test", 480, 270) with { Headless = true, Offscreen = true, Samples = 1 };
-        UseApp(new App(config).AddPlugin(new DefaultPlugins()));
-        SetSceneField(2, 0.15f, 2);
-        SetGlobalIllumination(GlobalIllumination.Medium);
-        GetApp().World.Resource<GlobalIlluminationSettings>().ScreenProbes = true;
-        CreatePointLight(new Vector3(0, 3, -15), Color.White, 40, range: 60);
-        var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
-        Capture(() => DrawModelEx(slab, new Vector3(0, -0.15f, -23), Vector3.UnitY, 0, new Vector3(10, 0.3f, 52), Color.White),
-            new Camera3D(new Vector3(0, 3, 2.5f), new Vector3(0, 0, -25), Vector3.UnitY, 50));
-        var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var screen = renderer.RenderWorld.TryGet<GlobalIlluminationRenderer>()!.Screen!;
-        var device = (GraphicsDevice)renderer.Context.Graphics;
-        var (light, surfaces) = (device.ReadFloats(screen.Irradiance), device.ReadFloats(screen.Geometry));
-        // The probes on the floor within the 28 cells of 0.3 the second cascade reaches around the
-        // eye at the least, and of them those past the 36 of 0.15 the first reaches at the most.
-        var within = Enumerable.Range(0, screen.Across * screen.Down).Where(i => surfaces[i * 4 + 3] >= 0 && surfaces[i * 4 + 3] <= 28 * 0.3f).ToArray();
-        var past = within.Where(i => surfaces[i * 4 + 3] > 36 * 0.15f).ToArray();
-        past.Should().NotBeEmpty("the floor runs past the first cascade within the second");
-        var held = past.Count(i => light[i * 4 + 3] > 0.5);
-        ((double)held / past.Length).Should().BeGreaterThan(0.8, $"the probes on the floor past the first cascade within the second hold light, {held} of {past.Length}");
-        UnloadModel(slab);
     }
 
     [NeedsVulkanFact]
@@ -454,21 +411,16 @@ public sealed partial class GlobalIlluminationTests(ITestOutputHelper output) : 
         UnloadModel(panel);
     }
 
-    [NeedsVulkanTheory]
+    [NeedsVulkanFact]
     [Trait("Category", "Render")]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void A_Room_Drawn_Into_A_Render_Texture_Takes_Global_Illumination_As_The_Window_Does(bool screenProbes)
+    public void A_Room_Drawn_Into_A_Render_Texture_Takes_Global_Illumination_As_The_Window_Does()
     {
         // The red wall and the block, drawn into the window and then into a render texture of the
         // window's size shown over the window, the block's side, which only the wall's light
-        // reaches, read in each. The texture's screen probes stand on its own depth as the window's
-        // do at Medium, in the same frame, and with them left out for debugging both read the
-        // cascades alone.
+        // reaches, read in each.
         Open();
         SetGlobalIllumination(GlobalIllumination.Medium);
         GridLayout.ForAnUnreadCause();
-        GetApp().World.Resource<GlobalIlluminationSettings>().ScreenProbes = screenProbes;
         CreatePointLight(new Vector3(0.5f, 2.6f, 0.8f), Color.White, 6, range: 10);
         var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         var camera = new Camera3D(new Vector3(-1.3f, 0.8f, 0.9f), new Vector3(-0.3f, 0.75f, 0.3f), Vector3.UnitY, 50);

@@ -60,7 +60,7 @@ internal sealed class AmbientOcclusionSettings
     public float ScreenShare { get; set; } = 0.3f;
 
     /// <summary>
-    /// Whether the window's depth the occlusion and the screen's probes read is drawn at the
+    /// Whether the window's depth the occlusion and the gather read is drawn at the
     /// window's own size rather than half of it, as <c>ao.size full</c> sets it so what each costs
     /// can be read, at half unless set.
     /// </summary>
@@ -75,7 +75,7 @@ internal sealed record AmbientOcclusionImage(IImageView View, ISampler Sampler);
 
 /// <summary>
 /// The depth of the window's meshes that cast shadows at half the window's size this frame, which
-/// the occlusion is worked out from and global illumination places its screen's probes on, and
+/// the occlusion is worked out from and global illumination gathers its pixels on, and
 /// beside it in <paramref name="Normals"/> the normal the model pass shades each texel's surface
 /// with and 1 in alpha, or nothing where the depth shows no surface the model pass's own shader
 /// draws (<see cref="ModelRenderer.DrawSurfaceNormals"/>).
@@ -89,7 +89,10 @@ internal sealed record WindowDepth(IImageView View, ISampler Sampler, Extent2D E
 /// </summary>
 internal sealed class TargetOcclusion
 {
-    /// <summary>Each target's depth of its meshes that cast shadows, at half its size, which its screen's probes stand on.</summary>
+    /// <summary>
+    /// Each target's depth of its meshes that cast shadows, at half its size, which its pixels are
+    /// gathered on.
+    /// </summary>
     public Dictionary<int, WindowDepth> Depths { get; } = [];
 
     /// <summary>Each target's occlusion and the sun's contact shadows, which its model pass binds.</summary>
@@ -296,8 +299,8 @@ internal sealed class AmbientOcclusionRenderer : IDisposable
         var halved = settings is { FullSize: true } ? 1u : 2u;
         var extent = new Extent2D(Math.Max(1, swapchain.Extent.Width / halved), Math.Max(1, swapchain.Extent.Height / halved));
         var sized = _sized = Ensure(device, extent, field.Field, _sized, "the window");
-        // Through the camera without temporal antialiasing's move, so the occlusion, the screen's
-        // probes and the reflections that read this depth hold still under it.
+        // Through the camera without temporal antialiasing's move, so the occlusion, the gather and
+        // the reflections that read this depth hold still under it.
         models.DrawDepth(renderContext, renderWorld, sized.Depth, back: view.Back);
         models.DrawSurfaceNormals(renderContext, renderWorld, sized.Normals, sized.Depth.DepthView, back: view.Back);
         renderWorld.Set(new WindowDepth(sized.Depth.DepthView, sized.Depth.Sampler, extent, sized.Normals.ColorView));
@@ -327,7 +330,7 @@ internal sealed class AmbientOcclusionRenderer : IDisposable
     /// Draws the depth of the meshes render target <paramref name="id"/>, of <paramref name="size"/>,
     /// draws through <paramref name="camera"/> and works out its occlusion and the sun's contact
     /// shadows from it ahead of its pass, setting both in
-    /// <see cref="TargetOcclusion"/> for its model pass and its screen's probes.
+    /// <see cref="TargetOcclusion"/> for its model pass and its gather.
     /// </summary>
     public void DrawTarget(RenderContext renderContext, RenderWorld renderWorld, int id, Extent2D size, Matrix4x4 camera)
     {
@@ -607,8 +610,8 @@ internal sealed class AmbientOcclusionNode : INode
 }
 
 /// <summary>
-/// Draws the window's half-size depth ahead of its occlusion, its contact shadows and the screen's
-/// probes, a node of its own so the profile says what the depth costs apart from what reads it.
+/// Draws the window's half-size depth ahead of its occlusion, its contact shadows and its gather, a
+/// node of its own so the profile says what the depth costs apart from what reads it.
 /// </summary>
 internal sealed class WindowDepthNode : INode
 {

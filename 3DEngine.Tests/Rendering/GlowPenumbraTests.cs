@@ -6,9 +6,9 @@ namespace Engine.Tests.Rendering;
 
 /// <summary>
 /// An emissive block on a floor with a wall half its height beside it, and the floor's light read
-/// along a line across the wall's shadow. The penumbra the screen's probes give holds still as the
-/// view turns and frame to frame, follows a lamp placed or a wall taken away within a round of
-/// the probes' points, and with no screen probe the pixel's own marches keep the shadow.
+/// along a line across the wall's shadow. The penumbra holds still as the view turns and frame to
+/// frame, follows a lamp placed or a wall taken away within a round of the probes' sixteen places,
+/// and the pixel's own marches keep the shadow.
 /// </summary>
 [Collection("E3D")]
 [Trait("Category", "Render")]
@@ -22,8 +22,8 @@ public sealed class GlowPenumbraTests : IDisposable
 
     private const int Width = 320, Height = 180;
 
-    // The frames an app is drawn before its first line is read, and a round of the probes' points
-    // (Illumination.JitterAt), which a line is read over.
+    // The frames an app is drawn before its first line is read, and a round of the probes' sixteen
+    // places (TracePlaces in gi.slang), which a line is read over.
     private const int Warm = 48, Round = 16;
 
     [NeedsVulkanFact(SplitAtWindowSize = true)]
@@ -37,7 +37,7 @@ public sealed class GlowPenumbraTests : IDisposable
         // share under a wall one cell thick read from the field's distance there, and the bound
         // leaves room for what that moves the line by at a turn of five, which differs from one GPU
         // to another.
-        using var scene = new Scene(screenOff: false);
+        using var scene = new Scene();
         var still = scene.Line(0, Warm, out var moved);
         var turned = scene.Line(5, 2 * Round, out _);
         Strays(turned, still).Should().BeLessThan(0.065, "a turn of five pixels moves the penumbra with the floor");
@@ -53,7 +53,7 @@ public sealed class GlowPenumbraTests : IDisposable
         // penumbra in that frame is one point of a round, so it strays from where it settles until
         // a round on. The floor behind the wall sees all of the lamp in the frame the wall goes,
         // further from the blend than the frames before had lain.
-        using var scene = new Scene(screenOff: false);
+        using var scene = new Scene();
         scene.Lamp = false;
         scene.Frames(2 * Round);
         scene.Lamp = true;
@@ -78,7 +78,7 @@ public sealed class GlowPenumbraTests : IDisposable
         // blend, those frames left the line straying from where it settles long after two rounds,
         // and with a young blend restarted where the field's cascade under its point is built where
         // it lay, the shadow settles within two rounds.
-        using var scene = new Scene(screenOff: false);
+        using var scene = new Scene();
         scene.Frames(2 * Round - 1);
         var early = scene.Read();
         var settled = scene.Line(0, 2 * Round, out _);
@@ -86,12 +86,12 @@ public sealed class GlowPenumbraTests : IDisposable
     }
 
     [NeedsVulkanFact(SplitAtWindowSize = true)]
-    public void With_No_Screen_Probe_The_Floor_Behind_The_Wall_Stays_In_Its_Shadow()
+    public void The_Floor_Behind_The_Wall_Stays_In_Its_Shadow()
     {
-        // A pixel no screen probe holds marches to the faces' halves, as a probe does. With one
-        // march to the lamp's middle from a cell and a half off the floor, the floor at the wall's
-        // foot saw over the wall and took the lamp's light, where the lamp is hidden from it whole.
-        using var scene = new Scene(screenOff: true);
+        // A pixel marches to the faces' halves, as a probe does. With one march to the lamp's
+        // middle from a cell and a half off the floor, the floor at the wall's foot saw over the
+        // wall and took the lamp's light, where the lamp is hidden from it whole.
+        using var scene = new Scene();
         scene.Frames(Warm / 2);
         var line = scene.Read();
         var peak = line.Max();
@@ -106,7 +106,7 @@ public sealed class GlowPenumbraTests : IDisposable
         // and lavapipe compiles each as it first draws with its pipeline. Each frame takes its
         // build by its own glow lights and global illumination, so the lamp shows in the frame it
         // is placed in, as the test of a lamp placed reads.
-        using var scene = new Scene(screenOff: false);
+        using var scene = new Scene();
         var models = GetApp().World.Resource<Engine.Renderer>().RenderWorld.TryGet<ModelRenderer>()!;
         scene.Lamp = false;
         scene.Frames(2);
@@ -140,14 +140,13 @@ public sealed class GlowPenumbraTests : IDisposable
         public bool Lamp { get; set; } = true;
         public bool Wall { get; set; } = true;
 
-        public Scene(bool screenOff)
+        public Scene()
         {
             var config = Config.Default.WithWindow("glow penumbra", Width, Height) with { Headless = true, Offscreen = true, Samples = 1 };
             UseApp(new App(config).AddPlugin(new DefaultPlugins()));
             SetSceneField(4, 0.25f, 2);
             SetGlobalIllumination(GlobalIllumination.High);
             SetAmbientLight(Color.Black, 0);
-            GetApp().World.Resource<GlobalIlluminationSettings>().ScreenProbes = !screenOff;
             _block = LoadModelFromMesh(GenMeshCube(1, 1, 1));
             _lamp = LoadModelFromMesh(GenMeshCube(1, 1, 1));
             _lamp.Materials[0].Emissive = new Color(255, 200, 120);

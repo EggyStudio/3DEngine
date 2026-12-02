@@ -12,15 +12,6 @@ import scenefield;
 // follow from it.
 public static const int MostGlowLights = 64;
 
-// The uints of a byte a light each screen probe keeps, how much of each light it sees that gives
-// it an eighth of their light or more.
-public static const int GlowSeenLevels = MostGlowLights / 4;
-
-// The uints each screen probe keeps of the glow lights, the levels, then three of the light of the
-// fainter ones, summed by how much of each it sees, and one spare (gi_screen.slang,
-// GpuScreenProbes.GlowSeenBytes).
-public static const int GlowSeenUints = GlowSeenLevels + 4;
-
 // The uint4s of a bit a place of which places hold the light the frame before had there, ahead of
 // the lights (GiLights.glowKept, GlowPlaces.Kept).
 public static const int GlowKeptVectors = (MostGlowLights + 127) / 128;
@@ -28,12 +19,6 @@ public static const int GlowKeptVectors = (MostGlowLights + 127) / 128;
 // The bytes ahead of the glow lights, the count and the box about their reach, then those bits
 // (GlowLights.Head).
 public static const int GlowLightsHead = 32 + GlowKeptVectors * 16;
-
-// The kinds of texel of the window's glow light past the lights the share is of, in 255ths of its
-// normal's w, one on a glow light's own surface, which takes no other light's, and one no screen
-// probe around holds, whose pixels march to the lights themselves (gi_screen_glow.slang).
-public static const int GlowOnLight = 254;
-public static const int GlowAsk = 255;
 
 // A small emissive surface, carried through global illumination as a light of its own rather
 // than by the rays that meet it, since few of a probe's rays meet a small one and those that do
@@ -246,55 +231,6 @@ public float3 glowLightPoint(GlowLight light, float3 x, float3 n, float margin)
         sum += 4.0 * halves[(k + 1) % 3].w * halves[(k + 2) % 3].w * abs(dot(toward, h)) / halves[k].w * max(dot(face, n), 0.0);
     }
     return light.glowAndShare.rgb * (sum * inverse * inverse / distance2 * glowShare(light));
-}
-
-// The rough unhidden light reaching p facing n from a glow light, half the surface of its box's
-// faces that emit over the square of p's distance from the box's nearest point, softened by twice
-// its thinnest half side, by how far its middle rises above p's plane. The window's glow light is
-// kept as a share of it (gi_screen_glow.slang), read from texels of half the window's size, and the
-// model pass scales that share by this at each pixel, so the light rises toward a lamp at each
-// pixel as it does across the lamp's own thickness. It is softened by the box's thinnest half side
-// rather than by its whole size, since a thin strip's length would keep the light flat across the
-// strip's thickness. None where p lies on the light's own surface, as glowLightIrradiance gives.
-public float3 glowLightRough(GlowLight light, float3 p, float3 n, float margin)
-{
-    if (glowLightOn(light, p, n, margin))
-        return float3(0.0);
-    float3 offset = p - light.middleAndReach.xyz;
-    float4 halves[3] = { light.halfX, light.halfY, light.halfZ };
-    float3 beyond = float3(0.0);
-    float thin = 1e6, size2 = 0.0;
-    [unroll]
-    for (int k = 0; k < 3; k++)
-    {
-        float side = halves[k].w;
-        float3 axis = halves[k].xyz / max(side, 1e-6);
-        float along = dot(offset, axis);
-        beyond += axis * (along - clamp(along, -side, side));
-        thin = min(thin, side);
-        size2 += side * side;
-    }
-    float distance2 = dot(beyond, beyond) + 4.0 * thin * thin;
-    float rise = saturate((sqrt(size2) - dot(offset, n)) * rsqrt(dot(offset, offset) + size2));
-    // Half the surface of the faces that emit, each face two half sides by two.
-    uint faces = glowFaces(light);
-    float surface = 0.0;
-    [unroll]
-    for (int k = 0; k < 3; k++)
-        surface += 2.0 * halves[(k + 1) % 3].w * halves[(k + 2) % 3].w * float(((faces >> uint(2 * k)) & 1u) + ((faces >> uint(2 * k + 1)) & 1u));
-    return light.glowAndShare.rgb * (glowShare(light) * surface * rise / distance2);
-}
-
-// How near p lies to a glow light for its light to be drawn at each pixel, 1 within its box's half
-// diagonal of the box, none past twice that, falling off between, the same at a texel of the
-// window's depth as at a pixel (gi_screen_glow.slang, glowLightsHere in modelpass.slang).
-public float glowLightNear(GlowLight light, float3 p)
-{
-    float diagonal = max(length(float3(light.halfX.w, light.halfY.w, light.halfZ.w)), 1e-6);
-    float3 toward = p - light.middleAndReach.xyz;
-    if (dot(toward, toward) >= 9.0 * diagonal * diagonal)
-        return 0.0;
-    return saturate(2.0 - glowLightDistance(light, p) / diagonal);
 }
 
 // How far along the way from `from` its line enters a glow light's box, 0 where it starts inside.
@@ -623,11 +559,11 @@ float3 glowLightAimed(GlowLight light, float3 from)
 }
 
 // How much of a glow light a surface at p facing n, in cells of `cell`, sees, from 0 to 1: one
-// march from half a cell off the surface to the middle of its box, or of the emitting face it
-// faces most squarely where not every face emits (glowLightAimed), the cone as wide as its faces
-// that emit toward p across the way toward each surface the march passes (glowMarch), which a probe's ray's hit and a
-// pixel no screen probe holds take, the light that bounces on and a far pixel's asking less than
-// the shadows near the eye. Where the field does not hold p, all of it.
+// march from half a cell off the surface to the middle of its box, or of the emitting face it faces
+// most squarely where not every face emits (glowLightAimed), the cone as wide as its faces that
+// emit toward p across the way toward each surface the march passes (glowMarch), which a probe's
+// ray's hit takes, the light that bounces on asking less than the shadows near the eye. Where the
+// field does not hold p, all of it.
 public float glowLightSeen<V : IVolume>(V field, SceneFieldInfo info, GlowLight light, float3 p, float3 n, float cell)
 {
     if (cell <= 0.0)
@@ -643,7 +579,7 @@ public float glowLightSeen<V : IVolume>(V field, SceneFieldInfo info, GlowLight 
 }
 
 // How much of a glow light's light a surface at p facing n, in cells of `cell`, sees, from 0 to 1,
-// which the screen's probes take, by each face of its box that emits and p lies before, two or three, halved
+// which a pixel takes, by each face of its box that emits and p lies before, two or three, halved
 // across the face's axis that rises most from p's surface, and a march from a tenth of a cell off
 // the surface to the middle of each half, the cone the half's own rise, each half's share by its
 // own light at p. Past a wall half as high as a lamp beside it the floor sees the lamp's side

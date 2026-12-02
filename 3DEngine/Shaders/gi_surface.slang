@@ -16,7 +16,7 @@ Sampler2D depth;
 ConstantBuffer<SceneFieldInfo> fieldInfo;
 
 // The window's camera, its depth's size and the window's, and the world's probes, their spacing
-// and cascades, as the screen's probes read them (GlobalIlluminationRenderer.ViewBytes).
+// and cascades (GpuSurfaceGather.ViewBytes).
 [[vk::binding(2, 0)]]
 ConstantBuffer<ScreenView> view;
 
@@ -203,7 +203,7 @@ struct WorldLevels : IGatherSkyLevels
         return reach.Load(int4(at.xy * int(ReachTexels) + int2(texel), level * int(view.trace.y) + at.z, 0));
     }
 
-    // Where it stands, its spot in the grid moved as its faces say, as the screen's probes read it.
+    // Where it stands, its spot in the grid moved as its faces say.
     float3 placeOf(int level, int3 probe)
     {
         float4 oc = cascadeAt(fieldInfo, level, count);
@@ -275,8 +275,7 @@ ScreenCamera camera()
 }
 
 // The point at uv of the depth d as its way from the eye, and the normal of the surface the depth
-// holds there toward the eye, from the nearer of the texels on either side along each axis, as the
-// screen's probes read them (gi_screen.slang).
+// holds there toward the eye, from the nearer of the texels on either side along each axis.
 float3 fromEyeAt(float2 uv, float d)
 {
     float4 way = mul(view.inverseFromEye, float4(uv * 2.0 - 1.0, d, 1.0));

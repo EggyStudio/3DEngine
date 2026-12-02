@@ -53,7 +53,7 @@ internal sealed class GpuIllumination : IDisposable
     /// <summary>How many cascades.</summary>
     public int Cascades => Texels.Count;
 
-    /// <summary>Whether the last cascade is the far cascade's probes, which the screen's probes do not stand in.</summary>
+    /// <summary>Whether the last cascade is the far cascade's probes.</summary>
     public bool Far { get; init; }
 
     /// <summary>The rays each texel of cascade <paramref name="c"/>'s octahedron sends, as <c>gi.slang</c>'s <c>RaysAt</c> has them.</summary>

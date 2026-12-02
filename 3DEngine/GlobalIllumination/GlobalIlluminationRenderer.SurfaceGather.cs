@@ -73,7 +73,7 @@ internal sealed partial class GlobalIlluminationRenderer
         if (HoldSplitView(renderContext, renderWorld, device, id, depth, size, camera, gather) is not { } surface) return;
         var targets = renderWorld.TryGet<TargetIllumination>();
         if (targets is null) renderWorld.Set(targets = new TargetIllumination());
-        targets.ByTarget[lights] = new IlluminationBinding(_gi, _lights, _splitRan!.Value.Field, null, depth, GlowLights: _glowCount, Surface: surface);
+        targets.ByTarget[lights] = new IlluminationBinding(_gi, _lights, _splitRan!.Value.Field, depth, GlowLights: _glowCount, Surface: surface);
     }
 
     // Keeps view id, drawn this frame through camera over depth, size of its pixels, for its points
@@ -99,7 +99,7 @@ internal sealed partial class GlobalIlluminationRenderer
         state.Eye = seen?.Eye ?? new Vector3(near.X, near.Y, near.Z) / near.W;
         if (!gather || !GathersViews || _splitRan is not { } ran) return null;
         var origin = renderWorld.TryGet<RenderOrigin>();
-        var bytes = ViewBytes(camera, inverse, state.Eye, seen, null, depth.Extent, size, Vector2.Zero, null, origin, renderWorld.TryGet<GlobalIlluminationSettings>());
+        var bytes = ViewBytes(camera, inverse, state.Eye, seen, depth.Extent, size, origin);
         _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordSplitView(renderContext.CommandBuffer, _lights!, state.Surface, _split!, ran.Field,
             depth.View, depth.Sampler, depth.Normals, bytes, ran.Environment, ran.EnvironmentSampler, _rays, ran.Origin, ran.Eye)));
         return state.Surface;
@@ -108,7 +108,7 @@ internal sealed partial class GlobalIlluminationRenderer
     // The views kept the frame before, each with its camera's bytes made again against this
     // frame's origin, whose points ask for the split store's probes and trace their rays in this
     // frame's window's frame of them, those drawn longer ago let go.
-    private List<GlobalIlluminationStages.SplitView> HeldSplitViews(RenderOrigin origin, GlobalIlluminationSettings? settings)
+    private List<GlobalIlluminationStages.SplitView> HeldSplitViews(RenderOrigin origin)
     {
         var held = new List<GlobalIlluminationStages.SplitView>();
         foreach (var (id, state) in _splitViews)
@@ -120,7 +120,7 @@ internal sealed partial class GlobalIlluminationRenderer
                 continue;
             }
             var size = new Extent2D(state.Surface.Width, state.Surface.Height);
-            var bytes = ViewBytes(state.Camera, state.Inverse, state.Eye, state.Seen, null, state.Depth.Extent, size, Vector2.Zero, null, origin, settings);
+            var bytes = ViewBytes(state.Camera, state.Inverse, state.Eye, state.Seen, state.Depth.Extent, size, origin);
             held.Add(new GlobalIlluminationStages.SplitView(state.Surface, state.Depth.View, state.Depth.Sampler, state.Depth.Normals, bytes));
         }
         return held;
@@ -142,11 +142,11 @@ internal sealed partial class GlobalIlluminationRenderer
 
     // Lights the window's surfaces by the module's gather after the world's probes are traced and
     // merged, or runs its split cascades over the window where the layout is split, the grid's
-    // probes lighting what their rays meet, each pixel's point read from the window's depth
-    // through its camera without temporal antialiasing's move, as the screen's probes read it,
-    // where the window has a depth, and lets the gather go otherwise. Where the window has no
-    // camera of its own the split's frame runs over the first view kept the frame before in its
-    // place, as where a program draws its scene into a render texture alone.
+    // probes lighting what their rays meet, each pixel's point read from the window's depth through
+    // its camera without temporal antialiasing's move, as the occlusion reads it, where the window
+    // has a depth, and lets the gather go otherwise. Where the window has no camera of its own the
+    // split's frame runs over the first view kept the frame before in its place, as where a program
+    // draws its scene into a render texture alone.
     private void GatherSurfaces(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, GpuSceneField field, IImageView environment,
         ISampler environmentSampler)
     {
@@ -179,10 +179,10 @@ internal sealed partial class GlobalIlluminationRenderer
                 _surface = GpuSurfaceGather.Create(device, width, height, causes);
             }
             var seen = window.Turned is { } turned ? new ViewEye(window.Eye, turned * window.Back) : (ViewEye?)null;
-            var bytes = ViewBytes(window.Unjittered, inverse, window.Eye, seen, null, depth.Extent, swapchain.Extent, Vector2.Zero, null, origin, settings);
+            var bytes = ViewBytes(window.Unjittered, inverse, window.Eye, seen, depth.Extent, swapchain.Extent, origin);
             if (split)
                 RunSplit(renderContext, renderWorld, device, field, environment, environmentSampler, origin, window.Eye,
-                    new GlobalIlluminationStages.SplitView(_surface, depth.View, depth.Sampler, depth.Normals, bytes), HeldSplitViews(origin, settings));
+                    new GlobalIlluminationStages.SplitView(_surface, depth.View, depth.Sampler, depth.Normals, bytes), HeldSplitViews(origin));
             else
                 _retired.Add((_frame, stages.RecordSurfaceGather(renderContext.CommandBuffer, _gi, _surface, field, depth.View, depth.Sampler, bytes)));
             return;
@@ -192,7 +192,7 @@ internal sealed partial class GlobalIlluminationRenderer
         if (!split) return;
         // No window's points, the first view kept takes their place, its gather made again over
         // its own depth as it is drawn after, and the store is kept while no view is.
-        var held = HeldSplitViews(origin, settings);
+        var held = HeldSplitViews(origin);
         if (held.Count > 0 && SplitEyeIn(renderWorld) is { } eye)
             RunSplit(renderContext, renderWorld, device, field, environment, environmentSampler, origin, eye, held[0], held[1..]);
     }

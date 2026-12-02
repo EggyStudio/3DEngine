@@ -7,8 +7,7 @@ namespace Engine;
 /// What global illumination works out from the quality and the field alone, which the passes that
 /// read its binding, the model pass, the lighting buffer, the occlusion, the bloom and the fog, take
 /// with no part of the illumination's renderer: the probes' spacing, each cascade's texels, the
-/// screen's tile and whether its probes are on, the reflection's steps and the cascades the field
-/// holds this frame.
+/// reflection's steps and the cascades the field holds this frame.
 /// </summary>
 internal static class Illumination
 {
@@ -47,41 +46,6 @@ internal static class Illumination
     };
 
     /// <summary>
-    /// How far from its tile's middle each screen probe marches to the glow lights from in frame
-    /// <paramref name="frame"/>, in pixels, the same for every probe, the middles of the tile's four
-    /// by four cells in the order of Bayer's matrix, sixteen frames a round, so a round visits each
-    /// cell once and each frame's cell lies far from the last.
-    /// </summary>
-    /// <remarks>
-    /// At the window's half-sized depth a tile of eight pixels holds four by four of its texels,
-    /// which a probe's point falls on, so a round marches from each texel once. The Halton points
-    /// of bases 2 and 3 fall on one row of those texels five times a round and on another three, so
-    /// with them the floor along a lamp's penumbra moves as the view turns by a few pixels.
-    /// </remarks>
-    internal static Vector2 JitterAt(long frame, int tile)
-    {
-        ReadOnlySpan<byte> cells = [0, 10, 2, 8, 5, 15, 7, 13, 1, 11, 3, 9, 4, 14, 6, 12];
-        var cell = cells[(int)(frame % 16)];
-        return new Vector2(((cell & 3) + 0.5f) / 4 - 0.5f, ((cell >> 2) + 0.5f) / 4 - 0.5f) * tile;
-    }
-
-    /// <summary>
-    /// Whether a quality stands probes on the view's surfaces every few pixels, beside the cascades
-    /// of probes through the scene, which <see cref="GlobalIllumination.Medium"/> and
-    /// <see cref="GlobalIllumination.High"/> do and <see cref="GlobalIllumination.Low"/> leaves
-    /// out, every surface there reading the cascades' light alone, so a weak GPU has the cheaper
-    /// path with no switch of its own.
-    /// </summary>
-    internal static bool ScreenProbesAt(GlobalIllumination quality) => quality is GlobalIllumination.Medium or GlobalIllumination.High;
-
-    /// <summary>
-    /// Whether the views have screen probes this frame, put in for debugging
-    /// (<see cref="GlobalIlluminationSettings.ScreenProbes"/>) at a quality that has them.
-    /// </summary>
-    internal static bool ScreenProbesOn(RenderWorld renderWorld) =>
-        renderWorld.TryGet<GlobalIlluminationSettings>() is { ScreenProbes: true } settings && ScreenProbesAt(settings.Quality);
-
-    /// <summary>
     /// Whether the window's pixels take the world's probes' light as the RadianceCascades module
     /// gathers a surface point this frame (<see cref="GlobalIlluminationSettings.SurfaceGather"/>),
     /// or the light of its split cascades (<see cref="GlobalIlluminationSettings.Layout"/>).
@@ -98,37 +62,6 @@ internal static class Illumination
         renderWorld.TryGet<WindowView>() is { } window ? window.Eye
         : renderWorld.TryGet<ModelDrawList>() is { } draws && draws.Targets() is [var first, ..] && draws.ViewProjectionOf(first) is { } camera
             ? LightingUboPrepare.EyeOf(camera, draws) : null;
-
-    /// <summary>
-    /// The size of the gather by pixel's grid where the views gather by pixel this frame, in place
-    /// of the light of the screen's probes, which stand beside it for the glow lights alone, or 0
-    /// where they take the probes' light or have none (<see
-    /// cref="GlobalIlluminationSettings.Gather"/>).
-    /// </summary>
-    internal static int GatherAt(RenderWorld renderWorld) =>
-        ScreenProbesOn(renderWorld) && renderWorld.TryGet<GlobalIlluminationSettings>() is { Gather: ScreenGather.Pixels } settings ? (int)settings.GatherSize : 0;
-
-    /// <summary>
-    /// The pixels along each side of the tile a screen probe stands in, at a quality, for a window
-    /// <paramref name="height"/> pixels high, the same up to 1080 and growing with the height past
-    /// it, so a probe stands for about the same share of the picture on any screen.
-    /// </summary>
-    /// <remarks>
-    /// The probes' cost grows with how many there are, which at the same spacing on every screen
-    /// grows with the window's pixels, so the spacing grows with the height past 1080. A render
-    /// texture's probes take the window's tile, so a view of a split screen reads the window's
-    /// spacing.
-    /// </remarks>
-    internal static int TileAt(GlobalIllumination quality, uint height = 1080)
-    {
-        var at1080 = quality switch
-        {
-            GlobalIllumination.Low => 16,
-            GlobalIllumination.Medium => 12,
-            _ => 8,
-        };
-        return Math.Max(at1080, (int)MathF.Round(at1080 * height / 1080f));
-    }
 
     /// <summary>
     /// How many cascades of probes global illumination traces for the window this frame, which the

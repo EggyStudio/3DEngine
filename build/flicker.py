@@ -37,8 +37,8 @@ out, so read that part's flicker apart from what both share, as a game of pixel 
 own texels' edges move by more than a few levels in any turn.
 
 --blur blurs both pictures of each pair by a Gaussian of that radius in pixels before they are
-compared, about a screen probe's tile, so the edges a fraction of a pixel's turn moves read still and
-the blocks a probe's light changes over stay.
+compared, a few pixels, so the edges a fraction of a pixel's turn moves read still and the blocks a
+probe's light changes over stay.
 
 Pillow reads the pictures, which it does wherever the README's pictures are made.
 """

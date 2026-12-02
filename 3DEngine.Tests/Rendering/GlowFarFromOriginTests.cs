@@ -6,8 +6,7 @@ namespace Engine.Tests.Rendering;
 
 /// <summary>
 /// A glow light's light on a wall beside it far from the world's origin, read as the same room
-/// reads at the origin, and on the room's ceiling in a window whose glow texels span a part of its
-/// pixels, read as in one whose texels span two.
+/// reads at the origin.
 /// </summary>
 [Collection("E3D")]
 [Trait("Category", "Render")]
@@ -126,20 +125,6 @@ public sealed class GlowFarFromOriginTests : IDisposable
         return steps / Math.Max(count, 1);
     }
 
-    // The mean level of each row of the window's top fifth, where the ceiling shows, over the middle
-    // half of its width.
-    private static double[] CeilingRows(GlobalIllumination quality, int width, int height)
-    {
-        var (_, levels) = Drawn(Vector3.Zero, quality, width, height, GridLayout.ForTheGridsOwnReading);
-        var rows = new double[height / 5];
-        for (int y = 0; y < rows.Length; y++)
-        {
-            for (int x = width / 4; x < width * 3 / 4; x++) rows[y] += levels[y * width + x];
-            rows[y] /= width / 2;
-        }
-        return rows;
-    }
-
     [NeedsVulkanTheory(SplitAtWindowSize = true)]
     [InlineData(GlobalIllumination.Low)]
     [InlineData(GlobalIllumination.High)]
@@ -152,24 +137,5 @@ public sealed class GlowFarFromOriginTests : IDisposable
         var near = WallStep(Vector3.Zero, quality);
         var far = WallStep(new Vector3(4447, 24, 596), quality);
         far.Should().BeLessThan(near * 1.5 + 0.1, $"at {quality} the wall far from the origin steps {far:0.00} levels between points 1/32 apart, as the same wall at the origin does, {near:0.00}");
-    }
-
-    [NeedsVulkanTheory]
-    [InlineData(GlobalIllumination.Low)]
-    [InlineData(GlobalIllumination.High)]
-    public void A_Glow_Lights_Light_On_A_Ceiling_Is_As_Even_Where_Its_Texels_Span_A_Part_Of_The_Pixels(GlobalIllumination quality)
-    {
-        // The ceiling seen at a slant from below, lit by the lantern, in a window of 1,440 rows,
-        // whose glow texels are two and two thirds of its pixels, and of 1,080, whose are two. A
-        // texel's point found at its own middle with the depth of the pixel under it stood off the
-        // ceiling by an amount that came round every third row, and the ceiling's light ran darker
-        // with a line across it where the texels' slopes changed.
-        // The rows set the texels' span, so each window is narrow, which a device that draws on its
-        // CPU draws in the time a test has.
-        var parted = CeilingRows(quality, 160, 1440);
-        var whole = CeilingRows(quality, 120, 1080);
-        var stands = Enumerable.Range(2, parted.Length - 4).Max(y => Math.Abs(parted[y] - (parted[y - 2] + parted[y + 2]) / 2));
-        stands.Should().BeLessThan(0.3, $"at {quality} no row of the ceiling stands out from the rows two either side of it");
-        parted.Average().Should().BeApproximately(whole.Average(), 0.2, $"at {quality} the ceiling takes the same light whatever part of a pixel its glow texels span");
     }
 }

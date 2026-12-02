@@ -15,11 +15,11 @@ __exported import rc_probes;
 
 public static const float Pi = 3.14159265358979;
 
-// A surface's normal from the cross of its ways along two axes of the window's depth, or facing
-// the eye along `toEye` where the cross has no length or none a float holds. Far from the world's
+// A surface's normal from the cross of its ways along two axes of the window's depth, or facing the
+// eye along `toEye` where the cross has no length or none a float holds. Far from the world's
 // origin, a far texel's neighbor read back from the depth falls on the same point, and the normal
-// made from it is a value that is not a number, which the glow lights' light at the screen's
-// probes would carry and their history spread over the land.
+// made from it is a value that is not a number, which the glow lights' light at the point would
+// carry and the light gathered there spread over the land.
 public float3 surfaceNormal(float3 crossed, float3 toEye)
 {
     float length2 = dot(crossed, crossed);
@@ -336,9 +336,7 @@ public float3 directLight<V : IVolume, Sun : ISunShadow>(V field, SceneFieldInfo
 }
 
 // The sixteen places in a texel a moving ray leaves from, in the order the frames take them, each
-// four in a row spread over the texel, as the glow lights' points are
-// (Illumination.JitterAt), which a carried probe's rays (gi_trace.slang) and the
-// screen's probes' (gi_screen.slang) take.
+// four in a row spread over the texel, which a carried probe's rays take (gi_trace.slang).
 public static const uint TracePlaces[16] = { 0, 10, 2, 8, 5, 15, 7, 13, 1, 11, 3, 9, 4, 14, 6, 12 };
 
 // How much a probe's ray standing for its whole texel widens GGX's alpha squared, the tangent
@@ -488,8 +486,8 @@ public static const float OwnShare = 0.25;
 // own side and goes further from one past it, so a probe under a floor or beyond a wall, whose rays
 // stop at the floor's or the wall's far face, lends a surface on this side none of the light it
 // sees there. Falling over half the spacing, a probe 0.55 beyond a wall 0.1 thick, whose rays reach
-// the wall's far face, would read as seeing the screen's probes' hits on this side and lend them
-// the light it sees.
+// the wall's far face, would read as seeing the points on this side and lend them the light it
+// sees.
 public float probeSees<V : IVolume>(V reach, float3 p, float3 n, float3 probe, int3 at, int c, float probes, float apart)
 {
     float3 toward = p + n * (0.3 * apart) - probe;
@@ -579,20 +577,20 @@ public float3 hiddenLampReflected<V : IVolume>(V field, SceneFieldInfo info, GiL
 
 // The light the glow lights send a surface at p facing n, irradiance, each that reaches p by as
 // much of it as p sees, by glowLightSeen's one march to its middle, as a probe's ray's hit reads
-// them, or with halves by glowLightShown's marches to its faces' halves, as the screen's probes and
-// a pixel no screen probe holds read them, since the one march, its cone as wide as the light, lets
-// more of a lamp past a wall half as high as it than the floor behind the wall sees. The marches
-// are the cost, so the brightest at p, as many as `marches`, four at most, are kept with their
-// light as the lights are read and only they are marched each. The fainter ones are gathered by
-// their way from p into as many groups, a quarter of the surface's plane each, every group's light
-// summed and shadowed by one march to its brightest, so a point lit by more lights than are marched
-// takes them all for twice the marches at most. One way through for every count, the lights read
-// and the kept ones marched in loops kept from unrolling, so a shader holds one march and one
-// closed form of it, since a second way for few lights would stand in each of the model pass's two
-// shadings of a reflection's hit and lengthen its compile for every app. A light gives nothing to
-// its own surface, which a hit finds within half a cell of its box (glowLightOn). Where the field
-// does not hold p, every light unhidden. This is the model pass's at a pixel, each light in closed
-// form or by its pieces, which meet with no step on the floor.
+// them, or with halves by glowLightShown's marches to its faces' halves, as a pixel reads them,
+// since the one march, its cone as wide as the light, lets more of a lamp past a wall half as high
+// as it than the floor behind the wall sees. The marches are the cost, so the brightest at p, as
+// many as `marches`, four at most, are kept with their light as the lights are read and only they
+// are marched each. The fainter ones are gathered by their way from p into as many groups, a
+// quarter of the surface's plane each, every group's light summed and shadowed by one march to its
+// brightest, so a point lit by more lights than are marched takes them all for twice the marches at
+// most. One way through for every count, the lights read and the kept ones marched in loops kept
+// from unrolling, so a shader holds one march and one closed form of it, since a second way for few
+// lights would stand in each of the model pass's two shadings of a reflection's hit and lengthen
+// its compile for every app. A light gives nothing to its own surface, which a hit finds within
+// half a cell of its box (glowLightOn). Where the field does not hold p, every light unhidden. This
+// is the model pass's at a pixel, each light in closed form or by its pieces, which meet with no
+// step on the floor.
 public float3 glowLightsAt<V : IVolume>(V field, SceneFieldInfo info, GiLights lights, float3 p, float3 n, int marches, bool halves)
 {
     return glowLightsFrom(field, info, lights, p, n, marches, halves, float3(0.0), false);
@@ -619,8 +617,7 @@ public float3 glowLightsAt<V : IVolume>(V field, SceneFieldInfo info, GiLights l
 float3 glowLightsFrom<V : IVolume>(V field, SceneFieldInfo info, GiLights lights, float3 p, float3 n, int marches, bool halves, float3 way, bool hit)
 {
     // A point past every light's reach takes none of their light, found before the loop over them,
-    // which would otherwise run at each pixel of a far surface and of a blended one, which is
-    // missing from the window's depth the screen's texels are taken from.
+    // which would otherwise run at each pixel of a far surface.
     if (any(p < lights.glowCounts.yzw) || any(p > lights.glowHigh.xyz))
         return float3(0.0);
     int count = min(int(lights.glowCounts.x), MostGlowLights);

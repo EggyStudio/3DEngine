@@ -156,15 +156,14 @@ struct MergePush
 [[vk::push_constant]]
 ConstantBuffer<MergePush> push;
 
-// A carried probe's light, the mean of the cycle of sixteen places its rays move through, as the
-// screen's probes keep theirs (gi_screen_filter.slang), gathered from the cycle's first frame and
-// shown as it grows until a whole cycle has been gathered since the lights or the field changed,
-// then eased between the last two whole cycles' means. Read from the fixed middles alone, a vault
-// takes none of the sunlit light that reaches it past its arch's edges. Its share of the sky and
-// its mark of what the rays met are kept the same way, which the cascade below and the probe's
-// faces read, since taken from each frame's places alone they move with the rays, every probe whose
-// hits read them flickers with them, and a probe below takes the sky through a texel above in some
-// frames and not others.
+// A carried probe's light, the mean of the cycle of sixteen places its rays move through, gathered
+// from the cycle's first frame and shown as it grows until a whole cycle has been gathered since
+// the lights or the field changed, then eased between the last two whole cycles' means. Read from
+// the fixed middles alone, a vault takes none of the sunlit light that reaches it past its arch's
+// edges. Its share of the sky and its mark of what the rays met are kept the same way, which the
+// cascade below and the probe's faces read, since taken from each frame's places alone they move
+// with the rays, every probe whose hits read them flickers with them, and a probe below takes the
+// sky through a texel above in some frames and not others.
 float3 settled(float3 light, inout float sky, inout float mark, uint3 at, uint2 texel, uint probes, uint texels, uint c)
 {
     uint3 written = uint3(at.xy * texels + texel, at.z);

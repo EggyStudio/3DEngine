@@ -302,11 +302,9 @@ public sealed class GlowLightsTests : IDisposable
     public void An_Emissive_Block_Lights_The_Floor_Around_It_As_A_Path_Traced_Reference_Does(GlobalIllumination quality)
     {
         // The world's probes stand above the floor at their spacing, so the faces the floor reads
-        // see none of a block lying on it. Through the screen probes' sixteen rays alone the
-        // block's light reached nothing past two and a half blocks, and at High lay in eight lobes
-        // around the ring, where the rays met the block at some angles and not others. Carried as a
-        // light whose penumbra counted the floor and the block's own faces as what hid it, the
-        // floor's light ran in dark rings, dipping every block or so.
+        // see none of a block lying on it. Carried as a light whose penumbra counted the floor and
+        // the block's own faces as what hid it, the floor's light ran in dark rings, dipping every
+        // block or so.
         var light = Rings(quality, 9);
         var shares = Traced.Select(t => light[t.Radius].Mean / t.Light).ToArray();
         for (int i = 0; i < Traced.Length; i++)
@@ -375,9 +373,8 @@ public sealed class GlowLightsTests : IDisposable
         // A voxel game draws its blocks of a kind as one mesh, as Ore draws its ore, whose box
         // stretches across the land, so the block here shares its mesh with another thirty blocks
         // off. Taken whole the mesh was too long to carry, and the floor around the block took its
-        // light through the screen probes' rays alone, over the reference's near the block and
-        // nothing past their reach. Cut into its two blocks and carried, it reads as the reference
-        // at every ring.
+        // light through the probes' rays alone, in patches. Cut into its two blocks and carried, it
+        // reads as the reference at every ring.
         var light = Rings(GlobalIllumination.High, 9, farBlock: new Vector3(30, 0, 0));
         var shares = Traced.Select(t => light[t.Radius].Mean / t.Light).ToArray();
         for (int i = 0; i < Traced.Length; i++)
@@ -390,11 +387,10 @@ public sealed class GlowLightsTests : IDisposable
     public void An_Emissive_Blocks_Pool_Reads_The_Same_From_Forty_Blocks_Off_As_From_Five()
     {
         // From forty blocks the floor around the block lies in the cascades whose probes stand
-        // eight and sixteen blocks apart and no screen probe's ray reaches it, so its pool was
-        // gone from global illumination, as the voxel game found it; the model pass lights such a
-        // pixel from the light itself.
-        // From forty blocks a pixel is a fifth of a block wide, so the rings are read from two blocks
-        // out, where the light changes little across a pixel.
+        // eight and sixteen blocks apart, so its pool was gone from global illumination, as the
+        // voxel game found it. The model pass lights such a pixel from the light itself. From forty
+        // blocks a pixel is a fifth of a block wide, so the rings are read from two blocks out,
+        // where the light changes little across a pixel.
         var near = Rings(GlobalIllumination.High, 5);
         var far = Rings(GlobalIllumination.High, 40);
         foreach (var (radius, _) in Traced.Where(t => t.Radius >= 2))

@@ -724,7 +724,6 @@ internal sealed partial class ModelRenderer : IDisposable
         _sky?.Dispose();
         _noEnvironment?.Dispose();
         _noBounce?.Dispose();
-        _noScreen?.Dispose();
         _noSurface?.Dispose();
         _noGiLights?.Dispose();
         _noRays?.Dispose();

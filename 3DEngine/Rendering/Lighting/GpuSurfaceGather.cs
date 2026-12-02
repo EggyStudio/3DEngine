@@ -6,14 +6,19 @@ namespace Engine;
 /// <summary>
 /// The window's surfaces lit by the world's probes as the RadianceCascades module gathers a surface
 /// point, a texel a pixel, which <c>gi_surface.slang</c> writes and the model pass reads in place
-/// of the probes' faces where <c>gi.surface</c> asks, and the view it was gathered through, as the
-/// screen's probes' own (<see cref="GpuScreenProbes.View"/>).
+/// of the probes' faces where <c>gi.surface</c> asks, and the view it was gathered through.
 /// </summary>
 internal sealed unsafe class GpuSurfaceGather : IDisposable
 {
     private GpuSurfaceGather(uint width, uint height, IImage light, IImageView lightView, IBuffer view, ISampler sampler, IImage? causes,
         IImageView? causesView) =>
         (Width, Height, Light, LightView, View, Sampler, Causes, CausesView) = (width, height, light, lightView, view, sampler, causes, causesView);
+
+    /// <summary>
+    /// The bytes of the view a gather reads its points through, as <c>screenmarch.slang</c>'s
+    /// <c>ScreenView</c> lays them out, three matrices and three float4s.
+    /// </summary>
+    public const int ViewBytes = 3 * 64 + 3 * 16;
 
     /// <summary>The pixels across.</summary>
     public uint Width { get; }
@@ -42,7 +47,7 @@ internal sealed unsafe class GpuSurfaceGather : IDisposable
     public IImageView? CausesView { get; }
 
     /// <summary>
-    /// The view the light was gathered through, <see cref="GpuScreenProbes.ViewBytes"/> long.
+    /// The view the light was gathered through, <see cref="ViewBytes"/> long.
     /// </summary>
     public IBuffer View { get; }
 
@@ -63,7 +68,7 @@ internal sealed unsafe class GpuSurfaceGather : IDisposable
             ImageUsage.Sampled | ImageUsage.Storage | ImageUsage.TransferDst | ImageUsage.TransferSrc));
         device.Name(light, "Surfaces' light as the module gathers it");
         var lightView = device.CreateImageView(light);
-        var view = device.CreateBuffer(new BufferDesc(GpuScreenProbes.ViewBytes, BufferUsage.Uniform | BufferUsage.TransferDst));
+        var view = device.CreateBuffer(new BufferDesc(ViewBytes, BufferUsage.Uniform | BufferUsage.TransferDst));
         var sampler = device.CreateSampler(new SamplerDesc(SamplerFilter.Nearest, SamplerFilter.Nearest,
             SamplerAddressMode.ClampToEdge, SamplerAddressMode.ClampToEdge, SamplerAddressMode.ClampToEdge));
         var own = (frame as VulkanCommandBuffer)?.Handle;

@@ -1,11 +1,11 @@
-// The RadianceCascades module's split cascades over the window, the store's probes asked for by
-// the points the eye sees, each pixel at full size, their light traced by a ray a point a frame and
+// The RadianceCascades module's split cascades over the window, the store's probes asked for by the
+// points the eye sees, each pixel at full size, their light traced by a ray a point a frame and
 // gathered back onto the pixels, every pass of a frame one dispatch of this kernel picked by the
 // push (rc_split.slang). The rays meet the window's meshes where the device traces rays and the
-// field's march where it does not, and a face they meet is shaded as the screen's probes shade it
-// (gi_screen_cascades.slang). The store's places are the frame's taken against an origin of the
-// store's own, which moves by whole repeats of the probes' keys, so a probe keeps its key and its
-// light as the frame's origin moves with the eye (GpuSplitStore). A render target or a probe's
+// field's march where it does not, and a face they meet is shaded by its own light and the light
+// the world's probes lend it (litBy). The store's places are the frame's taken against an origin of
+// the store's own, which moves by whole repeats of the probes' keys, so a probe keeps its key and
+// its light as the frame's origin moves with the eye (GpuSplitStore). A render target or a probe's
 // face drawn through a camera of its own has its pixels gathered from the same store by the
 // gather's pass alone, run over its depth after the window's frame, and its points ask for probes
 // and trace their rays beside the window's the frame after.
@@ -321,7 +321,7 @@ struct WindowHits : IRayHits
 }
 
 // The window's sky along a way, its environment map times the sky's color where the map stands in
-// for it, as the screen's probes take it.
+// for it.
 struct WindowSky : ISky
 {
     float3 skyAlong(float3 way) { return lights.sky.w > 0.5 ? environment.SampleLevel(way, 0).rgb * lights.sky.rgb : lights.sky.rgb; }

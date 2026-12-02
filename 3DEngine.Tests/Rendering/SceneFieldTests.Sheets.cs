@@ -139,11 +139,11 @@ public sealed partial class SceneFieldTests
     {
         // A room of double-sided sheets on a ground under a bright sky, each sheet lying midway
         // between two rows of cells, where a march between the cells' middles comes no nearer it
-        // than half a cell, and its corners where two sheets meet, each cell there keeping the plane
-        // of the nearer alone. The picture's mean light from inside is read against the open
+        // than half a cell, and its corners where two sheets meet, each cell there keeping the
+        // plane of the nearer alone. The picture's mean light from inside is read against the open
         // ground's, the bound at each quality leaving room for the world's probes beyond a wall
         // thinner than their spacing, which blend into the pixels beside it, High's 15% over the
-        // 0.047 it reads with them alone, with no screen probe.
+        // 0.047 it reads with them.
         var config = Config.Default.WithWindow("sheet room", 160, 90) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(4, 0.25f, 2);

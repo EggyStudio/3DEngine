@@ -114,7 +114,7 @@ internal sealed partial class ModelRenderer
     // The pass's own shadow pipelines, by whether the material cuts the surface out, whether the
     // mesh is of positions alone, and whether depth is clamped, which a shadow map's is, so a
     // caster nearer the light than its box still shadows what the box holds, and the depth the
-    // ambient occlusion and the screen's probes read is not, so what the camera's near plane clips
+    // ambient occlusion and the module's gather read is not, so what the camera's near plane clips
     // stays out of it.
     private readonly Dictionary<(bool Masked, VertexFormat? Positions, bool Clamp), IPipeline> _shadowPipelines = [];
 
@@ -231,13 +231,13 @@ internal sealed partial class ModelRenderer
     }
 
     /// <summary>
-    /// Draws the depth of the meshes that cast a shadow into <paramref name="target"/>, the window's
-    /// unless another is named, into <paramref name="depth"/>, through the cameras they were
-    /// recorded with, ahead of that view's pass, for the ambient occlusion worked out from it and
-    /// the screen's probes stood on it. Each camera is followed by <paramref name="back"/> where it
-    /// is given, which takes temporal antialiasing's move out of the window's, and the meshes are
-    /// drawn through <paramref name="viewProjection"/> in their place where it is given, as a
-    /// reflection probe's face draws the window's.
+    /// Draws the depth of the meshes that cast a shadow into <paramref name="target"/>, the
+    /// window's unless another is named, into <paramref name="depth"/>, through the cameras they
+    /// were recorded with, ahead of that view's pass, for the ambient occlusion worked out from it
+    /// and the light the module gathers at its points. Each camera is followed by <paramref
+    /// name="back"/> where it is given, which takes temporal antialiasing's move out of the
+    /// window's, and the meshes are drawn through <paramref name="viewProjection"/> in their place
+    /// where it is given, as a reflection probe's face draws the window's.
     /// </summary>
     /// <remarks>
     /// It draws with the shadow pass's pipelines, whose depth-only pass is the same at any size, so a

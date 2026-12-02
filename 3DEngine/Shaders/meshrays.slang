@@ -1,6 +1,6 @@
 // The window's meshes as the device's ray tracing holds them, which gi_trace.slang traces the
-// probes' rays through at the top quality where the device traces rays, and gi_screen.slang the
-// gather by pixel's where gi.gather_rays asks, and how a ray meets them.
+// probes' rays through at the top quality where the device traces rays, and gi_split.slang the
+// split cascades' rays, and how a ray meets them.
 module meshrays;
 
 import color;

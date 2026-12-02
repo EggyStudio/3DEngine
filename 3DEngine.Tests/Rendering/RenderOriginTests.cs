@@ -357,9 +357,9 @@ public sealed class RenderOriginTests : IDisposable
     [NeedsVulkanFact(SplitAtWindowSize = true)]
     public void A_Camera_Crossing_A_Step_Of_The_Origin_Draws_As_With_The_Origin_Held_Where_It_Began()
     {
-        // What a pass keeps from one frame to the next, the antialiasing's history, the screen's and
-        // the world's probes, the shadows' cascades and the particles, is read in the frame after the
-        // step against the origin it stepped to.
+        // What a pass keeps from one frame to the next, the antialiasing's history, the world's
+        // probes, the shadows' cascades and the particles, is read in the frame after the step
+        // against the origin it stepped to.
         var (stepping, steppedTo) = Crossing(null);
         var (held, _) = Crossing(RenderOrigin.Zero);
         steppedTo.Should().Be(new RenderOrigin(16, 0, 0), "the eye passed 8 units along x, where the origin steps to 16");
