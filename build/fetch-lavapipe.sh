@@ -12,9 +12,11 @@
 # keeps by this file holds the device alone and serves from any folder.
 #
 # The build needs a C and C++ compiler, ninja, pkg-config, bison, flex, glslang's tools, Python's
-# venv, and the headers of LLVM 18, libdrm, zstd, zlib and expat, which the Linux job installs from
-# the image's packages. Mesa takes libdrm for any Vulkan driver on Linux, lavapipe alone too, and
-# lavapipe's library links it, so a job that names that library installs libdrm beside the loader.
+# venv, and the headers of LLVM 18, Polly 18, libdrm, zstd, zlib and expat, which the Linux job
+# installs from the image's packages. LLVM is linked into the library whole, and the static
+# libraries Ubuntu's llvm-config names for it hold Polly's, which Ubuntu packs apart from LLVM's
+# own. Mesa takes libdrm for any Vulkan driver on Linux, lavapipe alone too, and lavapipe's
+# library links it, so a job that names that library installs libdrm beside the loader.
 # Meson and Mako come from PyPI into a venv of the build's own, since Mesa needs Meson 1.5 and the
 # image has 1.3.
 #

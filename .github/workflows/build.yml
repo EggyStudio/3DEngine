@@ -130,7 +130,7 @@ jobs:
         if: steps.lavapipe.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build bison flex glslang-tools python3-venv llvm-18-dev libdrm-dev libzstd-dev zlib1g-dev libexpat1-dev
+          sudo apt-get install -y ninja-build bison flex glslang-tools python3-venv llvm-18-dev libpolly-18-dev libdrm-dev libzstd-dev zlib1g-dev libexpat1-dev
           build/fetch-lavapipe.sh
 
       - uses: actions/cache/save@v6
