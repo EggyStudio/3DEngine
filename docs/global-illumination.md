@@ -101,10 +101,19 @@ scene drawn into a render texture alone is lit as the window is. A reflection pr
 face's depth and normals in the frame before it draws the face, so a capture takes seven frames
 where it takes six under `gi.layout dense`. A mirror plane's view takes the light from beyond the
 probes alone, the split's store gathering no view of its own for it, until the split cascades trace
-their reflection. Until the scene's distance field is whole the store waits, and every view takes
-the light from beyond the probes alone. On a device whose driver ends the process in the split's
-kernel, as lavapipe's before Mesa 26.3 does, the engine makes no split stage and the probes on the
-grids light the window.
+their reflection. The fog's air takes the light from all around from the finest probes about each of
+its cells, the mean of their light up and down, each probe weighed by the share its own rays let
+through toward the cell, and the ambient lights' past the store's box. A coarser probe's light
+starts past its interval, from past a wall near it, so the fog reads none of them, and a sealed
+room's fog scatters none of the light outside it. The finest probes stand only near the points the
+views see and the points their rays meet, so air away from any surface takes none of the light from
+all around and scatters the sun's alone, as the air between the eye and a room it looks into from
+outside, or the open sky over a plain, which the probes on the grids lit with the sky's light. Read
+so, the fog takes 0.43 ms of a desktop GPU at 1920 by 1080 in a lit room, where reading the probes
+on the grids it took 0.11 ms. Until the scene's distance field is whole the store waits, and every
+view takes the light from beyond the probes alone, and the fog the ambient lights'. On a device
+whose driver ends the process in the split's kernel, as lavapipe's before Mesa 26.3 does, the engine
+makes no split stage and the probes on the grids light the window.
 
 ## The scene's distance field
 

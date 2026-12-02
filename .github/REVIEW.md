@@ -922,3 +922,39 @@ at 2,137 MB at most, and 867 of 867 in 21 m 25 s at 2,193 MB in the run before t
 where a run with the seam before the four tests went to the grid reached 4,000 MB once, a swing as
 reply 166's 4,083 MB was. The device's teardown line of two leaked buffers shows 16 times in each
 run at the pin and with the seam, from the lamp tests, and predates the seam.
+168. Item 327's fourth seam, on 80cceb51, with its sheet `2026-12-02-item-327-views-seam4.webp`.
+Under the split cascades the fog's cells take the light from all around from the split's store as
+the window's frame of it left it this frame, the mean of the light up and down of the finest probes
+about each cell, each weighed by the share its own rays let through toward the cell (`splitAirAt` in
+fog_scatter.slang, which reads each probe's ways once for both sides as `splitFinestLight` reads
+them for one), and the ambient lights' past the store's 63.5 units about the eye and while the store
+waits for the field (`IIlluminationPasses.StoreRead`, a struct, so a fogged frame makes no object
+for it). Under `gi.layout dense` and on a device with no split stage the fog reads the probes on the
+grids as at the pin. A coarser probe's light starts past its interval, from past a wall near it, so
+the fog reads none of them, and the fog test's sealed room reads −0.00019 against its open room's
+0.09657, where at the pin it read 0.00061 against 0.09271. VolumetricFogTests passes 4 of 4 with its
+bounds as they were and the sealed room's comment written for the split. The finest probes stand
+only near the points the views see and the points their rays meet, so the air away from any surface
+takes none of the light from all around and scatters the sun's alone, the loss the ruling takes. In
+the sheet's lit room the view reads 0.252 of the pin, its lit blocks off by 0.817 at their median,
+the air before the walls dark where the probes on the grids lit it with the sky through the room's
+open side, and by the walls cells that hold finest probes lie beside cells that hold none, so the
+fog's light there falls in blocks of its cells. Over the open ground the view reads 0.580 of the
+pin, off by 0.354 at the median, the ground and the near pillars close to the pin and the sky over
+the plain gray with the sun's light alone where the grids' probes lit it blue.
+docs/global-illumination.md and docs/materials-light-and-shadows.md state the loss, and
+`SetVolumetricFog`'s remarks and `VolumetricFog`'s summary name it. The fog takes 0.251 ms of the
+GPU in the room at 800 by 450 against 0.042 ms at the pin, 0.265 ms over the ground against 0.049
+ms, and 0.430 ms in the room at 1920 by 1080 against 0.106 ms, each the mean of two runs, where two
+reads of `splitFinestLight` a cell took 0.443, 0.464 and 0.826 ms with the same pictures, the room's
+alike to 1 of 255 and the ground's within the spread of its own two runs, and the fog doc's 0.27 ms
+in Sponza at 1920 by 1080, measured under the grids, gives way to the room's 0.43 ms. The split's
+trace holds at 20.5 ms in the room and 15.0 ms over the ground at the pin and with the seam, and
+reads 22.6 and 16.0 ms in the single pass's runs, which change no pass before the fog. The Rendering
+part passes 867 of 868 with the seam in 40 m 6 s, its process at 2,225 MB at most, where the third
+seam's ran in 24 m 50 s. Its one failure, the idle window's frame allocating 2,008 bytes over 300
+frames, passes three runs of three alone, its window drawing no fog, whose draw returns before the
+seam's code. The fog, idle and docs tests pass 47 of 47 with the store's read a struct, and the fog
+test passes 4 of 4 with the single pass beside the idle window's and the docs' tests. The device's
+teardown lines, 16 of two leaked objects and one each of 4 and 62, show alike in each of the third
+seam's runs and predate the seam.

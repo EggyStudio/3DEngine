@@ -28,8 +28,8 @@ public struct FogUniforms
     public float4 toSun;
     // rgb: the sun's light, irradiance. a: how much the fog scatters it forward, from -1 to 1.
     public float4 sunColor;
-    // rgb: the light from all around where no cascade of the world's probes holds a cell. a: 1
-    // where the world's probes are read.
+    // rgb: the light from all around where no cascade of the world's probes holds a cell, or where
+    // the split cascades' store holds none of it. a: 1 where the world's probes are read.
     public float4 ambient;
     // x: the fog's extinction per unit at and under y, the height against the frame's origin it
     // thins above by e every one over z units. w: how far the last slice ends.
@@ -41,6 +41,15 @@ public struct FogUniforms
     // what a place in the window, from 0 to 1, is multiplied by for its place in the volume, whose
     // tiles reach past the window's edges.
     public float4 probes;
+    // x: the most probes of the split cascades' finest cascade. y: that cascade's spacing. z: the
+    // count of their cascades. w: 1 where the cells read the split cascades' store for the light
+    // from all around in place of the world's probes.
+    public float4 store;
+    // xyz: the window's eye in the store's places, about which it holds its probes. w: unused.
+    public float4 storeEye;
+    // xyz: the frame's origin against the store's, added to a place against the frame's origin for
+    // its place in the store. w: unused.
+    public float4 storeOrigin;
 };
 
 // The distance from the eye slice edge k lies at, k from 0, the eye, to FogSlices, the far end.

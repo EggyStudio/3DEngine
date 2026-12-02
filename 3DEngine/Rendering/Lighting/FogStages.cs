@@ -45,8 +45,10 @@ internal sealed class GpuFog : IDisposable
     /// <summary>The numbers both passes read, <c>FogUniforms</c> in <c>fog.slang</c>.</summary>
     public IBuffer Uniforms { get; }
 
-    /// <summary>The size of <see cref="Uniforms"/>, a matrix, four of the sun's and nine vectors.</summary>
-    public const int UniformBytes = 64 + 4 * 64 + 9 * 16;
+    /// <summary>
+    /// The size of <see cref="Uniforms"/>, a matrix, four of the sun's and twelve vectors.
+    /// </summary>
+    public const int UniformBytes = 64 + 4 * 64 + 12 * 16;
 
     /// <inheritdoc />
     public void Dispose() => _dispose();
@@ -68,6 +70,10 @@ internal sealed unsafe class FogStages(GraphicsDevice device) : IDisposable
     // drawn, so an app with none compiles none.
     private byte[][]? _fogSpirv;
 
+    // The buffer bound in place of the split cascades' store where the cells do not read it, made
+    // the first time it stands in.
+    private IBuffer? _noStore;
+
     /// <summary>Whether the fog's shaders have been given.</summary>
     public bool CanDrawFog => _fogSpirv is not null;
 
@@ -87,7 +93,8 @@ internal sealed unsafe class FogStages(GraphicsDevice device) : IDisposable
             if (_fogStages[FogIntegrateStage].Pipeline.Handle != 0 || _fogSpirv is not { } spirv) return _fogStages;
             _fogStages[FogScatterStage] = device.MakeComputeStage(spirv[0], [VkDescriptorType.StorageImage, VkDescriptorType.CombinedImageSampler,
                 VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler,
-                VkDescriptorType.UniformBuffer, VkDescriptorType.UniformBuffer], 4);
+                VkDescriptorType.UniformBuffer, VkDescriptorType.UniformBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer,
+                VkDescriptorType.StorageBuffer], 4);
             _fogStages[FogIntegrateStage] = device.MakeComputeStage(spirv[1], [VkDescriptorType.SampledImage, VkDescriptorType.StorageImage,
                 VkDescriptorType.UniformBuffer], 4);
             return _fogStages;
@@ -149,12 +156,13 @@ internal sealed unsafe class FogStages(GraphicsDevice device) : IDisposable
     /// <summary>
     /// Records the fog's two passes into <paramref name="commandBuffer"/> outside any render pass,
     /// its numbers written first, each cell lit from <paramref name="shadowMap"/> and the world's
-    /// probes of <paramref name="gi"/> through <paramref name="field"/> where they are given, and
-    /// the cells summed from the eye, left for the decode pass to read. The sets it took are let
-    /// go when the run it answers is disposed, once no frame in flight reads them.
+    /// probes of <paramref name="gi"/> through <paramref name="field"/> where they are given, or
+    /// the split cascades' <paramref name="store"/> where it is, and the cells summed from the eye,
+    /// left for the decode pass to read. The sets it took are let go when the run it answers is
+    /// disposed, once no frame in flight reads them.
     /// </summary>
     public IDisposable RecordFog(ICommandBuffer commandBuffer, GpuFog fog, ReadOnlySpan<byte> uniforms, IImageView shadowMap, ISampler shadowSampler,
-        GpuIllumination? gi, GpuSceneField field)
+        GpuIllumination? gi, GpuSceneField field, SplitStoreRead? store = null)
     {
         if (commandBuffer is not VulkanCommandBuffer vkCmd) throw new ArgumentException("Command buffer was not created by this device.", nameof(commandBuffer));
         var stages = Stages;
@@ -184,11 +192,11 @@ internal sealed unsafe class FogStages(GraphicsDevice device) : IDisposable
             var write = new VkWriteDescriptorSet { dstSet = set, dstBinding = binding, descriptorCount = 1, descriptorType = type, pImageInfo = &image };
             device.Api.vkUpdateDescriptorSets(1, &write, 0, null);
         }
-        void Buffer(VkDescriptorSet set, uint binding, IBuffer buffer)
+        void Buffer(VkDescriptorSet set, uint binding, IBuffer buffer, VkDescriptorType type = VkDescriptorType.UniformBuffer)
         {
             var vk = (VulkanBuffer)buffer;
             var info = new VkDescriptorBufferInfo { buffer = vk.Buffer, offset = 0, range = vk.Description.Size };
-            var write = new VkWriteDescriptorSet { dstSet = set, dstBinding = binding, descriptorCount = 1, descriptorType = VkDescriptorType.UniformBuffer, pBufferInfo = &info };
+            var write = new VkWriteDescriptorSet { dstSet = set, dstBinding = binding, descriptorCount = 1, descriptorType = type, pBufferInfo = &info };
             device.Api.vkUpdateDescriptorSets(1, &write, 0, null);
         }
         void Dispatch(int stage, VkDescriptorSet set, uint x, uint y, uint z)
@@ -209,8 +217,16 @@ internal sealed unsafe class FogStages(GraphicsDevice device) : IDisposable
         Image(scatter, 4, VkDescriptorType.CombinedImageSampler, gi?.ReachView ?? fog.SummedView, gi?.Sampler ?? fog.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
         Buffer(scatter, 5, field.Info);
         Buffer(scatter, 6, fog.Uniforms);
-        // The cells written again only once the frame before's sum has read them.
-        device.MemoryBarrier(cmd, readers, VkAccessFlags2.ShaderRead, readers, VkAccessFlags2.ShaderWrite);
+        // Where the cells do not read the split cascades' store, a buffer of none stands in for it,
+        // which the numbers say is not read.
+        var noStore = _noStore ??= device.CreateBuffer(new BufferDesc(16, BufferUsage.Storage));
+        Buffer(scatter, 7, store?.Uints ?? noStore, VkDescriptorType.StorageBuffer);
+        Buffer(scatter, 8, store?.Light ?? noStore, VkDescriptorType.StorageBuffer);
+        Buffer(scatter, 9, store?.Merged ?? noStore, VkDescriptorType.StorageBuffer);
+        // The cells written again only once the frame before's sum has read them, and the store
+        // read once the window's frame of the split cascades has written it earlier in the frame.
+        device.MemoryBarrier(cmd, readers, VkAccessFlags2.ShaderRead | VkAccessFlags2.ShaderWrite, readers,
+            VkAccessFlags2.ShaderRead | VkAccessFlags2.ShaderWrite);
         Dispatch(FogScatterStage, scatter, (fog.Across + 3) / 4, (fog.Down + 3) / 4, (VolumetricFogRenderer.Slices + 3) / 4);
 
         var summed = ((VulkanImage)fog.Summed).Image;
@@ -252,5 +268,7 @@ internal sealed unsafe class FogStages(GraphicsDevice device) : IDisposable
         }
         Array.Clear(_fogStages);
         _fogSpirv = null;
+        _noStore?.Dispose();
+        _noStore = null;
     }
 }

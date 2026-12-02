@@ -35,7 +35,8 @@ internal sealed class VolumetricFogSettings
 /// where that is nearer, each slice a share of the way that grows with its distance, from a
 /// thousandth of the way, so a slice is about as deep as a tile is wide at any distance. Its middle
 /// is lit by the sun through the shadow map the window's shadow pass drew this frame and by the
-/// world's probes where light bounces, or the ambient lights where it does not.
+/// world's probes where light bounces, under the split cascades the finest probes about it where
+/// their store holds it, or the ambient lights where it does not.
 /// </para>
 /// <para>
 /// The volume is made the first frame fog is on and again when the window's size changes, and
@@ -67,7 +68,7 @@ internal sealed class VolumetricFogRenderer : IDisposable
     private struct Uniforms
     {
         public Matrix4x4 InverseViewProjection, Cascade0, Cascade1, Cascade2, Cascade3;
-        public Vector4 SunTexels, SunMap, Eye, ToSun, SunColor, Ambient, Density, Grid, Probes;
+        public Vector4 SunTexels, SunMap, Eye, ToSun, SunColor, Ambient, Density, Grid, Probes, Store, StoreEye, StoreOrigin;
     }
 
     private readonly DescriptorSetLayoutBinding[] _decodeBindings;
@@ -136,19 +137,32 @@ internal sealed class VolumetricFogRenderer : IDisposable
         };
         var (shadowView, shadowSampler) = Sun(renderWorld, device, settings, ref uniforms);
         var bounced = renderWorld.TryGet<IlluminationBinding>();
-        if (bounced is not null)
+        // Under the split cascades the cells read their store where the window's frame of them
+        // ran, and the ambient lights alone while it waits for the field, as the window's pixels
+        // take the light from beyond the probes alone then.
+        var passes = renderWorld.TryGet<IIlluminationPasses>();
+        var split = bounced is not null && Illumination.SurfaceGatherOn(renderWorld) && passes?.SplitReach(renderWorld, device) > 0;
+        var store = split ? passes!.StoreRead : null;
+        if (store is { } read)
+        {
+            uniforms.Store = new Vector4(read.Slots, read.Spacing, read.Cascades, 1);
+            uniforms.StoreEye = new Vector4(read.Eye, 0);
+            uniforms.StoreOrigin = new Vector4(read.Origin, 0);
+        }
+        else if (bounced is not null && !split)
         {
             uniforms.Ambient.W = 1;
             uniforms.Grid.W = bounced.Probes.Probes;
             (uniforms.Probes.X, uniforms.Probes.Y) = (Illumination.ProbeSpacing, bounced.Probes.Cascades);
         }
-        // Where no cascade of probes holds a cell, or light does not bounce, the ambient lights.
+        // Where no cascade of probes holds a cell, the store holds none of it, or light does not
+        // bounce, the ambient lights.
         foreach (var light in renderWorld.TryGet<RenderLights>()?.All ?? [])
             if (light.Kind == LightKind.Ambient) uniforms.Ambient += new Vector4(light.EmittedColor, 0);
         var field = bounced?.Field ?? renderWorld.TryGet<SceneFieldBinding>()?.Field ?? (_noField ??= SceneFieldStages.Of(device).CreateSceneField(1, 1));
         uniforms = Placed(uniforms, renderWorld.TryGet<RenderOrigin>());
         _retired.Add((_frame, FogStages.Of(device).RecordFog(renderContext.CommandBuffer, sized.Fog, MemoryMarshal.AsBytes(new ReadOnlySpan<Uniforms>(in uniforms)),
-            shadowView, shadowSampler, bounced?.Probes, field)));
+            shadowView, shadowSampler, bounced?.Probes, field, store)));
         _push = new DecodePush { InverseViewProjection = shown, Eye = new Vector4(eye, 1), Slices = new Vector4(start, far, scale.X, scale.Y) };
     }
 

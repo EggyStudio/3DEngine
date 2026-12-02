@@ -581,8 +581,12 @@ the height by e every one over the falloff units, or stays as thick at any heigh
 0. A fourth number, 0.5 unless given, is how much of the sun's light it scatters on along its way,
 toward an eye that looks toward the sun. The fog is worked out in a volume of cells, one for each
 tile of sixteen pixels of the window by 64 slices of the distance to the camera's far plane or 128
-units, 0.27 ms of a desktop GPU at 1920 by 1080 in Sponza, and lit by global illumination's probes
-where it is on and by the ambient lights where it is off. Particles and what is drawn after
+units, 0.43 ms of a desktop GPU at 1920 by 1080 in a lit room ten units wide, and lit by global
+illumination's probes where it is on and by the ambient lights where it is off. Under the split
+cascades, the default layout, a cell takes the light from all around from the finest probes about
+it, which stand only near the surfaces the views see, so air away from any surface scatters the
+sun's light alone, and a cell past the 63.5 units about the eye the probes' store holds takes the
+ambient lights' ([Global illumination](global-illumination.md)). Particles and what is drawn after
 `EndMode3D` are drawn over it, and render textures are drawn without it. `GetVolumetricFog` reads it
 back.
 

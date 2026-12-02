@@ -58,6 +58,12 @@ internal interface IIlluminationPasses
     bool GathersViews { get; }
 
     /// <summary>
+    /// The split cascades' store as the window's frame of them left it this frame, which the fog
+    /// lights its air from, or none where that frame did not run (<see cref="GathersViews"/>).
+    /// </summary>
+    SplitStoreRead? StoreRead { get; }
+
+    /// <summary>
     /// Keeps view <paramref name="id"/>, <paramref name="size"/> pixels drawn through
     /// <paramref name="camera"/> this frame over <paramref name="depth"/>, the depth drawn ahead
     /// of its pass with the normals beside it, for its points to ask for the split cascades'
@@ -69,3 +75,12 @@ internal interface IIlluminationPasses
     /// </summary>
     void GatherView(RenderContext renderContext, RenderWorld renderWorld, int id, int lights, WindowDepth depth, Extent2D size, Matrix4x4 camera, bool gather);
 }
+
+/// <summary>
+/// The split cascades' store as a pass drawn after the window's frame of them reads it, its uints,
+/// its probes' own light and their light merged from the cascades above, the most probes of its
+/// finest cascade, that cascade's spacing and the count of its cascades, with the window's eye and
+/// the frame's origin against the store's, both in the store's places.
+/// </summary>
+internal readonly record struct SplitStoreRead(IBuffer Uints, IBuffer Light, IBuffer Merged, int Slots, float Spacing, int Cascades, Vector3 Eye,
+    Vector3 Origin);

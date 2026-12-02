@@ -61,6 +61,11 @@ internal sealed partial class GlobalIlluminationRenderer
     public bool GathersViews => _splitRan?.Frame == _frame && _split is not null;
 
     /// <inheritdoc />
+    public SplitStoreRead? StoreRead => GathersViews && _splitRan is { } ran && _split is { } store
+        ? new SplitStoreRead(store.Uints, store.Light, store.Merged, store.Shape.Slots, store.Shape.Spacing, store.Shape.Cascades, ran.Eye, ran.Origin)
+        : null;
+
+    /// <inheritdoc />
     public void GatherView(RenderContext renderContext, RenderWorld renderWorld, int id, int lights, WindowDepth depth, Extent2D size, Matrix4x4 camera,
         bool gather)
     {

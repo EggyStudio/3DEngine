@@ -114,19 +114,22 @@ public sealed class VolumetricFogTests : IDisposable
     public void Fog_In_A_Sealed_Room_Scatters_None_Of_The_Light_Outside_It()
     {
         // A room two units across inside walls a unit thick under a bright sky and a sun, the eye
-        // inside it at High, the field's middle 20 units off, so the room lies in the third
-        // cascade, whose probes stand 8 units apart, all outside it. The fog's light in the room is
-        // the frame's linear light with fog less without, at the wall ahead, against the same room
-        // with its roof off. The room and its ground are black, so that light is the fog's own. Of
-        // gray stone, the sealed room's wall took the light of the probes outside, and the fog
-        // before it held back more of the wall's light than it scattered. No light enters the
-        // sealed room, so its fog has none to scatter. With its cells read as a surface's light is
-        // read, the point taken past the roof and the probes outside seeing the sky, the sealed
-        // room's fog scattered as much as the open room's, where read for the air it scatters a
-        // small share of the open room's. Probes 8 apart leave the open room's fog darker than
-        // probes 2 apart around the eye do, the cost of reading only the probes that see it. Walls
-        // thinner than the field's cells of a unit there let the probes' own rays pass, and the
-        // sealed room's fog scattered near the open room's.
+        // inside it at High, the field's middle 20 units off. The fog's light in the room is the
+        // frame's linear light with fog less without, at the wall ahead, against the same room with
+        // its roof off. The room and its ground are black, so that light is the fog's own. No light
+        // enters the sealed room, so its fog has none to scatter. Under the split cascades each
+        // cell reads the finest probes about it, which stand inside the room by the walls the eye
+        // sees, their own rays meeting the roof, so the sealed room's fog scatters none of the open
+        // room's. A coarser probe's light starts past its interval, outside the walls, and would
+        // light the sealed room's fog with the sky. Read from the probes on the grids, as under
+        // gi.layout dense and on a device with no split stage, the room lies in the third cascade,
+        // whose probes stand 8 units apart, all outside it. Of gray stone, the sealed room's wall
+        // took the light of those probes, and the fog before it held back more of the wall's light
+        // than it scattered. With its cells read as a surface's light is read, the point taken past
+        // the roof and the probes outside seeing the sky, the sealed room's fog scattered as much
+        // as the open room's, where read for the air it scatters a small share of the open room's.
+        // Walls thinner than the field's cells of a unit there let the probes' own rays pass, and
+        // the sealed room's fog scattered near the open room's.
         var config = Config.Default.WithWindow("fog test", 160, 120) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(3, 0.25f, 2);

@@ -313,8 +313,11 @@ public static partial class E3D
     /// sixteen pixels of the window by 64 slices of the distance to the camera's far plane or 128
     /// units, whichever is nearer, so beyond that the fog thickens no further. It is lit by the
     /// world's probes where global illumination is on and by the ambient lights where it is off.
-    /// Particles and what is drawn after <c>EndMode3D</c> are drawn over it, and render textures and
-    /// reflection probes are drawn without it.
+    /// Under the split cascades, the default layout, a cell takes the light from all around from
+    /// the finest probes about it, which stand only near the surfaces the views see, so air away
+    /// from any surface scatters the sun's light alone. Particles and what is drawn after
+    /// <c>EndMode3D</c> are drawn over it, and render textures and reflection probes are drawn
+    /// without it.
     /// </para>
     /// </remarks>
     public static void SetVolumetricFog(float density, float height = 0, float falloff = 0, float anisotropy = 0.5f)
