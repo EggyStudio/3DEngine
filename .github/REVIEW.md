@@ -1056,3 +1056,36 @@ share and the methods that gave no time there at 2.4 times the desk's lavapipe, 
 79 and 68, under two thirds of 160 and each part under 45. No limit is raised. The nine and
 NormTests pass on the RTX 4070, 46 of 46, and the nine on lavapipe in both forms, 15 passed and 14
 skipped short and 29 passed whole.
+166. Item 327's second seam, on c607f188, with its sheet `2026-12-02-item-327-views-seam2.webp`.
+Under the split cascades the model pass fades their light across the outer eighth of the box their
+store holds points in, 254 of the finest cascade's spacings from the eye along each axis
+(`splitHold` in lightset.slang, its reach in `Lighting.split`), and a pixel whose texel their gather
+took none at takes the nearest of the eight texels around it that took any (`windowGatheredNear` in
+windowgather.slang), where at the pin it read the grid's faces and faded by the grid's last cascade.
+With the seam view 1 reads 1.03 of the reference and its far doorway 1.39, against the pin's 1.03
+and 1.38, and the door's wall 1.02, the gallery's near wall 1.14 and the Bistro's street 1.02 at
+both, their lit blocks off from the pin's by 0.005 to 0.009 at their median where a second run at
+the pin is off from its first by 0.004 to 0.007. The Bistro from above lies past the store whole,
+its surfaces at 1.19 of the reference with the seam against 1.20 at the pin and in the second run,
+their blocks off from the pin's by 0.010 at their tenth part furthest off where the second run moves
+none, the grid's light at the pin and the light from beyond the probes alone with the seam. The
+street shows no surface past the store, the 12,696 pixels the sheet first counted there being its
+sky, which its lines give apart. The door wall's top right sixth reads 1.23 against 1.31 and 1.26 in
+the two runs at the pin, within the swing reply 164 gives. The door's seam over the pin shows two
+bands of red blocks at its bottom left, 27 blocks of 10 pixels the seam lights 1.11 to 1.32 times
+the pin where the second run moves each under 1.05 times, 2,232 of their 2,700 pixels on the floor's
+edge facing +z, the step's riser under the lamp's wall, 237 on the floor's top and 231 on block 8's
+sides. None is a miss. The gather took light at every one of the door's 360,000 pixels in each
+capture at the pin and with the seam, so none reads the nearest texel the seam adds, and the seam
+changes their hold alone, the grid's band at the pin and the split's with the seam, whole this near
+the eye. With the seam light.terms at four of the riser's pixels gives all of their light as the
+probes' indirect light. Against the trace they read 0.639 at the pin, 0.655 in its second run and
+0.773 with the seam, each pixel 1.26 times the pin's at their median. The nearest texel can be read
+only where the gather took none, nowhere in the door or the gallery, at most at the 708 pixels of
+view 1 and the street's 12,704 that show it no surface, and at the 69,065 surfaces seen from above,
+whose texels around took none either. The Rendering part passes on the RTX 4070, 865 of 865 in each
+of two runs at the pin and two with the seam, in 21 m 45 s and 24 m 34 s at the pin and 24 m 57 s
+and 23 m 22 s with the seam, its process at 2,282 MB and 2,401 MB at most at the pin and 2,370 MB in
+the second run with the seam. The first run with the seam reached 4,083 MB once, during the ray
+scene's top level test, its samples 20 s before and after reading 2,098 MB and 2,056 MB, and the
+test alone takes 1.5 GB in each of three runs with the seam.

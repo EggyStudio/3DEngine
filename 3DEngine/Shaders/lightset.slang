@@ -123,6 +123,10 @@ public struct Lighting
     // xyz: the frame's render origin, which every place here is against, a world point being the
     // place plus it (placeOf).
     public float4 origin;
+    // x: how far from the eye along each axis the window's split gather holds a point, across
+    // whose outer band its light fades to the light from beyond the probes (splitHold), in the
+    // window's view alone and 0 where it takes none.
+    public float4 split;
 };
 
 // A world point as a place against the frame's origin, which the functions of lights ending in

@@ -103,6 +103,10 @@ internal sealed class LightingUboPrepare : IPrepareSystem
                 (settings.AlbedoOff ? 1 : 0) + (settings.SpecularOff ? 2 : 0) + (gather > 0 ? 16 : 0) + (settings.FacesMovedToward ? 32 : 0) + (settings.UnderOff ? 64 : 0)
                 + (Illumination.SurfaceGatherOn(renderWorld) ? 128 : 0) + settings.Term * 256);
             windowUbo.ScreenGlow = new System.Numerics.Vector4(GpuScreenProbes.GlowTexelAt(tall), 0, 0, 0);
+            // And how far the window's split gather holds a point, past which its pixels take the
+            // light from beyond the probes alone.
+            var splitReach = Illumination.SurfaceGatherOn(renderWorld) ? renderWorld.TryGet<IIlluminationPasses>()?.SplitReach ?? 0 : 0;
+            windowUbo.Split = new System.Numerics.Vector4(splitReach, 0, 0, 0);
             // And a glossy surface's reflection traced through the field, and through its depth
             // first and looked up in the frame before's picture where the renderer kept it, where
             // gi.screen_reflection is on.

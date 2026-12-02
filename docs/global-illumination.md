@@ -80,7 +80,12 @@ By default the probes a pixel takes the world's light from are the RadianceCasca
 cascades, as `gi.layout split` lays them, kept near the points of the window's depth the eye sees.
 Each point the eye sees sends a ray a frame, four while its finest probe is under 16 frames old, and
 each pixel gathers the probes about its point, the probes on the grids still lighting what those
-rays meet. Each way of a split probe keeps the mean of its last 256 rays. The engine gives the split
+rays meet. Each way of a split probe keeps the mean of its last 256 rays. The split cascades' store
+holds the points within 63.5 units of the eye along each axis, 254 of its finest cascade's spacing,
+and past that box a pixel takes the light from beyond the probes alone, which fades in across the
+box's outer eighth. A pixel whose gather took none, as where its texel of the depth shows the sky
+past an edge, takes the light of the nearest of the eight texels around it whose gather took any,
+and the light from beyond the probes where none did. The engine gives the split
 cascades the boxes of the world each frame changed, the box of what came or went in each build of
 the scene's distance field grown by its cell, the reach of a lamp that changed about its place
 before and after, and the field's whole extent where the sun, the sky or the gain changed, a glow
@@ -229,7 +234,8 @@ Past the probes' reach a surface takes a sky over a ground in place of their lig
 from above on the part of the sphere above its horizon and the ground's under it, the ground taken
 as the surface's own color lit by the sky and by the sun where the shadow map lets the sun reach the
 ground before it. It fades in across the last cascade's outer eighth, so a floor or a wall seen
-across the field's edge changes from one pixel to the next by under 1%.
+across the field's edge changes from one pixel to the next by under 1%. Under the split cascades it
+fades in across the outer eighth of the box their store holds points in instead.
 
 ## The world's probes
 

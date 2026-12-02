@@ -116,6 +116,13 @@ internal sealed class GpuSplitStore : IDisposable
     public static double Repeat(SplitStoreShape shape) => 512.0 * shape.Spacing * Math.Pow(2, shape.Cascades - 1);
 
     /// <summary>
+    /// How far from the eye along each axis the store holds a point, 254 of the finest cascade's
+    /// spacings, since a key tells apart the cells within 256 of the eye's, and past it the
+    /// module's gather takes no light (<c>splitHolds</c> in <c>rc_split.slang</c>).
+    /// </summary>
+    public static double Reach(SplitStoreShape shape) => 254.0 * shape.Spacing;
+
+    /// <summary>
     /// The frame's origin against the store's, which stands at the frame's origin rounded to the
     /// nearest whole count of <see cref="Repeat"/> along each axis, so the store's places stay
     /// within half of it of the eye and the frame's origin moving with the eye moves no probe.

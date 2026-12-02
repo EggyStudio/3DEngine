@@ -22,6 +22,9 @@ internal sealed partial class GlobalIlluminationRenderer
     /// <summary>The split cascades' store, or none where the probes are not split.</summary>
     internal GpuSplitStore? Split => _split;
 
+    /// <inheritdoc />
+    public float SplitReach => _split is null ? 0 : (float)GpuSplitStore.Reach(SplitShape);
+
     /// <summary>
     /// Whether the window's surfaces are gathered, by the split cascades where the layout is split
     /// and the device makes their stage (split), by the module's gather where gi.surface asks and

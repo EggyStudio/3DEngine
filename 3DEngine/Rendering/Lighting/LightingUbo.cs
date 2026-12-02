@@ -163,6 +163,13 @@ internal struct LightingUbo
 
     /// <summary>xyz: the frame's render origin (RenderOrigin), which every place in the buffer is against.</summary>
     public Vector4 Origin;
+
+    /// <summary>
+    /// x: how far from the eye along each axis the window's split gather holds a point
+    /// (<see cref="IIlluminationPasses.SplitReach"/>), across whose outer band its light fades to
+    /// the light from beyond the probes, in the window's view alone and 0 where it takes none.
+    /// </summary>
+    public Vector4 Split;
 }
 
 /// <summary>One reflection probe as the model pass reads it.</summary>

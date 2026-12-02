@@ -55,3 +55,44 @@ public float3 windowGathered(ModelVertexOutput input, float2 place)
         }
     return found;
 }
+
+// The light of the nearest of the eight depth texels around the pixel at place whose gather took
+// any, whatever surface its point stands on, or -1 where none did, which a pixel of the split's
+// gather reads where its own took none, as where its own texel shows the sky past an edge.
+public float3 windowGatheredNear(float2 place)
+{
+    uint width, height, across, down;
+    surfaceGathered.GetDimensions(width, height);
+    reflectDepth.GetDimensions(across, down);
+    int2 at = clamp(int2(place), int2(0), int2(int(width), int(height)) - 1);
+    float2 scale = float2(float(across), float(down)) / float2(float(width), float(height));
+    int2 texel = int2(floor((float2(at) + 0.5) * scale));
+    float nearest = 1e9;
+    float3 found = float3(-1.0);
+    for (int y = -1; y <= 1; y++)
+        for (int x = -1; x <= 1; x++)
+        {
+            float2 middle = (float2(texel + int2(x, y)) + 0.5) / scale;
+            int2 there = int2(floor(middle));
+            if ((x == 0 && y == 0) || any(there < int2(0)) || there.x >= int(width) || there.y >= int(height))
+                continue;
+            float4 gathered = surfaceGathered.Load(int3(there, 0));
+            float far = dot(middle - place, middle - place);
+            if (far < nearest && gathered.x >= 0.0)
+            {
+                nearest = far;
+                found = gathered.rgb;
+            }
+        }
+    return found;
+}
+
+// How much of the light from all around a point the split's gather gives rather than the light
+// from beyond the probes, across the outer eighth of the box about the eye its store holds points
+// in, reach along each axis, toEye being the point's way to the eye. Past the box the gather takes
+// none, so the fade keeps a floor from stepping where the store ends.
+public float splitHold(float3 toEye, float reach)
+{
+    float3 off = abs(toEye);
+    return saturate((reach - max(off.x, max(off.y, off.z))) / (0.25 * reach));
+}

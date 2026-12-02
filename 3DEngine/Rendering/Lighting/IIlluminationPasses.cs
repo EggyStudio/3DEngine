@@ -33,6 +33,13 @@ internal interface IIlluminationPasses
     /// <summary>Whether the window's meshes are built for the device's ray tracing this frame.</summary>
     bool TracesRays { get; }
 
+    /// <summary>
+    /// How far from the eye along each axis the window's split gather holds a point, in the world's
+    /// units, or 0 where the window takes no split gather, its probes not split or their store not
+    /// made yet.
+    /// </summary>
+    float SplitReach { get; }
+
     /// <summary>Keeps the window's scene the HDR frame drew this frame for the reflections of the frame after.</summary>
     void KeepFrame(RenderContext renderContext, RenderWorld renderWorld, IImageView scene, Extent2D extent);
 

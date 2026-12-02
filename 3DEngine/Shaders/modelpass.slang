@@ -99,6 +99,10 @@ public float2 screenPlace(ModelVertexOutput input)
 // windowgather.slang), or -1 where it took none.
 public float3 surfaceGatheredAt(ModelVertexOutput input) { return windowGathered(input, screenPlace(input)); }
 
+// The light of the nearest texel around a fragment's pixel the gather took any at, or -1 where it
+// took none around it either (windowGatheredNear in windowgather.slang).
+public float3 surfaceGatheredNear(ModelVertexOutput input) { return windowGatheredNear(screenPlace(input)); }
+
 // The four screen probes around the pixel a fragment is at, as screenProbesHere finds them, where
 // each is, how much each counts for indirect light, 0 for one that holds no light or stands
 // on no surface like the pixel's; how much for the glow lights, the same but for the light, since
@@ -541,6 +545,8 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
     // The share of the sky the probes around the surface see along its mirror direction, taken in
     // the world probes' gather where the pixel reads them, or -1 where it does not.
     float skyHere = -1.0;
+    // Whether the pixel takes the split's gather, its store made, whose reach it fades by.
+    bool split = (switches & 128u) != 0u && lighting.split.x > 0.0;
     bool screen = Bouncing && lighting.indirect.x > 0.0 && lighting.screen.y > 0.0;
     // Looked up along the normal turned to the eye, which the shading takes too, so the back of a
     // two-sided face takes the screen's probes standing on it, where its front's normal finds none.
@@ -585,11 +591,16 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
             // that thin.
             bool edge = screen && (bouncedHere.x < 0.0 || matched < 0.25) && probes.near[0] + probes.near[1] + probes.near[2] + probes.near[3] > 0.0
                 && byThinWallPlaced(input.place, n);
-            // Where gi.surface asks, the light the module's gather took at the pixel's point of the
-            // depth, and the probes' faces where it took none. The sky along the mirror way is
-            // still read of the faces (skySeenPlaced).
+            // Where the module gathers the window's points, the light its gather took at the
+            // pixel's point of the depth. Where the split's took none there, the nearest texel's
+            // around that took any, and none past them, so past the store's reach the pixel takes
+            // the light from beyond the probes alone (splitHold). Where gi.surface's gather took
+            // none, the probes' faces. The sky along the mirror way is still read of the faces
+            // (skySeenPlaced).
             float3 world = (switches & 128u) != 0u ? surfaceGatheredAt(input) : float3(-1.0);
-            if (world.x < 0.0)
+            if (world.x < 0.0 && split)
+                world = surfaceGatheredNear(input);
+            else if (world.x < 0.0)
                 world = edge || (!screen && byThinWallPlaced(input.place, n)) ? bouncedSeenPlaced(input.place, n)
                     : bouncedAndSkyPlaced(input.place, n, reflect(-v, n), skyHere);
             if (world.x >= 0.0)
@@ -599,11 +610,15 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
     bool bounces = bouncedHere.x >= 0.0;
     // Across the last cascade's outer band, an eighth of its width, the indirect light fades to
     // the light from beyond the probes, which past it takes its place whole (bouncedHold), so the
-    // near does not step into the far where the probes end. Where global illumination is on that
-    // light is a sky over a ground (distantAround), the environment's and the ambient lights' light
-    // from above and the ground's under it, which the directional lights add their share of.
+    // near does not step into the far where the probes end, and across the outer eighth of the box
+    // the split's store holds where the pixel takes its gather (splitHold). Where global
+    // illumination is on that light is a sky over a ground (distantAround), the environment's and
+    // the ambient lights' light from above and the ground's under it, which the directional lights
+    // add their share of.
     bool distant = Bouncing && lighting.indirect.x > 0.0;
-    float held = bounces ? bouncedHold(bouncedField, input.place, n, lighting.indirect.y, lighting.indirect.w) : 0.0;
+    float held = !bounces ? 0.0
+        : split ? splitHold(input.toEye, lighting.split.x)
+        : bouncedHold(bouncedField, input.place, n, lighting.indirect.y, lighting.indirect.w);
     if (bounces)
         light.diffuse += termTaken(only, 1u) * occlusion * diffuseColor * bouncedHere * held;
     // The glow lights' light straight to the surface, taken here at each pixel rather than at the
