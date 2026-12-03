@@ -243,15 +243,14 @@ struct CountedSteps : IMarchSteps
 // interval. Through the field a part that meets none and ends past every cascade of the field has
 // left the world, the field's march not saying where, and a part whose march the module's count of
 // steps cuts short of its end ends where its last step stood (RayCapped), as the module's own march
-// ends a ray it caps.
-struct WindowHits : IRayHits
+// ends a ray it caps. Lit says whether a hit's light is read, as the passes that trace rays read it
+// (addSeenRay). A pass that reads where a ray ends alone takes the host unlit, so its hits are
+// neither shaded nor ask for a probe. Lit is a parameter of the type rather than a field, so the
+// shading is compiled only into the places the module's passes ask for a ray whose light they read.
+struct WindowHits<let Lit : bool> : IRayHits
 {
     SplitFrame frame;
     SplitStore shape;
-    // Whether a hit's light is read, as the passes that trace rays read it (addSeenRay). A pass
-    // that reads where a ray ends alone leaves it unset, so its hits are neither shaded nor ask
-    // for a probe.
-    bool lit;
     // Whether a lit hit asks for the probe it reads (askHitProbe), as the seen points' rays' hits
     // do and a seeded probe's own rays' hits (traceSeedRays) do not.
     bool asks;
@@ -288,7 +287,7 @@ struct WindowHits : IRayHits
         {
             ray.ended = RayMet;
             ray.t = start + t;
-            if (lit)
+            if (Lit)
             {
                 float3 p = origin + way * ray.t;
                 float3 own = hitOwnLight(sceneField, fieldInfo, fieldAlbedo, fieldGlow, lights, p, n, color, gloss, way, MeshSun());
@@ -310,7 +309,7 @@ struct WindowHits : IRayHits
         {
             ray.ended = RayMet;
             ray.t = t;
-            if (lit)
+            if (Lit)
             {
                 float3 p = origin + way * t;
                 float3 n = fieldNormalSheet(SheetVolume(sceneField, fieldSecond), fieldInfo, p);
@@ -348,7 +347,7 @@ struct WindowSky : ISky
 // weight times how much of it the point sees, and where the point sees none by its trilinear
 // weight alone. A probe whose way no ray reached is left out, and the share is all of it where
 // none tells one.
-float splitSkyAlong(WindowHits hits, StoreUints store, StoreLightHalves kept, SplitFrame frame, SplitStore shape, DepthPoints points,
+float splitSkyAlong(WindowHits<false> hits, StoreUints store, StoreLightHalves kept, SplitFrame frame, SplitStore shape, DepthPoints points,
     uint index)
 {
     float3 p = points.placeAt(index);
@@ -405,7 +404,7 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     StoreSums sums = { sumsLight, sumsRays };
     StoreLightHalves kept = { lightOwn, lightMerged, splitLightFirst(shape, shape.cascades) };
     DepthPoints points;
-    WindowHits hits = { at, shape, pass == 4u || pass == 9u, pass == 4u };
+    WindowHits<false> hits = { at, shape, false };
     WindowSky sky;
     bool pixel = index < uint(view.sizes.z) * uint(view.sizes.w);
     if (pass == 0u)
@@ -417,13 +416,19 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     else if (pass == 3u)
         askCascadeProbes(store, at, shape, cascade, index);
     else if (pass == 4u && pixel)
-        traceSeenRays(points, hits, sky, store, sums, at, shape, index);
+    {
+        WindowHits<true> seen = { at, shape, true };
+        traceSeenRays(points, seen, sky, store, sums, at, shape, index);
+    }
     else if (pass == 10u)
         countSeedAsks(store, at, shape, index);
     else if (pass == 11u)
         takeSeedAsks(store, at, shape, index);
     else if (pass == 9u)
-        traceSeedRays(hits, sky, store, sums, at, shape, index);
+    {
+        WindowHits<true> seeded = { at, shape, false };
+        traceSeedRays(seeded, sky, store, sums, at, shape, index);
+    }
     else if (pass == 5u)
     {
         FrameChanges changes;
