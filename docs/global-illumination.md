@@ -270,8 +270,8 @@ The qualities differ in what the split's rays are traced through. `Low` and `Med
 through the scene's distance field alone, and `High`, on a GPU that traces rays itself, traces what
 the field misses, past its cascades or thinner than its cells, against the meshes' own triangles,
 which `./e3d command gi.rays off` turns off and `gi.rays on` back on. In Intel's Sponza at 800 by
-450 on an RTX 4070 Laptop GPU, the split's passes take 49.5 to 53.0 ms of a frame of 53.3 to 55.1 ms
-at its three views, their trace 26.3 to 34.1 ms of that, and the split store holds 459 MB of the
+450 on an RTX 4070 Laptop GPU, the split's passes take 61.8 to 69.8 ms of a frame of 64.4 to 74.0 ms
+at its three views, their trace 33.3 to 37.7 ms of that, and the split store holds 549 MB of the
 GPU's memory.
 
 Each emissive surface carried as a light costs a little more, its light taken at each split ray's

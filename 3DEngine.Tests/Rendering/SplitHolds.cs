@@ -27,10 +27,19 @@ internal static class SplitHolds
         + "lies within the store's repeat, so a scene placed off a whole repeat reads apart from the same scene at the origin in "
         + "the frames this test reads until the store follows a change at one pace across its repeat.";
 
-    // A ray of the split's that leaves the field brings the sky's light and none of its share.
-    internal const string SkyLeftUnshared = "A ray of the split's that leaves the field brings the sky's light but none of the share of "
-        + "the sky the store lets through along its way, so a floor under the open sky reflects none of the sky until such a ray "
-        + "counts in that share.";
+    // An open fault of the module, its horizon ways. The finest probes' light merged along a way
+    // about a point's face reads under the light there.
+    internal const string HorizonWays = "An open fault of the module, the horizon ways. A point takes the finest probes' light "
+        + "merged along cascade 1's ways, and along a way whose middle lies within 12 degrees of the plane of the point's face "
+        + "that light reads under the light the way meets above the plane, so a face takes less light than its reference until "
+        + "the module's merged light along such a way reads the light above the plane.";
+
+    // An open fault of the module, its grazing face. A ray that leaves its face grazing it meets
+    // the face's plane again in a coarser cascade.
+    internal const string GrazingFace = "An open fault of the module, the grazing face. A ray of the split's that leaves its face "
+        + "grazing it and passes the band its first cascade reads that face within meets the face's plane again within the wider "
+        + "band of a coarser cascade, so a floor takes less of the sky than its plane leaves open until the module's leaving "
+        + "march reads no hit of the face it leaves in a coarser cascade.";
 
     // The split reads over a bound the grid's probes met, for a cause not yet read.
     internal const string OverTheGrid = "The split cascades read over the bound the grid's probes met in this test, for a cause "

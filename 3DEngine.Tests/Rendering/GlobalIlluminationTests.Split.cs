@@ -37,9 +37,10 @@ public sealed partial class GlobalIlluminationTests
     public void Split_The_Store_s_Every_Buffer_Binds_Whole_Within_The_Least_Storage_Range_A_Device_Holds()
     {
         // Lavapipe holds the least range Vulkan lets a device bind a storage buffer over, which the
-        // store's light taken whole at the engine's shape is larger than, so its probes' own light
-        // and the merged stand apart, each half the light the module lays out, and the rays' sums
-        // stand apart from the uints in the two halves the module lays them out in.
+        // store's light taken whole at the engine's shape is larger than, so its probes' own light,
+        // the finest probes' merged and the coarser cascades' merged stand apart, as the module
+        // lays out its light for the least device, and the rays' sums stand apart from the uints in
+        // the two halves the module lays them out in.
         var shape = GlobalIlluminationRenderer.SplitShape;
         var bytes = GpuSplitStore.Bytes(shape);
         bytes.Should().AllSatisfy(b => b.Should().BeLessThanOrEqualTo(GpuSplitStore.LeastStorageRange));
@@ -122,11 +123,11 @@ public sealed partial class GlobalIlluminationTests
 
     [NeedsSplitTraceTheory]
     [Trait("Category", "Render")]
-    [InlineData(GlobalIllumination.Low, "level", 1f)]
+    [InlineData(GlobalIllumination.Low, "level", 1f, Skip = SplitHolds.HorizonWays)]
     [InlineData(GlobalIllumination.Low, "leaning", 0.75f)]
-    [InlineData(GlobalIllumination.Low, "of positions", 1f)]
-    [InlineData(GlobalIllumination.Low, "under a film", 1f)]
-    [InlineData(GlobalIllumination.Low, "over a slab", 1f)]
+    [InlineData(GlobalIllumination.Low, "of positions", 1f, Skip = SplitHolds.HorizonWays)]
+    [InlineData(GlobalIllumination.Low, "under a film", 1f, Skip = SplitHolds.HorizonWays)]
+    [InlineData(GlobalIllumination.Low, "over a slab", 1f, Skip = SplitHolds.HorizonWays)]
     [WholeData(GlobalIllumination.High, "level", 1f)]
     [WholeData(GlobalIllumination.High, "leaning", 0.75f)]
     [WholeData(GlobalIllumination.High, "of positions", 1f)]

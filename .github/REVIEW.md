@@ -811,7 +811,10 @@ and 147 are settled at 05:40 on 2026-12-02, the build run on `c607f188` green on
     module's items 42 and 43 the next two cuts and the hit's own light's marches the third; the
     rerun holds the cost to the one test meanwhile. A sixth run, `550baede`'s macos (1), fails one
     test on the compile with the lit cut and the module's layout out of line both in; the engine's
-    third cut is in hand.
+    third cut is in hand. On `bc9f9eba`'s run of 2026-12-03 every job is green, the three macOS
+    halves with no failed compile, the first whole run since the fifth seam; one green run does not
+    settle a failure that came on six of seven, so the verdict settles when the next two runs' macOS
+    jobs compile too.
 
 154. **The build on `1aa4d827` is red in macos (2) on 2026-12-03.** The run started at 02:50 and the
     other eight test jobs and the examples are green. One test failed, a window cleared in every
@@ -1024,3 +1027,60 @@ copy's frame allocation test as it stood before verdict 154's last change, and t
 test found the tree's compiler above the run's temporary folder and passes 4 of 4 with that folder
 outside the tree. RENDERING.md's record of each light's reflection at a probe's hit is restated for
 the one loop. The review's working copy is carried as the reviewing session left it.
+
+176. Item 331's move, the pin from 1903758 to the module's 589a4bc on bc9f9eba, with its sheet
+`2026-12-03-item-331-pin-move.webp`. The engine takes the module's seated start, its 64-way finest
+and its hosts' rule in one move. The store's light is kept in three parts, the probes' own, the
+finest probes' light merged along cascade 1's 64 ways and the coarser cascades' merged light, each
+bound on its own within the least storage range, and computeMain reads where the first two end from
+the dispatch's constants, `SplitStoreShape`'s `OwnLights` and `OwnLights` with `FinestMergedLights`,
+where `splitLightParts` read them from the shape. The sky along a face, the gather's causes and the
+fog's air take the shape laid out by `splitLaidOut` before they read a first. The split host's
+`WindowHits` gives the module's `alongUnlit` and `offFaceUnlit` from its part with no light read,
+and the store's kernel test gains the two and lays out its shape before it reads the store's sizes.
+A seen point's rays start on its face, the device's rays skip a face they leave whose plane lies
+within the field's band behind the start, up to three times, and the field's march steps past that
+band, the sheets' leaving march staying the engine's until the module's item that declares it lands.
+Of the 18 tests that failed at 600c3cf, 6 pass at 589a4bc (the slab bent by its normal map, the
+CascadeEdge pair at High, the lamp placed, the lit room's reference and the far texture at Low), and
+the sunlit room passes with its hold gone. The 12 still out are held, none for a cause of the
+engine's. Under `HorizonWays`, which names the module's horizon ways (its item 44), are the floor's
+points at Low at 0.9927 and 0.9932 against 1 within 0.002 (0.986 at 600c3cf), the east wall's ledge
+at 0.921 and 0.927 against 0.93, the bounce rooms' view 5 at Low and Medium at 0.0365 against 0.018
+(0.0536) and the six emitters at 0.896 against 1 within 0.1. Under `GrazingFace`, which names the
+module's grazing face (its item 45), is the probe's face down at 0.9849 against 1 within 0.015.
+Under `BounceLag` is the lamp brought in at a lag of 3 against 2, and under `StoresPace` the far
+room at (4096, 1024) at 1.019 of a level against 0.1 (0.251 at 600c3cf), held at that place's two
+farther repeats already. Each skip opens with the module's fault by its name and gives its shape in
+the engine's terms, with no item number. The device's passes in Sponza at 800 by 450 at view 1, the
+door and the gallery, each the mean of two readings by the same script that agree within 0.68 ms, go
+from the main tree at c15e295 (the 64-way finest with the engine's leaving rays) to 589a4bc as
+follows. The merge pass goes from 5.92, 4.65 and 5.99 ms to 3.35, 2.71 and 3.42, 42 to 43 percent
+less. The trace goes from 74.12, 71.05 and 67.27 to 37.55, 36.94 and 33.38, the seeds from 31.92,
+25.30 and 38.79 to 20.18, 15.12 and 24.62, the gather from 9.55, 7.56 and 8.42 to 6.58, 5.06 and
+5.68, and the light pass stays at 2.02 to 2.21. The split's passes go from 123.60, 110.63 and 122.67
+ms to 69.69, 61.86 and 69.31, and the frame from 127.37, 113.22 and 126.78 ms to 73.95, 64.51 and
+73.44, which the global illumination page restates, and the store holds 549,493,540 bytes at both.
+Which of the module's changes between the two the merge pass's drop comes from is not read apart.
+Against the pin's 55.0, 55.9 and 56.1 ms at item 327's close the frame stays 19, 9 and 17 ms over.
+The door's left wall reads 0.647 of its reference against the pin's 1.025 (1.023 and 1.027 in the
+sheet's two runs at the pin on bc9f9eba), its cause the module's horizon ways read twice. The seated
+start stops the rays grazing the wall from reading over its face (1.025 to 0.826 at 600c3cf, the far
+doorway's leak gone from 1.390 to 0.854), and the 64 merged ways weigh each grazing way at its own
+cosine where the 16-way mean blended it with upright light (on to 0.642 at eb8ea94), as the two
+captures confirmed (600c3cf with the old lift at 1.033, eb8ea94 at 32 merged ways at 0.820), the
+knee at the finest's end ruled out on its own reading. The sheet sets the GI rooms' nine views and
+Sponza's view 1, door and gallery at the pin beside the move. The rooms read 0.97, 0.99, 1.20, 1.06,
+1.00, 0.88, 0.91, 0.96 and 0.96 of their path-traced references at the pin and 0.94, 0.96, 1.05,
+1.01, 1.00, 0.85, 0.89, 0.97 and 0.97 at the move, nearer in the third, fourth, eighth and ninth, as
+near in the fifth and further in the first, second, sixth and seventh. Sponza's view 1 reads 1.08
+and 1.03 of its reference, its shade 1.38 and 1.14 and its far doorway 1.39 and 0.96, the door's
+left wall 1.02 and 0.65, and the gallery 1.05 and 0.98 with its near wall 1.15 and 1.07. The move is
+off the pin by 0.027, 0.105, 0.239 and 0.098 at the lit blocks' median, the rooms, view 1, the door
+and the gallery, where a second run at the pin is off its first by 0.003, 0.001, 0.005 and 0.008,
+the move darker nearly everywhere and lighter on view 1's side arches and the gallery's columns. The
+suite on the RTX 4070 on the move's tree passes 2,475, fails 0 and skips 75 in 24 m 27 s with 2,670
+MB at most, its 12 skips more than at item 327's close the 12 holds, and on the desk's lavapipe of
+Mesa 26.3.1 in the Linux job's form, four threads on four processors and a cold shader cache, it
+passes 2,329, fails 0 and skips 159, 86 of them the split's, in 35 m 44 s with 3,308 MB at most
+where item 327's close read 2,465. The review's working copy is carried as it stands.

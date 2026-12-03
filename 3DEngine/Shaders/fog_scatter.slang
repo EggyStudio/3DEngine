@@ -19,8 +19,8 @@ Sampler2D sunShadow;
 ConstantBuffer<FogUniforms> fog;
 
 // The split cascades' store as the window's frame of them left it this frame, its uints, its
-// probes' own light and their light merged from the cascades above (StoreLightHalves), read where
-// fog.store.w asks.
+// probes' own light and the finest probes' light merged from the cascades above (StoreFinestLight),
+// read where fog.store.w asks.
 [[vk::binding(3, 0)]]
 RWStructuredBuffer<Atomic<uint>> storeUints;
 
@@ -55,8 +55,9 @@ float sunReaches(float3 p)
 // The light from all around a point in the air at p in the store's places under the split
 // cascades, the mean of the light up and down of the finest probes about it, each weighed by the
 // share its own rays let through toward the point (splitShareToward), and none where none of them
-// stands. A probe's ways are read once for both sides, each side the mean of its merged light along
-// the ways toward it by their cosines as splitFinestLight takes it, a way merged to none left out.
+// stands. A probe's merged ways, cascade 1's (splitMergedWays), are read once for both sides, each
+// side the mean of its merged light along the ways toward it by their cosines as splitFinestLight
+// takes it, a way merged to none left out.
 // A coarser probe's light starts past its interval, from past a wall near it, and would light a
 // sealed room's fog with the light outside it, so the finest probes alone are read. They stand
 // only near the points the views see and the points their rays meet, so air away from those
@@ -64,7 +65,7 @@ float sunReaches(float3 p)
 float3 splitAirAt(SplitStore shape, float3 p)
 {
     StoreUints uints = { storeUints };
-    StoreLightHalves light = { storeOwn, storeMerged, splitLightFirst(shape, shape.cascades) };
+    StoreFinestLight light = { storeOwn, storeMerged, splitLightFirst(shape, shape.cascades) };
     float spacing = shape.spacing;
     float3 at = p / spacing;
     int3 base = int3(floor(at));
@@ -84,10 +85,10 @@ float3 splitAirAt(SplitStore shape, float3 p)
             continue;
         float3 up = float3(0.0), down = float3(0.0);
         float upFacing = 0.0, downFacing = 0.0;
-        for (uint way = 0u; way < SplitBaseWays; way++)
+        for (uint way = 0u; way < splitMergedWays(0u); way++)
         {
             float4 merged = light.lightAt(splitLightAt(shape, entry, way, true));
-            float rise = splitWay(0u, way).y;
+            float rise = splitWay(1u, way).y;
             if (merged.w < 0.0)
                 continue;
             up += merged.xyz * max(rise, 0.0);
@@ -151,7 +152,7 @@ void computeMain(uint3 id : SV_DispatchThreadID)
         SplitFrame at = { fog.storeEye.xyz, 0u };
         float3 q = p + fog.storeOrigin.xyz;
         if (splitHolds(at, shape, q))
-            around = splitAirAt(shape, q);
+            around = splitAirAt(splitLaidOut(shape), q);
     }
     scattered[id] = float4((light + around) * extinction, extinction);
 }

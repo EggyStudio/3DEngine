@@ -43,14 +43,52 @@ public float3 meshCornerColor(float4 corner)
 // its corners', or below zero where it meets none.
 public float meshHit(float3 origin, float3 way, float reach, out float3 n, out float3 color, out float2 gloss)
 {
+    float3 outward;
+    return meshHitFrom(origin, way, 0.0, reach, n, color, gloss, outward);
+}
+
+// The nearest face a ray from a seen point's start along way meets within reach, as meshHit gives
+// it, but a face the ray leaves through whose plane lies less than band behind origin, as the face
+// the point lies on does where the start falls under a float's precision. Such a face is read as no
+// hit and the trace taken on past it, up to three times. A face the ray goes into is met wherever
+// it lies, as a ray a bent normal sends into the point's own face meets that face, and own says
+// whether its plane lies less than band before origin, as the point's own face's does.
+public float meshLeaving(float3 origin, float3 way, float band, float reach, out float3 n, out float3 color, out float2 gloss,
+    out bool own)
+{
+    own = false;
+    float from = 0.0;
+    for (uint faces = 0u; faces < 4u; faces++)
+    {
+        float3 outward;
+        float t = meshHitFrom(origin, way, from, reach, n, color, gloss, outward);
+        if (t < 0.0)
+            return -1.0;
+        float leaving = dot(way, outward);
+        if (leaving <= 0.0 || t * leaving >= band)
+        {
+            own = t * abs(leaving) < band;
+            return t;
+        }
+        from = t + 1e-4 * band;
+    }
+    return -1.0;
+}
+
+// The nearest face a ray from origin along way meets from tMin to reach, as meshHit gives it, with
+// the face's winding's way out, of unit length, in outward.
+float meshHitFrom(float3 origin, float3 way, float tMin, float reach, out float3 n, out float3 color, out float2 gloss,
+    out float3 outward)
+{
     gloss = float2(0.5, 0.0);
     n = float3(0.0, 1.0, 0.0);
     color = float3(0.0);
+    outward = n;
     RayQuery<RAY_FLAG_FORCE_OPAQUE> query;
     RayDesc ray;
     ray.Origin = origin;
     ray.Direction = way;
-    ray.TMin = 0.0;
+    ray.TMin = tMin;
     ray.TMax = reach;
     query.TraceRayInline(rayScene, RAY_FLAG_NONE, SolidMask, ray);
     query.Proceed();
@@ -60,9 +98,8 @@ public float meshHit(float3 origin, float3 way, float reach, out float3 n, out f
     gloss = meshGloss(query.CommittedInstanceID());
     uint corner = surface.corners.x + query.CommittedPrimitiveIndex() * 3u;
     float3 a = rayCorners[corner].xyz, b = rayCorners[corner + 1u].xyz, c = rayCorners[corner + 2u].xyz;
-    n = normalize(mul(cross(b - a, c - a), (float3x3)query.CommittedWorldToObject3x4()));
-    if (dot(n, way) > 0.0)
-        n = -n;
+    outward = normalize(mul(cross(b - a, c - a), (float3x3)query.CommittedWorldToObject3x4()));
+    n = dot(outward, way) > 0.0 ? -outward : outward;
     float2 between = query.CommittedTriangleBarycentrics();
     color = surface.color.rgb * (meshCornerColor(rayCorners[corner]) * (1.0 - between.x - between.y)
         + meshCornerColor(rayCorners[corner + 1u]) * between.x + meshCornerColor(rayCorners[corner + 2u]) * between.y);

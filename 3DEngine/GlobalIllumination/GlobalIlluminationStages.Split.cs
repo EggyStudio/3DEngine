@@ -14,7 +14,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
     [StructLayout(LayoutKind.Sequential)]
     private struct SplitPush
     {
-        public uint Pass, Cascade, Unused0, Unused1;
+        public uint Pass, Cascade, OwnLights, FinestLights;
         public uint Slots, Cascades, Agree, Unused3;
         public float Spacing;
         public Vector3 Eye;
@@ -105,6 +105,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
         var shape = store.Shape;
         var push = new SplitPush
         {
+            OwnLights = (uint)shape.OwnLights, FinestLights = (uint)(shape.OwnLights + shape.FinestMergedLights),
             Slots = (uint)shape.Slots, Cascades = (uint)shape.Cascades, Agree = agree ? 1u : 0u, Spacing = shape.Spacing, Eye = eye, Origin = origin,
         };
         var points = (long)surface.Width * surface.Height;
@@ -192,6 +193,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
         var shape = store.Shape;
         var push = new SplitPush
         {
+            OwnLights = (uint)shape.OwnLights, FinestLights = (uint)(shape.OwnLights + shape.FinestMergedLights),
             Slots = (uint)shape.Slots, Cascades = (uint)shape.Cascades, Spacing = shape.Spacing, Eye = eye, Origin = origin,
         };
         SplitPass(cmd, layout, ref push, 7, 0, (long)surface.Width * surface.Height);
@@ -257,6 +259,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
         run.Image(set, 15, VkDescriptorType.StorageImage, ((VulkanImageView)(gathered.CausesView ?? gathered.LightView)).View, null, VkImageLayout.General);
         run.Image(set, (uint)(meshes ? RaySceneFirst + 4 : RaySceneFirst + 1), VkDescriptorType.StorageImage, ((VulkanImageView)gathered.SkiesView).View, null,
             VkImageLayout.General);
+        run.Buffer(set, (uint)(meshes ? RaySceneFirst + 5 : RaySceneFirst + 2), VkDescriptorType.StorageBuffer, store.Coarse);
         return set;
     }
 }

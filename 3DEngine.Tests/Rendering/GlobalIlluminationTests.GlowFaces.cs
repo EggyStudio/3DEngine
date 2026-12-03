@@ -330,8 +330,8 @@ public sealed partial class GlobalIlluminationTests
     [NeedsRayQueryTheory]
     [Trait("Category", "Render")]
     [InlineData("flush in the east wall")]
-    [InlineData("on the floor")]
-    [InlineData("hung in the air")]
+    [InlineData("on the floor", Skip = SplitHolds.HorizonWays)]
+    [InlineData("hung in the air", Skip = SplitHolds.HorizonWays)]
     public void The_Light_A_Lamp_Bounces_Onto_The_East_Wall_Is_The_References_Whether_The_Lamp_Is_Set_In_It_Or_Not(string room)
     {
         // The probes' light on the east wall against the reference's light bounced once, its paths

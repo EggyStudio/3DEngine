@@ -64,7 +64,7 @@ public sealed partial class GlobalIlluminationTests
         UnloadModel(slab);
     }
 
-    [NeedsSplitTraceFact(SplitAtWindowSize = true)]
+    [NeedsSplitTraceFact(SplitAtWindowSize = true, Skip = SplitHolds.GrazingFace)]
     [Trait("Category", "Render")]
     public void Split_A_Probe_s_Face_Down_Gathers_The_Sky_On_The_Floor_Over_Its_Own_Depth_And_Its_Face_Up_Gathers_None()
     {

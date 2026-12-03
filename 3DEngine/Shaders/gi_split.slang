@@ -59,7 +59,8 @@ Texture3D<float4> fieldSecond;
 Texture3D<uint> fieldFaces;
 
 // The store's uints and its light, laid out by its shape (splitUints, splitLights), the probes'
-// own light here and the merged at binding 16 (StoreLightHalves).
+// own light here, the finest's merged at binding 16 and the coarser cascades' merged past the
+// sky's shares (StoreLightParts).
 [[vk::binding(12, 0)]]
 RWStructuredBuffer<Atomic<uint>> uints;
 
@@ -81,7 +82,7 @@ RWTexture2D<float4> gathered;
 [[vk::binding(15, 0)]] [format("rgba16f")]
 RWTexture2D<float4> causes;
 
-// The store's light merged from the cascades above (StoreLightHalves).
+// The finest probes' light merged from the cascades above (StoreLightParts).
 [[vk::binding(16, 0)]]
 RWStructuredBuffer<float4> lightMerged;
 
@@ -123,6 +124,15 @@ ConstantBuffer<SplitChangeBoxes> changed;
 [format("rgba8")]
 RWTexture2D<float4> skyShares;
 
+// The coarser cascades' light merged from those above them (StoreLightParts). It stands past the
+// sky's shares.
+#if defined(RAY_QUERY)
+[[vk::binding(23, 0)]]
+#else
+[[vk::binding(20, 0)]]
+#endif
+RWStructuredBuffer<float4> lightCoarse;
+
 // The frame's changes as the store's light takes them, each way whose rays may cross a box letting
 // what it kept go (keepSplitLight).
 struct FrameChanges : ISplitChanges
@@ -136,7 +146,9 @@ struct FrameChanges : ISplitChanges
 
 struct SplitPush
 {
-    // x: the pass, as computeMain numbers them. y: the cascade the pass runs over.
+    // x: the pass, as computeMain numbers them. y: the cascade the pass runs over. z: where the
+    // probes' own light ends in the store's light (SplitStoreShape.OwnLights). w: where the finest
+    // probes' merged light ends past it (OwnLights with FinestMergedLights added).
     uint4 pass;
     // x: the most probes of the finest cascade the store holds. y: its cascades. z: 1 where each
     // way starts again from the frame once its frames disagree with its light (gi.split_agree).
@@ -236,6 +248,16 @@ struct CountedSteps : IMarchSteps
     }
 }
 
+// The band a seen point's start lies within about its face, MarchHit of the field's cell at
+// origin, the band the field's march reads a face within, and past every cascade of the field
+// MarchHit of its last cascade's cell, so the band does not fall to nothing at the field's end.
+float leavingBand(float3 origin)
+{
+    int last = int(fieldInfo.counts.x) - 1;
+    float cell = fieldCell(fieldInfo, origin);
+    return MarchHit * (cell > 0.0 || last < 0 ? cell : cascadeAt(fieldInfo, last).w);
+}
+
 // A part of a point's ray, or a ray by which a point or a probe sees a probe about it, the first of
 // the window's meshes it meets where the device traces rays and else the first surface of the field
 // it marches to, the face shaded by its own normal, color and gloss or by the field's. Through the
@@ -262,7 +284,7 @@ struct WindowHits<let Lit : bool> : IRayHits
     float3 litBy(float3 own, float3 p, float3 n, float3 paint, float2 gloss, float3 way)
     {
         StoreUints store = { uints };
-        StoreLightHalves kept = { lightOwn, lightMerged, splitLightFirst(shape, shape.cascades) };
+        StoreLightParts kept = splitLightParts(lightOwn, lightMerged, lightCoarse, push.pass.z, push.pass.w);
         float3 q = p + push.origin.xyz;
         if (asks)
             askHitProbe(store, frame, shape, q, n);
@@ -270,7 +292,36 @@ struct WindowHits<let Lit : bool> : IRayHits
         return own + reflectedShare(paint, gloss, dot(n, -way)) * taken / Pi * lights.counts.z;
     }
 
-    ProbeRay along(float3 from, float3 way, float start, float end)
+    ProbeRay along(float3 from, float3 way, float start, float end) { return part(from, way, start, end, false); }
+
+    // A seen point's ray from its start off its face, the face read as no hit. The device's rays
+    // skip a face they leave through whose plane lies within the band the field's march reads a
+    // face within behind the start (leavingBand, meshLeaving), and the field's march steps past
+    // that band (traceLeavingSheets). A ray that goes into the face meets
+    // it in both, and through the device's rays a face whose plane lies within the band before
+    // the start sends back no light, since a plane lights no point of its own. Begun the band
+    // along the way, the device's rays a normal map bent into the face passed through it, and a
+    // floor whose normals lean 60 degrees gathered 0.957 of the sky where its plane leaves it
+    // 0.75. Lit by the face they met, a slab whose normal map leans 35 degrees read 0.0315 of its
+    // light above its direct light alone.
+    ProbeRay offFace(float3 from, float3 way, float end) { return part(from, way, 0.0, end, true); }
+
+    // The parts along and offFace give with no light read, for the marches whose end alone the
+    // module reads, so their hits are neither shaded nor ask for a probe.
+    ProbeRay alongUnlit(float3 from, float3 way, float start, float end)
+    {
+        WindowHits<false> unlit = { frame, shape, false };
+        return unlit.part(from, way, start, end, false);
+    }
+
+    ProbeRay offFaceUnlit(float3 from, float3 way, float end)
+    {
+        WindowHits<false> unlit = { frame, shape, false };
+        return unlit.part(from, way, 0.0, end, true);
+    }
+
+    // The part of the ray as along and offFace give it, from a seen point's face where leaving.
+    ProbeRay part(float3 from, float3 way, float start, float end, bool leaving)
     {
         // The ray's start in the frame's places, as the meshes and the field stand in them.
         float3 origin = from - push.origin.xyz;
@@ -282,12 +333,14 @@ struct WindowHits<let Lit : bool> : IRayHits
 #if defined(RAY_QUERY)
         float3 n, color;
         float2 gloss;
-        float t = meshHit(origin + way * start, way, end - start, n, color, gloss);
+        bool own = false;
+        float t = leaving ? meshLeaving(origin, way, leavingBand(origin), end, n, color, gloss, own)
+            : meshHit(origin + way * start, way, end - start, n, color, gloss);
         if (t >= 0.0)
         {
             ray.ended = RayMet;
             ray.t = start + t;
-            if (Lit)
+            if (Lit && !own)
             {
                 float3 p = origin + way * ray.t;
                 float3 own = hitOwnLight(sceneField, fieldInfo, fieldAlbedo, fieldGlow, lights, p, n, color, gloss, way, MeshSun());
@@ -296,15 +349,16 @@ struct WindowHits<let Lit : bool> : IRayHits
         }
 #else
         // The field's march meets the surface a ray leaves within a band of the field's own about
-        // it, which the module's start off the surface does not know, so the march begins half a
-        // cell of the field along the way at least. From a whole cell along it passed a wall that
-        // stood within a cell of where the ray began, and the floor behind the wall took the light
-        // of the lamp the wall hid from it.
+        // it, so a ray from elsewhere than a seen point's face begins half a cell of the field
+        // along the way at least. From a whole cell along it passed a wall that stood within a
+        // cell of where the ray began, and the floor behind the wall took the light of the lamp
+        // the wall hid from it.
         CountedSteps steps;
         steps.t = -1.0;
         steps.taken = 0;
-        float t = traceFieldSheets(FieldOf<SheetVolume>(SheetVolume(sceneField, fieldSecond), fieldInfo), origin, way,
-            max(start, 0.5 * fieldCell(fieldInfo, origin)), end, steps);
+        let field = FieldOf<SheetVolume>(SheetVolume(sceneField, fieldSecond), fieldInfo);
+        float t = leaving ? traceLeavingSheets(field, origin, way, end, steps)
+            : traceFieldSheets(field, origin, way, max(start, 0.5 * fieldCell(fieldInfo, origin)), end, steps);
         if (t >= 0.0)
         {
             ray.ended = RayMet;
@@ -342,18 +396,20 @@ struct WindowSky : ISky
 
 // The share of the sky the store lets through along the way the point at index reflects the eye's
 // way, read of the finest probes about it as the module's gather reads their light
-// (splitSeenLight), each probe's merged share along the way the mirror falls in, the sky's light
-// let through that way across every cascade above (mergeSplitCascade), weighed by its trilinear
-// weight times how much of it the point sees, and where the point sees none by its trilinear
-// weight alone. A probe whose way no ray reached is left out, and the share is all of it where
-// none tells one.
-float splitSkyAlong(WindowHits<false> hits, StoreUints store, StoreLightHalves kept, SplitFrame frame, SplitStore shape, DepthPoints points,
+// (splitSeenLight), each probe's merged share along the way of cascade 1 the mirror falls in, the
+// finest probes keeping their merged light along cascade 1's ways (splitMergedWays), the share of
+// the sky's light along that way that left the world within each cascade's interval or passed
+// every cascade (mergeSplitCascade), weighed by its
+// trilinear weight times how much of it the point sees, and where the point sees none by its
+// trilinear weight alone. A probe whose way no ray reached is left out, and the share is all of it
+// where none tells one.
+float splitSkyAlong(WindowHits<false> hits, StoreUints store, StoreLightParts kept, SplitFrame frame, SplitStore shape, DepthPoints points,
     uint index)
 {
     float3 p = points.placeAt(index);
     float spacing = shape.spacing;
     float3 origin = splitRayOrigin(frame, shape, p, points.normalAt(index));
-    uint way = splitWayOf(0u, points.mirrorAt(index));
+    uint way = splitWayOf(1u, points.mirrorAt(index));
     float3 q = p / spacing;
     int3 base = int3(floor(q));
     float3 f = q - float3(base);
@@ -402,7 +458,7 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     SplitStore shape = { push.shape.x, push.spacing.x, push.shape.y };
     StoreUints store = { uints };
     StoreSums sums = { sumsLight, sumsRays };
-    StoreLightHalves kept = { lightOwn, lightMerged, splitLightFirst(shape, shape.cascades) };
+    StoreLightParts kept = splitLightParts(lightOwn, lightMerged, lightCoarse, push.pass.z, push.pass.w);
     DepthPoints points;
     WindowHits<false> hits = { at, shape, false };
     WindowSky sky;
@@ -418,7 +474,7 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     else if (pass == 4u && pixel)
     {
         WindowHits<true> seen = { at, shape, true };
-        traceSeenRays(points, seen, sky, store, sums, at, shape, index);
+        traceSeenRays(points, seen, store, sums, at, shape, index);
     }
     else if (pass == 10u)
         countSeedAsks(store, at, shape, index);
@@ -427,7 +483,7 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     else if (pass == 9u)
     {
         WindowHits<true> seeded = { at, shape, false };
-        traceSeedRays(seeded, sky, store, sums, at, shape, index);
+        traceSeedRays(seeded, store, sums, at, shape, index);
     }
     else if (pass == 5u)
     {
@@ -435,7 +491,7 @@ void computeMain(uint3 id : SV_DispatchThreadID)
         keepSplitLight(store, sums, kept, at, shape, index, push.shape.z != 0u ? SplitAgreeSpread : 0.0, changes);
     }
     else if (pass == 6u)
-        mergeSplitCascade(hits, store, kept, sky, at, shape, cascade, index);
+        mergeSplitCascade(hits, store, sums, kept, sky, at, shape, cascade, index);
     else if (pass == 7u && pixel)
     {
         float sky = 1.0;
@@ -446,11 +502,12 @@ void computeMain(uint3 id : SV_DispatchThreadID)
         else
         {
             gatherSurface(hits, store, kept, at, shape, points, index);
-            sky = splitSkyAlong(hits, store, kept, at, shape, points, index);
+            sky = splitSkyAlong(hits, store, kept, at, splitLaidOut(shape), points, index);
         }
         skyShares[points.pixelOf(index)] = float4(sky, 0.0, 0.0, 1.0);
     }
     else if (pass == 8u && pixel)
         causes[points.pixelOf(index)] = points.seenAt(index)
-            ? splitGatherCause(hits, store, kept, at, shape, points.placeAt(index), points.normalAt(index)) : float4(-1.0);
+            ? splitGatherCause(hits, store, kept, at, splitLaidOut(shape), points.placeAt(index), points.normalAt(index))
+            : float4(-1.0);
 }

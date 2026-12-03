@@ -19,8 +19,9 @@ public struct StoreUints : IStoreUints
 }
 
 // The sums the frame's rays add to each probe's ways over two buffers of atomics, the light along
-// each way in the first and the share let through, the count of rays and the squares in the
-// second, SplitSumUints of each a way, each buffer bound whole.
+// each way and the share that left the world in the first and the share let through, the count of
+// rays, the squares and the share that left the world the way's kept light holds in the second,
+// SplitSumUints of each a way, each buffer bound whole.
 public struct StoreSums : IStoreSums
 {
     public RWStructuredBuffer<Atomic<uint>> light;
@@ -43,23 +44,63 @@ public struct StoreLight : IStoreLight
     public void keepLight(uint index, float4 value) { light[index] = value; }
 }
 
-// The store's light over two buffers of float4, the probes' own along their ways in the first and
-// the merged in the second, the light laid out as splitLightAt lays it with the merged past the
-// own, so each buffer holds half the light and binds within a range the whole may be larger than.
-public struct StoreLightHalves : IStoreLight
+// The store's light over three buffers of float4, as the module's IStoreLight lays it out for the
+// least device, the probes' own along their ways in the first, the finest probes' merged light in
+// the second and the coarser cascades' merged light in the third, so each part binds whole within
+// a range the whole may be larger than.
+public struct StoreLightParts : IStoreLight
 {
     public RWStructuredBuffer<float4> own;
-    public RWStructuredBuffer<float4> merged;
+    public RWStructuredBuffer<float4> finest;
+    public RWStructuredBuffer<float4> coarse;
+    // The float4 of the probes' own light, splitLightFirst over every cascade, and of that light
+    // and the finest's merged, the merged light's start past it at cascade 1 (splitMergedFirst).
+    public uint first;
+    public uint coarser;
+
+    public float4 lightAt(uint index)
+    {
+        return index < first ? own[index] : index < coarser ? finest[index - first] : coarse[index - coarser];
+    }
+
+    public void keepLight(uint index, float4 value)
+    {
+        if (index < first)
+            own[index] = value;
+        else if (index < coarser)
+            finest[index - first] = value;
+        else
+            coarse[index - coarser] = value;
+    }
+}
+
+// The store's light over the three buffers StoreLightParts reads, the probes' own light ending at
+// first and the finest probes' merged light at coarser, as SplitStoreShape gives them on the CPU
+// (OwnLights, and OwnLights with FinestMergedLights added).
+public StoreLightParts splitLightParts(RWStructuredBuffer<float4> own, RWStructuredBuffer<float4> finest,
+    RWStructuredBuffer<float4> coarse, uint first, uint coarser)
+{
+    StoreLightParts parts = { own, finest, coarse, first, coarser };
+    return parts;
+}
+
+// The store's light over the first two of StoreLightParts' buffers, the probes' own and the finest
+// probes' merged, for a pass that reads the finest probes' light alone and binds no third. An index
+// past the finest's merged light lies outside both.
+public struct StoreFinestLight : IStoreLight
+{
+    public RWStructuredBuffer<float4> own;
+    public RWStructuredBuffer<float4> finest;
     // The float4 of the probes' own light, splitLightFirst over every cascade.
     public uint first;
 
-    public float4 lightAt(uint index) { return index < first ? own[index] : merged[index - first]; }
+    public float4 lightAt(uint index) { return index < first ? own[index] : finest[index - first]; }
 
     public void keepLight(uint index, float4 value)
     {
         if (index < first)
             own[index] = value;
         else
-            merged[index - first] = value;
+            finest[index - first] = value;
     }
 }

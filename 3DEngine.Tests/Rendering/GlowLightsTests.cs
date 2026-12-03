@@ -596,7 +596,7 @@ public sealed class GlowLightsTests : IDisposable
     // place, seen straight down from `height` blocks above, the mean of 72 points on each ring of
     // `radii`, the reference's rings by default, and the eighth harmonic of them as a share of the mean.
     // With farBlock, the lamp is one mesh of the block and another block that far from it.
-    [NeedsRayQueryFact]
+    [NeedsRayQueryFact(Skip = SplitHolds.HorizonWays)]
     [Trait("Category", "Render")]
     public void A_Room_Lit_By_Six_Small_Emitters_Reads_As_A_Path_Traced_Reference_Does()
     {

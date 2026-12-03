@@ -56,9 +56,9 @@ internal interface IIlluminationPasses
 
 /// <summary>
 /// The split cascades' store as a pass drawn after the window's frame of them reads it, its uints,
-/// its probes' own light and their light merged from the cascades above, the most probes of its
-/// finest cascade, that cascade's spacing and the count of its cascades, with the window's eye and
-/// the frame's origin against the store's, both in the store's places.
+/// its probes' own light and the finest probes' light merged from the cascades above, the most
+/// probes of its finest cascade, that cascade's spacing and the count of its cascades, with the
+/// window's eye and the frame's origin against the store's, both in the store's places.
 /// </summary>
 internal readonly record struct SplitStoreRead(IBuffer Uints, IBuffer Light, IBuffer Merged, int Slots, float Spacing, int Cascades, Vector3 Eye,
     Vector3 Origin);

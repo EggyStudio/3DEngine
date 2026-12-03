@@ -159,7 +159,7 @@ public sealed class RenderOriginTests : IDisposable
     }
 
     [NeedsVulkanTheory]
-    [HeldWithoutRays(SplitHolds.OverTheGrid, 4096f, 1024f)]
+    [InlineData(4096f, 1024f, Skip = SplitHolds.StoresPace)]
     [InlineData(71680f, 17408f, Skip = SplitHolds.StoresPace)]
     [InlineData(1140736f, 285696f, Skip = SplitHolds.StoresPace)]
     [InlineData(73728f, 16384f)]

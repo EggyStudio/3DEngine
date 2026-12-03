@@ -126,6 +126,20 @@ public sealed class SplitStoreTests : IDisposable
                 }
                 return ray;
             }
+
+            // The boxes' faces are exact, so a ray leaving one meets it no more and is traced as
+            // along.
+            ProbeRay offFace(float3 origin, float3 way, float end) { return along(origin, way, 0.0, end); }
+
+            // The same parts with no light, the module reading their ends alone.
+            ProbeRay alongUnlit(float3 origin, float3 way, float start, float end)
+            {
+                ProbeRay ray = along(origin, way, start, end);
+                ray.light = float3(0.0);
+                return ray;
+            }
+
+            ProbeRay offFaceUnlit(float3 origin, float3 way, float end) { return alongUnlit(origin, way, 0.0, end); }
         }
 
         struct EvenSky : ISky
@@ -155,11 +169,11 @@ public sealed class SplitStoreTests : IDisposable
             else if (pass == 3u)
                 askCascadeProbes(store, at, shape, cascade, index);
             else if (pass == 4u && index < count)
-                traceSeenRays(seen, hits, even, store, sums, at, shape, index, 0u);
+                traceSeenRays(seen, hits, store, sums, at, shape, index, 0u);
             else if (pass == 5u)
                 keepSplitLight(store, sums, kept, at, shape, index);
             else if (pass == 6u)
-                mergeSplitCascade(hits, store, kept, even, at, shape, cascade, index);
+                mergeSplitCascade(hits, store, sums, kept, even, at, shape, cascade, index);
             else if (pass == 7u && index < count)
                 gatherSurface(hits, store, kept, at, shape, seen, index);
             else if (pass == 8u && index < count)
@@ -212,14 +226,17 @@ public sealed class SplitStoreTests : IDisposable
                     ProbeRay part = hits.along(start, way, from, end);
                     bool refused = part.ended == RayPast && own.ended == RayMet;
                     float ended = own.ended == RayCapped ? float(RayCapped) : refused ? 4.0 : float(part.ended);
-                    float3 light = refused ? own.light : part.light + (part.ended == RayLeft ? part.carried * even.skyAlong(way) : float3(0.0));
+                    float3 light = refused ? own.light : part.light;
                     taken[first + 2u * c] = float4(light, ended);
                     taken[first + 2u * c + 1u] = float4(entry == SplitNone ? -1.0 : float(entry), float(splitWayOf(c, way)), part.carried, moved);
                     cell = (cell + 1) >> 1;
                 }
             }
             else if (pass == 9u && index == 0u)
-                taken[0] = float4(float(splitUints(shape)), float(splitLights(shape)), float(splitPoolAt(shape)), float(splitSums(shape)));
+            {
+                SplitStore laid = splitLaidOut(shape);
+                taken[0] = float4(float(splitUints(laid)), float(splitLights(laid)), float(splitPoolAt(laid)), float(splitSums(laid)));
+            }
         }
         """;
 
@@ -297,8 +314,9 @@ public sealed class SplitStoreTests : IDisposable
             return uints;
         }
 
-        // The rays' sums of the first ways, six uints a way, its light in red, green and blue from
-        // the light's half, then the share let through, the count and the squares from the rays'.
+        // The rays' sums of the first ways, eight uints a way, its light in red, green and blue and
+        // the share that left the world from the light's half, then the share let through, the
+        // count, the squares and the kept share that left from the rays'.
         public uint[] Sums(int ways)
         {
             var (light, rays) = (new uint[Shape.Sums], new uint[Shape.Sums]);
@@ -480,11 +498,11 @@ public sealed class SplitStoreTests : IDisposable
         // probe of the interval it lies in, many threads adding to one way at once, and the sums
         // the device's atomics leave are those the same parts marched apart give, the finest's
         // from the point's start and each above's from the start the module's rule takes toward
-        // its probe's place (splitPartStart), the light the part met there or the sky's past where
-        // it left the world and the share it carries where it reached its interval's end, or where
-        // it passed and the march from the point's start met a face within the interval that
-        // face's light and none let through, and nothing past the part that let none through. Every
-        // part finds its probe and some of the starts above the finest move.
+        // its probe's place (splitPartStart), the light the part met there, the share it carries
+        // where it reached its interval's end and apart from it the share it carries where it left
+        // the world, or where it passed and the march from the point's start met a face within the
+        // interval that face's light and none let through, and nothing past the part that let none
+        // through. Every part finds its probe and some of the starts above the finest move.
         var points = CorridorFaces();
         var count = points.Length / 8;
         var eye = new Vector3(0, 1.5f, 0);
@@ -514,8 +532,9 @@ public sealed class SplitStoreTests : IDisposable
                     var sums = 2 * SplitStoreShape.SumUints * LightAt(c, entry, way);
                     for (int i = 0; i < 3; i++)
                         expected[sums + i] += Parts(parts[at + i]);
-                    expected[sums + 3] += ended == 1 ? (uint)(Math.Clamp(carried, 0, 1) * 1024 + 0.5f) : 0;
-                    expected[sums + 4]++;
+                    expected[sums + 3] += ended == 2 ? (uint)(Math.Clamp(carried, 0, 1) * 1024 + 0.5f) : 0;
+                    expected[sums + 4] += ended == 1 ? (uint)(Math.Clamp(carried, 0, 1) * 1024 + 0.5f) : 0;
+                    expected[sums + 5]++;
                 }
                 stopped += ended == 4 ? 1 : 0;
                 if (ended != 1)

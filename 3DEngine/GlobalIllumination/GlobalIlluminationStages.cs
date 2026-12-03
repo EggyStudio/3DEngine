@@ -63,9 +63,10 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
             // distance, info, albedo and glow, the lights, the rays' sums of the light and of the
             // rays, the view, the light from all around, the field's second sheets and faces, the
             // store's uints and its probes' own light, the light it gathers, what each pixel's
-            // gather is read by, the store's merged light and the surfaces' normals, the boxes the
-            // frame changed and the surfaces' shares of the sky after them, and in the build with
-            // the device's rays the ray scene before the boxes.
+            // gather is read by, the store's finest merged light and the surfaces' normals, the
+            // boxes the frame changed, the surfaces' shares of the sky and the store's coarser
+            // merged light after them, and in the build with the device's rays the ray scene
+            // before the boxes.
             VkDescriptorType[] split = [VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler, VkDescriptorType.UniformBuffer,
                 VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler, VkDescriptorType.UniformBuffer,
                 VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.UniformBuffer,
@@ -77,11 +78,11 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
             var splits = !device.AdapterInfo.FaultsSplitTrace;
             if (splits && spirv[SplitStage] is { Length: > 0 } fieldSplit)
                 made.Add((SplitStage, () => Logged(fieldSplit, () => device.MakeComputeStage(fieldSplit, [.. split, VkDescriptorType.UniformBuffer,
-                    VkDescriptorType.StorageImage], SplitPushBytes))));
+                    VkDescriptorType.StorageImage, VkDescriptorType.StorageBuffer], SplitPushBytes))));
             if (splits && spirv[RaySplitStage] is { Length: > 0 } raySplit && device.CanQueryRays)
                 made.Add((RaySplitStage, () => device.MakeComputeStage(raySplit, [.. split, VkDescriptorType.AccelerationStructureKHR,
-                    VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.UniformBuffer, VkDescriptorType.StorageImage],
-                    SplitPushBytes)));
+                    VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.UniformBuffer, VkDescriptorType.StorageImage,
+                    VkDescriptorType.StorageBuffer], SplitPushBytes)));
             var stages = new ComputeStage[made.Count];
             if (MadeTogether) Parallel.For(0, made.Count, i => stages[i] = made[i].Make());
             else for (int i = 0; i < made.Count; i++) stages[i] = made[i].Make();

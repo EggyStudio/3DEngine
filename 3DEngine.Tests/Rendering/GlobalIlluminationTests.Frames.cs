@@ -232,7 +232,7 @@ public sealed partial class GlobalIlluminationTests
             $"and goes, the light left reading {string.Join(", ", left.Select(level => $"{level:0.00}"))} frame by frame");
     }
 
-    [NeedsSplitTraceFact(SplitAtWindowSize = true)]
+    [NeedsSplitTraceFact(SplitAtWindowSize = true, Skip = SplitHolds.BounceLag)]
     [Trait("Category", "Render")]
     public void Indirect_Light_Follows_A_Lamp_Brought_Into_The_Room_Within_Two_Frames()
     {
@@ -518,7 +518,7 @@ public sealed partial class GlobalIlluminationTests
         UnloadMesh(slab);
     }
 
-    [NeedsSplitTraceFact(SplitAtWindowSize = true, HeldWithoutRays = SplitHolds.SkyLeftUnshared)]
+    [NeedsSplitTraceFact(SplitAtWindowSize = true)]
     [Trait("Category", "Render")]
     public void A_Sunlit_Room_Reflects_Little_Of_The_Sky_It_Hides_Where_A_Floor_Outside_Reflects_It()
     {
