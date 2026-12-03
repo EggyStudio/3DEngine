@@ -7,16 +7,20 @@
 # the engine makes no split stage on it (FaultsSplitTrace in GraphicsAdapterInfo.cs) and the suite
 # drawn on it reads no indirect light. Mesa 26.3 runs that kernel, as the Windows job's lavapipe
 # does. Lavapipe alone is built, with LLVM linked into it, so the library needs none of the
-# runner's, and with no window system, since the suite draws offscreen. The library is stripped of
-# its symbols and its manifest names it by a path relative to itself, so the cache the workflow
-# keeps by this file holds the device alone and serves from any folder.
+# runner's, and with X11's window system through xcb, though no job opens a display. Lavapipe
+# offers VK_KHR_surface and VK_EXT_headless_surface only where a window system is built, and a
+# window of SDL's offscreen driver, as the window tests open, draws through those two. X11's
+# leases of a display are left out. The library is stripped of its symbols and its manifest names
+# it by a path relative to itself, so the cache the workflow keeps by this file holds the device
+# alone and serves from any folder.
 #
 # The build needs a C and C++ compiler, ninja, pkg-config, bison, flex, glslang's tools, Python's
-# venv, and the headers of LLVM 18, Polly 18, libdrm, zstd, zlib and expat, which the Linux job
-# installs from the image's packages. LLVM is linked into the library whole, and the static
-# libraries Ubuntu's llvm-config names for it hold Polly's, which Ubuntu packs apart from LLVM's
-# own. Mesa takes libdrm for any Vulkan driver on Linux, lavapipe alone too, and lavapipe's
-# library links it, so a job that names that library installs libdrm beside the loader.
+# venv, and the headers of LLVM 18, Polly 18, libdrm, zstd, zlib, expat, xcb with its dri3,
+# present, randr, shm, sync and xfixes parts, X11's xcb and xshmfence, which the Linux job installs
+# from the image's packages. LLVM is linked into the library whole, and the static libraries
+# Ubuntu's llvm-config names for it hold Polly's, which Ubuntu packs apart from LLVM's own. Mesa
+# takes libdrm for any Vulkan driver on Linux, lavapipe alone too, and lavapipe's library links it
+# and those of xcb, so a job that names that library installs them beside the loader.
 # Meson and Mako come from PyPI into a venv of the build's own, since Mesa needs Meson 1.5 and the
 # image has 1.3.
 #
@@ -63,7 +67,8 @@ rm -rf "$LVP_DIR"
 meson setup "$WORK/out" "$WORK/mesa-$VERSION" --native-file "$WORK/native.ini" \
     --prefix "$LVP_DIR" --libdir lib \
     --buildtype release -Db_ndebug=true \
-    -Dvulkan-drivers=swrast -Dgallium-drivers= -Dplatforms= -Dopengl=false -Dglx=disabled \
+    -Dvulkan-drivers=swrast -Dgallium-drivers= -Dplatforms=x11 -Dxlib-lease=disabled \
+    -Dopengl=false -Dglx=disabled \
     -Degl=disabled -Dgbm=disabled -Dgles1=disabled -Dgles2=disabled -Dvideo-codecs= \
     -Dllvm=enabled -Dshared-llvm=disabled -Dzstd=enabled -Dshader-cache=enabled \
     -Dvalgrind=disabled -Dlibunwind=disabled -Dlmsensors=disabled -Dxmlconfig=disabled

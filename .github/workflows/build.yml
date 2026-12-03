@@ -130,7 +130,8 @@ jobs:
         if: steps.lavapipe.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build bison flex glslang-tools python3-venv llvm-18-dev libpolly-18-dev libdrm-dev libzstd-dev zlib1g-dev libexpat1-dev
+          sudo apt-get install -y ninja-build bison flex glslang-tools python3-venv llvm-18-dev libpolly-18-dev libdrm-dev libzstd-dev zlib1g-dev libexpat1-dev \
+            libxcb1-dev libxcb-dri3-dev libxcb-present-dev libxcb-randr0-dev libxcb-shm0-dev libxcb-sync-dev libxcb-xfixes0-dev libx11-xcb-dev libxshmfence-dev
           build/fetch-lavapipe.sh
 
       - uses: actions/cache/save@v6
@@ -141,7 +142,7 @@ jobs:
 
       - name: Install the Vulkan loader and the validation layer, and name lavapipe alone
         run: |
-          sudo apt-get update && sudo apt-get install -y libvulkan1 libdrm2
+          sudo apt-get update && sudo apt-get install -y libvulkan1 libdrm2 libxcb1 libxcb-dri3-0 libxcb-present0 libxcb-randr0 libxcb-shm0 libxcb-sync1 libxcb-xfixes0 libx11-xcb1 libxshmfence1
           build/fetch-validation-layer.sh
           icd="$PWD/build/tools/lavapipe/share/vulkan/icd.d/lvp_icd.x86_64.json"
           echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
