@@ -7,8 +7,8 @@ namespace Engine.Tests.Rendering;
 /// <summary>
 /// An emissive block on a floor with a wall half its height beside it, and the floor's light read
 /// along a line across the wall's shadow. The penumbra holds still as the view turns and frame to
-/// frame, follows a lamp placed or a wall taken away within a round of the probes' sixteen places,
-/// and the pixel's own marches keep the shadow.
+/// frame, follows a lamp placed or a wall taken away within a round of sixteen frames, and the
+/// pixel's own marches keep the shadow.
 /// </summary>
 [Collection("E3D")]
 [Trait("Category", "Render")]
@@ -22,37 +22,34 @@ public sealed class GlowPenumbraTests : IDisposable
 
     private const int Width = 320, Height = 180;
 
-    // The frames an app is drawn before its first line is read, and a round of the probes' sixteen
-    // places (TracePlaces in gi.slang), which a line is read over.
+    // The frames an app is drawn before its first line is read, and a round of sixteen frames,
+    // which a line is read over.
     private const int Warm = 48, Round = 16;
 
     [NeedsVulkanFact(SplitAtWindowSize = true)]
     public void A_Turn_Of_A_Few_Pixels_Moves_The_Penumbra_With_The_World()
     {
-        // Marched to from their tiles' middles, the probes moved the floor's light along the line
-        // with turns of a few pixels, as the window's grid moved over the floor. From points moved
-        // about their tiles, read through a blend over a round at each texel of the window's depth,
-        // the line moves about as little as where a pixel marches itself. A way out of the wall
-        // that ends where it left it leaves a march grazing the wall's top barely under it, the
-        // share under a wall one cell thick read from the field's distance there, and the bound
-        // leaves room for what that moves the line by at a turn of five, which differs from one GPU
-        // to another.
+        // The line read over a round with the view still and again with it turned five pixels. Each
+        // pixel marches to the lamp itself, so the penumbra moves with the floor, the turned line
+        // straying from the still one by under 0.065, and the still line's frames stray from their
+        // mean by under 0.02. A way out of the wall that ends where it left it leaves a march
+        // grazing the wall's top barely under it, the share under a wall one cell thick read from
+        // the field's distance there, and the bound leaves room for what that moves the line by at
+        // a turn of five, which differs from one GPU to another.
         using var scene = new Scene();
         var still = scene.Line(0, Warm, out var moved);
         var turned = scene.Line(5, 2 * Round, out _);
         Strays(turned, still).Should().BeLessThan(0.065, "a turn of five pixels moves the penumbra with the floor");
-        moved.Should().BeLessThan(0.02, "the line holds still over a round of the probes' points");
+        moved.Should().BeLessThan(0.02, "the line holds still over a round");
     }
 
     [NeedsVulkanFact(SplitAtWindowSize = true)]
     public void A_Lamp_Placed_Shows_At_Once_And_A_Wall_Taken_Away_Lets_It_Through_At_Once()
     {
-        // The lamp's place is new, so the blend each texel held is dropped and the frame's light
-        // taken alone. The line holds all the lamp's light in that frame, a little over where it
-        // settles while the lamp stands in for nothing in the field until it is built, and its
-        // penumbra in that frame is one point of a round, so it strays from where it settles until
-        // a round on. The floor behind the wall sees all of the lamp in the frame the wall goes,
-        // further from the blend than the frames before had lain.
+        // The lamp placed after two rounds without it shows in the frame it is placed in, the
+        // line's light within 4% of where it settles and its penumbra straying from where it
+        // settles by under 0.12, and by under 0.015 a round on. The floor behind the wall takes the
+        // lamp's light in the frame the wall goes, its line within 0.01 of where it settles.
         using var scene = new Scene();
         scene.Lamp = false;
         scene.Frames(2 * Round);
@@ -74,10 +71,8 @@ public sealed class GlowPenumbraTests : IDisposable
     [NeedsVulkanFact(SplitAtWindowSize = true)]
     public void The_Shadow_Settles_Within_Two_Rounds_Of_An_Apps_Start()
     {
-        // Before the field holds the wall, the probes see the lamp past it. Held whole in the
-        // blend, those frames left the line straying from where it settles long after two rounds,
-        // and with a young blend restarted where the field's cascade under its point is built where
-        // it lay, the shadow settles within two rounds.
+        // The line read in the last frame of the app's first two rounds strays from where it
+        // settles by under 0.02, the wall's shadow in place by then.
         using var scene = new Scene();
         scene.Frames(2 * Round - 1);
         var early = scene.Read();
@@ -88,9 +83,8 @@ public sealed class GlowPenumbraTests : IDisposable
     [NeedsVulkanFact(SplitAtWindowSize = true)]
     public void The_Floor_Behind_The_Wall_Stays_In_Its_Shadow()
     {
-        // A pixel marches to the faces' halves, as a probe does. With one march to the lamp's
-        // middle from a cell and a half off the floor, the floor at the wall's foot saw over the
-        // wall and took the lamp's light, where the lamp is hidden from it whole.
+        // A pixel marches to the halves of the lamp's faces, and the floor from 1.3 to 1.7 blocks
+        // out, from which the wall hides the lamp whole, reads under a fiftieth of the line's peak.
         using var scene = new Scene();
         scene.Frames(Warm / 2);
         var line = scene.Read();

@@ -624,6 +624,18 @@ changes.
     Sheets reread at the end, the suite on the three systems, the memory and the frame's time before
     and after.
 
+    Done in the commit carrying this line, on `1aa4d827` with the module at `1903758`, the six seams
+    `f956e03d`, `d79ddf06`, `80cceb51`, `b57ad965`, `e286387d` and `aaec8fb1`. The suite on
+    `399aa03d`'s run is green on every job, Linux 2,321 passed, 0 failed and 165 skipped (88 for the
+    split on the CPU) in 43 minutes in order and 42 shuffled, Windows 2,303, 0 and 183, macOS 2,401,
+    0 and 96; the desk's lavapipe 26.3.1 reads 2,332, 0 and 155 in 37 minutes and its GPU 2,486, 0
+    and 63 in 18. The frame in Sponza at view 1, the door and the gallery reads 55.0, 55.9 and 56.1
+    ms against 67.4, 68.1 and 69.7 before the seams, the grid's 7.2, 6.5 and 7.3 ms gone; the
+    device's used memory at view 1 1,083,695,712 bytes against 1,082,068,912, the resident memory
+    1,927 and 1,942 MB against 1,878. The sheet `2026-12-03-item-327-views-close.webp` sets the
+    close beside the start of the seams, the three views and five of nine rooms nearer their
+    reference.
+
 328. **The field's cascades hold still about a fixed point as the eye steps.** Found by the module's
     readings of 2026-11-30 and 2026-12-01 on the corridor walk at an engine's configuration. The
     field's cascades are placed about the eye, so as the eye crosses a cascade's edge the cell a
@@ -649,72 +661,113 @@ changes.
     grids and against a trace of the air, with the fog's time and the store's memory before and
     after. After item 328.
 
+330. **The readings the split must meet before the grid's bounds are matched.** Written on
+    2026-12-02 from reply 172, the sixth seam of item 327, which took the grid out and left every
+    test the split reads over the grid's bound under a skip naming what lifts it. No bound is
+    measured anew under the split, since a bound taken from the split's own reading would make it
+    the reference of itself. Each reading is listed with the bound the grid's probes met, the
+    split's reading at the pin and its reading with the seam, and its skip is lifted as it is met,
+    one commit a reading with the figures in the reply. The item closes when the list is empty.
+
+    Held over the grid's bound with the cause unread, to be read one by one against the module's
+    items as they close. The rooms' view 2 at Low, Medium and High, bound 0.082, 0.082 and 0.064,
+    the split 0.1286, 0.1286 and 0.1435 at the pin and 0.1867, 0.1867 and 0.2006 with the seam; view
+    3 at High 0.164 against 0.2126 and 0.2004; view 4, bound 0.100, 0.101 and 0.091, against 0.1107,
+    0.1108 and 0.0971 and 0.1518, 0.1518 and 0.1365; view 6, bound 0.225, 0.225 and 0.215, against
+    0.2907, 0.2907 and 0.2933 and 0.3339, 0.3339 and 0.3362; view 7, bound 0.052, 0.055 and 0.051,
+    against 0.1209, 0.1220 and 0.1318 and 0.2101, 0.2101 and 0.2209; view 8, bound 0.067, 0.067 and
+    0.060, against 0.1258, 0.1258 and 0.1379 and 0.1946, 0.1946 and 0.2072; the grazing floor at Low
+    0.13 against 0.2101 with the seam; the corner's line 15 points against 42 and 42; the gloss
+    room's rise over 300 frames 1.01 against 1.1587 and 1.1944; the pillar's step 0.085 against
+    0.1089 and 0.1179; the distant light at High 0.015 against 0.0234 and 0.0231 and at Low 0.01
+    against 0.0913 and 0.0823; the floor's sky fade at Low 0.06 against 0.0910 and 0.0925, 0.1154 in
+    a run of its own; the cascade end's fade at Low 0.06 against 0.2072 with the seam, 0.1545 in a
+    run of its own; the world moved by a whole step at High 1.5 against 2.4252 and 2.4252.
+
+    Held for the module's causes. Light through, where a floor under a slab reads -0.0028 to 0.0097
+    of the sky against at least 0.33 to 0.38, the canopy about -0.0017 against 0.11 to 0.28 and the
+    leaves -0.0006 against 0.33; thin walls, the foot 3.7579 and 3.8209 against 1.1, the threshold
+    at Medium 4.5072 and 4.5941 against 2.39, the board at Medium 0.1061 and 0.1054 against 0.00184.
+    Held under the store's bounce lag, the panel's two frames (the light never under 1 where it fell
+    within two frames), the panel's room after it goes dark 148.73 and 84.60 against 1, the render
+    texture's dark room 126.86 against 20, the lamp carried away at Low 2.46 against 2.32 and at
+    High 2.62 against 2.47, the closed room at Low and High 0.0385 and 0.0048 against 0.002. Held
+    under the store's pace, the far places' rows off a whole repeat, the room 0.3625 and 0.3592, the
+    camera turning 1.218 to 1.364, the fog 0.3639 to 0.4684 against 0.1, the scene against an origin
+    at High 10 and at Low 52 and 56 against 4; the rows at whole repeats run and pass.
+
+    Held under the reflection for item 310, the rooms' view 1 (0.1052, 0.1052 and 0.0980 against
+    0.093, 0.093 and 0.092) and view 3 at Low and Medium (0.3028 against 0.295), the slab, Cornell,
+    the foliage floor, the six mirror tests, Glossy, the polished floor and the hidden reflection,
+    with the unweighted figures and the two measured alternatives in reply 172 for 310 to start
+    from.
+
+331. **The engine takes the module's seated start and its 64-way finest as one pin move.** Written
+    on 2026-12-03 from the close's reading. With the module at `600c3cf` (the points' rays starting
+    a thousandth off their face, the band never blocking) and `offFace` on the engine's field and
+    device hits, 18 tests fail on the desk's GPU that pass at `1903758`, no bound changed, among
+    them the floor's points at Low (0.986 against 1), the probe's face down (0.985), the east wall's
+    ledge (0.927 against 0.93), the lamp brought in (lag 3 against 2), the CascadeEdge pair at High
+    with a row of the canyon's floor read as zero, the slab bent by its normal map (0.0313 against
+    0.02), the bounce rooms' view 5 (0.0536 against 0.018), the lit room's reference (2.1 against 2
+    percent), the far room at (4096, 1024) (0.251 against 0.1) and the far texture at Low (3.57
+    against 1.5). The module's ladder reads the seated start as a step through, its leak halved and
+    its mean 0.078 against 0.065, that the 64-way finest completes at 0.058, so the engine does not
+    carry the middle state; item 327's close stays at `1903758` with the pin step skipped for a day,
+    and the engine moves to the module's 64-way commit in one move under this item.
+
+    The device's leaving rays skip the primitive they leave and start at a TMin of the band,
+    `MarchHit` times the field's cell along the way, not a thousandth, since a thousandth lies under
+    float precision far from the origin and the zero rows are the device's rays meeting their own
+    floor (a scratch reading with the start 0.05 along passed the CascadeEdge pair and the slab).
+    The sheets' leaving march stays the engine's until the module's item that declares it lands. The
+    18 readings are read again at the pin move, those still outside their bounds held under item
+    330's skips with their cause or mended where the cause is the engine's, the suite on the desk's
+    GPU and on lavapipe before the push, and a sheet of the GI rooms and Sponza's three views before
+    and after, since the start moves the drawing.
+
 ## Verdicts
 
 Verdicts up to 145 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled. Verdicts 146
 and 147 are settled at 05:40 on 2026-12-02, the build run on `c607f188` green on every job: Windows
 64, 79, 75 and 72 minutes, macOS 56, 49 and 46, Linux 87 in order and 107 shuffled, the examples 11.
 
-146. **The build on `6179d33d` is red in macos (1) on 2026-12-01.** The run started at 20:56. Of its
-    first half's four groups, RenderOriginTests fails two cases of one cause, the room with a
-    mirror, a probe and soft shadows far from the world's origin at (1140736, 285696) and its pair,
-    reading 50 texels apart by more than one against the bound of 16 that holds the sun's shadow
-    edges alone, and GlobalIlluminationTests ends at its time limit of 40 minutes on the runner's
-    CPU device with 117 passed, 22 skipped and 151 without a result, its last test the emissive bar
-    held still and its slowest the camera's slide at 1 m 30 s. The other seven test jobs are green,
-    windows (1) last at 23:14 after 2 h 18 m, its first group the GI tests' halves 1 and 4, so the
-    whole run is red by macos (1) alone. The mend is one commit in which the moved-origin room is
-    read on the runner's device with the shadows' phase, its bound restated from the reading or the
-    cause found where the split's shading moved the shadow's edge, and the GI group's macOS half is
-    brought under its limit by its tests' own times from the digest, no limit raised. Its run is
-    read again on that commit.
 
-147. **The build on `8534c890` is red in windows (2) on 2026-12-02.** The run started at 23:34 on
-    2026-12-01 and ended at 01:47. Every other job is green, the three macOS runners at 35, 23 and
-    27 minutes and windows (1) at 2 h 13 m. In windows (2) the Rendering GlobalIlluminationTests
-    group, halves 2 and 3, ended at its time limit after 112 m 38 s with 1,763 passed, 0 failed and
-    40 without a result, its last test the probe deep in a narrow walled passage and its slowest the
-    lit board outside a closed room at 7 m 30 s, the gather by pixel at 6 m 52 s and the split's
-    closed room of glowing black walls at 6 m 35 s. No test failed; the split's marches in parts
-    lengthened the GI tests on every CPU device by two to three times, as the Windows halves showed
-    on `6179d33d`. The mend is one commit in the form of the module's verdict 3, in which the split
-    tests that the marches lengthened take a short form in the push suite on a CPU device, their
-    whole form running on a hardware device and under the ladder's set, each test's time read from
-    the digests before and after, the Windows dealing adjusted by those times, no limit raised. Its
-    run is read again on that commit.
 
-148. **The build on `80cceb51` is red in both Linux jobs on 2026-12-02.** The run started at 07:30.
-    In each the suite's single process ended at its memory limit, in order after 1 m 48 s holding
-    4,185 MB and shuffled after 2 m 1 s holding 4,114 MB, with no test failed; in order the script
-    ran the parts again by namespace and all passed, 2,488 with 81 skipped in 85 minutes, Rendering
-    at 1,395 MB at most, and shuffled ended there with 1,602 passed. The seven Windows and macOS
-    jobs are green. The seam's desktop runs held 2,137 to 2,401 MB with one reaching 4,083 in the
-    ray scene's top level test, so the seam holds something across the suite's tests that the parts'
-    processes do not meet, the probe faces' depths and normals, the render textures' own gathers or
-    their kept depths. The mend is one commit that reads the suite's resident memory by test before
-    and after on the desktop under the same 4 GB limit, names the holder, and releases it with its
-    test, no limit raised; its run is read again on that commit, which comes before seam 4's push.
-    Settled at 14:10 on 2026-12-02: nothing was held from test to test, the suite's early peak
-    followed each runner's cache through the collector's youngest generation, and `1e12604e` pins
-    that budget to a 32 MB cache's; its run is green on every job, the Linux suite at 1,867 MB at
-    most in order and 2,477 shuffled, against 4,185 and 4,114 on `80cceb51`.
+152. **The build on `dac1d193` is red in macos (1) and macos (3) on 2026-12-02, the Metal compile a
+    third time.** In macos (1) 63 of 158 tests fail, 56 of them at the device's
+    CreateComputePipeline after the first compute pipeline's compile fails under MoltenVK, so one
+    failed compile ends every test after it in the process, and three tests ask the device for an
+    allocation of 5,477,503,232 or 5,149,175,296 bytes against its largest of 3,758,096,384; macos
+    (3) fails one test on the same compile. With verdict 149's and the compile in aaec8fb1's macos
+    (2), the failure is on three runs in a row and is no longer a one-off of the runner. The mend
+    reads first which buffer asks the device for five gigabytes on macOS half 1 and in which tests,
+    since a store or field sized past the device's largest allocation is a fault of the engine's and
+    the compiler failing under that memory is the likeliest reading; then the compile itself, which
+    pass and whether a second attempt compiles it, so that a failed compile does not end the
+    process's remaining tests; one commit after 0666d82b, its run read. Read at 23:20 with the
+    coder. The five gigabytes is the driver's figure for a frame image of a run with no window,
+    asked after the process's compiler had already failed, not a size the engine sets; the compile
+    is the split's field build on its first frame, failing 10.6 to 11.7 seconds in, Metal answering
+    code 2 with no diagnostic, and after a second failure nothing in the process compiles again; it
+    began with the fifth seam, from which every test on MoltenVK draws the split. Ruled that the
+    test runner runs the tests after a dead compiler in a new process, a macOS step run when the
+    tests fail reads the compiler service's lines from the unified log, copies its crash or jetsam
+    reports and compiles the split's dumped MSL offline for Metal's own message, since MoltenVK's
+    log level prints nothing more of the error, and the field build's compile time is logged by name
+    on every device; the kernel's fix follows the diagnostic. On 2bcab60f's run of 2026-12-03 the
+    rerun works, 35 tests run again after the jamb's failed compile and macos (1) fails 2 of 158 on
+    the compile alone; the metal step read the compiler service's 342 log lines with no fault in
+    them, copied no crash report, and compiled the split's dumped kernel offline in 6.1 seconds with
+    nothing said, the kernel's MSL being 7.6 MB from a 2.6 MB SPIR-V. A kernel of that size is the
+    cause to shrink, the compiler service failing on it under the runner's memory and time where the
+    offline compiler does not; the next mend reads what in gi_split.slang's field build unrolls or
+    inlines to 7.6 MB and cuts it, with the kernel's MSL size and compile time in the reply. On
+    `399aa03d`'s run of 2026-12-03 every macOS job is green with the kernel unchanged, the rerun in
+    place; the kernel mend `17d1d77e` is held by the coder's own reading, the split's tests running
+    up to six times longer on its build, until a clean pair of frame times says whether the call
+    costs the kernel its registers, and a cut without the call follows if it does.
 
-149. **The build on `e286387d` is red in macos (1) on 2026-12-02.** The run started at 14:17 and the
-    other eight test jobs and the examples are green, Linux in order at 75 minutes. In macos (1) one
-    test failed, the split layout's passes timed apart, on two logged errors, a compute pipeline's
-    compile failing on MoltenVK with the device reporting an initialization failure, 160 passed and
-    14 skipped beside it. The seam took the screen layer and its kernels out, so a split pass that
-    still binds, imports or indexes something of that layer compiles on the desktop's device and not
-    under MoltenVK, or a pass of the timing test names a kernel that went; the mend is one commit
-    that reads which pass fails to compile from the pipeline's name in the test's output, builds
-    every split kernel under MoltenVK's compiler before the push where the desktop cannot, and names
-    the cause in the reply. Its run is read again on that commit. Read at 16:05: the pass is the
-    split's field build, the same program that compiled under MoltenVK in two apps before the
-    failure and in thirteen tests after it in the same process, and the error comes from Metal's
-    pipeline compile after the translation, fifteen seconds in, so it is a one-off of the runner's
-    compiler and not the seam's; the failed job is run again and the cause recorded in the reply
-    with seam 6, no mend commit. The rerun job is green at 16:44, so the run on `e286387d` is green
-    and this verdict is settled.
 
 ## Decisions
 
@@ -733,7 +786,7 @@ next tick.
 119. **The modules are agnostic to any engine and their assemblies are 3DEngine.<Module> (2026-11-18
     17:29).** Each module's namespace stays its own name. The engine keeps taking the modules as git
     submodules, compiled with it and carried inside its one package; a module's own package is for a
-    reader who takes it alone and is published on the owner's word. What names a module's assembly
+    reader who takes it alone and is published only when asked for. What names a module's assembly
     or its file follows in the commit that moves the submodule pointers. N 4.12 holds a comment line
     to 100 columns, existing lines rewrapped as their files are touched.
 
@@ -797,363 +850,76 @@ next tick.
     one exists, its GI tests skipping until then.
 ## Replies
 
-162. The grid's removal, written and sized from the tree at dd285ce8 with the pin's changes, not
-built. The grid is the world's probes (`GpuIllumination`, traced by `gi_trace`, merged by `gi_merge`
-and spread by `gi_ambient`), and they are traced every frame under either layout
-(`GlobalIlluminationRenderer.cs:298`). `ProbeLayout.Dense` selects two things alone, the model pass
-reading the grid's faces in place of the split's gather (bit 128, `Illumination.cs:90`) and the
-module's gather of the grid under gi.surface, so taking the option away is about 150 lines. The
-kernels are the item's weight, since under the split the grid still lights five things, each needing
-light of the split's own before the grid can go.
-1. The split's hits. `gi.Lights` and the glow faces written into it
-(`GlobalIlluminationStages.cs:416` to 439) give every hit the sun's, the lamps' and the glow lights'
-light and the bounce gain, and they move out of `GpuIllumination` to an owner of their own. Bindings
-6 and 7 of `gi_split.slang` and the probes, spacing and cascades in `view.trace` feed only the
-grid's faces, which the pin reads at a share of zero, so the hits take a shading of their own light
-alone and those bindings go.
-2. The model pass. Under the split it reads the grid in five places, the fade to the distant light
-across the last cascade's band (`bouncedHold`, `modelpass.slang:606`), the faces where the gather
-took nothing (593), the traced reflection's hits shaded with the grid's bounce
-(`tracedReflectionPlaced`, 621), the reflection of the probes' ways (`probesReflectedPlaced`, 646)
-and the sky seen along the mirror (`skySeenPlaced`, 688). The first two have the split's own forms
-to hand, the store's reach and its gather. The three reflections need the store read from the model
-pass, its light at a reflection's hit and its ways along the mirror, which is the module's to give,
-so each is a question for it.
-3. The views the split gathers no light for. A render target clears bit 128 and reads the grid
-(`LightingUboPrepare.cs:177`), a reflection probe's capture copies the grid's indirect light (151),
-and the window reads the grid while the field is not whole
-(`GlobalIlluminationRenderer.SurfaceGather.cs:51`). Each takes either the split's gather of its own
-depth or no indirect light past the environment's, which is the owner's choice. A device whose
-driver ends the process in the split kernel has no probe light after the removal, as the default's
-reply set. Global illumination's own gate, the grid's cascades (`Illumination.CascadesIn`,
-`GlobalIlluminationRenderer.cs:162`), becomes the store's.
-4. The fog binds the grid and falls back to its summed light without it (`FogStages.cs:207`,
-`VolumetricFog.cs:138`), so its look changes and its tests read again.
-5. The screen layer, the screen's probes and the traced screen cascades, shades its hits with the
-grid's faces and reads nothing of the split, so it goes with the grid as Decision 125 set for the
-pass of item 316.
-What goes. In the engine's C#, about 2,300 lines. These are the grid's stages and record in
-`GlobalIlluminationStages.cs` (about 400 of 703), its readbacks (about 120 of 180), its part of the
-renderer (about 130 of 701) and of the changes (about 35), `GpuIllumination.cs` but the lights
-(about 180 of 216), the probe readings of `BounceReference.cs` (about 220 of 800) and of the bounce
-view (about 70 of 243), the gi.surface gather (63) and the screen layer (757 over seven files).
-There are 24 settings with their parts of the bounce window and the overlay, gi.layout, gi.surface,
-gi.toward, gi.under, gi.meshes, gi.merge, gi.follow, gi.spread, gi.footprint, gi.side,
-gi.shell_parts, gi.own_field, gi.own_place, gi.cascade, gi.show_cascade, gi.screen,
-gi.screen_cascades, gi.history, gi.filter and gi.gather with its four, beside the grid's values of
-gi.show, gi.probe and the grid's lines of gi.state. In the shaders, about 5,000 lines, `gi_trace`
-742, `gi_merge` 419, `gi_ambient` 335, `gi_surface` 324, `gi_ways` 140, `gi_view` 125, `gi_probes`
-79 and the screen layer's four files 1,924, with the grid's readers in `probelight` (about 400 of
-588), `lights` (about 145), `gi.slang` (about 50), `cascades.slang` and `lightset`. `screenmarch`
-stays for the reflections. The module is not changed. The engine stops using its dense gather
-(`IGatherLevels`), and its `ProbeLayout` still names the grid the default, a question for it.
-The tests. 23 files call `GridLayout` 33 times, about 40 cases, the grid's own readings (19), the
-unread causes (16), the thin walls (3), the surface letting light through (1) and the closed rooms
-(2), and 18 files read the grid's probes themselves. Each is read under the split, kept where it
-passes, held on a cause of the module's where the module's light fails it, and deleted with what it
-tests where it reads the grid alone. The split's tests that compare against the grid
-(`GlobalIlluminationTests.Split.cs:84` and 245, `Passes.cs:51`) read against the reference alone.
-The documents are `docs/global-illumination.md` (the layout, the grid's settings, the world's probes
-and its table), `docs/command-line.md` (176 to 216), `docs/modeling.md` and
-`docs/textures-and-images.md`.
-The seams come first, each its own commit with its readings, 1, 2's first two and 4, then 3 by the
-owner's word, then the removal in one commit with its tests and documents as Decision 127 set. The
-three reflections wait on the module's answer.
-165. Verdict 147's mend, on f956e03d. The tests whose frames the split's marches lengthened take a
-short form where the device draws the split cascades on its CPU, as the Windows job's lavapipe of
-Mesa 26.3 does, and their whole form on a device that draws on its GPU, on lavapipe before 26.3,
-which draws the grid in the Linux job, and wherever `RC_LADDER` is set (`WholeForm` and `WholeData`
-in Needs.cs). A case the short form leaves out skips with the split's cause, which test.py counts.
-Nine tests take it. Alone on four of the desk's cores on lavapipe 26.3.1, each short form against
-its whole takes in seconds the lamp's faces 254 against 668 (three rooms of nine), the floor's
-points 210 against 387 (Low's five cases of ten), the lamp put out 145 against 280 (Low), the gather
-by pixel 123 against 158 (two sizes of four), the still view 68 against 127 (Medium), the closed
-room of glowing walls 57 against 91, the even sky 41 against 71, the default layout 38 against 74
-and the light gone within two frames 22 against 39, the loops and the other two theories at Low, 958
-against 1,895 in all. The Windows digests give the even sky 2 m 23 s at dd285ce8, 6 m 10 s at
-6179d33d and 6 m 1 s at 8534c890, the default layout 2 m 7 s, 6 m 5 s and 5 m 48 s, the gather by
-pixel 1 m 37 s, 4 m 51 s and 6 m 52 s, the closed room 1 m 32 s, 4 m 44 s and 6 m 35 s, and at
-8534c890 the lamp's faces 4 m 1 s in its slowest room and the lamp put out 5 m 17 s at High. The
-outputs of 8534c890's second half give the floor's points 1,641 s over ten cases, the lamp put out
-633 s and the light gone within two frames 230 s, which the short form takes to about 886, 328 and
-129. The lit board, the canopy and the slabs draw the grid and keep their whole form, the board 1 m
-55 s at dd285ce8 and 7 m 30 s at 8534c890, since the marches do not lengthen them. The second half
-ran on a 9V45 at dd285ce8 and on a 7763 at 8534c890, which carries part of its rise, and the first
-ran on a 7763 at both. Global illumination's class runs in five processes where four ran, its
-methods dealt by name as before. By 8534c890's times on the 7763, the nine at their short form's
-share and the methods that gave no time there at 2.4 times the desk's lavapipe, the five take 26 to
-41 minutes where the four took 42 to 73, and the jobs' suites about 60 minutes before the games, 81,
-79 and 68, under two thirds of 160 and each part under 45. No limit is raised. The nine and
-NormTests pass on the RTX 4070, 46 of 46, and the nine on lavapipe in both forms, 15 passed and 14
-skipped short and 29 passed whole.
-166. Item 327's second seam, on c607f188, with its sheet `2026-12-02-item-327-views-seam2.webp`.
-Under the split cascades the model pass fades their light across the outer eighth of the box their
-store holds points in, 254 of the finest cascade's spacings from the eye along each axis
-(`splitHold` in lightset.slang, its reach in `Lighting.split`), and a pixel whose texel their gather
-took none at takes the nearest of the eight texels around it that took any (`windowGatheredNear` in
-windowgather.slang), where at the pin it read the grid's faces and faded by the grid's last cascade.
-With the seam view 1 reads 1.03 of the reference and its far doorway 1.39, against the pin's 1.03
-and 1.38, and the door's wall 1.02, the gallery's near wall 1.14 and the Bistro's street 1.02 at
-both, their lit blocks off from the pin's by 0.005 to 0.009 at their median where a second run at
-the pin is off from its first by 0.004 to 0.007. The Bistro from above lies past the store whole,
-its surfaces at 1.19 of the reference with the seam against 1.20 at the pin and in the second run,
-their blocks off from the pin's by 0.010 at their tenth part furthest off where the second run moves
-none, the grid's light at the pin and the light from beyond the probes alone with the seam. The
-street shows no surface past the store, the 12,696 pixels the sheet first counted there being its
-sky, which its lines give apart. The door wall's top right sixth reads 1.23 against 1.31 and 1.26 in
-the two runs at the pin, within the swing reply 164 gives. The door's seam over the pin shows two
-bands of red blocks at its bottom left, 27 blocks of 10 pixels the seam lights 1.11 to 1.32 times
-the pin where the second run moves each under 1.05 times, 2,232 of their 2,700 pixels on the floor's
-edge facing +z, the step's riser under the lamp's wall, 237 on the floor's top and 231 on block 8's
-sides. None is a miss. The gather took light at every one of the door's 360,000 pixels in each
-capture at the pin and with the seam, so none reads the nearest texel the seam adds, and the seam
-changes their hold alone, the grid's band at the pin and the split's with the seam, whole this near
-the eye. With the seam light.terms at four of the riser's pixels gives all of their light as the
-probes' indirect light. Against the trace they read 0.639 at the pin, 0.655 in its second run and
-0.773 with the seam, each pixel 1.26 times the pin's at their median. The nearest texel can be read
-only where the gather took none, nowhere in the door or the gallery, at most at the 708 pixels of
-view 1 and the street's 12,704 that show it no surface, and at the 69,065 surfaces seen from above,
-whose texels around took none either. The Rendering part passes on the RTX 4070, 865 of 865 in each
-of two runs at the pin and two with the seam, in 21 m 45 s and 24 m 34 s at the pin and 24 m 57 s
-and 23 m 22 s with the seam, its process at 2,282 MB and 2,401 MB at most at the pin and 2,370 MB in
-the second run with the seam. The first run with the seam reached 4,083 MB once, during the ray
-scene's top level test, its samples 20 s before and after reading 2,098 MB and 2,056 MB, and the
-test alone takes 1.5 GB in each of three runs with the seam.
-167. Item 327's third seam, on d79ddf06, with its sheet `2026-12-02-item-327-views-seam3.webp`.
-Under the split cascades a render texture drawn through a camera of its own and each face a
-reflection probe captures gather the split's store over a depth of their own, their points asking
-for the store's probes and sending their rays in the window's frame after they are drawn
-(`RecordSplitView` beside the window's gather), the store held about the window's eye or, where the
-window draws no meshes through a camera, the first render texture's (`Illumination.SplitEyeIn`). A
-probe draws each face's depth and normals the frame before the face, so a capture is ready in 15
-frames where it takes 13 at the pin and under `gi.layout dense`. Until the scene's field is whole
-the store waits and every view takes the environment alone, as the ruling of item 327 says. The
-planar mirror takes the environment alone under the split (`MirrorLights`), on reply 162's list
-beside the others the split leaves to the environment until the cascades' reflection comes under
-item 310 with the module's item 10, and docs/global-illumination.md and
-docs/materials-light-and-shadows.md name it. `Illumination.CascadesIn` stays the gate the model
-pass, the field and the targets' images read for global illumination being on under either layout,
-and takes a name of its own at the grid's removal. Four tests go to the grid by `GridLayout`. The
-two panel tests of GlobalIlluminationTests.Frames.cs and the panel in a render texture take
-`ForTheStoresBounceLag`, the texture lit by the store with the seam, whose light reads 125 to 132 of
-the 184 to 192 it read lit eight frames after the panel goes dark, each way keeping the mean of its
-last rays. The closed room's floor before the last cascade takes `ForTheGridsOwnReading`, its first
-three frames lit by the environment alone as the ruling says, 0.243, past the bound of twice its
-settled light measured under the grid. The panel test's check that the light goes within two frames
-took `BeLessThanOrEqualTo(2)`, which a light that never fell passed at -1, and takes
-`BeInRange(0, 2)`. Before its fix the seam's probe refreshed every frame took 34.3 ms of the CPU
-each frame, the gather of each face made again in each capture clearing its texels in a submit of
-its own and waiting for the device, 12 a capture. The frame's own commands clear it
-(`GpuSurfaceGather.Create`'s `frame`), and
-`Split_A_Probe_Captured_Again_Clears_Its_Faces_Gathers_By_The_Frame_s_Own_Commands` counts the
-device's single submits through a capture, 12 before and 0 after. Refreshed every frame the faces'
-draws take 0.159 ms of the GPU against 0.077 ms at the pin, their rays 1.63 ms more of the split's
-trace and their gather 0.20 ms, the means of two runs timing the passes apart, where three runs each
-at the pin and with the seam put global illumination 0.05 ms and 1.10 ms over the still probe,
-global illumination taking 36.6 ms at the pin and 37.0 ms with the seam with the probe still, over
-runs that swing by as much as 4.7 ms. In the sheet's room the probe's view reads 0.998 of the pin
-and its balls 0.996. The render textures read 0.980 and 1.006 of the pin, read from the grid's
-probes at the pin and gathered from the store with the seam, their lit blocks off by 0.034 at their
-median. The mirror's reflection reads 1.273 of the pin, the environment alone with the seam where at
-the pin the probe's faces light it, the room above the floor 1.000. The window's views of Sponza and
-the Bistro hold, off from the second seam's capture by 0.002 to 0.006 at their lit blocks' median
-where a second run at the pin is off from its first by 0.005 to 0.007, the Bistro from above by
-none. The Rendering part passes on the RTX 4070, 868 of 868 with the seam in 24 m 50 s, its process
-at 2,137 MB at most, and 867 of 867 in 21 m 25 s at 2,193 MB in the run before the probe's test,
-where a run with the seam before the four tests went to the grid reached 4,000 MB once, a swing as
-reply 166's 4,083 MB was. The device's teardown line of two leaked buffers shows 16 times in each
-run at the pin and with the seam, from the lamp tests, and predates the seam.
-168. Item 327's fourth seam, on 80cceb51, with its sheet `2026-12-02-item-327-views-seam4.webp`.
-Under the split cascades the fog's cells take the light from all around from the split's store as
-the window's frame of it left it this frame, the mean of the light up and down of the finest probes
-about each cell, each weighed by the share its own rays let through toward the cell (`splitAirAt` in
-fog_scatter.slang, which reads each probe's ways once for both sides as `splitFinestLight` reads
-them for one), and the ambient lights' past the store's 63.5 units about the eye and while the store
-waits for the field (`IIlluminationPasses.StoreRead`, a struct, so a fogged frame makes no object
-for it). Under `gi.layout dense` and on a device with no split stage the fog reads the probes on the
-grids as at the pin. A coarser probe's light starts past its interval, from past a wall near it, so
-the fog reads none of them, and the fog test's sealed room reads −0.00019 against its open room's
-0.09657, where at the pin it read 0.00061 against 0.09271. VolumetricFogTests passes 4 of 4 with its
-bounds as they were and the sealed room's comment written for the split. The finest probes stand
-only near the points the views see and the points their rays meet, so the air away from any surface
-takes none of the light from all around and scatters the sun's alone, the loss the ruling takes. In
-the sheet's lit room the view reads 0.252 of the pin, its lit blocks off by 0.817 at their median,
-the air before the walls dark where the probes on the grids lit it with the sky through the room's
-open side, and by the walls cells that hold finest probes lie beside cells that hold none, so the
-fog's light there falls in blocks of its cells. Over the open ground the view reads 0.580 of the
-pin, off by 0.354 at the median, the ground and the near pillars close to the pin and the sky over
-the plain gray with the sun's light alone where the grids' probes lit it blue.
-docs/global-illumination.md and docs/materials-light-and-shadows.md state the loss, and
-`SetVolumetricFog`'s remarks and `VolumetricFog`'s summary name it. The fog takes 0.251 ms of the
-GPU in the room at 800 by 450 against 0.042 ms at the pin, 0.265 ms over the ground against 0.049
-ms, and 0.430 ms in the room at 1920 by 1080 against 0.106 ms, each the mean of two runs, where two
-reads of `splitFinestLight` a cell took 0.443, 0.464 and 0.826 ms with the same pictures, the room's
-alike to 1 of 255 and the ground's within the spread of its own two runs, and the fog doc's 0.27 ms
-in Sponza at 1920 by 1080, measured under the grids, gives way to the room's 0.43 ms. The split's
-trace holds at 20.5 ms in the room and 15.0 ms over the ground at the pin and with the seam, and
-reads 22.6 and 16.0 ms in the single pass's runs, which change no pass before the fog. The Rendering
-part passes 867 of 868 with the seam in 40 m 6 s, its process at 2,225 MB at most, where the third
-seam's ran in 24 m 50 s. Its one failure, the idle window's frame allocating 2,008 bytes over 300
-frames, passes three runs of three alone, its window drawing no fog, whose draw returns before the
-seam's code. The fog, idle and docs tests pass 47 of 47 with the store's read a struct, and the fog
-test passes 4 of 4 with the single pass beside the idle window's and the docs' tests. The device's
-teardown lines, 16 of two leaked objects and one each of 4 and 62, show alike in each of the third
-seam's runs and predate the seam.
-169. Verdict 148's mend, on b57ad965, with no sheet since it draws nothing. No test holds memory
-from one test to the next. Both losses fell in the suite's first two minutes, where the compiles of
-the generator, scene file and code fix tests run beside the first frames, and the peaks follow the
-runner's processor. The collector lets a process make as many bytes between collections of its
-youngest generation as its largest cache gives it, `GC.GetConfigurationVariables` reading
-`GCGen0MaxBudget` 18,874,368 on the desktop's cache of 36 MB, and the hosted runners' Xeons come of
-families with 300 to 480 MB of cache. Of the 16 Linux jobs of the last eight pushes the 10 on Xeon
-runners, the 6975P, 6973P and 8573C by the Mesa cache's key, peaked at 2,606 to 4,185 MB with both
-losses among them, and the 6 on EPYC runners, with 32 MB of cache to each group of cores, at 2,026
-to 2,627 MB. With the budget at 128 MB, the most the collector takes when asked for more, the
-suite's first five minutes reach 3,232 MB on the desktop against 2,510 and 3,155 MB on lavapipe on
-four cores against 1,944, and the five classes that compile against the platform's assemblies reach
-3,252 MB alone against 1,913. The test project sets `System.GC.Gen0MaxBudget` to 16,777,216 in its
-runtime configuration, the budget a cache of 32 MB gives, and under the 128 MB budget the first five
-minutes then reach 2,516 MB on the desktop and 2,099 MB on lavapipe. On the desktop the suite whole
-in one process at 1bef3d82 passed 2,614 with 5 skipped in 2,848 s at 3,131 MB at most, and with the
-mend under the 128 MB budget 2,614 with 5 skipped in 3,165 s at 3,238 MB at most, neither past 4 GB.
-By class at its first test's start and its last test's end, none of the 85 classes that ran with no
-other beside them rose by more than 394 MB, and in both runs the suite's low rose from about 1,950
-MB to 2,600 and 2,700 MB over 45 minutes and fell at once by 1,359 and 1,735 MB as the audio tests
-began after the last frames, the mend's run's anonymous memory from 2,421 to 1,064 MB, memory the
-process hands back there by a release I have not traced, and no class keeps a step. The 4,083 MB of
-the second seam's Rendering part was one sample that its second run did not repeat, at 2,370 MB.
-test.py's 4 GB stands.
-170. Item 327's fifth seam, on 1e12604e, with its sheet `2026-12-02-item-327-views-seam5.webp`. The
-screen layer goes with the grid as reply 162's item 5 set it, the screen's probes with their
-history, filter and glow pass, the gather by pixel and the traced screen cascades, 5,668 lines out
-in all and 14 files gone, and with them the settings `gi.screen`, `gi.history`, `gi.filter`,
-`gi.screen_cascades` and the five of `gi.gather`, the command `gi.screenprobe`, the views `tiles`,
-`light`, `filtered` and `history`, and the model pass's bindings 17, 18 and 33 to 35.
-`screenmarch.slang` stays for the reflections. A pixel takes the glow lights by its own marches to
-the halves of the faces of the four brightest in reach, as every quality did by default, and the
-docs drop the layer's section, rows and figures. 21 tests that read the layer go, and those that put
-it in read the default path. The layer stood off by default, and no view moves with the seam past
-what a second run moves it. View 1's second run at the pin lies within 0.0008 of both runs with the
-seam at the lit blocks' median, where its first lies 0.0045 to 0.0047 off all three, and the
-Bistro's street lies 0.0036 off the pin against 0.0033 between the seam's two runs. The affected
-classes ran 429 tests, 421 passing, 5 skipped and 3 failing, which pass with their mends, 35 of 35
-in their three classes. The mends are the settings panel's `gi` page at 27 settings, the model
-pass's binding types, and the bounce view's bound on the merge left out from 5 to 3, the frame
-moving 3.60 on the default path where the screen's probes put in moved it past 5.
-171. Verdict 149, on e286387d, with no commit and no sheet, since no code is at fault. The failing
-pass is the split cascades' build through the field, `gi_split.slang` made as `SplitStage`, whose
-pipeline Metal failed to compile with code 2 in the timing test's app, the second test of its
-process, after MoltenVK had built its library. The same SPIR-V compiled under MoltenVK in that
-process before it, in the doorway jamb test's two apps, and after it, in 13 split tests that read
-its gather and passed, and the failing compile ended 15 s in, sooner than the 52 s and 20 s the
-earlier apps' compiles took. The test and the code that makes the pipelines are as they were at
-1e12604e, whose macOS jobs passed it, and no run before shows the error. A pass that bound, imported
-or indexed something of the screen layer would fail in every app, so the failure is Metal's compiler
-failing once on the runner's paravirtual device, and the job's second run on e286387d passed
-at 16:44.
-172. Item 327's sixth seam, on e286387d, with its sheet `2026-12-02-item-327-views-seam6.webp`. The
-grid goes as reply 162 set it, its probes with their stages, readbacks and renderer part, the
-surface gather, the bounce reference's readings of the probes and the bounce view's grid parts, with
-the shaders `gi_trace`, `gi_merge`, `gi_ambient`, `gi_surface`, `gi_probes` and `cascades.slang`,
-and by way (a) the traced reflection with its history, the reflect matrices and steps and
-`roughreflect.slang`, 22 files gone of 148 changed, 1,561 lines put in and 9,222 taken out. The 17
-settings `gi.layout`, `gi.surface`, `gi.toward`, `gi.under`, `gi.meshes`, `gi.merge`, `gi.follow`,
-`gi.spread`, `gi.footprint`, `gi.side`, `gi.shell_parts`, `gi.own_field`, `gi.own_place`,
-`gi.cascade`, `gi.show_cascade`, `gi.through` and `gi.screen_reflection` go with it, and the `gi`
-page holds 10 settings where it held 27. `screenmarch.slang` stays. The model pass's three reads of
-reflected light go with the grid, the environment's reflection weighed by the grid's share of sky,
-the rough faces' reflection from the probes and the traced reflection, so a surface reflects the
-environment alone, as the docs say, until item 310 brings the store's light to the reflection. The
-environment's reflection is weighed in their place by the share of the sky the split store lets
-through along the way each point mirrors, which the gather's pass reads of the finest probes about
-the point as it reads their light, each probe's merged share along the way the mirror falls in, the
-sky let through that way across every cascade above, weighed by its trilinear weight times how much
-of it the point sees, into an image beside the gather that the model pass reads at the texel it
-takes the gather from (`splitSkyAlong`, `surfaceSkies` at binding 43), with no history. The share
-goes to the whole sky across the store's outer eighth as the gather's light goes to the light from
-beyond the probes, since cut off at the store's end it stepped the floor's sky fade at High to
-0.0904 against its 0.06, and the model pass's set test reads the new binding. The bloom keeps the
-decode of global illumination's light that the traced reflection brought, since `gi.compare`,
-`light.terms` and 30 test files read the light through it. The ray scene's two single submits were
-the engine's, the window's gather and the split store each cleared in a submit of its own when first
-made, and the frame's own commands clear both, as the views' gathers are cleared. The top level's
-test keeps its builds' counts and drops its mirror's reads of a block past the field, which the
-traced reflection gave, and the fixed point's test read the model pass's terms 7, 11, 12 and 13,
-which with the reflection's term gone are 6, 10, 11 and 12. The glowing walls are read against the
-0.7326 the grid's probes gathered within a tenth, where they were read against the grid's own
-reading, and the split reads 0.7668 at Low. No bound is measured anew, and each test the split
-misses is held under a reason in `SplitHolds` that names the work lifting it. For item 330, each
-with the bound the grid's probes met, the split's reading at the pin with the test put on it and its
-reading with the seam, held as reading over the grid for a cause not yet read are the rooms' view 2
-at Low, Medium and High, 0.082, 0.082 and 0.064 against 0.1286, 0.1286 and 0.1435 and 0.1867, 0.1867
-and 0.2006, view 3 at High, 0.164 against 0.2126 and 0.2004, view 4, 0.100, 0.101 and 0.091 against
-0.1107, 0.1108 and 0.0971 and 0.1518, 0.1518 and 0.1365, view 6, 0.225, 0.225 and 0.215 against
-0.2907, 0.2907 and 0.2933 and 0.3339, 0.3339 and 0.3362, view 7, 0.052, 0.055 and 0.051 against
-0.1209, 0.1220 and 0.1318 and 0.2101, 0.2101 and 0.2209, view 8, 0.067, 0.067 and 0.060 against
-0.1258, 0.1258 and 0.1379 and 0.1946, 0.1946 and 0.2072, the grazing floor at Low, 0.13 against
-0.2101 with the seam, the corner's line, 15 against 42 and 42, the gloss room's rise over 300
-frames, 1.01 against 1.1587 and 1.1944, the pillar's step, 0.085 against 0.1089 and 0.1179, the
-distant light at High, 0.015 against 0.0234 and 0.0231, and at Low, 0.01 against 0.0913 and 0.0823,
-the floor's sky fade at Low, 0.06 against 0.0910 and 0.0925 and 0.1154 in a run of its own, the
-cascade end's fade at Low, 0.06 against 0.2072 with the seam and 0.1545 in a run of its own, and the
-world moved by a whole step at High, 1.5 against 2.4252 and 2.4252. Held for the module's causes are
-the floor under a slab letting light through, which reads -0.0028 to 0.0097 of the sky against at
-least 0.33 to 0.38, the canopy at about -0.0017 against 0.11 to 0.28 and the leaves at -0.0006
-against 0.33, the thin walls' foot at 3.7579 and 3.8209 against 1.1, the threshold at Medium at
-4.5072 and 4.5941 against 2.39 and the board at Medium at 0.1061 and 0.1054 against 0.00184, the
-store's bounce lag in the panel's two frames, whose light never falls below 1 where it fell within
-two frames, the panel's room at 148.73 and 84.60 after it goes dark against 1, the render texture's
-dark room at 126.86 against 20 and the lamp carried away at Low, 2.46 against 2.32, and at High,
-2.62 against 2.47, and the store's pace in the far places' rows off a whole repeat, the room at
-0.3625 and 0.3592, the camera turning at 1.218 to 1.364 and the fog at 0.3639 to 0.4684 against 0.1,
-and the scene against an origin at High at 10 and at Low at 52 and 56 against 4. The rows at whole
-repeats run and pass. For item 310, group (1), the sky along the mirror, read with the environment's
-reflection weighed by nothing the sheets at High and Low 0.1536 and 0.1760 against 0.054 and 0.081,
-the lit room 17.5% against 2%, the roof 0.0140 against 0.0033, the corridor 0.1258 against 0.12, the
-face 0.1262 against 0.002, which the pin's split met, the sealed room 39.6 in blue against at most
-3, and the closed room at Low and High 0.1737 and 0.1474 against 0.002 where the pin's split read
-0.0312 and 0.0048. Weighed by the store's share the first six pass at their bounds and their holds
-are lifted, and the closed room reads 0.0385 and 0.0048, as the factor that is out left it at 0.0388
-and 0.0060, so it is held under the store's bounce lag for item 330. The rooms' view 1 at 0.1052,
-0.1052 and 0.0980 against 0.093, 0.093 and 0.092 and view 3 at Low and Medium 0.3028 against 0.295
-read the same with the share and stay held under the reflection. The factor that is out took the
-floor's sky fade at Low to 0.1453 against 0.1154 in the same run and the cascade end's fade to
-0.1200. Group (2), the probes' reflection, reads Cornell 44.7% against 5% where the pin's split read
-13.6%, and the slab, which is held rather than going, 0.1153 against 0.06. The rough faces'
-reflection read from the gather in place of the environment took the closed room to 0.0342 and
-0.0053 and the floor's sky fade at Low to 0.188, the worse, and read from the gather beside the
-environment's share it took Cornell to 19.3%, view 3 at Low and Medium to 0.2969, the grazing floor
-to 0.1459, the cascade end's fade to 0.1313, the rooms' views 2, 4, 6, 7 and 8 to 0.1113 to 0.3064
-and the lamp carried at Low to 2.38 against 2.28. No test read a lit scene with the reflections on,
-so the white-out of the environment's reflection weighed by nothing, which added 223, 11,341, 1,228
-and 41 percent at view 1, the door, the gallery and the street, passed the suite. The sunlit room's
-test reads a room of polished stone open to the sun through its roof with the reflections on against
-its own frame with them off, 0.8% over it with the store's share and 81.6% weighed by nothing,
-bounded at a tenth, and the floor beside it in the open 2.5 over its frame against at least 1, the
-same in two runs. The suite passed 2,485 tests with 63 skipped and none failing in 18 min 18 s, its
-peak at 4,024 MB with the game room's reference running again, read before the closed room's hold
-moved from the reflection to the bounce lag, which changes only its skip's words. In Sponza at 800
-by 450 the frame reads 54.0, 54.3 and 55.1 ms at view 1, the door and the gallery, and 53.9, 54.3
-and 58.6 in a second run, against 61.7, 61.3 and 68.1 at the pin, whose grid passes took 6.8, 6.1
-and 7.2 ms, the split's passes reading 50.2, 52.4 and 50.9 ms and 49.9, 52.2 and 51.2 against 49.6,
-52.0 and 50.7. The gather's pass takes 3.34, 3.29 and 3.13 ms where it took 2.84, 2.88 and 2.68
-without the share, about 0.5 ms more for the second march to each probe it weighs by sight. The
-GPU's used memory at view 1 reads 1,083,695,712 bytes against the pin's 1,082,057,184 in the same 13
-blocks, the store's 459 MB in both, with two images fewer where it had four fewer before the share,
-whose two images take 1,638,912 bytes, the window's share 1,440,000 of them. On the sheet the
-reflections add 5, 0, 3 and 4 percent at view 1, the door, the gallery and the street and 0 from
-above, and 5, -1, 3 and 3 in a second run, the shade 19%, the far doorway 0%, the gallery's near
-wall 0% and the street's held part 4%, where the pin's added 6, 10, 11 and 6, the shade 17%, the far
-doorway 19%, the near wall 36% and the held part 7%. The pin's environment's reflection alone, read
-with its traced reflection and its probes' reflection taken out of its staged model pass and put
-back after, added 0, -1, 0 and 0 percent, since inside the box the probes' reflection stood in its
-place on faces rougher than a half, so the pin's 6, 10, 11 and 6 percent are the probes' reflection
-and the traced reflection that item 310 returns, and the store's share adds its 5, 0, 3 and 4 where
-the pin's environment's reflection added none. The seam over the pin reads 0.118, 0.101, 0.167 and
-0.042 at the median and 0.356, 0.359, 0.443 and 0.147 at the tenth part furthest off, and the second
-run over the first 0.004, 0.008, 0.007 and 0.001 and 0.028, 0.039, 0.030 and 0.005. The share's
-edges step where the mirror way crosses from one of the finest cascade's 32 ways to the next, as
-across the gallery's floor, since it reads the one way the mirror falls in, the first thing item 310
-reads in a cone. Measured and not applied, the gather beside the environment's share added 7, 87, 20
-and 6 percent. The submodule stays at 6351975, on which the suite was read, and moves to 1903758 at
-the item's close.
+173. Item 327's close, on 1aa4d827, with its sheet `2026-12-03-item-327-views-close.webp`. The suite
+on the three systems is green on 399aa03d's run 47001597631 with the module at 6351975, Linux in
+order passing 2,321, failing 0 and skipping 165, 88 of them the split's tests a device on the
+processor skips, in 43 m 19 s, and shuffled by the seed 20261203 with the same counts in 42 m 4 s,
+Windows' four halves passing 2,303, failing 0 and skipping 183, 88 of them the split's, and macOS's
+three halves passing 2,401, failing 0 and skipping 96. Verdict 150's mend is dac1d193, verdict 151's
+are 0666d82b and 2bcab60f, verdict 152's are bb739e8d and 1aa4d827, and verdict 153's is 399aa03d.
+The one failure of dac1d193's run in macos (2), the frame of systems in parallel and in order with
+the profile allocating 2,224 bytes once against the 0 it holds, passes on 0666d82b's and 399aa03d's
+runs and is read as seen, with no mend. Verdict 152's second mend makes the split host's light a
+parameter of its type, `WindowHits<let Lit : bool>`, where it was a field the passes set, so the
+shading of a hit is compiled into the trace and seed passes' rays alone, 10 copies where all 16 of
+`along` held it, and the work each pass does is as it was. The field build's SPIR-V goes from
+2,628,020 bytes to 2,120,424 and the ray query build's from 2,058,388 to 1,688,072, slangc takes
+3.02 to 3.13 s and 2.63 to 2.73 s over three runs where it took 4.45 to 5.30 s and 4.18 to 4.83 s,
+and the pipeline's first build on the RTX 4070 with no cache takes 26,015 and 24,869 ms where it
+took 32,385 and 31,037. The MSL's size is not read, since Metal's side of a compile is written to
+the metal folder where a macOS half fails, and the halves pass. The split's trace pass in Sponza at
+800 by 450, three runs of each build in turn, reads 27.03 to 27.74, 33.46 to 33.64 and 26.61 to
+26.79 ms at view 1, the door and the gallery where the kernel before reads 26.50 to 26.57, 33.13 to
+33.38 and 26.26 to 26.44, 0.3 to 0.5 ms more, and the seeds, merge, gather and light passes agree
+within their runs' spread. The kernel as one function the module's passes call, 17d1d77e, was a
+fourth of the size, built its pipeline in 16,547 and 15,790 ms and made each split pass about ten
+times slower, the trace at 261, 332 and 256 ms and the frame at its cap of 250 ms, and it was not
+pushed. The module's asks, its pool layout and a call of `IRayHits` for a ray whose end alone is
+read, which would take the shading out of the part start's 6 lit copies, stand as items 42 and 43.
+The suite on the desk's lavapipe of Mesa 26.3.1 in the Linux job's form, four threads on four
+processors and a cold shader cache, passes 2,332, fails 0 and skips 155, 88 of them the split's, in
+36 m 35 s with 2,465 MB at most. The suite on the RTX 4070 on the close's tree passes 2,486, fails 0
+and skips 63 in 17 m 35 s with 2,275 MB at most, where on 17d1d77e's kernel the same counts took 42
+m 14 s, its whole process ending at its 40 minutes and its parts reading the rest. The frame's time
+and the GPU's memory in Sponza at 800 by 450 at view 1, the door and the gallery, read by the same
+script before the first seam at 6179d33d and twice after the last at aaec8fb1, go from 67.4, 68.1
+and 69.7 ms to 55.0, 55.9 and 56.1 and 55.1, 55.9 and 55.7, the grid's passes, 7.2, 6.5 and 7.3 ms
+before, gone with it, and the split's passes from 54.6, 57.9 and 51.3 ms to 51.3, 53.8 and 52.4 and
+51.5, 53.9 and 52.2. The GPU's used memory at view 1 goes from 1,082,068,912 bytes to 1,083,695,712
+in both runs, 1,626,800 more, of which the store's share of the sky along the mirror way takes
+1,638,912 in its two images, the images from 141 to 120 and the buffers from 1,608 to 1,605, and the
+process's resident memory reads 1,878 MB before and 1,927 and 1,942 MB after. The six seams' sheets
+are read again and hold, each figure under its frames the one its reply gives, the sixth's
+reflections adding 6, 10, 11 and 6 percent at the pin and 5, 0, 3 and 4 with the seam. The sheet
+sets the GI rooms' nine views and Sponza's view 1, door and gallery before the seams beside the
+close. The rooms read 1.04, 1.05, 1.31, 1.12, 1.01, 0.93, 1.01, 1.04 and 0.97 of their path-traced
+references before and 0.97, 0.98, 1.23, 1.07, 1.00, 0.88, 0.91, 0.96 and 0.96 at the close, nearer
+the reference in five, as near in the eighth and further in the sixth, seventh and ninth, the
+seventh the most at 0.91 where it read 1.01. Sponza's view 1 reads 1.09 and 1.08 of its reference,
+its shade 1.35 and 1.38 and its far doorway 1.65 and 1.39, the door's left wall 1.11 and 1.03, and
+the gallery 1.13 and 1.05 with its near wall 1.56 and 1.14. The close is off the start by 0.062,
+0.120, 0.107 and 0.178 at the lit blocks' median, the rooms, view 1, the door and the gallery, where
+a second run at the start is off its first by 0.005, 0.000, 0.004 and 0.006, the close darker nearly
+everywhere and lighter on view 1's upper arches and the gallery's near floor. The submodule moves
+from 6351975 to 1903758, whose change over it is the module's documents and its bounce test's cells
+gathered a thousandth off their surfaces in place of a quarter unit out, with no change to the
+library the engine builds, so the suite read at 6351975 stands for it. The pin's step to 600c3cf is
+left for a day, since the module's own ladder reads the seated start there as a step through, its
+mean 0.078 against 0.065 with the leak halved, that the 64-way finest completes at 0.058, and the
+engine would carry that middle state's 18 failures for nothing, so the engine takes 600c3cf and the
+64-way shape together as one move of the pin to the module's eb8ea94 under item 331.
+GlowPenumbraTests' comments, which told of the screen's probes and the blend each texel held, say
+what each test reads and the bound it holds, a round being sixteen frames where it was the probes'
+sixteen places, and its five tests pass as before. For the devlog's day, the third seam found and
+removed a stall. The seam's probe refreshed every frame took 34.3 ms of the CPU each frame, the
+gather of each face made again in each capture clearing its texels in a submit of its own and
+waiting for the device, 12 a capture, and with `GpuSurfaceGather.Create` taking the frame's commands
+as its `frame` to clear them by, a capture makes no submit of its own and cpu.probes reads 0.28 ms,
+as `Split_A_Probe_Captured_Again_Clears_Its_Faces_Gathers_By_The_Frame_s_Own_Commands` reads. The
+Linux examples, captures and games jobs draw on the lavapipe of Mesa 26.3 that the Linux tests
+build, restored from the cache that job saves and built where it holds none, since an example drawn
+with no indirect light is not the engine's, so the captures of the bounce rooms, the Cornell box,
+the reflections, Sponza and Bistro take the split's light where the image's lavapipe of Mesa 25.2.8
+drew none, global illumination being off where a program does not set it. The review's working copy,
+with item 330, verdict 150 and the verdicts and replies moved to the archive, is carried as it
+stands.

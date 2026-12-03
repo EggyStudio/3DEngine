@@ -3,15 +3,14 @@
 # A push builds the solution and runs the tests on Linux, Windows and macOS, each drawing for real
 # under the Khronos validation layer, whose errors fail the render test that caused them, and
 # E3D_REQUIRE_VALIDATION makes a missing layer a failure rather than a skip. Linux and Windows draw
-# on Mesa's lavapipe, a Vulkan device that runs on the CPU, the Linux tests on one built from Mesa's
-# source, the other Linux jobs on the image's packages and Windows on Mesa's Windows build, and
-# macOS on the runner's GPU through MoltenVK, and slangc is fetched so the shaders
-# compile instead of the tests that need them being skipped. Windows and macOS then build Slide from
-# the package, draw it, publish it native, play it through ./e3d offscreen and in a window, follow the
-# README and build every step of the first game. On Linux the examples job packs the engine, checks
-# the package, publishes Slide native, builds the examples, the guides' code and every game on the
-# package, plays Slide and soaks it, builds the first game's steps and checks the tables against
-# raylib.
+# on Mesa's lavapipe, a Vulkan device that runs on the CPU, Linux on one built from Mesa's source
+# and Windows on Mesa's Windows build, and macOS on the runner's GPU through MoltenVK, and slangc is
+# fetched so the shaders compile instead of the tests that need them being skipped. Windows and
+# macOS then build Slide from the package, draw it, publish it native, play it through ./e3d
+# offscreen and in a window, follow the README and build every step of the first game. On Linux the
+# examples job packs the engine, checks the package, publishes Slide native, builds the examples,
+# the guides' code and every game on the package, plays Slide and soaks it, builds the first game's
+# steps and checks the tables against raylib.
 #
 # The pack run adds what a push leaves out, every example captured on Linux for the gallery and
 # measured against raylib's program (captures), every example captured on the macOS runner's GPU
@@ -694,18 +693,38 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: build/mesa-cache
-          key: mesa-examples-${{ runner.os }}-${{ env.PROCESSOR }}-${{ hashFiles('3DEngine/Shaders/**', 'modules/RadianceCascades/RadianceCascades/Shaders/**') }}
-          restore-keys: mesa-examples-${{ runner.os }}-${{ env.PROCESSOR }}-
+          key: mesa-examples-${{ runner.os }}-${{ env.PROCESSOR }}-${{ hashFiles('build/fetch-lavapipe.sh') }}-${{ hashFiles('3DEngine/Shaders/**', 'modules/RadianceCascades/RadianceCascades/Shaders/**') }}
+          restore-keys: mesa-examples-${{ runner.os }}-${{ env.PROCESSOR }}-${{ hashFiles('build/fetch-lavapipe.sh') }}-
+
+      # Lavapipe of Mesa 26.3 as the Linux job builds it, restored from the cache that job saves
+      # before its suite, and built here where the cache holds none, so every Linux job draws on one
+      # device and draws the split cascades' indirect light where a program asks for it.
+      - uses: actions/cache/restore@v6
+        id: lavapipe
+        with:
+          path: build/tools/lavapipe
+          key: lavapipe-${{ runner.os }}-${{ hashFiles('build/fetch-lavapipe.sh') }}
+
+      - name: Build lavapipe of Mesa 26.3 from Mesa's source
+        if: steps.lavapipe.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build bison flex glslang-tools python3-venv llvm-18-dev libpolly-18-dev libdrm-dev libzstd-dev zlib1g-dev libexpat1-dev \
+            libxcb1-dev libxcb-dri3-dev libxcb-present-dev libxcb-randr0-dev libxcb-shm0-dev libxcb-sync-dev libxcb-xfixes0-dev libx11-xcb-dev libxshmfence-dev
+          build/fetch-lavapipe.sh
 
       # clang and zlib's headers, which the native compiler links with, and gdb, which reads the core
       # a game that dies leaves (build/open-game.sh). The kernel writes cores to a file under captures,
       # where the runner's pattern pipes them to apport, which is off.
-      - name: Install lavapipe, a Vulkan device on the CPU, and the validation layer
+      - name: Install the Vulkan loader and the validation layer, and name lavapipe alone
         run: |
-          sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers libvulkan1 clang zlib1g-dev gdb
+          sudo apt-get update && sudo apt-get install -y libvulkan1 libdrm2 libxcb1 libxcb-dri3-0 libxcb-present0 libxcb-randr0 libxcb-shm0 libxcb-sync1 libxcb-xfixes0 libx11-xcb1 libxshmfence1 clang zlib1g-dev gdb
           mkdir -p captures/cores
           sudo sysctl -w kernel.core_pattern="$PWD/captures/cores/core.%p"
           build/fetch-validation-layer.sh
+          icd="$PWD/build/tools/lavapipe/share/vulkan/icd.d/lvp_icd.x86_64.json"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
           echo "VK_LAYER_PATH=$PWD/build/tools/vulkan-layer/share/vulkan/explicit_layer.d" >> "$GITHUB_ENV"
           echo "MESA_SHADER_CACHE_DIR=$PWD/build/mesa-cache" >> "$GITHUB_ENV"
 
@@ -831,17 +850,38 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: build/mesa-cache
-          key: mesa-captures-${{ runner.os }}-${{ env.PROCESSOR }}-${{ hashFiles('3DEngine/Shaders/**', 'modules/RadianceCascades/RadianceCascades/Shaders/**') }}
+          key: mesa-captures-${{ runner.os }}-${{ env.PROCESSOR }}-${{ hashFiles('build/fetch-lavapipe.sh') }}-${{ hashFiles('3DEngine/Shaders/**', 'modules/RadianceCascades/RadianceCascades/Shaders/**') }}
           restore-keys: |
-            mesa-captures-${{ runner.os }}-${{ env.PROCESSOR }}-
-            mesa-examples-${{ runner.os }}-${{ env.PROCESSOR }}-
+            mesa-captures-${{ runner.os }}-${{ env.PROCESSOR }}-${{ hashFiles('build/fetch-lavapipe.sh') }}-
+            mesa-examples-${{ runner.os }}-${{ env.PROCESSOR }}-${{ hashFiles('build/fetch-lavapipe.sh') }}-
 
-      # Mesa's OpenGL beside its Vulkan, which raylib's own programs draw through for the measure
-      # against them, Pillow, which compares the pictures, and cwebp, which encodes the captures.
-      - name: Install lavapipe, a Vulkan device on the CPU, and the validation layer
+      # Lavapipe of Mesa 26.3 as the Linux job builds it, restored from the cache that job saves
+      # before its suite, and built here where the cache holds none, so every Linux job draws on one
+      # device and draws the split cascades' indirect light where a program asks for it.
+      - uses: actions/cache/restore@v6
+        id: lavapipe
+        with:
+          path: build/tools/lavapipe
+          key: lavapipe-${{ runner.os }}-${{ hashFiles('build/fetch-lavapipe.sh') }}
+
+      - name: Build lavapipe of Mesa 26.3 from Mesa's source
+        if: steps.lavapipe.outputs.cache-hit != 'true'
         run: |
-          sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers libvulkan1 webp libegl1 libegl-mesa0 libgl1-mesa-dri python3-pil
+          sudo apt-get update
+          sudo apt-get install -y ninja-build bison flex glslang-tools python3-venv llvm-18-dev libpolly-18-dev libdrm-dev libzstd-dev zlib1g-dev libexpat1-dev \
+            libxcb1-dev libxcb-dri3-dev libxcb-present-dev libxcb-randr0-dev libxcb-shm0-dev libxcb-sync-dev libxcb-xfixes0-dev libx11-xcb-dev libxshmfence-dev
+          build/fetch-lavapipe.sh
+
+      # Mesa's OpenGL from the image's packages, which raylib's own programs draw through for the
+      # measure against them, Pillow, which compares the pictures, and cwebp, which encodes the
+      # captures.
+      - name: Install the Vulkan loader and the validation layer, and name lavapipe alone
+        run: |
+          sudo apt-get update && sudo apt-get install -y libvulkan1 libdrm2 libxcb1 libxcb-dri3-0 libxcb-present0 libxcb-randr0 libxcb-shm0 libxcb-sync1 libxcb-xfixes0 libx11-xcb1 libxshmfence1 webp libegl1 libegl-mesa0 libgl1-mesa-dri python3-pil
           build/fetch-validation-layer.sh
+          icd="$PWD/build/tools/lavapipe/share/vulkan/icd.d/lvp_icd.x86_64.json"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
           echo "VK_LAYER_PATH=$PWD/build/tools/vulkan-layer/share/vulkan/explicit_layer.d" >> "$GITHUB_ENV"
           echo "MESA_SHADER_CACHE_DIR=$PWD/build/mesa-cache" >> "$GITHUB_ENV"
 
@@ -1021,20 +1061,40 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: build/mesa-cache
-          key: mesa-games-${{ runner.os }}-${{ env.PROCESSOR }}-${{ hashFiles('3DEngine/Shaders/**', 'modules/RadianceCascades/RadianceCascades/Shaders/**') }}
+          key: mesa-games-${{ runner.os }}-${{ env.PROCESSOR }}-${{ hashFiles('build/fetch-lavapipe.sh') }}-${{ hashFiles('3DEngine/Shaders/**', 'modules/RadianceCascades/RadianceCascades/Shaders/**') }}
           restore-keys: |
-            mesa-games-${{ runner.os }}-${{ env.PROCESSOR }}-
-            mesa-examples-${{ runner.os }}-${{ env.PROCESSOR }}-
+            mesa-games-${{ runner.os }}-${{ env.PROCESSOR }}-${{ hashFiles('build/fetch-lavapipe.sh') }}-
+            mesa-examples-${{ runner.os }}-${{ env.PROCESSOR }}-${{ hashFiles('build/fetch-lavapipe.sh') }}-
+
+      # Lavapipe of Mesa 26.3 as the Linux job builds it, restored from the cache that job saves
+      # before its suite, and built here where the cache holds none, so every Linux job draws on one
+      # device and draws the split cascades' indirect light where a program asks for it.
+      - uses: actions/cache/restore@v6
+        id: lavapipe
+        with:
+          path: build/tools/lavapipe
+          key: lavapipe-${{ runner.os }}-${{ hashFiles('build/fetch-lavapipe.sh') }}
+
+      - name: Build lavapipe of Mesa 26.3 from Mesa's source
+        if: steps.lavapipe.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build bison flex glslang-tools python3-venv llvm-18-dev libpolly-18-dev libdrm-dev libzstd-dev zlib1g-dev libexpat1-dev \
+            libxcb1-dev libxcb-dri3-dev libxcb-present-dev libxcb-randr0-dev libxcb-shm0-dev libxcb-sync-dev libxcb-xfixes0-dev libx11-xcb-dev libxshmfence-dev
+          build/fetch-lavapipe.sh
 
       # cwebp, which encodes the games' captures, and gdb, which reads the core a game that dies
       # leaves (build/open-game.sh). The kernel writes cores to a file under captures, where the
       # runner's pattern pipes them to apport, which is off.
-      - name: Install lavapipe, a Vulkan device on the CPU, and the validation layer
+      - name: Install the Vulkan loader and the validation layer, and name lavapipe alone
         run: |
-          sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers libvulkan1 webp gdb
+          sudo apt-get update && sudo apt-get install -y libvulkan1 libdrm2 libxcb1 libxcb-dri3-0 libxcb-present0 libxcb-randr0 libxcb-shm0 libxcb-sync1 libxcb-xfixes0 libx11-xcb1 libxshmfence1 webp gdb
           mkdir -p captures/cores
           sudo sysctl -w kernel.core_pattern="$PWD/captures/cores/core.%p"
           build/fetch-validation-layer.sh
+          icd="$PWD/build/tools/lavapipe/share/vulkan/icd.d/lvp_icd.x86_64.json"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
           echo "VK_LAYER_PATH=$PWD/build/tools/vulkan-layer/share/vulkan/explicit_layer.d" >> "$GITHUB_ENV"
           echo "MESA_SHADER_CACHE_DIR=$PWD/build/mesa-cache" >> "$GITHUB_ENV"
 
