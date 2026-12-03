@@ -6,6 +6,76 @@ under `.github/assets/readings` as WebP files named by their day, each on the da
 the notes written beside them as Markdown files named the same way. A line under Done names the item
 of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
+## 2026-12-03
+
+![](.github/assets/readings/2026-12-03-item-327-views-close.webp)
+shaders_bounce_rooms' nine views under the default layout and scenes_sponza at view 1, the door and
+the gallery with the surfaces' reflections on, offscreen at 800 by 450, each the mean of three
+frames with 8 waited between them lit by the RadianceCascades module's split cascades, before the
+first seam at 6179d33d with the module at 6351975 and at item 327's close on 1aa4d827 with the
+module at 1903758, the rooms read against their path-traced references, beside the close's light
+over the start's and a second run at the start over its first in red and blue.
+
+## 2026-12-02
+
+![](.github/assets/readings/2026-12-02-item-327-views-seam1.webp)
+scenes_sponza offscreen at 800 by 450 at view 1, the door and the gallery under the default layout
+with no screen layer, each the mean of three frames with 8 waited between them lit by the
+RadianceCascades module's split cascades at its 6351975, at the pin 8534c890 and with the lights
+global illumination reads moved from the grid's probes to a reader of their own, beside the seam's
+light over the pin's and a second run at the pin over its first in red and blue.
+
+![](.github/assets/readings/2026-12-02-item-327-views-seam2.webp)
+scenes_sponza and scenes_bistro offscreen at 800 by 450 at view 1, the door, the gallery, the
+Bistro's street and the Bistro from above under the default layout with no screen layer, each the
+mean of three frames with 8 waited between them lit by the RadianceCascades module's split cascades
+at its 6351975, at the pin f956e03d and with the model pass's fade and its misses read from the
+split store and not the grid, beside the seam's light over the pin's and a second run at the pin
+over its first in red and blue.
+
+![](.github/assets/readings/2026-12-02-item-327-views-seam3.webp)
+a room 10 units wide drawn offscreen at 800 by 450 under global illumination at Medium with the
+default layout and no screen layer, as a reflection probe's room, as two render textures drawn alone
+and with a mirror floor, each captured 180 frames after the scene's field settles lit by the
+RadianceCascades module's split cascades at its 6351975, at the pin d79ddf06 and with the render
+textures and the probe's faces gathered from the split store over depths of their own and the
+mirror's view lit by the environment alone, beside the seam's light over the pin's in red and blue.
+
+![](.github/assets/readings/2026-12-02-item-327-views-seam4.webp)
+a room 10 units wide lit by a point light and open ground 80 units square with ten pillars lit by a
+sun, each in fog and drawn offscreen at 800 by 450 under global illumination at Medium with the
+default layout and a blue gradient's environment, captured more than 300 frames after the scene's
+field settles lit by the RadianceCascades module's split cascades at its 6351975, at the pin
+80cceb51 with the fog's air lit by the probes on the grids and with the fog's air lit by the split
+store's finest probes, beside the seam's light over the pin's in red and blue.
+
+![](.github/assets/readings/2026-12-02-item-327-views-seam5.webp)
+scenes_sponza and scenes_bistro offscreen at 800 by 450 at view 1, the door, the gallery, the
+Bistro's street and the Bistro from above under the default layout, each the mean of three frames
+with 8 waited between them lit by the RadianceCascades module's split cascades at its 6351975, at
+the pin 1e12604e and with the screen's probes, their filter and their traced cascades taken out with
+the grid, beside the seam's light over the pin's and a second run with the seam over its first in
+red and blue.
+
+![](.github/assets/readings/2026-12-02-item-327-views-seam6.webp)
+scenes_sponza and scenes_bistro offscreen at 800 by 450 at view 1, the door, the gallery, the
+Bistro's street and the Bistro from above under the default layout with the surfaces' reflections
+on, each the mean of three frames with 8 waited between them lit by the RadianceCascades module's
+split cascades at its 6351975, at the pin e286387d and with the grid's three reads of reflected
+light taken out with it and the environment's reflection weighed by the share of the sky the split
+store lets through along each point's mirror way, beside the seam's light over the pin's and a
+second run with the seam over its first in red and blue.
+
+## 2026-12-01
+
+![](.github/assets/readings/2026-12-01-item-318-views-moved-starts.webp)
+scenes_sponza offscreen at 800 by 450 at view 1, the door and the gallery under the default layout
+with no screen layer, each the mean of three frames 8 apart lit by the RadianceCascades module's
+split cascades with item 37's ruled shape, a part above the finest started toward its probe where
+neither the move nor the stretch before its interval meets a face, read at the module's b75db3f with
+the shape patched in as its 6351975 commits it but for comments, beside the path-traced reference
+and their difference in red and blue, the specks against the same tree without the shape.
+
 ## 2026-11-29
 
 ![](.github/assets/readings/2026-11-29-item-325-views-pick.webp)

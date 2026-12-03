@@ -10,6 +10,7 @@ public class FrameAllocationTests
 {
     private sealed class First;
     private sealed class Second;
+    private sealed class Third;
 
     [Fact]
     public void A_Frame_Of_Systems_In_Parallel_And_In_Order_With_The_Profile_Allocates_Nothing_Once_It_Has_Run()
@@ -53,6 +54,55 @@ public class FrameAllocationTests
             profile.Frames.Should().Be(103);
             profile.Report().Should().Contain("system.Update.Writes.Second", "the profile still reads each system");
             app.Schedule.Diagnostics.StageBatches[Stage.Update].Should().HaveCount(4, "the reader and the first writer share a batch");
+        }
+        finally
+        {
+            LogConfig.PerFrameLogging = logged;
+        }
+    }
+
+    [Fact]
+    public void A_Batch_Run_On_Several_Threads_Allocates_Nothing_On_The_Calling_Thread_Once_It_Has_Run()
+    {
+        var logged = LogConfig.PerFrameLogging;
+        LogConfig.PerFrameLogging = false;
+        try
+        {
+            var app = new App();
+            var together = 0;
+            var apps = new App?[3];
+            // A batch of three systems, one of which is set as having taken longer than a batch on
+            // the calling thread may before each frame's update, so each frame hands the batch to
+            // the thread pool, as a stall on a slow machine does once. The time is set rather than
+            // measured, so the test does not hang on how busy the machine is.
+            var slow = new SystemDescriptor(_ =>
+            {
+                if (Schedule.RunningInParallel) together++;
+                apps[0] = App.Current;
+            }, "Slow").Read<First>();
+            slow.LastMilliseconds = 5;
+            app.AddSystem(Stage.Update, slow);
+            app.AddSystem(Stage.Update, new SystemDescriptor(_ => apps[1] = App.Current, "Writes.Second").Write<Second>());
+            app.AddSystem(Stage.Update, new SystemDescriptor(_ => apps[2] = App.Current, "Writes.Third").Write<Third>());
+            app.AddSystem(Stage.PostUpdate, new SystemDescriptor(_ => slow.LastMilliseconds = 5, "Sets.Slow"));
+            for (int i = 0; i < 3; i++)
+            {
+                app.BeginFrame();
+                app.EndFrame();
+            }
+
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 100; i++)
+            {
+                app.BeginFrame();
+                app.EndFrame();
+            }
+            var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+            allocated.Should().Be(0, "the schedule keeps the run it hands a batch to and makes no delegate or task for it");
+            together.Should().Be(103, "every frame runs the batch on several threads");
+            apps.Should().AllSatisfy(made => made.Should().BeSameAs(app), "the threads that help run in the calling thread's context");
+            app.Schedule.Diagnostics.StageBatches[Stage.Update].Should().HaveCount(1);
         }
         finally
         {

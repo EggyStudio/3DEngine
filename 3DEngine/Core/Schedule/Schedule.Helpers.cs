@@ -54,21 +54,6 @@ public sealed partial class Schedule
         }
     }
 
-    // A batch handed to other threads, apart from RunParallel so the lambda's captures are made
-    // only for a batch that runs this way, where they would be made for each stage's every run.
-    private void RunTogether(Stage stage, List<SystemDescriptor> batch, World world)
-    {
-        Interlocked.Increment(ref _parallelBatches);
-        try
-        {
-            Parallel.ForEach(batch, desc => ExecuteSystem(stage, desc, world));
-        }
-        finally
-        {
-            Interlocked.Decrement(ref _parallelBatches);
-        }
-    }
-
     /// <summary>The longest a batch's systems may have taken together last time and still run on the calling thread.</summary>
     /// <remarks>
     /// Handing a batch to the thread pool costs tens of microseconds when the pool is idle, and the

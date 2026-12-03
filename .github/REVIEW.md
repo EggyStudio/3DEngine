@@ -726,6 +726,40 @@ changes.
     GPU and on lavapipe before the push, and a sheet of the GI rooms and Sponza's three views before
     and after, since the start moves the drawing.
 
+    Read on 2026-12-03 at 05:20 on the desk at the move to `15b4624`, by readings not committed. The
+    frame at Sponza's three views doubles (55.7 to 121.0 ms at view 1, the seeds and gather passes
+    about three times for the 64 merged ways, the trace 27.9 to 68.8 ms for the start on the face,
+    which the device's leaving trace already halves), the cold pipeline 57.6 against 26.0 seconds
+    and the SPIR-V 3.07 and 2.54 MB against 2.12 and 1.69, which bears on verdict 152. The rooms
+    read 0.94, 0.96, 1.05, 0.99, 1.00, 0.85, 0.88, 0.97 and 0.97 of their reference against 0.97,
+    0.98, 1.23, 1.07, 1.00, 0.88, 0.91, 0.96 and 0.96 at the pin; Sponza's far doorway 0.96 against
+    1.39 and the gallery's near wall 1.07 against 1.14, but the door's left wall 0.65 against 1.03,
+    under where the light comes grazing along a face. The move waits on that wall. `eb8ea94` is
+    captured alone to split the steps, then the wall's drop is read by cause in a scratch tree (the
+    horizon ways cut at a cosine of 0.2, the leaving rays' band against the finest cell, both), the
+    module's items 44 and 45 moved ahead of its kernel cuts on these figures; the frame's doubling
+    is the shape's cost, taken once the wall reads right.
+
+    Read on 2026-12-03 at 07:10 by cause in the scratch tree, by readings not committed. The door's
+    left wall drop splits about evenly, `600c3cf` alone 1.025 to 0.826 with the far doorway's leak
+    gone (1.390 to 0.854) and `eb8ea94` on to 0.642 with the doorway at 0.965; the horizon cut at a
+    cosine of 0.2 reads 0.630, the band against the finest cell 0.646, both 0.622, the pin's lifted
+    start 0.790 with the doorway's leak back at 1.438, the module's parts marched off the face 0.645
+    at 2 to 4 ms of trace a view, so neither cut nor march is the cause. Read as one thing, the wall
+    is lit grazing along it from the floor and the lit court, the seat stops those rays reading over
+    the face and the 64 ways weigh each grazing way at its own cosine where the 16-way mean blended
+    it with upright light, so the grazing ways' under-read of the module's item 44 shows twice; two
+    captures confirm the split (`600c3cf` with the lift, `eb8ea94` at 32 merged ways) and the move
+    waits on item 44's shape.
+
+    Read on 2026-12-03 at 07:40, the two captures confirming the split: `600c3cf` with the old lift
+    reads the pin's wall and doorway within 0.008 (1.033 and 1.390), and `eb8ea94` with the finest's
+    merged ways at 32 brings the wall back to 0.820 with the doorway at 0.930 and the door's frame
+    to 37.5 ms against 115.7 at 128, the trace 20.0 against 74.4, since every hit's light walks the
+    finest's 64 facing ways a probe. The seat and the 128 ways each take light from the rays grazing
+    the wall, the module's item 44; the trace's share of the doubling is the module's item 46, the
+    hit's light read at the finest's own 32 ways. The move waits on item 44's shape.
+
 ## Verdicts
 
 Verdicts up to 145 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled. Verdicts 146
@@ -766,22 +800,29 @@ and 147 are settled at 05:40 on 2026-12-02, the build run on `c607f188` green on
     `399aa03d`'s run of 2026-12-03 every macOS job is green with the kernel unchanged, the rerun in
     place; the kernel mend `17d1d77e` is held by the coder's own reading, the split's tests running
     up to six times longer on its build, until a clean pair of frame times says whether the call
-    costs the kernel its registers, and a cut without the call follows if it does.
+    costs the kernel its registers, and a cut without the call follows if it does. On `1aa4d827`'s
+    run of 2026-12-03 no compute pipeline's compile failed on any of the three macOS halves with the
+    kernel compiled lit only where its light is read, so the verdict is settled at 03:50; the
+    kernel's size stays the thing to read as the module's items 42 and 43 land. Open again at 04:50:
+    on `5416ea5f`'s run macos (3) fails one test, the lamp's faces against the blocks around it, on
+    the same compile, the fifth run with it; the metal step dumped the kernel, 5.8 MB of MSL from
+    2.1 MB of SPIR-V against 7.6 from 2.6 before the cut, and compiled it offline in 4.6 seconds
+    with nothing said, the service's log carrying no fault. The size is still the cause to cut, the
+    module's items 42 and 43 the next two cuts and the hit's own light's marches the third; the
+    rerun holds the cost to the one test meanwhile.
 
+154. **The build on `1aa4d827` is red in macos (2) on 2026-12-03.** The run started at 02:50 and the
+    other eight test jobs and the examples are green. One test failed, a window cleared in every
+    frame allocating nothing on its thread once settled, on an allocation where none is allowed; on
+    `dac1d193`'s run the frame of systems in parallel allocated 2,224 bytes on the same system and
+    nowhere before, so two allocation tests have each failed once on macOS in a day. The mend reads
+    what allocated from the test's output and the two tests' settling frames on the runner, and
+    either names the allocation the engine makes or gives the tests the settling their device needs;
+    its run is read on that commit.
 
 ## Decisions
 
-Decisions 1 to 117 stand in REVIEW-ARCHIVE.md under Decisions; the last eight follow.  The mend is
-13df9598 on 2026-11-29 (reply 159), pushed at 00:23. On Linux the window took the module's gather
-with no split stage made, so it reads the grid there again, 10 of the jobs' 11 failing with the
-split stage and rays off before and all passing after; the glow-far, coarser-halves and shipped-
-cache tests had run against the job's limit and pass on their own. On macOS the field's march cut
-short by the module's 64 steps read as a ray left and took the sky, which ends capped where its last
-step stood (the foot 1.009 against 1.05, 1.80 without), and a march starting a whole cell along
-passed near walls, from half a cell the penumbra 0.00705 against 0.02 and the thin rooms' corner
-1.147 against 1.4; the rough wall's foot skips where the split marches the field with its cause
-named, no bound widened. The suite reads 2,611 green on the desk in both orders. Its run is read
-next tick.
+Decisions 1 to 117 stand in REVIEW-ARCHIVE.md under Decisions; the last eight follow.
 
 119. **The modules are agnostic to any engine and their assemblies are 3DEngine.<Module> (2026-11-18
     17:29).** Each module's namespace stays its own name. The engine keeps taking the modules as git
@@ -923,3 +964,31 @@ the reflections, Sponza and Bistro take the split's light where the image's lava
 drew none, global illumination being off where a program does not set it. The review's working copy,
 with item 330, verdict 150 and the verdicts and replies moved to the archive, is carried as it
 stands.
+
+174. Verdict 154's mend, with no sheet since it draws nothing. The two failures are one allocation,
+a batch of a parallel stage handed to the thread pool. A batch whose systems took 0.5 ms or more
+together when they last ran is run on several threads, and `Parallel.ForEach` made its delegate, its
+loop's state and a task for each thread it started on the calling thread. The tests' output carries
+no line from their frames, so the cause is read from a settled app of the frame test's systems with
+one of them stalled for 2 ms once, which allocates nothing on the stalled frame, 4,432 bytes on the
+frame after it, 1,952 on the frame after each later stall and nothing on the 100 frames between. The
+runners' failures are 2,224 bytes on dac1d193's run, which reply 173 read as seen, and 2,200 on
+1aa4d827's, each on macos (2), whose runner has three processors and took 1 m 10 s over the window
+test's 900 frames. The mend keeps the run a schedule hands its heavy batches to from one batch to
+the next, queued to the thread pool as its own work item once for each thread that helps, each
+thread taking the next system none has taken, with the calling thread's context carried to the
+helpers as a task carries it and a run condition's throw thrown on the calling thread as
+`Parallel.ForEach` threw it. The calling thread waits for each thread it queued as it waited for the
+tasks, and one more is queued only while two systems are left untaken, at most one fewer than the
+processors. The stalled app allocates 144 bytes the first time a batch is handed over and nothing
+after, and a test beside the frame's sets one system of a batch of three as having taken 5 ms before
+every frame, so each of 103 frames hands the batch over, and reads 0 bytes on the calling thread
+over 100 of them, where `Parallel.ForEach` reads 200,656. The tests are not given more settling,
+since the allocation is the engine's on any frame a batch crosses 0.5 ms. The suite on the desk's
+GPU on 5416ea5f with the mend, in one process, passes 2,476 and skips 70 in 19 m 39 s, its four
+failures three norms reading the scratch tree's module documents and capture folder, which a
+checkout does not hold, and N 3.3 on the new test, which read the clock for its stall until it set
+the time as `ScheduleTests` does. After that change the norms, the links, the schedule's tests and
+the frame's two allocation tests pass 33 of 33 on the main tree, and the window's allocation test
+passed in three runs of the mend before that change. The review's working copy, its archive and the
+log are carried as the reviewing session left them.

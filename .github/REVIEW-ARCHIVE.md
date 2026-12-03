@@ -13170,7 +13170,17 @@ at `36cae0c2`.
     reads the grid's bound against none; the mend reads those on the device as the macOS three, each
     test skipping on a device without the split stage with that cause named, or reading the split
     where the device has it, no bound widened. Settled at 02:52 on 2026-11-29, the run of 13df9598,
-    46201363740, green on every job, Linux in 105 minutes.
+    46201363740, green on every job, Linux in 105 minutes. The mend is 13df9598 on 2026-11-29 (reply
+    159), pushed at 00:23. On Linux the window took the module's gather with no split stage made, so
+    it reads the grid there again, 10 of the jobs' 11 failing with the split stage and rays off
+    before and all passing after; the glow-far, coarser-halves and shipped- cache tests had run
+    against the job's limit and pass on their own. On macOS the field's march cut short by the
+    module's 64 steps read as a ray left and took the sky, which ends capped where its last step
+    stood (the foot 1.009 against 1.05, 1.80 without), and a march starting a whole cell along
+    passed near walls, from half a cell the penumbra 0.00705 against 0.02 and the thin rooms' corner
+    1.147 against 1.4; the rough wall's foot skips where the split marches the field with its cause
+    named, no bound widened. The suite reads 2,611 green on the desk in both orders. Its run is read
+    next tick.
 
 146. **The build on `6179d33d` is red in macos (1) on 2026-12-01.** The run started at 20:56. Of its
     first half's four groups, RenderOriginTests fails two cases of one cause, the room with a
