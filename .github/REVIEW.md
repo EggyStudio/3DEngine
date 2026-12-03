@@ -809,7 +809,9 @@ and 147 are settled at 05:40 on 2026-12-02, the build run on `c607f188` green on
     2.1 MB of SPIR-V against 7.6 from 2.6 before the cut, and compiled it offline in 4.6 seconds
     with nothing said, the service's log carrying no fault. The size is still the cause to cut, the
     module's items 42 and 43 the next two cuts and the hit's own light's marches the third; the
-    rerun holds the cost to the one test meanwhile.
+    rerun holds the cost to the one test meanwhile. A sixth run, `550baede`'s macos (1), fails one
+    test on the compile with the lit cut and the module's layout out of line both in; the engine's
+    third cut is in hand.
 
 154. **The build on `1aa4d827` is red in macos (2) on 2026-12-03.** The run started at 02:50 and the
     other eight test jobs and the examples are green. One test failed, a window cleared in every
@@ -818,7 +820,8 @@ and 147 are settled at 05:40 on 2026-12-02, the build run on `c607f188` green on
     nowhere before, so two allocation tests have each failed once on macOS in a day. The mend reads
     what allocated from the test's output and the two tests' settling frames on the runner, and
     either names the allocation the engine makes or gives the tests the settling their device needs;
-    its run is read on that commit.
+    its run is read on that commit. Settled at 09:40 on 2026-12-03, `550baede`'s run green on every
+    job but the compile of verdict 152, both allocation tests passing on macOS.
 
 ## Decisions
 
@@ -992,3 +995,32 @@ the time as `ScheduleTests` does. After that change the norms, the links, the sc
 the frame's two allocation tests pass 33 of 33 on the main tree, and the window's allocation test
 passed in three runs of the mend before that change. The review's working copy, its archive and the
 log are carried as the reviewing session left them.
+
+175. Verdict 152's third mend, with no sheet since it draws nothing. A ray's hit in the split's
+kernel is lit by `directReflected` and the hit's form of `glowLightsAt`, and each of the 10 places
+`along` is inlined holds a copy of both. `directReflected` marched the field for the sun and the
+probe's light took away each lamp the field hides by a second function, which marched the field
+again and reflected the lamp again, and the glow lights' sum took the hit and the halves as values,
+which slangc does not fold through the inlining, so each copy held the marches to a face's halves
+that a hit never takes. The mend reads the sun and the lamps in one loop with one march of the
+field and one reflection in it, a lamp the field hides adding none in place of being taken away
+after, and gives `glowLightsFrom` the hit as a parameter of its type, so a hit's form holds the
+march to a light's middle alone and a pixel's form holds none of a hit's points and faces. The dead
+halves' marches were 128,704 bytes of the field build. The field build's SPIR-V goes from 2,120,424
+bytes to 1,946,800 and the ray query build's from 1,688,072 to 1,575,264, their instructions from
+164,301 to 142,455 and from 139,411 to 117,565, and the model pass's SPIR-V from 255,568 bytes to
+244,180. slangc takes 2.14 to 2.26 s and 1.72 to 2.01 s over three runs where it took 2.24 to 2.40 s
+and 2.00 to 2.22 s, and the pipeline's first build on the RTX 4070 with no cache takes 21,146 and
+22,457 ms where it took 22,545 and 22,617. The split's trace pass in Sponza at 800 by 450, three
+runs of each build in turn, reads 26.14 to 26.35, 32.82 to 33.37 and 25.69 to 25.75 ms at view 1,
+the door and the gallery where the kernel before reads 27.03 to 27.98, 33.48 to 34.62 and 26.57 to
+27.40, the seed pass reads up to 0.2 ms less, and the merge, gather and light passes agree within
+their runs' spread. The largest part of a hit's light the mend leaves is the mean over four
+quarters a hit within a cell of a glow light's box takes, 131,520 bytes of the field build. The
+suite on the desk's GPU, in one process, on a copy of `550baede` with the mend, passes 2,475 and
+skips 70 in 18 m 49 s, its five failures the scratch tree's and not the mend's. Two norms read the
+tree's module documents, N 1.5 reads the run's caches and results kept in the tree, N 3.3 reads the
+copy's frame allocation test as it stood before verdict 154's last change, and the compiler's place
+test found the tree's compiler above the run's temporary folder and passes 4 of 4 with that folder
+outside the tree. RENDERING.md's record of each light's reflection at a probe's hit is restated for
+the one loop. The review's working copy is carried as the reviewing session left it.

@@ -34,8 +34,8 @@ public float3 glossShare(float3 f0, float roughness, float nv)
 // What a hit of a paint and a gloss sends back along a ray from way of the light reaching it
 // straight from the sun, the lights and the glow lights, with its own glow but a glow light's. Each
 // lamp reflects by the hit's diffuse share past its Fresnel and by GGX toward the ray, its alpha
-// squared widened by widen, the lamps the field hides by each one's own reflection, and the glow
-// lights by reflectedShare's even shares. The light bounced to it the split cascades take from the
+// squared widened by widen, a lamp the field hides giving none, and the glow lights by
+// reflectedShare's even shares. The light bounced to it the split cascades take from the
 // store's own probes (litBy in gi_split.slang).
 public float3 hitOwnLight<V : IVolume, Sun : ISunShadow>(V field, SceneFieldInfo info, V albedo, V glow, GiLights lights, float3 p, float3 n,
     float3 paint, float2 gloss, float3 way, Sun sun, float widen = 0.0)
@@ -44,6 +44,5 @@ public float3 hitOwnLight<V : IVolume, Sun : ISunShadow>(V field, SceneFieldInfo
     float3 f0 = lerp(float3(0.04), paint, gloss.y);
     float3 diffuse = paint * (1.0 - gloss.y);
     return directReflected(field, info, lights, p, n, v, diffuse, f0, gloss.x, widen, sun)
-        - hiddenLampReflected(field, info, lights, p, n, v, diffuse, f0, gloss.x, widen)
-        + reflectedShare(paint, gloss, dot(n, v)) * glowLightsAt(field, info, lights, p, n, 1, false, way) / Pi + surfaceGlowUncarried(glow, albedo, info, p);
+        + reflectedShare(paint, gloss, dot(n, v)) * glowLightsAt(field, info, lights, p, n, 1, way) / Pi + surfaceGlowUncarried(glow, albedo, info, p);
 }

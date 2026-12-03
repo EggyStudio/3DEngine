@@ -1816,8 +1816,10 @@ them, the lobe widened by the texel's half-angle where the ray stands at its tex
 gloss takes of the probes' faces about the normal and by the gloss's share of a lobe of the same
 faces about the ray's mirror way, read in the gather's one loop (`glossyHit` in `probelight.slang`),
 the two summing to one at most as the rule kept above holds them, at the field's hits, the device's
-rays' and the screen's, whose moving rays take no widening. A lamp the field hides takes back its
-own reflection (`hiddenLampReflected`), and the glow lights go by the even shares. The probe a unit
+rays' and the screen's, whose moving rays take no widening. The sun and the lamps are read in one
+loop with one march of the field and one reflection (`directReflected` in `gi.slang`), the sun
+marched where its shadow does not hold the hit and each lamp casting shadows marched to it, so a
+lamp the field hides lights none of the hit. The glow lights go by the even shares. The probe a unit
 from a sunlit wall reads its face toward the wall 1.112 and 1.110 of the reference for dielectrics
 of a roughness of 0.3 and 1 and 1.087 and 1.116 for metals of 0.6 and 0.3, where the even shares
 read 1.104, 1.142, 0.854 and 0.815, the closed room of smooth white walls 11.66 and steady where
