@@ -78,6 +78,11 @@ RWTexture3D<float4> stillGlow;
 [[vk::binding(16, 0)]]
 RWStructuredBuffer<uint> gloss;
 
+// The way each cell keeps of the sheet whose plane it keeps, as field_splat.slang's painting pass
+// kept it, which the cell's plane is read along (sheetOf), so a sheet's cells keep one plane.
+[[vk::binding(17, 0)]]
+StructuredBuffer<uint> sheetWays;
+
 struct ResolvePush
 {
     // x: the cascade. y: the cells along each side. z: the width of a cell. w: the band in cells.
@@ -139,7 +144,7 @@ void computeMain(uint3 thread : SV_DispatchThreadID)
     if (d > 0.0 && pinched(ResolvedCells(size), int3(id)))
         d = -d;
     uint3 at = uint3(id.xy, id.z + uint(push.cascade.x) * size);
-    float4 kept = float4(d, sheetOf(code));
+    float4 kept = float4(d, sheetOf(code, sheetWays[(id.z * size + id.y) * size + id.x]));
     stillField[at] = kept;
     field[at] = kept;
     uint other = second[(id.z * size + id.y) * size + id.x];

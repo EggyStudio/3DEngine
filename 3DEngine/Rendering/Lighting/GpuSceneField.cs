@@ -79,11 +79,11 @@ internal sealed class GpuSceneField : IDisposable
     /// <paramref name="resolution"/> cells a side takes, 60 bytes a cell of its cascades, the still
     /// and the read distances with their planes in eight each, the still and the read colors in four
     /// each, the still and the read emission in eight each, the faces with their gloss in four each,
-    /// the second planes in eight and the codes kept in four, and the six buffers a build splats a
-    /// cascade into, 28 a cell of one cascade.
+    /// the second planes in eight and the codes kept in four, and the seven buffers a build splats
+    /// a cascade into, 32 a cell of one cascade.
     /// </summary>
     public static long MemoryBytes(int cascades, int resolution) =>
-        (long)resolution * resolution * resolution * (60L * Math.Max(1, cascades) + 28);
+        (long)resolution * resolution * resolution * (60L * Math.Max(1, cascades) + 32);
 
     /// <summary>
     /// The color of each cell's nearest still surface, linear, its alpha 1 where a surface painted
@@ -151,6 +151,10 @@ internal sealed class GpuSceneField : IDisposable
     // The gloss of each cell's nearest surface, its roughness and metallic share, which the splat's
     // painting pass keeps with its color and the resolve puts beside the face's way in the faces.
     internal IBuffer Gloss { get; init; } = null!;
+
+    // The way each cell keeps of the sheet whose plane it keeps, the least its triangles give it,
+    // which the splat's painting pass keeps and the resolve reads the cell's plane along.
+    internal IBuffer SheetWays { get; init; } = null!;
     internal VkImage SecondImage { get; init; }
 
     /// <summary>The second plane a cell keeps where two double-sided faces lie as near it, every cascade, as a 3D texture.</summary>

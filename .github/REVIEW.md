@@ -692,76 +692,6 @@ and 147 are settled at 05:40 on 2026-12-02, the build run on `c607f188` green on
 
 
 
-152. **The build on `dac1d193` is red in macos (1) and macos (3) on 2026-12-02, the Metal compile a
-    third time.** In macos (1) 63 of 158 tests fail, 56 of them at the device's
-    CreateComputePipeline after the first compute pipeline's compile fails under MoltenVK, so one
-    failed compile ends every test after it in the process, and three tests ask the device for an
-    allocation of 5,477,503,232 or 5,149,175,296 bytes against its largest of 3,758,096,384; macos
-    (3) fails one test on the same compile. With verdict 149's and the compile in aaec8fb1's macos
-    (2), the failure is on three runs in a row and is no longer a one-off of the runner. The mend
-    reads first which buffer asks the device for five gigabytes on macOS half 1 and in which tests,
-    since a store or field sized past the device's largest allocation is a fault of the engine's and
-    the compiler failing under that memory is the likeliest reading; then the compile itself, which
-    pass and whether a second attempt compiles it, so that a failed compile does not end the
-    process's remaining tests; one commit after 0666d82b, its run read. Read at 23:20 with the
-    coder. The five gigabytes is the driver's figure for a frame image of a run with no window,
-    asked after the process's compiler had already failed, not a size the engine sets; the compile
-    is the split's field build on its first frame, failing 10.6 to 11.7 seconds in, Metal answering
-    code 2 with no diagnostic, and after a second failure nothing in the process compiles again; it
-    began with the fifth seam, from which every test on MoltenVK draws the split. Ruled that the
-    test runner runs the tests after a dead compiler in a new process, a macOS step run when the
-    tests fail reads the compiler service's lines from the unified log, copies its crash or jetsam
-    reports and compiles the split's dumped MSL offline for Metal's own message, since MoltenVK's
-    log level prints nothing more of the error, and the field build's compile time is logged by name
-    on every device; the kernel's fix follows the diagnostic. On 2bcab60f's run of 2026-12-03 the
-    rerun works, 35 tests run again after the jamb's failed compile and macos (1) fails 2 of 158 on
-    the compile alone; the metal step read the compiler service's 342 log lines with no fault in
-    them, copied no crash report, and compiled the split's dumped kernel offline in 6.1 seconds with
-    nothing said, the kernel's MSL being 7.6 MB from a 2.6 MB SPIR-V. A kernel of that size is the
-    cause to shrink, the compiler service failing on it under the runner's memory and time where the
-    offline compiler does not; the next mend reads what in gi_split.slang's field build unrolls or
-    inlines to 7.6 MB and cuts it, with the kernel's MSL size and compile time in the reply. On
-    `399aa03d`'s run of 2026-12-03 every macOS job is green with the kernel unchanged, the rerun in
-    place; the kernel mend `17d1d77e` is held by the coder's own reading, the split's tests running
-    up to six times longer on its build, until a clean pair of frame times says whether the call
-    costs the kernel its registers, and a cut without the call follows if it does. On `1aa4d827`'s
-    run of 2026-12-03 no compute pipeline's compile failed on any of the three macOS halves with the
-    kernel compiled lit only where its light is read, so the verdict is settled at 03:50; the
-    kernel's size stays the thing to read as the module's items 42 and 43 land. Open again at 04:50:
-    on `5416ea5f`'s run macos (3) fails one test, the lamp's faces against the blocks around it, on
-    the same compile, the fifth run with it; the metal step dumped the kernel, 5.8 MB of MSL from
-    2.1 MB of SPIR-V against 7.6 from 2.6 before the cut, and compiled it offline in 4.6 seconds
-    with nothing said, the service's log carrying no fault. The size is still the cause to cut, the
-    module's items 42 and 43 the next two cuts and the hit's own light's marches the third; the
-    rerun holds the cost to the one test meanwhile. A sixth run, `550baede`'s macos (1), fails one
-    test on the compile with the lit cut and the module's layout out of line both in; the engine's
-    third cut is in hand. On `bc9f9eba`'s run of 2026-12-03 every job is green, the three macOS
-    halves with no failed compile, the first whole run since the fifth seam; one green run does not
-    settle a failure that came on six of seven, so the verdict settles when the next two runs' macOS
-    jobs compile too. On `f81a5ebd`'s run of 2026-12-04 the compile fails again on macos (1) and
-    macos (3), one test each with the rerun keeping the rest, the seventh run of ten; the kernel is
-    read again for its size at the pin move, where the 128 merged ways grew the split's SPIR-V from
-    2.12 to 3.07 MB before the module's cuts, and the next cut is the module's item 42's layout and
-    item 43's unlit calls taken at the move, read from the metal folder's dump. On `f0e3dfae`'s run
-    of 2026-12-04 macos (1) fails 30 of 158, the compile failing in the first process and again in
-    the rerun so the rerun's two tries are spent and every later test fails at its pipeline, the
-    eighth run of eleven; the cost is no longer one test. The mend comes before item 328: the
-    split's field build divided into two kernels, the trace and seed passes that light a hit in one
-    and the passes that read where a ray ends alone in the other, each a fraction of the MSL the
-    compiler fails on, with the SPIR-V and MSL sizes of each and the three views' passes before and
-    after in the reply, read on the macOS jobs of its run. Mended in `890d7cb4`, pending its run's
-    macOS jobs and the dump's MSL sizes. The field build and the ray build are each three kernels of
-    one source, the seen points' trace (822,592 bytes of SPIR-V, from 2,012,984 in one), the seeds'
-    (792,844) and the passes that read where a ray ends alone (414,192), the hit's shading in the
-    first two only, one set and layout shared so the frame rebinds the pipeline alone; the driver's
-    cold makes on the desk 12.0, 11.8 and 1.9 s against 38.2 for the one kernel; Sponza's split
-    passes at 800 by 450 within 2 ms of before at the three views, the seeds pass 2 ms slower in its
-    own kernel with no cause found, read under item 328 if it holds. `890d7cb4`'s run of 2026-12-04
-    at 03:23 is green on every job, the three macOS halves compiling at every test, the first such
-    run of twelve; a green run keeps no test-results artifact, so the kernels' MSL sizes are not on
-    record and the SPIR-V sizes stand. The verdict settles on the next green macOS run. Settled at
-    19:50 on 2026-12-04, `45ed8148`'s run green on every job, the second green macOS run on the
-    three kernels.
 
 156. **The build on `555638b2` is red on macos (1) alone, 1 of 159.** The lamp carried away at High,
     whose hold was lifted after two readings on the desk's ray device, fails on the macOS device
@@ -769,6 +699,9 @@ and 147 are settled at 05:40 on 2026-12-02, the build run on `c607f188` green on
     bound of 2.72, the decay frame by frame slower than the march's. The mend is one commit on
     `555638b2` before the next pin, the hold restored where the device has no rays as the other
     holds are keyed, the case read on lavapipe on the desk first; the other ten jobs are green.
+    Mended in `0f4a3b26`, pending its run, the High row held without rays under the bounces' lag as
+    the others are keyed, the Low row held as before; the case read first on the desk's lavapipe,
+    where it fails as on macOS at 2.88 against 2.72.
 
 
 
@@ -842,133 +775,6 @@ Decisions 1 to 117 stand in REVIEW-ARCHIVE.md under Decisions; the last eight fo
     fallback kept after the removal, and the Linux job's image moves to a Mesa 26.3 lavapipe where
     one exists, its GI tests skipping until then.
 ## Replies
-
-178. Verdict 152's mend, the split's field build divided into three kernels. `gi_split.slang` is
-built three ways by the names `Renderer.SplitKernels` gives beside those of its build: with
-SEEN_HITS it runs pass 4, the seen points' trace lighting its hits, with SEED_HITS passes 10, 11 and
-9, the seeds' asks and their trace lighting theirs, and in its plain build the passes that read
-where a ray ends alone through the unlit calls, so the hit's shading is written once in each of the
-first two and nowhere in the third. Each build's three kernels take a set and a layout alike, so a
-frame binds its sets and pushes once and binds each kernel's pipeline in turn, the plain kernel's
-for passes 0 to 3, the seen kernel's for 4, the seed kernel's for 10, 11 and 9 and the plain
-kernel's again from 5; the loader builds SEEN_HITS and SEED_HITS apart and never together, which the
-compiler's test reads, and the log names each kernel by its names as the driver makes it. The field
-build's SPIR-V goes from 2,012,984 bytes in one kernel to 822,592 seen, 792,844 seeded and 414,192
-plain, and the build with the device's rays from 1,618,624 to 651,260, 647,192 and 337,736. At the
-2.85 bytes of MSL to one of SPIR-V the CI's dump read at `f81a5ebd`, 5,670,940 from 1,992,368, the
-field's three come to about 2.34, 2.26 and 1.18 MB against 5.73 for the one kernel, the MSL itself
-to be read from the macOS jobs' dump of the run. On the RTX 4070 with an empty cache the driver
-makes the seen, seed and plain kernels first in 12,002, 11,769 and 1,865 ms and 11,118, 9,048 and
-1,330 ms in two runs against 38,156 and 24,356 ms for the one kernel, the first frame taking 14,447
-and 13,634 ms against 40,553 and 31,532, and each later make of a kernel in the process 113 to 136
-ms against 232 to 262 for the one. Sponza at 800 by 450 through the field, each figure the mean of
-three runs before and after, takes the split's passes in 61.78 and 63.53 ms at view 1, 55.70 and
-56.97 at the door and 61.76 and 63.56 at the gallery, the frame in 65.50 and 66.98, 57.68 and 59.04
-and 65.24 and 67.18. The seen trace reads 32.99 and 33.04, 32.69 and 32.69 and 29.23 and 29.29, the
-seeds 17.22 and 19.34, 13.52 and 15.00 and 21.60 and 23.88, the merge 3.27 and 3.05, 2.54 and 2.46
-and 3.25 and 3.04, the gather 5.73 and 5.47, 4.41 and 4.23 and 4.98 and 4.59, and the other passes
-within 0.04 ms; the seeds take about 2 ms more in their own kernel at each view, a tenth of the pass
-or a little more, and the cause is not read, the driver's registers for each kernel not taken. The
-suite on the RTX 4070 on a copy of the mend's tree passes 2,466, fails 2 and skips 82 in 25 m 26 s
-with 3,333 MB at most, and on the desk's lavapipe of Mesa 26.3.1 in the Linux job's form, four
-threads on four processors and a cold shader cache, it passes 2,320, fails 2 and skips 166, 86 of
-them the split's, in 26 m 45 s with 2,597 MB at most. The two failing on each are N 4.1 and N 4.7 on
-the modules' documents a copy outside git reads, and the norms' 17 tests pass on the main tree with
-the mend. The review's working copy is carried as it stands.
-
-179. Item 328's close on its readings with no change, the field's eight-cell snap kept. The module's
-whole corridor walk on its split probes, at an engine's configuration with the field built anew at
-each eye, ran on a copy of the module at the pin 589a4bc through a scratch test outside its
-repository, with the field snapped by 8 cells as the engine places it, by 1, and by 1 held at the
-first eye's place. Snapped by 8 a fixed point's light moves over the walk 0.0239 of its mean at
-worst and 0.0155 at the 99th part and between steps 0.0109 and 0.0037, under the test's 0.012 and
-0.008; snapped by 1 it reads 0.0244, 0.0154, 0.0111 and 0.0036, and held 0.0203, 0.0123, 0.0109 and
-0.0035, with the eye still 0.0072 and 0.0047 in each and the store standing 7,665, 2,316, 684, 150,
-52 and 28 probes by cascade at the last eye in each. The item's 0.042 was read before the module's
-eight-probe merge, which the walk's test names as keeping the step, and the step left with the field
-live is the held field's. Between eyes a quarter unit apart over the walk's 64 steps the ways whose
-sight toward the probe above changes by over a tenth number 10,147, 5,030, 148, 5 and none of
-cascades 0 to 4 snapped by 8, at most 1,542, 452, 26 and 3 in a step and in 25, 29, 27 and 2 steps,
-and 24,029, 8,342, 217, 12 and none snapped by 1, at most 670, 300, 14 and 2 in a step and in 64,
-64, 54 and 8 steps, of 262,144, 589,824, 640,000, 802,816 and 1,048,576 ways, so the one-cell snap
-moves a cascade's edge past a slab of one cell at each step where the eight-cell snap moves a slab
-of eight at one step in eight, a step's changed ways halved and the walk's more than doubled. On
-Sponza walked 12 units in 600 frames on the RTX 4070 the field's time on the CPU a frame past the
-first 300 goes from 1.38 ms at the mean, 5.14 at the 99th part and 25.8 at worst to 2.21, 12.92 and
-49.0 with the one-cell snap, the frames holding a build from 270 of 1,858 to 607 of 1,878, the first
-cascade's shifts from 12 to 79 and the second's part builds from 56 to 257; walking, the field's
-build on the GPU goes from 0.151 to 0.499 ms and the split's march through it from 35.88 to 35.74,
-each the mean of nine profiles, the frame from 58.11 to 59.57, and standing the march reads 31.91
-and 31.93. The doorway's jamb test fails at one cell, the first cascade's corner lying a cell off
-the place the test sets it at. Nothing seen changes, so the item has no sheet and the host's three
-views stand at the pin as they are, and the ask of the module for a one-cell snap in its corridor's
-engine field is withdrawn. The review's working copy is carried as it stands, with verdicts 154 and
-155 and replies 176 and 177 in the archive.
-
-180. The seeds pass's 2 ms in its own kernel, read and left with no mend. The driver's statistics,
-read through `VK_KHR_pipeline_executable_properties` in a scratch build, give the one kernel of
-`f0e3dfae`, the seen kernel and the plain kernel 96 registers a thread and the seed kernel 128, in
-the build through the field and the build with the device's rays alike: 96 for the 2,012,984 bytes
-of SPIR-V of the one kernel, the 822,592 seen and the 414,192 plain and 128 for the 792,844 seeded,
-and 96 for 1,618,624, 651,260 and 337,736 and 128 for 647,192 with the rays. At 64 threads a group
-on the RTX 4070, whose processors hold 65,536 registers each, 96 registers a thread keep 20 warps on
-a processor and 128 keep 16, a fifth fewer, and the seeds pass, a march a thread, runs 11 to 12
-percent slower, the seen trace's pass at 96 in its own kernel keeping its time. The order of the
-passes is the one kernel's, 0 to 3, 4, 10, 11, 9 and 5 to 8, and with the seed passes run in a
-pipeline of the one kernel's whole code, its 96 registers, behind the three kernels' binds in that
-order, the seeds read 17.87, 13.93 and 22.32 ms at view 1, the door and the gallery against 17.87,
-13.85 and 22.13 before, each the mean of three runs taken in turn, so neither a pipeline's bind nor
-the order takes the 2 ms. The 128 registers are the driver's for the seed trace's own code, the
-module's `traceSeedRays` through `addSeenRay` and the engine's lit hits: pass 9 alone in the seed
-kernel with the seeds' asks moved to the plain kernel (773,084 bytes) takes 128, and pass 9 beside
-the plain passes (1,200,576 bytes) takes 128 too, while only a kernel holding the seen trace's lit
-hits as well takes 96, which brings back the size the macOS compile fails on. Vulkan gives the
-engine no bound on a kernel's registers, so the seeds keep the 2 ms as a cost of the three kernels
-the macOS jobs need, and the scratch builds are gone from the trees. The review's working copy is
-carried as it stands.
-
-181. Item 330's readings at the module's pin `589a4bc`, the baseline for the next pin. The 64 held
-cases of the item's six causes were read twice on the RTX 4070 in a copy outside git at `ef2c4ae3`
-with their holds taken off, 99 cases of 36 tests in all with the rows the tests run unheld, 90 of
-them alike in both runs and the rest given as both figures. Over the grid's bound: the rooms' view 2
-at Low, Medium and High reads 0.2160, 0.2160 and 0.2111 against 0.082, 0.082 and 0.064; view 3 at
-High 0.1655 against 0.164; view 4 0.1546, 0.1546 and 0.1472 against 0.100, 0.101 and 0.091; view 6
-0.3570, 0.3570 and 0.3544 against 0.225, 0.225 and 0.215; view 7 0.2283, 0.2283 and 0.2292 against
-0.052, 0.055 and 0.051; view 8 0.1975, 0.1975 and 0.1995 against 0.067, 0.067 and 0.060; the grazing
-floor at Low 0.2283 against 0.13; the corner's line 42 points against 15; the gloss room's rise over
-300 frames 1.1863 against 1.01; the pillar's step 0.1396 against 0.085; the distant light at High
-0.0617 and 0.0635 against 0.015 and at Low 0.0861 and 0.0884 against 0.01; the floor's sky fade at
-Low 0.2806 and 0.2547 and the cascade end's fade at Low 0.1797 and 0.1208 against 0.06; the world
-moved by a whole step at High 1.7152 against 1.5. For the module's causes: under the slab that lets
-a share of the light through, the test's first check, the slab letting all of it through, reads
--0.0043 to 0.0068 of the open floor's sky against more than 0.9; the canopy -0.0026 to 0.0008
-against 0.11 to 0.28; the leaves -0.0019 and -0.0016 against 0.33; the thin walls' foot 1.5587
-against 1.1; the board at Medium 0.1889 against 0.00184; and the threshold at Medium passes its
-2.39. Under the store's bounce lag: the lamp brought in reaches the side in 3 frames against 2; the
-light gone out leaves the room at 144.6 to 135.4 over six frames at High and 140.3 to 131.0 at Low
-against under 1 within two; the room of the panel no glow light carries reads 138.70 at High and
-74.08 at Low once it is dark, against 1; the render texture's dark room reads 123.81 against 20; the
-lamp carried away reads 2.7326 at Low against 2.6332 and 2.6207 at High against 2.6193; the closed
-room reads 0.0309 and 0.0310 at Low and 0.0051 at High against 0.002. Under the store's pace, at the
-three places off a whole repeat: the room 0.1640, 0.1989 and 0.3656, the camera turning 0.8544,
-0.8392 and 0.7996 and the fog 1.7475, 3.9546 and 4.1010, all against 0.1; the scene against an
-origin at High 72 and at Low 54 against 4; and the mirror room passes at all three. Under the
-reflection for item 310: the rooms' view 1 0.1196, 0.1196 and 0.1131 against 0.093, 0.093 and 0.092;
-view 3 at Low and Medium 0.3113 against 0.295; the slab 0.1123 against 0.06; Cornell 46.1% of its
-pixels past 5% and Glossy 22.1% past 2%; the floor under the slab letting all the light through
--0.0028 to -0.0015 against more than 0.9; and the four mirrors, the polished floor and the hidden
-reflection reading none of the block they show. Against the item's figures with the seam of
-2026-12-02, view 3 at High narrows from 0.2004 to 0.1655, the thin walls' foot from 3.8209 to 1.5587
-with the threshold met, the world's step from 2.4252 to 1.7152 and the camera turning from 1.218 to
-1.364 down to 0.80 to 0.85; the distant light at High widens from 0.0231 to 0.0617, the floor's sky
-fade from 0.0925 to 0.25 to 0.28, the pillar from 0.1179 to 0.1396, the board from 0.1054 to 0.1889,
-the fog from 0.3639 to 0.4684 up to 1.75 to 4.10 and the scene against an origin at High from 10 to
-72; the rooms' other views move by under 0.03. These moves' causes are not read here. The threshold
-at Medium and the mirror room's three places are met on the desk and skip on lavapipe, which traces
-no rays and draws the split on its CPU. Their holds stay until the next pin's readings, since a hold
-lifted at this pin would be read again within hours. Both runs are kept in the scratch folder for
-the next pin's comparison. The review's working copy is carried as it stands, with the run's note
-under verdict 152, item 332, items 322, 327 and 331 in the archive and the devlog as regenerated.
 
 182. Item 332's pin moved to the module's `0364ff3`, where the finest probes keep past their 128
 merged ways the mean of each own way's four children and a ray's hit reads those 32 means. The
@@ -1055,3 +861,41 @@ skipped whole where the split is drawn on the CPU. No suite ran on the mend, whi
 attribute, and the pin to the module's `2c46a72` that follows carries both suites. The norms' 17
 tests pass on the main tree. The review's working copy is carried as it stands, with item 332's Done
 line and verdict 156.
+
+184. Item 332's next pin, to the module's `2c46a72`, where the field's build keeps each cell's sheet
+way, the first part of the module's item 48. The painting pass keeps for a cell whose code is a
+sheet's the way of the triangle that gives it that code, in 32 bits, 16 along each side of the
+octahedron the sphere is folded onto, the least where two triangles of one sheet give the cell one
+code, and the resolve reads the cell's plane along that way where the code's own eight bits leaned
+it, so a sheet's cells keep one plane. The engine's hosts bind a buffer of four bytes a cell beside
+the codes at the splat's binding 11 and the resolve's 17, filled with `EmptySheetWay` at a build's
+first part and kept by the paint and not the repaint; the field takes 32 bytes a cell of one cascade
+where it took 28, 1,048,576 bytes more at 64 cells a side in one device buffer more, and the
+rendering document says where the plane's way comes from. The sheets' room of the field's tests,
+read from inside at 800 by 450 as the mean of three frames in a scratch test outside the tree, keeps
+0.0449 of the open ground's light at Low against 0.0451 at `0364ff3` in two runs alike, under the
+test's 0.081, and 0.0042 at High at both, under its 0.054. Sponza's three views move less between
+the pins than between two runs at `0364ff3`: `2c46a72`'s light over `0364ff3`'s is off by 0.0003,
+0.0046 and 0.0063 at the median of the lit blocks at view 1, the door and the gallery and by 0.0034,
+0.0180 and 0.0192 at their tenth part furthest off, a second run at `0364ff3` over its first by
+0.0043, 0.0091 and 0.0106 and by 0.0330, 0.0355 and 0.0298; the door's left wall reads 0.67 of its
+reference at both, view 1 1.03 and the gallery 0.98. The frame with no validation layer takes 33.03
+ms at view 1 against 31.95, 28.32 at the door against 28.28 and 34.42 at the gallery against 34.62,
+each the mean of two runs, the split's passes within 0.1 ms of each other and the store 557,882,148
+bytes at both. The held cases' theories, read twice on the RTX 4070 with their holds taken off in a
+copy outside git as at item 332, give each of their 99 cases the outcome it gave at `0364ff3`, 71
+failing, 26 passing and 2 not run, so no hold is met and none is lifted. Moved by more than half a
+percent: the floor and wall across the field's edge at High 0.0635 in both runs to 0.0607 in both
+against 0.015, and at Low 0.0851 and 0.0840 to 0.0742 and 0.0983 against 0.01; the cascade end's
+fade at Low 0.1455 and 0.1691 to 0.3081 and 0.2160 and the floor's sky fade at Low 0.2260 and 0.1242
+to 0.2100 and 0.1635, against 0.06; the canopy's and the leaves' light within 0.0011 of none at
+both, where the tests ask 0.11 and more. The field's 63 tests pass on the RTX 4070 with no
+validation error. The suite on the RTX 4070 on the main tree with the mend passes 2,481, fails 0 and
+skips 70 in 19 m 10 s with 2,707 MB at most, the counts and the 18 lines of objects a device leaves
+at its end that item 332's move read, and on the desk's lavapipe of Mesa 26.3.1 in the Linux job's
+form, four threads on four processors and a cold shader cache, run on the pin before the mend, whose
+row lavapipe skips with its theory, the suite passes 2,329, fails 0 and skips 158, 88 of them the
+split's, in 17 m 7 s with 2,409 MB at most, the counts item 332's move read. The sheet is
+`2026-12-04-item-332-pin-sheet-way.webp`. The norms' 17 tests pass on the main tree. The review's
+working copy is carried as it stands, with the mend's note under verdict 156 and verdict 152 and
+replies 178 to 181 in the archive.

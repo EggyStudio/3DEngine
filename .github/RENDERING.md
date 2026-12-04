@@ -1206,7 +1206,13 @@ into distances in both the image the meshes alone make and the one the passes re
 and a sheet of one between two rows of cells leaves half a cell in each, which a trace steps over.
 The field keeps the plane of the double-sided face a cell's nearest point lies inside of, within a
 cell of its middle, in the image's other three channels, its way times two cells more than its
-offset from the middle. The probes' rays read their distance from that plane, less a quarter of a
+offset from the middle. Its way is the face's own in 32 bits, 16 along each side of the octahedron
+the sphere is folded onto, which the painting pass keeps for the cell beside its code, the least
+where two triangles of one sheet give the cell one code, in four bytes a cell while the field builds
+(`sheetWays`, `sheetOf`), since the code's own eight bits, read at their square's middle, lean a
+plane, and two cells beside each other along one sheet would hold planes standing apart where they
+meet.
+The probes' rays read their distance from that plane, less a quarter of a
 cell, where nearer than the cells' blend (`fieldDistanceSheetIn`), so they meet a sheet from either
 side wherever it lies, as the walls and floors of Manor's rooms, imported from OBJ files, need, and
 two sheets two cells apart leave the space between them open, as the voxel game's crops stand. The

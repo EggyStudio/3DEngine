@@ -106,6 +106,12 @@ RWStructuredBuffer<uint> second;
 [[vk::binding(10, 0)]]
 RWStructuredBuffer<uint> gloss;
 
+// The way each cell keeps of the sheet whose plane it keeps (sheetWayCode), the least its triangles
+// give it, which the painting pass keeps by an atomic minimum and field_resolve.slang reads the
+// cell's plane along, EmptySheetWay where none gave one.
+[[vk::binding(11, 0)]]
+RWStructuredBuffer<uint> sheetWays;
+
 struct SplatPush
 {
     // xyz: the cascade's corner. w: the width of a cell.
@@ -224,6 +230,14 @@ struct PaintCells : IPaintCells
         albedo[index] = c.r | (c.g << 8) | (c.b << 16) | (c.a << 24);
         gloss[index] = glossed;
         glow[index] = uint2(packHalves(emission.rg), packHalves(float2(emission.b, carried && any(emission > 0.0) ? 1.0 : 0.0)));
+    }
+
+    // Painting again keeps none, since the resolve of the build it paints after has read them and
+    // a later build of another cascade may be keeping its own.
+    void keepSheet(uint index, uint way)
+    {
+        if (!still)
+            InterlockedMin(sheetWays[index], way);
     }
 }
 

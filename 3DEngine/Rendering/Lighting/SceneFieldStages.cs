@@ -55,12 +55,12 @@ internal sealed unsafe partial class SceneFieldStages(GraphicsDevice device) : I
             _fieldStages[SplatStage] = device.MakeComputeStage(spirv[0], [VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer,
                 VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer,
                 VkDescriptorType.StorageBuffer, VkDescriptorType.StorageImage, VkDescriptorType.StorageImage, VkDescriptorType.StorageBuffer,
-                VkDescriptorType.StorageBuffer], (uint)sizeof(SplatPush));
+                VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer], (uint)sizeof(SplatPush));
             _fieldStages[ResolveStage] = device.MakeComputeStage(spirv[1], [VkDescriptorType.StorageBuffer, VkDescriptorType.StorageImage,
                 VkDescriptorType.StorageImage, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageImage,
                 VkDescriptorType.StorageImage, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageImage, VkDescriptorType.StorageBuffer,
                 VkDescriptorType.StorageImage, VkDescriptorType.StorageImage, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageImage,
-                VkDescriptorType.StorageBuffer, VkDescriptorType.StorageImage, VkDescriptorType.StorageBuffer], 64);
+                VkDescriptorType.StorageBuffer, VkDescriptorType.StorageImage, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer], 64);
             _fieldStages[StampStage] = device.MakeComputeStage(spirv[2], [VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer,
                 VkDescriptorType.StorageImage, VkDescriptorType.StorageImage, VkDescriptorType.UniformBuffer, VkDescriptorType.StorageImage,
                 VkDescriptorType.StorageImage, VkDescriptorType.StorageImage, VkDescriptorType.StorageImage, VkDescriptorType.StorageImage,
@@ -111,6 +111,7 @@ internal sealed unsafe partial class SceneFieldStages(GraphicsDevice device) : I
         var behind = device.CreateBuffer(new BufferDesc((ulong)size * size * size * 4, BufferUsage.Storage | BufferUsage.TransferDst));
         var second = device.CreateBuffer(new BufferDesc((ulong)size * size * size * 4, BufferUsage.Storage | BufferUsage.TransferDst));
         var gloss = device.CreateBuffer(new BufferDesc((ulong)size * size * size * 4, BufferUsage.Storage | BufferUsage.TransferDst));
+        var sheetWays = device.CreateBuffer(new BufferDesc((ulong)size * size * size * 4, BufferUsage.Storage | BufferUsage.TransferDst));
 
         // The distances cleared to far and the colors to none, the still images left in the general
         // layout and the ones the passes read ready to be sampled, and the info zeroed, which
@@ -180,6 +181,7 @@ internal sealed unsafe partial class SceneFieldStages(GraphicsDevice device) : I
                 behind.Dispose();
                 second.Dispose();
                 gloss.Dispose();
+                sheetWays.Dispose();
                 info.Dispose();
                 device.Api.vkDestroyImageView(secondView);
                 secondOwner.Dispose();
@@ -216,6 +218,7 @@ internal sealed unsafe partial class SceneFieldStages(GraphicsDevice device) : I
         {
             Second = second,
             Gloss = gloss,
+            SheetWays = sheetWays,
             SecondImage = secondImage,
             SecondView = new VulkanImageView(device, secondOwner, secondView),
             StillGlow = stillGlow,
@@ -393,6 +396,8 @@ internal sealed unsafe partial class SceneFieldStages(GraphicsDevice device) : I
             device.Api.vkCmdFillBuffer(cmd, ((VulkanBuffer)field.Second).Buffer, 0, Vulkan.VK_WHOLE_SIZE, uint.MaxValue);
             device.Api.vkCmdFillBuffer(cmd, ((VulkanBuffer)field.Albedo).Buffer, 0, Vulkan.VK_WHOLE_SIZE, 0);
             device.Api.vkCmdFillBuffer(cmd, ((VulkanBuffer)field.Gloss).Buffer, 0, Vulkan.VK_WHOLE_SIZE, 0);
+            // No sheet's way kept, until the painting pass keeps one (EmptySheetWay).
+            device.Api.vkCmdFillBuffer(cmd, ((VulkanBuffer)field.SheetWays).Buffer, 0, Vulkan.VK_WHOLE_SIZE, uint.MaxValue);
             device.Api.vkCmdFillBuffer(cmd, ((VulkanBuffer)field.Glow).Buffer, 0, Vulkan.VK_WHOLE_SIZE, 0);
             device.Api.vkCmdFillBuffer(cmd, ((VulkanBuffer)field.Behind).Buffer, 0, Vulkan.VK_WHOLE_SIZE, uint.MaxValue);
             // The emitters' light cleared, and later read, where a build lends it alone, since
@@ -427,6 +432,7 @@ internal sealed unsafe partial class SceneFieldStages(GraphicsDevice device) : I
             run.Image(splat, 8, ((VulkanImageView)field.AlbedoView).View);
             run.Buffer(splat, 9, VkDescriptorType.StorageBuffer, field.Second);
             run.Buffer(splat, 10, VkDescriptorType.StorageBuffer, field.Gloss);
+            run.Buffer(splat, 11, VkDescriptorType.StorageBuffer, field.SheetWays);
             var groupsX = (uint)Math.Min(triangleCount, 65535);
             var push = new SplatPush
             {
@@ -484,6 +490,7 @@ internal sealed unsafe partial class SceneFieldStages(GraphicsDevice device) : I
         run.Buffer(resolve, 14, VkDescriptorType.StorageBuffer, field.KeptCells!);
         run.Image(resolve, 15, field.StillGlowView);
         run.Buffer(resolve, 16, VkDescriptorType.StorageBuffer, field.Gloss);
+        run.Buffer(resolve, 17, VkDescriptorType.StorageBuffer, field.SheetWays);
         var (from, to) = cells is { } c
             ? (new Vector4(c.X0, c.Y0, c.Z0, 0), new Vector4(c.X1, c.Y1, c.Z1, 0))
             : (Vector4.Zero, new Vector4(size - 1, size - 1, size - 1, 0));
@@ -532,9 +539,10 @@ internal sealed unsafe partial class SceneFieldStages(GraphicsDevice device) : I
         run.Image(splat, 7, field.StillPaintView);
         run.Image(splat, 8, ((VulkanImageView)field.AlbedoView).View);
         run.Buffer(splat, 9, VkDescriptorType.StorageBuffer, field.Second);
-        // Painting again keeps the gloss the build painted, though the splat's layout names its
-        // buffer.
+        // Painting again keeps the gloss and the sheets' ways the build kept, though the splat's
+        // layout names their buffers.
         run.Buffer(splat, 10, VkDescriptorType.StorageBuffer, field.Gloss);
+        run.Buffer(splat, 11, VkDescriptorType.StorageBuffer, field.SheetWays);
         var groupsX = (uint)Math.Min(triangleCount, 65535);
         var push = new SplatPush
         {
