@@ -664,7 +664,13 @@ changes.
 
 ## Verdicts
 
-Verdicts up to 156 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled. None open.
+Verdicts up to 156 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
+
+157. **The build on `ab07defe` is red on macos (2) alone, 1 of 1,982.** The idle frame's allocation
+    test, a window cleared in every frame allocating nothing on its thread once settled, found 144
+    bytes on the macOS device; the commit changed no code, so the allocation is the device's or a
+    timing's. Open until the next green macOS run; if it recurs, the coder reads what the 144 bytes
+    are from the test's own record of the allocating frame and mends it in a commit of its own.
 
 ## Decisions
 
@@ -866,3 +872,38 @@ by a whole step, held at Low on devices without the device's rays, passes on the
 theory is skipped on lavapipe for the window's size, so no device on the desk reads it failing. The
 norms' 17 tests pass on the main tree. The review's working copy is carried as it stands, with item
 332, verdict 156 and replies 182 to 184 moved to the archive and the devlog regenerated.
+
+192. The next pin, to the module's `4902be5`, the second part of the module's item 48, where a ray
+leaving a face ends where its step crosses the plane a cell keeps of another sheet lying within the
+band the field reads that face within, in both leaving marches, the store's and the probes'
+(`traceLeavingSheets`, `marchProbeRay`), with no change to the store, its layout or the engine's
+hosts. The module's readme says where such a ray ends, and the rendering document, which does not
+describe the band, is left as it stands. The sheets' room of the field's tests, read from inside at
+800 by 450 as the mean of three frames in a scratch test outside the tree, keeps 0.0398 of the open
+ground's light at Low against 0.0449 at `2c46a72`, each in two runs alike, under the test's 0.081,
+`4902be5`'s light over `2c46a72`'s off by 0.0222 at the median of the lit blocks and by 0.1749 at
+their tenth part furthest off, darker where it moves, and 0.0042 at High at both, under its 0.054,
+with no block moved. Sponza's three views: `4902be5`'s light over `2c46a72`'s is off by 0.0035,
+0.0094 and 0.0051 at the median of the lit blocks at view 1, the door and the gallery and by 0.0249,
+0.0452 and 0.0268 at their tenth part furthest off, a second run at `2c46a72` over its first by
+0.0007, 0.0083 and 0.0071 and by 0.0038, 0.0408 and 0.0274, so view 1 moves by more than a second
+run does and the door and the gallery by about as much; the door's left wall reads 0.68 of its
+reference against 0.67, 0.69 in the second run, view 1 1.03 and the gallery 0.98 at both. The frame
+with no validation layer takes 31.73 ms at view 1 against 31.70, 26.72 at the door against 27.07 and
+33.09 at the gallery against 33.05, each the mean of two runs, the split's passes within 0.03 ms of
+each other and the store 557,882,148 bytes at both. The held cases' theories, read twice on the RTX
+4070 with their holds taken off in a copy outside git as at item 332, give each of their 99 cases
+the outcome it gave at `2c46a72`, 71 failing, 26 passing and 2 not run, so no hold is met and none
+is lifted. Moved by more than half a percent: the floor and wall across the field's edge at High
+0.0607 in both runs to 0.0635 in both against 0.015, the figure `0364ff3` gave, and at Low 0.0742
+and 0.0983 to 0.0971 and 0.0753 against 0.01; the cascade end's fade at Low 0.3081 and 0.2160 to
+0.1390 and 0.2325 and the floor's sky fade at Low 0.2100 and 0.1635 to 0.1965 and 0.1736, against
+0.06; the canopy's and the leaves' light within 0.0011 of none at both, where the tests ask 0.11 and
+more. The field's 63 tests pass on the RTX 4070 with no validation error. The suite on the RTX 4070
+on the main tree passes 2,481, fails 0 and skips 70 in 19 m 37 s with 2,680 MB at most, the counts
+and the 18 lines of objects a device leaves at its end that `2c46a72`'s pin read, and on the desk's
+lavapipe of Mesa 26.3.1 in the Linux job's form, four threads on four processors and a cold shader
+cache, it passes 2,329, fails 0 and skips 158, 88 of them the split's, in 16 m 51 s with 2,628 MB at
+most, the counts `2c46a72`'s pin read; the idle frame's allocation test of verdict 157 passes in
+both. The sheet is `2026-12-04-pin-leaving-crossing.webp`. The norms' 17 tests pass on the main
+tree. The review's working copy is carried as it stands, with verdict 157.
