@@ -662,6 +662,17 @@ changes.
     with the unweighted figures and the two measured alternatives in reply 172 for 310 to start
     from.
 
+333. **The pin to the module's leaving crossing.** The pin moves from `2c46a72` to the module's
+    `4902be5`, where a ray leaving a face ends where its step crosses the plane a cell keeps of
+    another sheet within that face's band, no store or layout change.
+
+    Done at `db9dd680`, pending its run. The sheets' room at Low 0.0398 against 0.0449, darker where
+    it moves; High 0.0042 at both; Sponza's three views within 0.01 of the pin before at their
+    median and under a second run's spread, the door's lamp block 1.69 against 1.09 the small
+    emitter's run-to-run noise; the frames within 0.4 ms and the store unchanged; the 99 held cases
+    giving the outcomes they gave; the idle allocation test of verdict 157 passing in both suites;
+    the sheet `2026-12-04-pin-leaving-crossing.webp`.
+
 ## Verdicts
 
 Verdicts up to 156 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
@@ -907,3 +918,51 @@ cache, it passes 2,329, fails 0 and skips 158, 88 of them the split's, in 16 m 5
 most, the counts `2c46a72`'s pin read; the idle frame's allocation test of verdict 157 passes in
 both. The sheet is `2026-12-04-pin-leaving-crossing.webp`. The norms' 17 tests pass on the main
 tree. The review's working copy is carried as it stands, with verdict 157.
+
+193. The corner's lender of reply 188, read at `4902be5` in a scratch copy on the RTX 4070 at 800 by
+450 at High in the ninth room after the settling frames and 90 more, each pixel of the floor and of
+the wall within five units along the corner placed by its eye's ray and kept by its distance from
+the corner in bins of an 80th of a unit, with the gather, its causes and a reference of 16,384
+samples. No probe lends the line. The floor's light rises in its first 80th of a unit alone, 0.0048
+against 0.0044 to 0.0046 over the rest of its quarter of a unit, where the reference's falls to
+0.0035 from 0.0039, the gather there 0.0055 against 0.0049 to 0.0050; the probes standing on the
+wall's plane take a trilinear weight growing across the whole quarter of a unit, so a light of
+theirs would rise across it. In that first 80th 33 of the floor's 141 pixels, and 7 of the next 141,
+read a gather of 0.0074 where the others read 0.0049, the wall's gather by the corner, 0.0068 to
+0.0074, and the frame lights them 0.0063 against 0.0044; on the wall's side 50 of its 213 pixels
+read the floor's, 0.0050 against 0.0073, and show darker, 0.0009 against 0.0011. The split's gather
+takes each pixel's point and normal at the middle of the depth's texel at half the window's size the
+pixel falls in, so along the corner a texel showing the wall serves floor pixels beside it, and the
+model pass takes a gather as its pixel's own where its point lies within a fiftieth of the eye's
+distance and a twentieth of a unit of the distance its own plane gives at that texel
+(`windowGathered`), which a wall's point a texel off the corner meets on the floor's plane, the two
+faces meeting there. The wall is black, so its gather, raised by the white floor's light, shows only
+where the floor takes it. With `gi.again` off the two faces' gathers lie closer, 0.0042 against
+0.0034 on the 26 pixels taking the wall's, so the bounces past the first make most of the line's
+height. The sun and the ambient light lend none, the room being closed, the frame, the gather and
+the reference reading alike to the fourth figure in all 160 bins with both off. The weights by sight
+and by trilinear weight alone read whole in every bin by the corner, and the share lent from behind
+the plane 0.28 in the first 80th against 0.33 to 0.38 further out, mixed by the same texels. So the
+line is the engine's, in the model pass's choice of gather where two faces meet at one distance,
+which a test of the texel's normal against the fragment's beside the distance would tell apart.
+
+194. The distant wall's step at 34.1 units of reply 189, read at `4902be5` in a scratch copy of the
+test's scene at High at 320 by 180, the wall's light along seven lines from 1 to 10 units up, each
+pixel once from 20 to 70 units out, with the gather and its causes. The step is one texel of the
+gather, which takes its point at the depth's half size: at 34.08 units 3 units up the texel's gather
+reads 0.461 against 0.549 at the next, and the frame 0.498 against 0.530, 0.0635 as the test reads
+it. The sun's shadows, the specular and the bounces past the first do not make it, the step reading
+0.0607, 0.0671 and 0.0522 with each off. Along the seven lines from 22 to 58 units out 5 to 7 of the
+wall's 368 gather texels read under 0.93 of their two neighbors' mean, a tenth to a sixth under, at
+places that move with the frames run: the texel at 34.08 units reads 0.889 of its neighbors at 60
+frames, 0.884 at 1,500 and 0.862 at 3,000, and 0.997 at 600, where the deepest is 0.831 at 37.94
+units 6 up, and the texel at 25.28 units 8 up reads 0.838 at 60 and at 3,000. Their weights by sight
+sum to 0.59 to 0.64 on the mean against 0.65 and 0.66 for every texel, 0.43 at 34.08, and one or two
+of each count's lie wholly behind the face's plane, so neither fewer probes nor the side they stand
+on marks them. A run's frames repeat, so a frame count's dips stand at the same places across runs,
+the step at 34.1 being the one the test's line meets at its 60 frames. So the step is the store's
+light at the few probes a texel reads lying a tenth to a sixth under its neighbors' at a given
+frame, which these readings do not trace to one probe, and the test's 0.015 on the line's largest
+step from one pixel to the next falls on whichever such texel the line crosses. The norms' 17 tests
+pass on the main tree. The review's working copy is carried as it stands, with item 333 and its Done
+line.
