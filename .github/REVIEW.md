@@ -675,6 +675,15 @@ changes.
     read again against the baseline of the item before, each hold lifted where its case is met
     twice. After the module's run on `0364ff3` is green.
 
+    Done at `555638b2`, its run red on macos (1) alone on a lifted hold, verdict 156. The pin at `0364ff3`; six held cases met twice and lifted
+    (the threshold at Medium, the mirror room's three places, the world step at High, the lamp
+    carried away at High), 58 held; the three views within 0.015 of the pin at their median, the
+    left wall 0.65 to 0.67; the door frame 58.01 to 27.13 ms, its trace 32.22 to 9.99 and its seeds
+    14.56 to 4.54, the store larger by 8,388,608 bytes; the world step's theory skipped where the
+    split is drawn on the CPU; the sheet `2026-12-04-item-332-pin-move.webp`. The next pin, to the
+    module's `2c46a72`, is a commit of its own read the same way with the sheets' room and the three
+    views.
+
 ## Verdicts
 
 Verdicts up to 145 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled. Verdicts 146
@@ -753,6 +762,13 @@ and 147 are settled at 05:40 on 2026-12-02, the build run on `c607f188` green on
     record and the SPIR-V sizes stand. The verdict settles on the next green macOS run. Settled at
     19:50 on 2026-12-04, `45ed8148`'s run green on every job, the second green macOS run on the
     three kernels.
+
+156. **The build on `555638b2` is red on macos (1) alone, 1 of 159.** The lamp carried away at High,
+    whose hold was lifted after two readings on the desk's ray device, fails on the macOS device
+    that draws the split without rays, the light left reading 2.86 at its fifth frame against a
+    bound of 2.72, the decay frame by frame slower than the march's. The mend is one commit on
+    `555638b2` before the next pin, the hold restored where the device has no rays as the other
+    holds are keyed, the case read on lavapipe on the desk first; the other ten jobs are green.
 
 
 
@@ -1022,3 +1038,20 @@ form, four threads on four processors and a cold shader cache, it passes 2,329, 
 158, 88 of them the split's, in 26 m 14 s with 2,354 MB at most, where item 331's move read 2,329, 0
 and 159 with 86 the split's. The norms' 17 tests pass on the main tree. The review's working copy is
 carried as it stands, with verdict 152 settled.
+
+183. Verdict 156's mend, the lamp carried away at High held again on a device that marches the
+split's rays through the scene field. Reply 182 lifted its hold after two readings on the RTX 4070,
+which traces the split's rays from its shaders, and the macOS device, which traces none, reads the
+light left at its fifth frame 2.86 against the bound of 2.72. On the desk's lavapipe of Mesa 26.3.1
+on four processors, in a copy outside git at `555638b2` with the module at `0364ff3` and the skip of
+a device that draws the split on its CPU taken off the theory, the case fails as on macOS in 1 m 43
+s, the light left reading 5.44, 4.31, 3.63 and 3.23 over its first four frames and 2.88 at its fifth
+against the bound of 2.72, 1.58 at its thirteenth. The theory's High row takes `HeldWithoutRays`
+with the store's bounce lag as its cause, keyed as the cascades' ends, the board, the sheets' room
+and the world step hold theirs, so it runs where the device traces the split's rays and is held
+where they march the field, and its Low row stays held on every device. In that copy with the mend,
+the High row passes on the RTX 4070 in 5 s with the Low row skipped, and on lavapipe the theory is
+skipped whole where the split is drawn on the CPU. No suite ran on the mend, which changes one row's
+attribute, and the pin to the module's `2c46a72` that follows carries both suites. The norms' 17
+tests pass on the main tree. The review's working copy is carried as it stands, with item 332's Done
+line and verdict 156.

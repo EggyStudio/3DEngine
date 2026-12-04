@@ -179,7 +179,7 @@ public sealed partial class GlobalIlluminationTests
     [NeedsVulkanTheory(SplitAtWindowSize = true)]
     [Trait("Category", "Render")]
     [InlineData(GlobalIllumination.Low, Skip = SplitHolds.BounceLag)]
-    [InlineData(GlobalIllumination.High)]
+    [HeldWithoutRays(SplitHolds.BounceLag, GlobalIllumination.High)]
     public void A_Lamp_Carried_Away_Takes_Its_Indirect_Light_With_It(GlobalIllumination quality)
     {
         // A room split by an inner wall, its lamp carried from one side to the other at frame 0,
