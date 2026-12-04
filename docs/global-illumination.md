@@ -214,16 +214,29 @@ gathers the probes about its point by the normal the model pass shades it with, 
 share its own rays let through toward the point, as `gi.split_cause` reads it.
 
 A render texture that draws models through a camera of its own, as each half of a split screen, has
-its pixels gathered over its own depth, as a reflection probe's faces have. Each pixel takes the
-glow lights by marching the field to the halves of each face of the four brightest in its reach.
+its pixels gathered over its own depth, as a reflection probe's faces have. Where the glow lights
+are marched to, each pixel takes them by marching the field to the halves of each face of the four
+brightest in its reach.
 
-A split ray that meets a surface takes the light of every glow light in its reach there, about
-thirty at a hit in Ore's lit caves, of which the brightest four give nine tenths. A light giving the
-hit under a 32nd of the largest of the lights before it is taken as one point at its box's middle,
-by the faces' own formula with one distance for every face and each face's slant toward the hit
-taken from the face, and the rest by their own forms, so the many faint lights cost one point each
-where their faces were up to three. `gi.points off` takes every light by its own form, and
-`gi.state` says which.
+With `gi.march off`, where the split's rays meet the window's meshes, at `High` on a GPU that traces
+rays, a ray that meets an emitter carried as a glow light takes that emitter's own light, as it
+takes any surface's, and the probes carry it to the surfaces about it, so no pixel marches to the
+glow lights and a hit takes none of them by their faces. In Bistro at 1920 by 1080 on the RTX 4070
+that takes global illumination's passes from 362 ms to 228. A probe meets an emitter no wider than
+twice the finest probes' spacing along few of its rays, so the surfaces about such an emitter read
+apart from their reference and flicker as the rays move frame to frame, and `gi.march` stays on
+until the module samples so small an emitter by more rays at a hit. Where the rays march the field
+they meet a small emitter through cells that hold its faces and its glow more coarsely than its
+meshes, and take less of its light than the glow lights give, so there each pixel marches to the
+glow lights either way.
+
+Where a hit takes the glow lights by their faces, a split ray that meets a surface takes the light
+of every glow light in its reach there, about thirty at a hit in Ore's lit caves, of which the
+brightest four give nine tenths. A light giving the hit under a 32nd of the largest of the lights
+before it is taken as one point at its box's middle, by the faces' own formula with one distance for
+every face and each face's slant toward the hit taken from the face, and the rest by their own
+forms, so the many faint lights cost one point each where their faces were up to three.
+`gi.points off` takes every light by its own form, and `gi.state` says which.
 
 ## Emissive surfaces
 
@@ -346,6 +359,7 @@ boxes leave parts of global illumination out. The same is in a running program t
 | `gi.difference <png>` | Draws the frame over the window against a reference |
 | `gi.passes <on\|off>` | The setting that times global illumination's passes apart in the profile, the split cascades' from `gi_split_clear` to `gi_split_gather` and the glow lights' faces, as `gpu.gi_` lines, the rest staying `gpu.global_illumination` |
 | `gi.again`, `gi.glow`, `gi.albedo`, `gi.specular`, `gi.normals`, `gi.points` `<on\|off>` | Settings that leave out the light past the first bounce, the emissive surfaces carried as lights, the surfaces' colors, their reflection of the indirect light, their normal maps or the faint glow lights taken as one point |
+| `gi.march <on\|off>` | The setting, on unless set off, that has each pixel march to the glow lights and a split ray's hit take them by their faces, where off has the split's rays take the carried emitters' own light where they meet the window's meshes |
 | `gi.split_agree <on\|off>` | The setting, off unless set, that has each way of the split cascades' probes let the light it keeps go and start again from the frame once its frames lie past that light by their spread |
 | `field.march <x> <y> <z> [dx] [dy] [dz] [sun]` | Marches the scene's distance field from a point along a way, or toward the sun, as the passes march it, and says where it met a surface, in which cascade and cell, and each step, with `sun` marching on from that surface toward the sun as a split ray's hit does |
 | `gi.rays <on\|off>` | The setting of whether `High` traces what the field misses through the GPU's own rays |

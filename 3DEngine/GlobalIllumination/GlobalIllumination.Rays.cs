@@ -5,6 +5,13 @@ internal sealed partial class GlobalIlluminationRenderer
     // The frame's copies handed to the ray scene, kept from frame to frame.
     private readonly List<RayInstance> _rayCopies = [];
 
+    // Whether the split cascades' rays meet the window's meshes through the device's ray tracing,
+    // at the top quality where the device traces rays, the split's build that traces them was made
+    // and gi.rays leaves them on, where elsewhere they march the scene field.
+    private static bool TracesMeshes(RenderWorld renderWorld, GraphicsDevice device) =>
+        renderWorld.TryGet<GlobalIlluminationSettings>() is { Quality: GlobalIllumination.High, RaysOff: false } && device.CanQueryRays
+        && GlobalIlluminationStages.Of(device).SplitTracesRays;
+
     // The window's meshes for the device's ray tracing, which the split cascades' rays meet the
     // meshes through, at the top quality where the device traces rays and the split's build that
     // traces them was made, a skinned mesh, whose posed shape no vertices on the CPU hold, left
@@ -13,9 +20,7 @@ internal sealed partial class GlobalIlluminationRenderer
     // reference alone.
     private void RecordRays(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, SceneFieldPlan? plan)
     {
-        if (renderWorld.TryGet<GlobalIlluminationSettings>()!.Quality == GlobalIllumination.High && device.CanQueryRays && GlobalIlluminationStages.Of(device).SplitTracesRays
-            && !renderWorld.TryGet<GlobalIlluminationSettings>()!.RaysOff
-            && renderWorld.TryGet<SceneFieldRenderer>() is { } fields)
+        if (TracesMeshes(renderWorld, device) && renderWorld.TryGet<SceneFieldRenderer>() is { } fields)
         {
             // Made with its top level left for the record below to build in the frame's commands.
             _rays ??= device.CreateRayScene(built: false);

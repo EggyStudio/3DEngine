@@ -39,12 +39,12 @@ public float3 meshCornerColor(float4 corner)
 }
 
 // How far a ray from origin along way goes before it meets one of the window's meshes, within
-// reach, with that face's normal turned toward the ray and its color as the copy's color times
-// its corners', or below zero where it meets none.
-public float meshHit(float3 origin, float3 way, float reach, out float3 n, out float3 color, out float2 gloss)
+// reach, with that face's normal turned toward the ray, its color as the copy's color times its
+// corners' and the copy's emission in glow, or below zero where it meets none.
+public float meshHit(float3 origin, float3 way, float reach, out float3 n, out float3 color, out float2 gloss, out float3 glow)
 {
     float3 outward;
-    return meshHitFrom(origin, way, 0.0, reach, n, color, gloss, outward);
+    return meshHitFrom(origin, way, 0.0, reach, n, color, gloss, glow, outward);
 }
 
 // The nearest face a ray from a seen point's start along way meets within reach, as meshHit gives
@@ -54,14 +54,14 @@ public float meshHit(float3 origin, float3 way, float reach, out float3 n, out f
 // it lies, as a ray a bent normal sends into the point's own face meets that face, and own says
 // whether its plane lies less than band before origin, as the point's own face's does.
 public float meshLeaving(float3 origin, float3 way, float band, float reach, out float3 n, out float3 color, out float2 gloss,
-    out bool own)
+    out float3 glow, out bool own)
 {
     own = false;
     float from = 0.0;
     for (uint faces = 0u; faces < 4u; faces++)
     {
         float3 outward;
-        float t = meshHitFrom(origin, way, from, reach, n, color, gloss, outward);
+        float t = meshHitFrom(origin, way, from, reach, n, color, gloss, glow, outward);
         if (t < 0.0)
             return -1.0;
         float leaving = dot(way, outward);
@@ -78,11 +78,12 @@ public float meshLeaving(float3 origin, float3 way, float band, float reach, out
 // The nearest face a ray from origin along way meets from tMin to reach, as meshHit gives it, with
 // the face's winding's way out, of unit length, in outward.
 float meshHitFrom(float3 origin, float3 way, float tMin, float reach, out float3 n, out float3 color, out float2 gloss,
-    out float3 outward)
+    out float3 glow, out float3 outward)
 {
     gloss = float2(0.5, 0.0);
     n = float3(0.0, 1.0, 0.0);
     color = float3(0.0);
+    glow = float3(0.0);
     outward = n;
     RayQuery<RAY_FLAG_FORCE_OPAQUE> query;
     RayDesc ray;
@@ -96,6 +97,7 @@ float meshHitFrom(float3 origin, float3 way, float tMin, float reach, out float3
         return -1.0;
     RaySurface surface = raySurfaces[query.CommittedInstanceID()];
     gloss = meshGloss(query.CommittedInstanceID());
+    glow = surface.emission.rgb;
     uint corner = surface.corners.x + query.CommittedPrimitiveIndex() * 3u;
     float3 a = rayCorners[corner].xyz, b = rayCorners[corner + 1u].xyz, c = rayCorners[corner + 2u].xyz;
     outward = normalize(mul(cross(b - a, c - a), (float3x3)query.CommittedWorldToObject3x4()));

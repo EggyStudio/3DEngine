@@ -92,6 +92,8 @@ internal static partial class EngineSettings
             s => s.PassesTimed, (s, on) => s.PassesTimed = on);
         yield return Part("gi.again", "Whether the light past the first bounce comes from the split cascades' store.", s => s.AgainOff, (s, off) => s.AgainOff = off);
         yield return Part("gi.glow", "Whether the small emissive surfaces are carried as lights.", s => s.GlowOff, (s, off) => s.GlowOff = off);
+        yield return Of("gi.march", "Whether each pixel marches to the glow lights and a ray's hit takes them in closed form, in place of the split cascades' rays meeting their faces where they trace the window's meshes.", true,
+            s => s.GlowMarched, (s, on) => s.GlowMarched = on);
         yield return Part("gi.albedo", "Whether the surfaces keep their colors, every surface drawn white without them.",
             s => s.AlbedoOff, (s, off) => s.AlbedoOff = off);
         yield return Part("gi.specular", "Whether the surfaces reflect the indirect light.", s => s.SpecularOff, (s, off) => s.SpecularOff = off);

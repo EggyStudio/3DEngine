@@ -32,17 +32,24 @@ public float3 glossShare(float3 f0, float roughness, float nv)
 }
 
 // What a hit of a paint and a gloss sends back along a ray from way of the light reaching it
-// straight from the sun, the lights and the glow lights, with its own glow but a glow light's. Each
-// lamp reflects by the hit's diffuse share past its Fresnel and by GGX toward the ray, its alpha
-// squared widened by widen, a lamp the field hides giving none, and the glow lights by
-// reflectedShare's even shares. The light bounced to it the split cascades take from the
-// store's own probes (litBy in gi_split.slang).
+// straight from the sun and the lights, with its own glow. Each lamp reflects by the hit's diffuse
+// share past its Fresnel and by GGX toward the ray, its alpha squared widened by widen, a lamp the
+// field hides giving none. Where the rays carry the emitters' light (glowHigh's w) the hit's glow
+// is whole, the copy's own emission where a mesh's copy was met (own's w at 0 or over) and the
+// field's at p where the field was, and the glow lights reach the hit through the store's probes
+// as any light bounced to it does. With gi.march, on unless set off, the hit takes the glow lights
+// by reflectedShare's even shares and its glow less a carried emitter's, which the pixels march
+// to. The light bounced to it the split cascades take from the store's own probes (litBy in
+// gi_split.slang).
 public float3 hitOwnLight<V : IVolume, Sun : ISunShadow>(V field, SceneFieldInfo info, V albedo, V glow, GiLights lights, float3 p, float3 n,
-    float3 paint, float2 gloss, float3 way, Sun sun, float widen = 0.0)
+    float3 paint, float2 gloss, float3 way, Sun sun, float4 own = float4(0.0, 0.0, 0.0, -1.0), float widen = 0.0)
 {
     float3 v = -way;
     float3 f0 = lerp(float3(0.04), paint, gloss.y);
     float3 diffuse = paint * (1.0 - gloss.y);
-    return directReflected(field, info, lights, p, n, v, diffuse, f0, gloss.x, widen, sun)
-        + reflectedShare(paint, gloss, dot(n, v)) * glowLightsAt(field, info, lights, p, n, 1, way) / Pi + surfaceGlowUncarried(glow, albedo, info, p);
+    float3 direct = directReflected(field, info, lights, p, n, v, diffuse, f0, gloss.x, widen, sun);
+    if (lights.glowHigh.w > 0.5)
+        return direct + (own.w >= 0.0 ? own.rgb : surfaceGlow(glow, albedo, info, p));
+    return direct + reflectedShare(paint, gloss, dot(n, v)) * glowLightsAt(field, info, lights, p, n, 1, way) / Pi
+        + surfaceGlowUncarried(glow, albedo, info, p);
 }

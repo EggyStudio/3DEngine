@@ -28,9 +28,21 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
     // The places the glow lights were written in, kept from frame to frame, and how many there were.
     private readonly GlowPlaces _glowPlaces = new();
     private int _glowCount;
+    // How many glow lights each pixel marches to, those lit where gi.march is on and none where the
+    // split's rays carry the emitters' light.
+    private int _glowMarched;
+    // Whether the split's rays take the carried emitters' own light where they meet them.
+    private bool _glowAtHits;
 
     /// <summary>How many emitters are carried as glow lights this frame, and how many of them, those that send the most about the eye, are lit.</summary>
     internal (int Carried, int Lit) Glow => (_glowFound, _glowCount);
+
+    /// <summary>
+    /// Whether the split's rays take the carried emitters' own light where they meet them this
+    /// frame, as with gi.march off they do where they trace the window's meshes, and no pixel
+    /// marches to the glow lights.
+    /// </summary>
+    internal bool GlowAtHits => _glowAtHits;
 
     private int _glowFound;
     // The field's cascades built this frame as meshes came or went within them or for the first
@@ -80,7 +92,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         var environment = renderWorld.TryGet<EnvironmentMap>() is not null ? renderWorld.TryGet<ModelRenderer>()?.Environment : null;
         _black ??= device.CreateCubeMap(1, 1, new Half[6 * 4]);
         var (view, sampler) = environment is not null ? (environment.View, environment.Sampler) : (_black.View, _black.Sampler);
-        var lights = Lights(renderWorld, environment is not null);
+        var lights = Lights(renderWorld, environment is not null, TracesMeshes(renderWorld, device));
         // Whether the sun, the sky or a light differs from the frame before's by more than a
         // hundredth, which lets the store's light about it go.
         NoteLights(lights);
@@ -99,7 +111,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
             origin.Against(_fieldChanged.Min), origin.Against(_fieldChanged.Max))));
 
         GatherSurfaces(renderContext, renderWorld, device, field.Field, view, sampler);
-        renderWorld.Set(new IlluminationBinding(_lights, field.Field, renderWorld.TryGet<WindowDepth>(), _glowCount, _surface));
+        renderWorld.Set(new IlluminationBinding(_lights, field.Field, renderWorld.TryGet<WindowDepth>(), _glowMarched, _surface));
     }
 
     /// <summary>
@@ -119,7 +131,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         var targets = renderWorld.TryGet<TargetIllumination>();
         if (targets is null) renderWorld.Set(targets = new TargetIllumination());
         var surface = HoldSplitView(renderContext, renderWorld, device, id, depth, size, camera, gather: true);
-        targets.ByTarget[id] = new IlluminationBinding(_lights, field.Field, depth, GlowLights: _glowCount, Surface: surface);
+        targets.ByTarget[id] = new IlluminationBinding(_lights, field.Field, depth, GlowLights: _glowMarched, Surface: surface);
     }
 
     /// <summary>
@@ -247,7 +259,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
     // The lights as gi.slang's GiLights, the sun, the first directional light, the light from all
     // around a ray meets where it meets nothing, the point and spot lights, sixteen at most, and
     // the glow lights.
-    private byte[] Lights(RenderWorld renderWorld, bool environment)
+    private byte[] Lights(RenderWorld renderWorld, bool environment, bool tracesMeshes)
     {
         var bytes = new byte[GpuGiLights.LightsBytes];
         var floats = MemoryMarshal.Cast<byte, float>(bytes.AsSpan());
@@ -287,6 +299,18 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
             _glowPlaces.Forget();
             (_glowCount, _glowFound) = (0, 0);
         }
+        // 1 in the glow lights' high corner's w where the split's rays take the carried emitters'
+        // own light where they meet them, a hit then taking no glow light in closed form and no
+        // pixel marching to them, as gi.march off sets where the glow lights are on. The rays
+        // take it where they meet the window's meshes alone. Marching the scene field, they meet a
+        // small emitter through cells that hold its faces and glow more coarsely than its meshes do
+        // and take less of its light than the glow lights give, so each pixel marches to the glow
+        // lights there.
+        var marched = settings is { GlowMarched: true } || !tracesMeshes;
+        _glowMarched = marched ? _glowCount : 0;
+        _glowAtHits = settings is not { GlowOff: true } && !marched;
+        if (_glowAtHits)
+            MemoryMarshal.Cast<byte, float>(bytes.AsSpan(GlowLights.Offset, 32))[7] = 1;
         // 1 in the counts' w where a ray's hit takes every glow light by its own form (gi.points),
         // a value the lights' signature leaves out, so the switch is no change of the lights that
         // would let the store's light go.

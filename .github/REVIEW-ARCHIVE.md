@@ -22478,6 +22478,137 @@ reads in a cone. Measured and not applied, the gather beside the environment's s
 and 6 percent. The submodule stays at 6351975, on which the suite was read, and moves to 1903758 at
 the item's close.
 
+173. Item 327's close, on 1aa4d827, with its sheet `2026-12-03-item-327-views-close.webp`. The suite
+on the three systems is green on 399aa03d's run 47001597631 with the module at 6351975, Linux in
+order passing 2,321, failing 0 and skipping 165, 88 of them the split's tests a device on the
+processor skips, in 43 m 19 s, and shuffled by the seed 20261203 with the same counts in 42 m 4 s,
+Windows' four halves passing 2,303, failing 0 and skipping 183, 88 of them the split's, and macOS's
+three halves passing 2,401, failing 0 and skipping 96. Verdict 150's mend is dac1d193, verdict 151's
+are 0666d82b and 2bcab60f, verdict 152's are bb739e8d and 1aa4d827, and verdict 153's is 399aa03d.
+The one failure of dac1d193's run in macos (2), the frame of systems in parallel and in order with
+the profile allocating 2,224 bytes once against the 0 it holds, passes on 0666d82b's and 399aa03d's
+runs and is read as seen, with no mend. Verdict 152's second mend makes the split host's light a
+parameter of its type, `WindowHits<let Lit : bool>`, where it was a field the passes set, so the
+shading of a hit is compiled into the trace and seed passes' rays alone, 10 copies where all 16 of
+`along` held it, and the work each pass does is as it was. The field build's SPIR-V goes from
+2,628,020 bytes to 2,120,424 and the ray query build's from 2,058,388 to 1,688,072, slangc takes
+3.02 to 3.13 s and 2.63 to 2.73 s over three runs where it took 4.45 to 5.30 s and 4.18 to 4.83 s,
+and the pipeline's first build on the RTX 4070 with no cache takes 26,015 and 24,869 ms where it
+took 32,385 and 31,037. The MSL's size is not read, since Metal's side of a compile is written to
+the metal folder where a macOS half fails, and the halves pass. The split's trace pass in Sponza at
+800 by 450, three runs of each build in turn, reads 27.03 to 27.74, 33.46 to 33.64 and 26.61 to
+26.79 ms at view 1, the door and the gallery where the kernel before reads 26.50 to 26.57, 33.13 to
+33.38 and 26.26 to 26.44, 0.3 to 0.5 ms more, and the seeds, merge, gather and light passes agree
+within their runs' spread. The kernel as one function the module's passes call, 17d1d77e, was a
+fourth of the size, built its pipeline in 16,547 and 15,790 ms and made each split pass about ten
+times slower, the trace at 261, 332 and 256 ms and the frame at its cap of 250 ms, and it was not
+pushed. The module's asks, its pool layout and a call of `IRayHits` for a ray whose end alone is
+read, which would take the shading out of the part start's 6 lit copies, stand as items 42 and 43.
+The suite on the desk's lavapipe of Mesa 26.3.1 in the Linux job's form, four threads on four
+processors and a cold shader cache, passes 2,332, fails 0 and skips 155, 88 of them the split's, in
+36 m 35 s with 2,465 MB at most. The suite on the RTX 4070 on the close's tree passes 2,486, fails 0
+and skips 63 in 17 m 35 s with 2,275 MB at most, where on 17d1d77e's kernel the same counts took 42
+m 14 s, its whole process ending at its 40 minutes and its parts reading the rest. The frame's time
+and the GPU's memory in Sponza at 800 by 450 at view 1, the door and the gallery, read by the same
+script before the first seam at 6179d33d and twice after the last at aaec8fb1, go from 67.4, 68.1
+and 69.7 ms to 55.0, 55.9 and 56.1 and 55.1, 55.9 and 55.7, the grid's passes, 7.2, 6.5 and 7.3 ms
+before, gone with it, and the split's passes from 54.6, 57.9 and 51.3 ms to 51.3, 53.8 and 52.4 and
+51.5, 53.9 and 52.2. The GPU's used memory at view 1 goes from 1,082,068,912 bytes to 1,083,695,712
+in both runs, 1,626,800 more, of which the store's share of the sky along the mirror way takes
+1,638,912 in its two images, the images from 141 to 120 and the buffers from 1,608 to 1,605, and the
+process's resident memory reads 1,878 MB before and 1,927 and 1,942 MB after. The six seams' sheets
+are read again and hold, each figure under its frames the one its reply gives, the sixth's
+reflections adding 6, 10, 11 and 6 percent at the pin and 5, 0, 3 and 4 with the seam. The sheet
+sets the GI rooms' nine views and Sponza's view 1, door and gallery before the seams beside the
+close. The rooms read 1.04, 1.05, 1.31, 1.12, 1.01, 0.93, 1.01, 1.04 and 0.97 of their path-traced
+references before and 0.97, 0.98, 1.23, 1.07, 1.00, 0.88, 0.91, 0.96 and 0.96 at the close, nearer
+the reference in five, as near in the eighth and further in the sixth, seventh and ninth, the
+seventh the most at 0.91 where it read 1.01. Sponza's view 1 reads 1.09 and 1.08 of its reference,
+its shade 1.35 and 1.38 and its far doorway 1.65 and 1.39, the door's left wall 1.11 and 1.03, and
+the gallery 1.13 and 1.05 with its near wall 1.56 and 1.14. The close is off the start by 0.062,
+0.120, 0.107 and 0.178 at the lit blocks' median, the rooms, view 1, the door and the gallery, where
+a second run at the start is off its first by 0.005, 0.000, 0.004 and 0.006, the close darker nearly
+everywhere and lighter on view 1's upper arches and the gallery's near floor. The submodule moves
+from 6351975 to 1903758, whose change over it is the module's documents and its bounce test's cells
+gathered a thousandth off their surfaces in place of a quarter unit out, with no change to the
+library the engine builds, so the suite read at 6351975 stands for it. The pin's step to 600c3cf is
+left for a day, since the module's own ladder reads the seated start there as a step through, its
+mean 0.078 against 0.065 with the leak halved, that the 64-way finest completes at 0.058, and the
+engine would carry that middle state's 18 failures for nothing, so the engine takes 600c3cf and the
+64-way shape together as one move of the pin to the module's eb8ea94 under item 331.
+GlowPenumbraTests' comments, which told of the screen's probes and the blend each texel held, say
+what each test reads and the bound it holds, a round being sixteen frames where it was the probes'
+sixteen places, and its five tests pass as before. For the devlog's day, the third seam found and
+removed a stall. The seam's probe refreshed every frame took 34.3 ms of the CPU each frame, the
+gather of each face made again in each capture clearing its texels in a submit of its own and
+waiting for the device, 12 a capture, and with `GpuSurfaceGather.Create` taking the frame's commands
+as its `frame` to clear them by, a capture makes no submit of its own and cpu.probes reads 0.28 ms,
+as `Split_A_Probe_Captured_Again_Clears_Its_Faces_Gathers_By_The_Frame_s_Own_Commands` reads. The
+Linux examples, captures and games jobs draw on the lavapipe of Mesa 26.3 that the Linux tests
+build, restored from the cache that job saves and built where it holds none, since an example drawn
+with no indirect light is not the engine's, so the captures of the bounce rooms, the Cornell box,
+the reflections, Sponza and Bistro take the split's light where the image's lavapipe of Mesa 25.2.8
+drew none, global illumination being off where a program does not set it. The review's working copy,
+with item 330, verdict 150 and the verdicts and replies moved to the archive, is carried as it
+stands.
+
+174. Verdict 154's mend, with no sheet since it draws nothing. The two failures are one allocation,
+a batch of a parallel stage handed to the thread pool. A batch whose systems took 0.5 ms or more
+together when they last ran is run on several threads, and `Parallel.ForEach` made its delegate, its
+loop's state and a task for each thread it started on the calling thread. The tests' output carries
+no line from their frames, so the cause is read from a settled app of the frame test's systems with
+one of them stalled for 2 ms once, which allocates nothing on the stalled frame, 4,432 bytes on the
+frame after it, 1,952 on the frame after each later stall and nothing on the 100 frames between. The
+runners' failures are 2,224 bytes on dac1d193's run, which reply 173 read as seen, and 2,200 on
+1aa4d827's, each on macos (2), whose runner has three processors and took 1 m 10 s over the window
+test's 900 frames. The mend keeps the run a schedule hands its heavy batches to from one batch to
+the next, queued to the thread pool as its own work item once for each thread that helps, each
+thread taking the next system none has taken, with the calling thread's context carried to the
+helpers as a task carries it and a run condition's throw thrown on the calling thread as
+`Parallel.ForEach` threw it. The calling thread waits for each thread it queued as it waited for the
+tasks, and one more is queued only while two systems are left untaken, at most one fewer than the
+processors. The stalled app allocates 144 bytes the first time a batch is handed over and nothing
+after, and a test beside the frame's sets one system of a batch of three as having taken 5 ms before
+every frame, so each of 103 frames hands the batch over, and reads 0 bytes on the calling thread
+over 100 of them, where `Parallel.ForEach` reads 200,656. The tests are not given more settling,
+since the allocation is the engine's on any frame a batch crosses 0.5 ms. The suite on the desk's
+GPU on 5416ea5f with the mend, in one process, passes 2,476 and skips 70 in 19 m 39 s, its four
+failures three norms reading the scratch tree's module documents and capture folder, which a
+checkout does not hold, and N 3.3 on the new test, which read the clock for its stall until it set
+the time as `ScheduleTests` does. After that change the norms, the links, the schedule's tests and
+the frame's two allocation tests pass 33 of 33 on the main tree, and the window's allocation test
+passed in three runs of the mend before that change. The review's working copy, its archive and the
+log are carried as the reviewing session left them.
+
+175. Verdict 152's third mend, with no sheet since it draws nothing. A ray's hit in the split's
+kernel is lit by `directReflected` and the hit's form of `glowLightsAt`, and each of the 10 places
+`along` is inlined holds a copy of both. `directReflected` marched the field for the sun and the
+probe's light took away each lamp the field hides by a second function, which marched the field
+again and reflected the lamp again, and the glow lights' sum took the hit and the halves as values,
+which slangc does not fold through the inlining, so each copy held the marches to a face's halves
+that a hit never takes. The mend reads the sun and the lamps in one loop with one march of the
+field and one reflection in it, a lamp the field hides adding none in place of being taken away
+after, and gives `glowLightsFrom` the hit as a parameter of its type, so a hit's form holds the
+march to a light's middle alone and a pixel's form holds none of a hit's points and faces. The dead
+halves' marches were 128,704 bytes of the field build. The field build's SPIR-V goes from 2,120,424
+bytes to 1,946,800 and the ray query build's from 1,688,072 to 1,575,264, their instructions from
+164,301 to 142,455 and from 139,411 to 117,565, and the model pass's SPIR-V from 255,568 bytes to
+244,180. slangc takes 2.14 to 2.26 s and 1.72 to 2.01 s over three runs where it took 2.24 to 2.40 s
+and 2.00 to 2.22 s, and the pipeline's first build on the RTX 4070 with no cache takes 21,146 and
+22,457 ms where it took 22,545 and 22,617. The split's trace pass in Sponza at 800 by 450, three
+runs of each build in turn, reads 26.14 to 26.35, 32.82 to 33.37 and 25.69 to 25.75 ms at view 1,
+the door and the gallery where the kernel before reads 27.03 to 27.98, 33.48 to 34.62 and 26.57 to
+27.40, the seed pass reads up to 0.2 ms less, and the merge, gather and light passes agree within
+their runs' spread. The largest part of a hit's light the mend leaves is the mean over four
+quarters a hit within a cell of a glow light's box takes, 131,520 bytes of the field build. The
+suite on the desk's GPU, in one process, on a copy of `550baede` with the mend, passes 2,475 and
+skips 70 in 18 m 49 s, its five failures the scratch tree's and not the mend's. Two norms read the
+tree's module documents, N 1.5 reads the run's caches and results kept in the tree, N 3.3 reads the
+copy's frame allocation test as it stood before verdict 154's last change, and the compiler's place
+test found the tree's compiler above the run's temporary folder and passes 4 of 4 with that folder
+outside the tree. RENDERING.md's record of each light's reflection at a probe's hit is restated for
+the one loop. The review's working copy is carried as the reviewing session left it.
+
 ## Items closed, parked or shortened
 
 Items closed without a mend, recorded or parked, and the standing items' texts as they stood before

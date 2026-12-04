@@ -3,9 +3,10 @@ namespace Engine;
 /// <summary>
 /// What the model pass reads the window's indirect light from this frame, the lights the split
 /// cascades' rays lit what they met by, the field the glow lights are marched through, the
-/// window's depth, which a pixel's gather is read about its edge by, how many glow lights the
-/// frame's lights hold, without which the model pass draws with its build that leaves them out, and
-/// the light the split cascades gathered at the window's surfaces.
+/// window's depth, which a pixel's gather is read about its edge by, how many glow lights of the
+/// frame's lights each pixel marches to, none where the split's rays carry the emitters' light,
+/// without which the model pass draws with its build that leaves the marches out, and the light the
+/// split cascades gathered at the window's surfaces.
 /// </summary>
 internal sealed record IlluminationBinding(GpuGiLights Lights, GpuSceneField Field, WindowDepth? Depth = null, int GlowLights = 0,
     GpuSurfaceGather? Surface = null);

@@ -56,7 +56,8 @@ public struct GiLights
     // x: how many of glows hold a light. yzw: the least corner of the box every glow light's reach
     // lies in.
     public float4 glowCounts;
-    // xyz: the most corner of that box. w: unused.
+    // xyz: the most corner of that box. w: 1 where the split's rays take the carried emitters' own
+    // light where they meet them, a hit then taking no glow light and no pixel marching to one.
     public float4 glowHigh;
     // The places whose light is the one the frame before had there, a bit a place, the first 32 in
     // the first uint.

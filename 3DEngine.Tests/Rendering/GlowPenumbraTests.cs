@@ -99,7 +99,10 @@ public sealed class GlowPenumbraTests : IDisposable
         // without global illumination as well, each build smaller in SPIR-V than the one before,
         // and lavapipe compiles each as it first draws with its pipeline. Each frame takes its
         // build by its own glow lights and global illumination, so the lamp shows in the frame it
-        // is placed in, as the test of a lamp placed reads.
+        // is placed in, as the test of a lamp placed reads. With gi.march off, where the split's
+        // rays meet the window's meshes through the device's rays, they carry the lamp's light and
+        // no pixel marches to it, so the frame takes the build without the marches, and where they
+        // march the field each pixel marches to the lamp still.
         using var scene = new Scene();
         var models = GetApp().World.Resource<Engine.Renderer>().RenderWorld.TryGet<ModelRenderer>()!;
         scene.Lamp = false;
@@ -111,6 +114,12 @@ public sealed class GlowPenumbraTests : IDisposable
         scene.Lamp = false;
         scene.Frames(1);
         models.Drew.Should().Be(ModelBuild.Lampless, "the lamp taken away leaves none");
+        scene.Lamp = true;
+        GetApp().World.Resource<GlobalIlluminationSettings>().GlowMarched = false;
+        scene.Frames(1);
+        var carried = GetApp().World.Resource<Engine.Renderer>().RenderWorld.TryGet<GlobalIlluminationRenderer>()!.GlowAtHits;
+        models.Drew.Should().Be(carried ? ModelBuild.Lampless : ModelBuild.Whole,
+            carried ? "the split's rays carry the lamp's light" : "each pixel marches to the lamp where the split's rays march the field");
         SetGlobalIllumination(GlobalIllumination.Off);
         scene.Frames(1);
         models.Drew.Should().Be(ModelBuild.Unbounced, "global illumination is off");

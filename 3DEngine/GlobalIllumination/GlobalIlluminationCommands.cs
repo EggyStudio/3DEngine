@@ -33,9 +33,10 @@ internal static class GlobalIlluminationCommands
                     ? "the split cascades are not made on this device, whose frames take the light from all around alone"
                     : "the split cascades take their store once the scene's field is whole",
         };
-        lines.Add(settings.PointsOff
-            ? "a split ray's hit takes every glow light by its own form"
-            : "a split ray's hit takes a glow light giving it under a 32nd of the largest before it as one point");
+        if (!gi.GlowAtHits)
+            lines.Add(settings.PointsOff
+                ? "a split ray's hit takes every glow light by its own form"
+                : "a split ray's hit takes a glow light giving it under a 32nd of the largest before it as one point");
         lines.Add("a glossy surface reflects the light from all around alone");
         if (gi.Rays is { } traced)
             lines.Add($"what the field misses through the device's rays, {traced.Count} copies of {traced.Meshes.Count} meshes in {traced.Bytes / 1024.0 / 1024.0:0.00} MB");
@@ -44,9 +45,12 @@ internal static class GlobalIlluminationCommands
                 : settings.RaysOff ? "the device's rays off by gi.rays, the field tracing what they would"
                 : "the device traces no rays, the field tracing what they would");
         // The emitters carried as glow lights, of which those that send the most about the eye are
-        // lit and the rest light nothing the split's rays meet.
+        // lit and marched to and the rest light nothing the split's rays meet. With gi.march off,
+        // where the split's rays meet the window's meshes, they take every carried emitter's light
+        // where they meet it.
         var (carried, lit) = gi.Glow;
-        lines.Add($"{carried} small emitters carried as lights, the {lit} sending the most about the eye lit");
+        lines.Add(gi.GlowAtHits ? $"{carried} small emitters carried as lights, their light taken where the split's rays meet them"
+            : $"{carried} small emitters carried as lights, the {lit} sending the most about the eye lit and marched to");
         return string.Join("\n", lines);
     }
 
@@ -123,6 +127,7 @@ internal static class GlobalIlluminationCommands
         var off = new List<string>();
         if (settings.AgainOff) off.Add("the light past the first bounce");
         if (settings.GlowOff) off.Add("the glow lights");
+        if (!settings.GlowMarched) off.Add("the glow lights' marches, the split's rays taking the carried emitters' light where they trace the window's meshes");
         if (settings.AlbedoOff) off.Add("the surfaces' colors");
         if (settings.SpecularOff) off.Add("the surfaces' reflection of the indirect light");
         if (settings.NormalMapsOff) off.Add("the surfaces' normal maps");

@@ -253,6 +253,8 @@ public static partial class E3D
         if (ImGuiNET.ImGui.Checkbox("The light past the first bounce", ref again)) settings.AgainOff = !again;
         var glow = !settings.GlowOff;
         if (ImGuiNET.ImGui.Checkbox("The glow lights", ref glow)) settings.GlowOff = !glow;
+        var marched = settings.GlowMarched;
+        if (ImGuiNET.ImGui.Checkbox("The glow lights marched to", ref marched)) settings.GlowMarched = marched;
         ImGuiNET.ImGui.Separator();
 
         ImGuiNET.ImGui.InputText("Reference", ref _bouncePath, 1024);

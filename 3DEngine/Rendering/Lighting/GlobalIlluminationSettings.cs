@@ -78,6 +78,25 @@ internal sealed class GlobalIlluminationSettings
     public bool GlowOff { get; set; }
 
     /// <summary>
+    /// Whether each pixel takes the glow lights by marching the scene's distance field to their
+    /// faces and a ray of the split cascades takes their light at its hit in closed form, the rays
+    /// leaving the carried emitters' own light out where they meet them, on unless
+    /// <c>gi.march off</c> sets it off. Without it, where the split's rays meet the window's meshes
+    /// through the device's rays, at High on a device that traces them, the rays take that light
+    /// where they meet the emitters, as they take any surface's, and the probes carry it to the
+    /// surfaces around (<see cref="GlowLights"/>). Where the rays march the scene field the glow
+    /// lights are marched to either way.
+    /// </summary>
+    /// <remarks>
+    /// A probe takes an emitter no wider than twice the finest probes' spacing along the few of
+    /// its rays that meet it, so where the rays carry such an emitter's light the surfaces about
+    /// it read apart from their reference and flicker as the rays move frame to frame, and the
+    /// glow lights stay marched to until the module samples so small an emitter by more rays at a
+    /// hit.
+    /// </remarks>
+    public bool GlowMarched { get; set; } = true;
+
+    /// <summary>
     /// Whether the window draws every surface white, so the frame shows the light that reaches each
     /// surface alone and not its color, as <c>gi.albedo off</c> sets it, which a reading of how
     /// the light changes as the camera moves takes apart from the textures the camera moves over.

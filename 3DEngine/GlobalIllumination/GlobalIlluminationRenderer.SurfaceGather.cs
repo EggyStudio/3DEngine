@@ -75,7 +75,7 @@ internal sealed partial class GlobalIlluminationRenderer
         if (HoldSplitView(renderContext, renderWorld, device, id, depth, size, camera, gather) is not { } surface) return;
         var targets = renderWorld.TryGet<TargetIllumination>();
         if (targets is null) renderWorld.Set(targets = new TargetIllumination());
-        targets.ByTarget[lights] = new IlluminationBinding(_lights, _splitRan!.Value.Field, depth, GlowLights: _glowCount, Surface: surface);
+        targets.ByTarget[lights] = new IlluminationBinding(_lights, _splitRan!.Value.Field, depth, GlowLights: _glowMarched, Surface: surface);
     }
 
     // Keeps view id, drawn this frame through camera over depth, size of its pixels, for its points

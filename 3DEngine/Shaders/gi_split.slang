@@ -331,11 +331,11 @@ struct WindowHits<let Lit : bool> : IRayHits
         ray.carried = 1.0;
         ray.light = float3(0.0);
 #if defined(RAY_QUERY)
-        float3 n, color;
+        float3 n, color, glow;
         float2 gloss;
         bool own = false;
-        float t = leaving ? meshLeaving(origin, way, leavingBand(origin), end, n, color, gloss, own)
-            : meshHit(origin + way * start, way, end - start, n, color, gloss);
+        float t = leaving ? meshLeaving(origin, way, leavingBand(origin), end, n, color, gloss, glow, own)
+            : meshHit(origin + way * start, way, end - start, n, color, gloss, glow);
         if (t >= 0.0)
         {
             ray.ended = RayMet;
@@ -343,7 +343,8 @@ struct WindowHits<let Lit : bool> : IRayHits
             if (Lit && !own)
             {
                 float3 p = origin + way * ray.t;
-                float3 own = hitOwnLight(sceneField, fieldInfo, fieldAlbedo, fieldGlow, lights, p, n, color, gloss, way, MeshSun());
+                float3 own = hitOwnLight(sceneField, fieldInfo, fieldAlbedo, fieldGlow, lights, p, n, color, gloss, way, MeshSun(),
+                    float4(glow, 0.0));
                 ray.light = litBy(own, p, n, color, gloss, way);
             }
         }
