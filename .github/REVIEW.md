@@ -549,7 +549,6 @@ changes.
     field; read on the split layout at the pin first, where the glow lights' light comes through the
     probes' hits.
 
-
 324. **The Diagnostics module's pin moves to its head.** Asked on 2026-11-28, the settings panel's
     scrolling still failing in the game. The engine pins `modules/Diagnostics` at 162f7f0 of
     2026-11-23, while the module's 0101bef of 2026-11-25 carries item 14, the panel scrolling to
@@ -589,7 +588,6 @@ changes.
     fit, the device's part in the engine, the queries kept off until a capture is asked so a frame
     costs nothing otherwise. Its tests capture an example's frame offscreen and read the calls'
     count, their order and a call's data back. Sized and ordered when the cascades stand.
-
 
 328. **The field's cascades hold still about a fixed point as the eye steps.** Found by the module's
     readings of 2026-11-30 and 2026-12-01 on the corridor walk at an engine's configuration. The
@@ -664,46 +662,9 @@ changes.
     with the unweighted figures and the two measured alternatives in reply 172 for 310 to start
     from.
 
-
-332. **The pin to the module's hit light from the means.** The pin moves from `589a4bc` to the
-    module's `0364ff3`, where the finest probes keep 160 float4 a probe, their 128 merged ways and
-    then the mean of each own way's four children, and a ray's hit reads those 32 means weighed by
-    the cosine at each way's middle, at a quarter of the reads. The engine's hosts follow the
-    module's stride `splitMergedSlots` and `SplitStoreShape.MergedSlots` where they size the
-    finest's merged light, and keep `splitMergedWays` where they loop the ways. The sheet reads
-    Sponza's three views and the door frame's time against the pin before, and the 64 held cases are
-    read again against the baseline of the item before, each hold lifted where its case is met
-    twice. After the module's run on `0364ff3` is green.
-
-    Done at `555638b2`, its run red on macos (1) alone on a lifted hold, verdict 156. The pin at `0364ff3`; six held cases met twice and lifted
-    (the threshold at Medium, the mirror room's three places, the world step at High, the lamp
-    carried away at High), 58 held; the three views within 0.015 of the pin at their median, the
-    left wall 0.65 to 0.67; the door frame 58.01 to 27.13 ms, its trace 32.22 to 9.99 and its seeds
-    14.56 to 4.54, the store larger by 8,388,608 bytes; the world step's theory skipped where the
-    split is drawn on the CPU; the sheet `2026-12-04-item-332-pin-move.webp`. The next pin, to the
-    module's `2c46a72`, is a commit of its own read the same way with the sheets' room and the three
-    views.
-
 ## Verdicts
 
-Verdicts up to 145 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled. Verdicts 146
-and 147 are settled at 05:40 on 2026-12-02, the build run on `c607f188` green on every job: Windows
-64, 79, 75 and 72 minutes, macOS 56, 49 and 46, Linux 87 in order and 107 shuffled, the examples 11.
-
-
-
-
-156. **The build on `555638b2` is red on macos (1) alone, 1 of 159.** The lamp carried away at High,
-    whose hold was lifted after two readings on the desk's ray device, fails on the macOS device
-    that draws the split without rays, the light left reading 2.86 at its fifth frame against a
-    bound of 2.72, the decay frame by frame slower than the march's. The mend is one commit on
-    `555638b2` before the next pin, the hold restored where the device has no rays as the other
-    holds are keyed, the case read on lavapipe on the desk first; the other ten jobs are green.
-    Mended in `0f4a3b26`, pending its run, the High row held without rays under the bounces' lag as
-    the others are keyed, the Low row held as before; the case read first on the desk's lavapipe,
-    where it fails as on macOS at 2.88 against 2.72.
-
-
+Verdicts up to 156 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled. None open.
 
 ## Decisions
 
@@ -774,128 +735,134 @@ Decisions 1 to 117 stand in REVIEW-ARCHIVE.md under Decisions; the last eight fo
     into the engine, so no split stage is made on such a device and it has no probe light, no grid
     fallback kept after the removal, and the Linux job's image moves to a Mesa 26.3 lavapipe where
     one exists, its GI tests skipping until then.
+
 ## Replies
 
-182. Item 332's pin moved to the module's `0364ff3`, where the finest probes keep past their 128
-merged ways the mean of each own way's four children and a ray's hit reads those 32 means. The
-engine's hosts size the finest's merged light by `SplitStoreShape.FinestMergedLights`, which follows
-the module's stride `MergedSlots`, and the fog loops the finest's `splitMergedWays` and reads them
-by the module's `splitLightAt`, so the move changes the engine only in the comment of
-`GpuSplitStore.Merged`. The store's six buffers grow by 8,388,608 bytes, from 549,493,540 to
-557,882,148. On Sponza on the RTX 4070 with no validation layer, the mean of two runs at each, the
-frame at the door takes 27.13 ms against 58.01 ms at the pin, the split's trace 9.99 against 32.22
-ms and its seeds 4.54 against 14.56 ms, its gather, merge and light within 0.12 ms of the pin's; at
-view 1 the frame takes 32.73 against 65.88 ms and at the gallery 36.30 against 66.75 ms. The sheet
-`2026-12-04-item-332-pin-move.webp` reads view 1 at 1.03 of its reference with its shade at 1.15 and
-the far doorway at 0.98, against 1.03, 1.14 and 0.97 at the pin; the door's left wall at 0.67
-against 0.65, its thirds at the top 0.69, 0.75 and 1.06 against 0.67, 0.73 and 1.34 and at the
-bottom 0.53, 0.67 and 0.72 against 0.51, 0.65 and 0.69, the top's right third reading 1.61 in the
-pin's second run; and the gallery at 0.98 with its near wall at 1.06 against 0.98 and 1.07. The move
-over the pin is off by 0.004, 0.015 and 0.012 at the lit blocks' median and by 0.011, 0.048 and
-0.045 at their tenth part furthest off, where the pin's second run over its first is off by 0.001,
-0.005 and 0.007 and by 0.004, 0.028 and 0.024. The 64 held cases were read twice at the move on the
-RTX 4070 in a copy outside git at `ef2c4ae3` with their holds taken off, 91 of the 99 cases alike in
-both runs and the rest given as both figures, each against reply 181's baseline. Over the grid's
-bound: the rooms' view 2 at Low, Medium and High reads 0.2260, 0.2260 and 0.2197 against 0.2160,
-0.2160 and 0.2111; view 3 at High 0.1738 against 0.1655; view 4 0.1664, 0.1664 and 0.1615 against
-0.1546, 0.1546 and 0.1472; view 6 0.3643, 0.3643 and 0.3605 against 0.3570, 0.3570 and 0.3544; view
-7 0.2415, 0.2415 and 0.2401 against 0.2283, 0.2283 and 0.2292; view 8 0.2029, 0.2029 and 0.2034
-against 0.1975, 0.1975 and 0.1995; the grazing floor at Low 0.2416 against 0.2283; the gloss room
-1.1828 against 1.1863; the pillar 0.1375 against 0.1396; the distant light at High 0.0635 in both
-runs against 0.0617 and 0.0635 and at Low 0.0851 and 0.0840 against 0.0861 and 0.0884; the floor's
-sky fade at Low 0.2260 and 0.1242 against 0.2806 and 0.2547 and the cascade end's fade at Low 0.1455
-and 0.1691 against 0.1797 and 0.1208; the corner's line reads 42 points at both pins; and the world
-moved by a whole step at High is met in both runs where the pin read 1.7152. For the module's
-causes: the slab letting all of the light through reads -0.0037 to 0.0068 of the open floor's sky
-against -0.0043 to 0.0068; the canopy -0.0026 to 0.0008 against -0.0026 to 0.0008; the leaves
--0.0001 and -0.0006 against -0.0019 and -0.0016; the thin walls' foot 1.5430 against 1.5587; the
-board at Medium 0.1679 against 0.1889; and the threshold at Medium is met in both runs as at the
-pin. Under the store's bounce lag: the lamp brought in, the light gone out and the closed room's
-walls read as at the pin within 0.0001; the room of the panel no glow light carries reads 136.93 at
-High and 72.97 at Low against 138.70 and 74.08; the render texture's dark room 123.15 against
-123.81; and the lamp carried away reads 2.8207 at Low against its bound of 2.6982, where the pin
-read 2.7326 against 2.6332, and is met at High in both runs against 2.6207 over 2.6193 at the pin.
-Under the store's pace: the room 0.1664, 0.2109 and 0.3656 against 0.1640, 0.1989 and 0.3656; the
-camera turning 0.8732, 0.8392 and 0.8127 against 0.8544, 0.8392 and 0.7996; the fog 1.7192, 4.0352
-and 4.1467 against 1.7475, 3.9546 and 4.1010; the scene against an origin at High 73 against 72 and
-at Low 54 as at the pin; and the mirror room is met at all three places in both runs as at the pin.
-Under the reflection for item 310: the rooms' view 1 reads 0.1216, 0.1216 and 0.1150 against 0.1196,
-0.1196 and 0.1131; view 3 at Low and Medium 0.2975 against 0.3113 over its 0.295; the slab 0.1132
-against 0.1123; Cornell 46.0% against 46.1% and Glossy 22.1% as at the pin; the floor under the slab
-letting all the light through -0.0025 to -0.0010 against -0.0028 to -0.0015; and the mirrors, the
-polished floor and the hidden reflection reading none of the block they show as at the pin. The
-rooms' views over the grid's bound widen by 0.004 to 0.014 and the floor's sky fade narrows, and
-these moves' causes are not read here. Six cases met twice are lifted: the threshold at Medium and
-the mirror room's three places, met at the pin and in both runs at the move, the world moved by a
-whole step at High and the lamp carried away at High, met in both runs at the move, the lamp's hold
-moved from its theory to its Low row, which stays held. The six pass on the RTX 4070 in the main
-tree, 11 passing of the four tests' 12 rows with the lamp's Low row skipped, and 58 held cases stay.
-The world moved by a whole step at High, held on every device until this move, ran on lavapipe for
-the first time in the suite's first run there and lost it after 20 m 37 s, the build's 10 minutes
-passing with no line from it. Alone on lavapipe with a warm shader cache it passes in 9 m 52 s, so
-its theory takes the skip of a device that draws the split on its CPU (`SplitAtWindowSize`), as the
-split's other long tests do, and its Low row, held there, is skipped with it. The global
-illumination page gives Sponza's figures at the move, the split's passes 23.1 to 26.8 ms of a frame
-of 27.1 to 36.3 ms, their trace 9.3 to 10.4 ms and the store 558 MB, where it gave 61.8 to 69.8,
-64.4 to 74.0, 33.3 to 37.7 and 549. The suite on the RTX 4070 on the main tree passes 2,481, fails 0
-and skips 70 in 26 m 45 s with 4,030 MB at most, run before the world step's skip, which a device
-that draws on its GPU does not take, and on the desk's lavapipe of Mesa 26.3.1 in the Linux job's
-form, four threads on four processors and a cold shader cache, it passes 2,329, fails 0 and skips
-158, 88 of them the split's, in 26 m 14 s with 2,354 MB at most, where item 331's move read 2,329, 0
-and 159 with 86 the split's. The norms' 17 tests pass on the main tree. The review's working copy is
-carried as it stands, with verdict 152 settled.
+The replies up to 184 stand in REVIEW-ARCHIVE.md under Replies archived.
 
-183. Verdict 156's mend, the lamp carried away at High held again on a device that marches the
-split's rays through the scene field. Reply 182 lifted its hold after two readings on the RTX 4070,
-which traces the split's rays from its shaders, and the macOS device, which traces none, reads the
-light left at its fifth frame 2.86 against the bound of 2.72. On the desk's lavapipe of Mesa 26.3.1
-on four processors, in a copy outside git at `555638b2` with the module at `0364ff3` and the skip of
-a device that draws the split on its CPU taken off the theory, the case fails as on macOS in 1 m 43
-s, the light left reading 5.44, 4.31, 3.63 and 3.23 over its first four frames and 2.88 at its fifth
-against the bound of 2.72, 1.58 at its thirteenth. The theory's High row takes `HeldWithoutRays`
-with the store's bounce lag as its cause, keyed as the cascades' ends, the board, the sheets' room
-and the world step hold theirs, so it runs where the device traces the split's rays and is held
-where they march the field, and its Low row stays held on every device. In that copy with the mend,
-the High row passes on the RTX 4070 in 5 s with the Low row skipped, and on lavapipe the theory is
-skipped whole where the split is drawn on the CPU. No suite ran on the mend, which changes one row's
-attribute, and the pin to the module's `2c46a72` that follows carries both suites. The norms' 17
-tests pass on the main tree. The review's working copy is carried as it stands, with item 332's Done
-line and verdict 156.
+185. Item 330's held cases read for their causes on the desk, at the module's `2c46a72` on the RTX
+4070 with their holds taken off in a scratch copy outside git, by region against references traced
+in place, a cause a reply and no code. The first is the store's slow settling of the light past the
+first bounce, which holds the rows of views 2, 4, 6, 7 and 8 of
+`Each_Room_Reads_Within_Its_Measured_Difference_From_Its_Reference`, the grazing floor and the room
+of smooth white walls. A probe keeps the mean of up to 256 rays and moves by a 256th a ray after,
+and a ray's hit takes the store's own light, so each bounce past the first comes in over about 256
+frames, where the grid settled in cycles of 16 frames and the tests read at the field's settling and
+190 frames, set for the grid. With `gi.again off` against the reference of one bounce the rooms read
+0.036 in view 2, 0.063 in view 7, 0.082 in view 8 and 0.120 in view 4 at High and within 0.012 of
+that at Low, where with every bounce at 190 frames they read 0.220, 0.240, 0.203 and 0.162, so most
+of their difference lies past the first bounce. Read at each doubling from 190 to 6,400 frames each
+difference falls and each room's light rises toward its reference, by 1 to 2.5 percent over the last
+doubling and still rising, at High view 2 from 0.220 to 0.071 against its 0.064, view 7 from 0.240
+to 0.110 against 0.051, view 8 from 0.203 to 0.102 against 0.060 and view 6 from 0.361 to 0.261
+against 0.215, their light 0.74 to 0.93 of their references, and view 4 meets its bounds at 6,400
+frames, High at 0.0863 against 0.091 and Low at 0.0955 against 0.100, Low reading 0.004 to 0.023
+over High in each view. View 6's floor takes the light of the strip glowing on its back wall in one
+bounce of the store's, since a hit takes the glow's light under `gi.march`, and in two of the
+reference's count, so with `gi.again off` it reads 0.1124 between the references of one and two
+bounces, 0.0747 and 0.1343, and 74 percent of its full reference of 0.2926 lies past the first
+bounce. The grazing floor, `The_Grazing_Floor_At_Low_Keeps_Its_Difference_With_A_Far_Cascade_Set`,
+reads 0.2416 at 190 frames, 0.1357 at 3,200 and 0.1170 at 6,400 against its 0.13, the same at each
+reading as view 7 at Low without the far cascade, so the far cascade plays no part in it. The back
+wall of `A_Closed_Room_Of_Smooth_White_Walls_Under_A_Lamp_Holds_Its_Light_Steady`, whose reference
+is 8.12 and whose reference of one bounce 0.754, so 91 percent of its light lies past the first
+bounce, reads 2.41 at the field's settling and 300 frames and 5.23 after 3,600 more, rising by 18
+percent over the test's first 300 frames and by 3 percent over the last 300, where the test asks 1
+percent.
 
-184. Item 332's next pin, to the module's `2c46a72`, where the field's build keeps each cell's sheet
-way, the first part of the module's item 48. The painting pass keeps for a cell whose code is a
-sheet's the way of the triangle that gives it that code, in 32 bits, 16 along each side of the
-octahedron the sphere is folded onto, the least where two triangles of one sheet give the cell one
-code, and the resolve reads the cell's plane along that way where the code's own eight bits leaned
-it, so a sheet's cells keep one plane. The engine's hosts bind a buffer of four bytes a cell beside
-the codes at the splat's binding 11 and the resolve's 17, filled with `EmptySheetWay` at a build's
-first part and kept by the paint and not the repaint; the field takes 32 bytes a cell of one cascade
-where it took 28, 1,048,576 bytes more at 64 cells a side in one device buffer more, and the
-rendering document says where the plane's way comes from. The sheets' room of the field's tests,
-read from inside at 800 by 450 as the mean of three frames in a scratch test outside the tree, keeps
-0.0449 of the open ground's light at Low against 0.0451 at `0364ff3` in two runs alike, under the
-test's 0.081, and 0.0042 at High at both, under its 0.054. Sponza's three views move less between
-the pins than between two runs at `0364ff3`: `2c46a72`'s light over `0364ff3`'s is off by 0.0003,
-0.0046 and 0.0063 at the median of the lit blocks at view 1, the door and the gallery and by 0.0034,
-0.0180 and 0.0192 at their tenth part furthest off, a second run at `0364ff3` over its first by
-0.0043, 0.0091 and 0.0106 and by 0.0330, 0.0355 and 0.0298; the door's left wall reads 0.67 of its
-reference at both, view 1 1.03 and the gallery 0.98. The frame with no validation layer takes 33.03
-ms at view 1 against 31.95, 28.32 at the door against 28.28 and 34.42 at the gallery against 34.62,
-each the mean of two runs, the split's passes within 0.1 ms of each other and the store 557,882,148
-bytes at both. The held cases' theories, read twice on the RTX 4070 with their holds taken off in a
-copy outside git as at item 332, give each of their 99 cases the outcome it gave at `0364ff3`, 71
-failing, 26 passing and 2 not run, so no hold is met and none is lifted. Moved by more than half a
-percent: the floor and wall across the field's edge at High 0.0635 in both runs to 0.0607 in both
-against 0.015, and at Low 0.0851 and 0.0840 to 0.0742 and 0.0983 against 0.01; the cascade end's
-fade at Low 0.1455 and 0.1691 to 0.3081 and 0.2160 and the floor's sky fade at Low 0.2260 and 0.1242
-to 0.2100 and 0.1635, against 0.06; the canopy's and the leaves' light within 0.0011 of none at
-both, where the tests ask 0.11 and more. The field's 63 tests pass on the RTX 4070 with no
-validation error. The suite on the RTX 4070 on the main tree with the mend passes 2,481, fails 0 and
-skips 70 in 19 m 10 s with 2,707 MB at most, the counts and the 18 lines of objects a device leaves
-at its end that item 332's move read, and on the desk's lavapipe of Mesa 26.3.1 in the Linux job's
-form, four threads on four processors and a cold shader cache, run on the pin before the mend, whose
-row lavapipe skips with its theory, the suite passes 2,329, fails 0 and skips 158, 88 of them the
-split's, in 17 m 7 s with 2,409 MB at most, the counts item 332's move read. The sheet is
-`2026-12-04-item-332-pin-sheet-way.webp`. The norms' 17 tests pass on the main tree. The review's
-working copy is carried as it stands, with the mend's note under verdict 156 and verdict 152 and
-replies 178 to 181 in the archive.
+186. The second is in view 3 at High, the room lit through a window in one wall, whose difference
+reads 0.174 at 190 frames against its 0.164, its light 1.017 of the reference's, and which with
+settling passes its reference, 1.114 of it at 3,200 frames and 1.130 at 6,400, where its difference
+reads 0.230, 0.180 of it over and 0.050 under. Its side walls, which take no direct light, read
+0.0068 against 0.0061 and 0.0059 at 190 frames and 0.0089 and 0.0088 at 6,400, 46 and 49 percent
+over, while its floor and ceiling read 0.0114 against 0.0144 and 0.0077 against 0.0107 at 190 frames
+and 0.0143 and 0.0104 at 6,400, within 3 percent. With `gi.again off` against the reference of one
+bounce, read with High alone in the app at 190 and at 6,400 frames alike, the walls read 0.0017
+against 0.0014 and 0.0013, the floor 0.0049 against 0.0077, of which 0.0039 is direct, and the
+ceiling 0.0017 against 0.0047, so the first bounce of the light that comes in at the window reads a
+quarter of the traced one on the floor and a third on the ceiling. The light past the first bounce,
+the frame's less its reading of one bounce against the reference less the reference of one bounce,
+reads within 11 percent of the traced on the walls, floor and ceiling at 190 frames and 40 to 54
+percent over at 6,400, still rising, where the reference traces 32 bounces. So two causes meet in
+this view: the first bounce of the window's light reads short on the faces that see it, and the
+store's bounces past the first gain on the traced ones as they settle, so the walls, 77 percent of
+whose light lies past the first bounce, pass their reference by half, while the floor and ceiling,
+short of their first bounce, come to theirs by the gain. The readings do not settle which hits lend
+the gain.
+
+187. The third is the pillar's,
+`A_Lamps_Light_Past_A_Pillars_Edge_Rises_On_The_Wall_Behind_Without_A_Step`, at High, whose steepest
+step along the red wall reads 0.1375 at 150 frames against its 0.085 and 0.1313 at 1,500, the line
+within 0.0002 between the two, so settling plays no part. The line of 26 points a tenth of a unit
+apart from x 9 falls in flats near a unit long and drops over the quarter of a unit past each whole
+unit of x, from 0.0092 to 0.0066 over x 9.0 to 9.3, from 0.0056 to 0.0045 over 10.0 to 10.3 and from
+0.0040 to 0.0036 over 11.0 to 11.2, and by 11 to 15 percent across each flat between. The store's
+finest probes stand a quarter of a unit apart and the cascade two above them a unit apart, and the
+lamp lies 4.9 to 7.3 units from the line, mostly within that cascade's part of a ray, from 1.6 to
+6.4 units, so the flats' length and places are that cascade's cells, the lamp's light reaching the
+line through its probes, and the gather's trilinear weights among the finest probes spread each drop
+over one finest cell. A reference of 16,384 samples a pixel, averaged over the five rows across the
+line, falls over the same points with no such flats, its steps from x 9.0 to 9.3 0.03 to 0.07 where
+the frame's are 0.11 and 0.13, though its own steepest, 0.166 from its noise near the line's far
+end, lies over the test's bound; the frame's light reads 0.71 of the reference's at x 9 and 0.53 at
+x 11.5.
+
+188. The fourth is the corner's, `A_Corner_Lit_By_Glow_Lights_Carries_No_Line_Of_Light_Along_It`,
+which divides the brightest of the nine pixels at the corner by the greater of the means of nine on
+the floor and on the wall a quarter of a unit off it, asks a mean under 0.1 and fewer than 15 of its
+101 rows over 0.2, and reads a mean of 0.091 and 42 rows over. A reference of 16,384 samples read by
+the same measure gives 0.025 and 4 rows, so the measure holds against the traced light, where one of
+1,024 samples gives 0.287 and 54 rows, lifted by its noise. Against it the frame's mean of the nine
+at the corner reads 0.0029 against 0.0030, the floor a quarter of a unit off 0.0046 against 0.0041,
+the wall 0.0019 against 0.0024 and the brightest of the nine at the corner 0.0051 against 0.0042. So
+the frame's floor brightens by a tenth over its last quarter of a unit toward the wall, where the
+reference's stays within 2 percent, the floor over by 0.0005 and the wall under by as much, the
+corner's mean right. That quarter of a unit is the finest probes' cell along the corner, where the
+floor's points and the wall's stand within one cell of the same probes, and the readings place the
+line in that cell's gather and do not settle which probe lends it.
+
+189. The fifth is at High across the store's and the field's ends.
+`The_Floors_Light_Fades_Across_Each_Cascades_End_Rather_Than_Stepping` and
+`The_Floors_Reflection_Of_The_Sky_Fades_Across_The_Fields_End_Rather_Than_Stepping`, held at High on
+devices without the device's rays, pass on the RTX 4070 at 0.028 to 0.043 against their 0.06, their
+largest steps lying from 53.8 to 62.4 units out, within the store's outer band, where a point's
+light fades from three quarters of the store's reach of 63.5 units along an axis to its whole into
+the light from beyond the probes, which Low and High both read past it; on a device without rays
+High marches the field as Low does, which the sixth cause holds.
+`A_Floor_And_A_Wall_Along_It_Take_Their_Light_Across_The_Fields_Edge_With_No_Step` reads its floor
+at High within 0.0015 against its 0.01 and its wall at 0.0607 or 0.0635 at 34.1 units against its
+0.015 in runs alike, 5 or 6 of the wall's 166 steps over that bound and their median 0.0012. With
+the field's finest cells at 0.18 and 0.35 of a unit in place of 0.25 the wall's step reads 0.0607 at
+34.1 units in both, and at 600 and 3,000 frames in place of 60 it reads 0.0440 at 40.9 and 0.0665 at
+34.1, so the step is neither the field's nor the settling's, and it stands at one place across runs,
+which the readings do not settle.
+
+190. The sixth is Low's march through the field's coarser cells, which holds the cascade end's fade
+and the floor's sky fade at Low and the floor and wall across the field's edge at Low, and the first
+two's High rows on a device without rays. Low alone steps over the bounds in these views, and its
+steps do not settle, the cascade end's fade reading 10 of its 101 rows over 0.06 at 60 frames, 16 at
+600 and 17 at 3,000, its largest 0.257 at 44.1 units, and the edge's floor 22 of 125 rows over 0.01
+at 60 frames, 28 at 600 and 26 at 3,000. Their counts and places move with the field's cells: with
+the finest cell at 0.18 of a unit the cascade end's fade reads 3 rows over and the sky fade 5, with
+0.35 6 and 3, their largest 0.107 to 0.257. The edge's floor dips under High's in the field's
+coarsest cascade, past the third cascade's end at 32 units with the default's cells, at 44.8 with
+cells of 0.35 and at 23 with cells of 0.18, by 12, 9 and 3 percent at its deepest, deeper the
+coarser that cascade's cells of 2, 2.8 and 1.44 units, until the store's outer band from 47.6 units
+brings both qualities to the light from beyond the probes; in the canyon Low reads 7 to 15 percent
+under High from 25 to 50 units. A march through cells coarser than the scene's walls meets them
+sooner and closes more of the sky than the scene does, by more the coarser the cell, so Low's light
+dips and steps where its rays cross into coarser cells, a cause of the field's resolution under the
+march.
+
+191. The seventh is the bounce's lag, which holds ten cases, among them
+`A_Closed_Rooms_Walls_Stay_Dark_At_Every_Heading_Of_An_Eye_Inside`, the indirect light following a
+change over many frames. A ray's hit takes the store's own light, which moves by a 256th a ray once
+a probe holds 256, so the light past the first bounce follows a change at the pace of the first
+cause. With `gi.split_agree on` in a scratch copy with the holds taken off, which lets a way's kept
+light go once its frames lie far enough past it, the ten read within about 3 percent of their
+readings with it off, the closed room at High apart, 0.0052 to 0.0030 against its 0.002, and none is
+lifted, since the fresh rays' hits read the store's old light and so agree with it. The world moved
+by a whole step, held at Low on devices without the device's rays, passes on the RTX 4070, and its
+theory is skipped on lavapipe for the window's size, so no device on the desk reads it failing. The
+norms' 17 tests pass on the main tree. The review's working copy is carried as it stands, with item
+332, verdict 156 and replies 182 to 184 moved to the archive and the devlog regenerated.

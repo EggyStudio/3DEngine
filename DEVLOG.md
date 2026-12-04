@@ -28,6 +28,25 @@ global illumination's passes in the profile marched to, carried and with the glo
 the mean of three runs, on white under its title with the two drawings' legend shared and each chart
 titled.
 
+![](.github/assets/readings/2026-12-04-item-332-pin-move.webp)
+scenes_sponza at view 1, the door and the gallery with the surfaces' reflections on, offscreen at
+800 by 450, each the mean of three frames with 8 waited between them lit by the RadianceCascades
+module's split cascades, at the pin on ef2c4ae3 with the module at 589a4bc and at item 332's pin
+move on 45ed8148 with the module at 0364ff3, where a ray's hit reads the finest probes' mean of each
+own way, the views read against their path-traced references, beside the move's light over the pin's
+and a second run at the pin over its first in red and blue, with the frame's time at each view under
+the rows.
+
+![](.github/assets/readings/2026-12-04-item-332-pin-sheet-way.webp)
+The field's tests' closed room of double-sided sheets seen from inside at Low and at High, and
+scenes_sponza at view 1, the door and the gallery with the surfaces' reflections on, offscreen at
+800 by 450, each the mean of three frames with 8 waited between them lit by the RadianceCascades
+module's split cascades, at the module's 0364ff3 on 555638b2 and at the pin to the module's 2c46a72,
+where the field's build keeps each cell's sheet way and reads the cell's plane along it, the room's
+light over the open ground's as its test reads it and the views read against their path-traced
+references, beside 2c46a72's light over 0364ff3's and a second run at 0364ff3 over its first in red
+and blue, with the frame's time at each view under the rows.
+
 ## 2026-12-03
 
 ![](.github/assets/readings/2026-12-03-item-327-views-close.webp)
