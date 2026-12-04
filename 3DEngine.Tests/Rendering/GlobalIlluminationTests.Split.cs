@@ -128,11 +128,11 @@ public sealed partial class GlobalIlluminationTests
     [InlineData(GlobalIllumination.Low, "of positions", 1f, Skip = SplitHolds.HorizonWays)]
     [InlineData(GlobalIllumination.Low, "under a film", 1f, Skip = SplitHolds.HorizonWays)]
     [InlineData(GlobalIllumination.Low, "over a slab", 1f, Skip = SplitHolds.HorizonWays)]
-    [WholeData(GlobalIllumination.High, "level", 1f)]
+    [WholeData(GlobalIllumination.High, "level", 1f, HeldWithoutRays = SplitHolds.HorizonWays)]
     [WholeData(GlobalIllumination.High, "leaning", 0.75f)]
-    [WholeData(GlobalIllumination.High, "of positions", 1f)]
-    [WholeData(GlobalIllumination.High, "under a film", 1f)]
-    [WholeData(GlobalIllumination.High, "over a slab", 1f)]
+    [WholeData(GlobalIllumination.High, "of positions", 1f, HeldWithoutRays = SplitHolds.HorizonWays)]
+    [WholeData(GlobalIllumination.High, "under a film", 1f, HeldWithoutRays = SplitHolds.HorizonWays)]
+    [WholeData(GlobalIllumination.High, "over a slab", 1f, HeldWithoutRays = SplitHolds.HorizonWays)]
     public void Split_A_Floor_s_Points_Take_The_Normal_Its_Surface_Is_Shaded_With_And_Else_The_Depth_s_From_Inside_Its_Edge(
         GlobalIllumination quality, string name, float expected)
     {

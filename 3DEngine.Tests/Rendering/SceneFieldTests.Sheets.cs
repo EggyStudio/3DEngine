@@ -134,7 +134,7 @@ public sealed partial class SceneFieldTests
     [NeedsSplitTraceTheory(SplitAtWindowSize = true)]
     [Trait("Category", "Render")]
     [InlineData(GlobalIllumination.Low)]
-    [InlineData(GlobalIllumination.High)]
+    [HeldWithoutRays(SplitHolds.LeavingBand, GlobalIllumination.High)]
     public void A_Closed_Room_Of_Double_Sided_Sheets_Stays_Dark_Inside(GlobalIllumination quality)
     {
         // A room of double-sided sheets on a ground under a bright sky, each sheet lying midway

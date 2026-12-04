@@ -44,12 +44,14 @@ public sealed partial class AppLeakTests(ITestOutputHelper output)
         public double ResidentGrowth => GrowthOf(ResidentEveryTen, ResidentAt20, ResidentAtLast);
 
         // The one rise between readings ten apps apart past the thirtieth that alone passes the
-        // bound, forgiven, or null where none does or more than one does. On Windows lavapipe may
-        // take one allocation of an app's drawing between two readings and keep it until the
-        // driver goes, beside a held instance as without one, with no allocation a followed app's
-        // steps added standing, no Vulkan object left, and the heaps and the collector flat. A leak
-        // of each app raises every rise and none alone, so it is judged whole, and a second step
-        // fails.
+        // bound and still stands at the last reading, forgiven, or null where none does or more
+        // than one does. On Windows lavapipe may take one allocation of an app's drawing between
+        // two readings and keep it until the driver goes, beside a held instance as without one,
+        // with no allocation a followed app's steps added standing, no Vulkan object left, and the
+        // heaps and the collector flat, and it may give the allocation back and take it again with
+        // a later app. A fall past the bound gives back the last rise standing, so the allocation
+        // taken again is the one step. A leak of each app raises every rise and none alone, so it
+        // is judged whole, and a second step standing fails.
         public (int Apps, double Rise)? ResidentStep => StepOf(ResidentEveryTen);
 
         public static double BaseOf(IEnumerable<(int Apps, double Resident)> everyTen, double at20) =>
@@ -60,9 +62,14 @@ public sealed partial class AppLeakTests(ITestOutputHelper output)
 
         public static (int Apps, double Rise)? StepOf(IReadOnlyList<(int Apps, double Resident)> everyTen)
         {
-            var steps = everyTen.Zip(everyTen.Skip(1), (a, b) => (b.Apps, Rise: b.Resident - a.Resident))
-                .Where(s => s.Apps > 30 && s.Rise >= GrowthBound).ToArray();
-            return steps.Length == 1 ? steps[0] : null;
+            var standing = new List<(int Apps, double Rise)>();
+            foreach (var (apps, rise) in everyTen.Zip(everyTen.Skip(1), (a, b) => (b.Apps, b.Resident - a.Resident)))
+            {
+                if (apps <= 30) continue;
+                if (rise >= GrowthBound) standing.Add((apps, rise));
+                else if (rise <= -GrowthBound && standing.Count > 0) standing.RemoveAt(standing.Count - 1);
+            }
+            return standing.Count == 1 ? standing[0] : null;
         }
 
         // How far the heap's floor rose, the least of the readings from the twentieth app on in the

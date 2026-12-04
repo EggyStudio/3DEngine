@@ -367,6 +367,14 @@ struct WindowHits<let Lit : bool> : IRayHits
             {
                 float3 p = origin + way * t;
                 float3 n = fieldNormalSheet(SheetVolume(sceneField, fieldSecond), fieldInfo, p);
+                // A ray off a seen point's face marches on through the band about its start
+                // (traceLeavingSheets), so where it meets a second face within that band it ends
+                // past it, inside a solid where two blocks meet along an edge or beyond a sheet,
+                // and the field's way out there faces along the ray. Lit by that way, the hit takes
+                // the light on the face's far side. A face met from behind sends back no light, as
+                // a solid lets none through.
+                if (dot(n, way) > 0.0)
+                    return ray;
                 float2 gloss;
                 float3 paint = surfaceFacing(fieldFaces, fieldAlbedo, fieldInfo, p, n, gloss);
                 float3 own = hitOwnLight(sceneField, fieldInfo, fieldAlbedo, fieldGlow, lights, p, n, paint, gloss, way, FieldSun());

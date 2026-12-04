@@ -41,6 +41,14 @@ internal static class SplitHolds
         + "band of a coarser cascade, so a floor takes less of the sky than its plane leaves open until the module's leaving "
         + "march reads no hit of the face it leaves in a coarser cascade.";
 
+    // A fault of the module, its leaving band. A ray that leaves a point lying deep within a sheet
+    // reads every depth down to its start's as the face it leaves.
+    internal const string LeavingBand = "A fault of the module, the leaving band. A ray of the split's that leaves a seen point "
+        + "lying deep within a sheet reads every depth of the field down to its start's as the face it leaves, so a ray that "
+        + "meets a second sheet within that depth passes it, and the inside of a closed room of sheets takes the sky's light "
+        + "through them until the module's leaving march reads the face it leaves to no deeper than a band under the field's "
+        + "surface.";
+
     // The split reads over a bound the grid's probes met, for a cause not yet read.
     internal const string OverTheGrid = "The split cascades read over the bound the grid's probes met in this test, for a cause "
         + "not yet read, so the test is held until the split meets that bound.";

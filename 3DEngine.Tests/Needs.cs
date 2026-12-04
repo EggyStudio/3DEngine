@@ -149,18 +149,34 @@ internal static class WholeForm
 /// <summary>
 /// A theory's case that runs in its test's whole form alone (<see cref="WholeForm"/>), and is
 /// skipped where the test takes its short form, as <see cref="InlineDataAttribute"/> gives it
-/// otherwise.
+/// otherwise, and held on a device whose split's rays march the scene field for the cause
+/// <see cref="HeldWithoutRays"/> names, as <see cref="HeldWithoutRaysAttribute"/> holds a case.
 /// </summary>
 [Xunit.Sdk.DataDiscoverer("Xunit.Sdk.DataDiscoverer", "xunit.core")]
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
 public sealed class WholeDataAttribute : Xunit.Sdk.DataAttribute
 {
     private readonly object[] _data;
+    private string? _held;
 
     public WholeDataAttribute(params object[] data)
     {
         _data = data;
         Skip = WholeForm.Skip();
+    }
+
+    /// <summary>
+    /// The cause, one of <c>SplitHolds</c>' reasons, the case reads over its bound for where the
+    /// split's rays march the scene field (<see cref="SplitThroughTheField"/>).
+    /// </summary>
+    public string HeldWithoutRays
+    {
+        get => _held ?? "";
+        set
+        {
+            _held = value;
+            Skip ??= SplitThroughTheField.Held(value);
+        }
     }
 
     public override IEnumerable<object[]> GetData(MethodInfo testMethod) => [_data];
