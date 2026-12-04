@@ -997,3 +997,25 @@ the place the test sets it at. Nothing seen changes, so the item has no sheet an
 views stand at the pin as they are, and the ask of the module for a one-cell snap in its corridor's
 engine field is withdrawn. The review's working copy is carried as it stands, with verdicts 154 and
 155 and replies 176 and 177 in the archive.
+
+180. The seeds pass's 2 ms in its own kernel, read and left with no mend. The driver's statistics,
+read through `VK_KHR_pipeline_executable_properties` in a scratch build, give the one kernel of
+`f0e3dfae`, the seen kernel and the plain kernel 96 registers a thread and the seed kernel 128, in
+the build through the field and the build with the device's rays alike: 96 for the 2,012,984 bytes
+of SPIR-V of the one kernel, the 822,592 seen and the 414,192 plain and 128 for the 792,844 seeded,
+and 96 for 1,618,624, 651,260 and 337,736 and 128 for 647,192 with the rays. At 64 threads a group
+on the RTX 4070, whose processors hold 65,536 registers each, 96 registers a thread keep 20 warps on
+a processor and 128 keep 16, a fifth fewer, and the seeds pass, a march a thread, runs 11 to 12
+percent slower, the seen trace's pass at 96 in its own kernel keeping its time. The order of the
+passes is the one kernel's, 0 to 3, 4, 10, 11, 9 and 5 to 8, and with the seed passes run in a
+pipeline of the one kernel's whole code, its 96 registers, behind the three kernels' binds in that
+order, the seeds read 17.87, 13.93 and 22.32 ms at view 1, the door and the gallery against 17.87,
+13.85 and 22.13 before, each the mean of three runs taken in turn, so neither a pipeline's bind nor
+the order takes the 2 ms. The 128 registers are the driver's for the seed trace's own code, the
+module's `traceSeedRays` through `addSeenRay` and the engine's lit hits: pass 9 alone in the seed
+kernel with the seeds' asks moved to the plain kernel (773,084 bytes) takes 128, and pass 9 beside
+the plain passes (1,200,576 bytes) takes 128 too, while only a kernel holding the seen trace's lit
+hits as well takes 96, which brings back the size the macOS compile fails on. Vulkan gives the
+engine no bound on a kernel's registers, so the seeds keep the 2 ms as a cost of the three kernels
+the macOS jobs need, and the scratch builds are gone from the trees. The review's working copy is
+carried as it stands.
