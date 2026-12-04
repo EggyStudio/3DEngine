@@ -108,8 +108,8 @@ scatters the sun's alone, as the air between the eye and a room it looks into fr
 open sky over a plain. Read so, the fog takes 0.43 ms of a desktop GPU at 1920 by 1080 in a lit
 room. Until the scene's distance field is whole the store waits, and every view takes the light from
 beyond the probes alone, and the fog the ambient lights'. On a device whose driver ends the process
-in the split's kernel, as lavapipe's before Mesa 26.3 does, the engine makes no split stage, and its
-frames take the light from all around alone, as `gi.state` says.
+in the split's kernels, as lavapipe's before Mesa 26.3 does, the engine makes no split stage, and
+its frames take the light from all around alone, as `gi.state` says.
 
 ## The scene's distance field
 

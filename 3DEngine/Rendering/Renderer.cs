@@ -263,16 +263,25 @@ internal sealed class Renderer : IDisposable
 
     /// <summary>
     /// Each build beside the plain ones the engine loads on a device that traces rays where
-    /// <paramref name="rays"/> says, the model pass's, the split cascades' and the circular
-    /// occluders' main pass's at eight points a pixel.
+    /// <paramref name="rays"/> says, the model pass's, the split cascades' kernels' and the
+    /// circular occluders' main pass's at eight points a pixel.
     /// </summary>
     internal static (string File, string[] Defines)[] Builds(bool rays)
     {
-        string[] traces = rays ? ["RAY_QUERY"] : [];
+        string[][] traces = rays ? [[], ["RAY_QUERY"]] : [[]];
         return [("model.slang", ["NO_GLOW_LIGHTS"]), ("model_streams.slang", ["NO_GLOW_LIGHTS"]),
-            ("model.slang", ["NO_BOUNCE"]), ("model_streams.slang", ["NO_BOUNCE"]), ("gi_split.slang", traces),
+            ("model.slang", ["NO_BOUNCE"]), ("model_streams.slang", ["NO_BOUNCE"]),
+            .. traces.SelectMany(build => SplitKernels.Select(kernel => ("gi_split.slang", (string[])[.. build, .. kernel]))),
             ("ao_cortao_main.slang", [CircularOccluders.EightOccluders])];
     }
+
+    /// <summary>
+    /// The names each of the split cascades' kernels is built with beside those of its build, the
+    /// passes that read where a ray ends alone, the seen points' trace with <c>SEEN_HITS</c> and
+    /// the seeds' with <c>SEED_HITS</c> (<c>gi_split.slang</c>), so no kernel holds the whole of
+    /// the split's passes for the driver to compile.
+    /// </summary>
+    internal static readonly string[][] SplitKernels = [[], ["SEEN_HITS"], ["SEED_HITS"]];
 
     // A built-in shader compiled with defines, or none, said in the log with otherwise, where the
     // build is not in the cache and there is no compiler to make it.

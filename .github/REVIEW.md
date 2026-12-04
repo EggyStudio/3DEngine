@@ -569,6 +569,17 @@ changes.
     finest spacing, so the finest cascade's rays (22 to 24) set its noise, and with rays every
     emitter lights, Bistro's 130 and not its 64 brightest.
 
+    Done at `f0e3dfae`, its run green on every job but macos (1), which fails 30 tests on the compile of verdict 152 and nothing of the item's. The glow lights gain the setting gi.march, on by default on
+    every device, whose off has the split's rays take a carried emitter's own light where they trace
+    the window's meshes; the march stays the default since, carried, a probe meets an emitter no
+    wider than twice its spacing along few rays, so the five lamps' floor reads 1.123 of its
+    reference at High against 0.970 marched, the strip room's light moves on 6,464 of 57,600 pixels
+    past a fiftieth against a bound of 80, and the bounce rooms' view 9 reads 0.0897 against 0.086,
+    which the module's item on small emitters' sampling takes up; the carry becomes the default in a
+    commit of its own when that lands and the two read inside their bounds. Bistro's global
+    illumination passes read 228 ms carried against 362 marched at 1920 by 1080, the carry's worth.
+    The sheet `2026-12-04-glow-carried-at-hits.webp`.
+
 324. **The Diagnostics module's pin moves to its head.** Asked on 2026-11-28, the settings panel's
     scrolling still failing in the game. The engine pins `modules/Diagnostics` at 162f7f0 of
     2026-11-23, while the module's 0101bef of 2026-11-25 carries item 14, the panel scrolling to
@@ -829,7 +840,14 @@ and 147 are settled at 05:40 on 2026-12-02, the build run on `c607f188` green on
     macos (3), one test each with the rerun keeping the rest, the seventh run of ten; the kernel is
     read again for its size at the pin move, where the 128 merged ways grew the split's SPIR-V from
     2.12 to 3.07 MB before the module's cuts, and the next cut is the module's item 42's layout and
-    item 43's unlit calls taken at the move, read from the metal folder's dump.
+    item 43's unlit calls taken at the move, read from the metal folder's dump. On `f0e3dfae`'s run
+    of 2026-12-04 macos (1) fails 30 of 158, the compile failing in the first process and again in
+    the rerun so the rerun's two tries are spent and every later test fails at its pipeline, the
+    eighth run of eleven; the cost is no longer one test. The mend comes before item 328: the
+    split's field build divided into two kernels, the trace and seed passes that light a hit in one
+    and the passes that read where a ray ends alone in the other, each a fraction of the MSL the
+    compiler fails on, with the SPIR-V and MSL sizes of each and the three views' passes before and
+    after in the reply, read on the macOS jobs of its run.
 
 154. **The build on `1aa4d827` is red in macos (2) on 2026-12-03.** The run started at 02:50 and the
     other eight test jobs and the examples are green. One test failed, a window cleared in every
@@ -1024,3 +1042,36 @@ cache, it passes 2,320, fails 2 and skips 166, 86 of them the split's, in 35 m 5
 most, the skips as at verdict 155's mend. The two failing on each are N 4.1 and N 4.7 on the
 modules' documents a copy outside git reads, and the norms' 17 tests pass on the main tree with the
 item's tests. The review's working copy is carried as it stands.
+
+178. Verdict 152's mend, the split's field build divided into three kernels. `gi_split.slang` is
+built three ways by the names `Renderer.SplitKernels` gives beside those of its build: with
+SEEN_HITS it runs pass 4, the seen points' trace lighting its hits, with SEED_HITS passes 10, 11 and
+9, the seeds' asks and their trace lighting theirs, and in its plain build the passes that read
+where a ray ends alone through the unlit calls, so the hit's shading is written once in each of the
+first two and nowhere in the third. Each build's three kernels take a set and a layout alike, so a
+frame binds its sets and pushes once and binds each kernel's pipeline in turn, the plain kernel's
+for passes 0 to 3, the seen kernel's for 4, the seed kernel's for 10, 11 and 9 and the plain
+kernel's again from 5; the loader builds SEEN_HITS and SEED_HITS apart and never together, which the
+compiler's test reads, and the log names each kernel by its names as the driver makes it. The field
+build's SPIR-V goes from 2,012,984 bytes in one kernel to 822,592 seen, 792,844 seeded and 414,192
+plain, and the build with the device's rays from 1,618,624 to 651,260, 647,192 and 337,736. At the
+2.85 bytes of MSL to one of SPIR-V the CI's dump read at `f81a5ebd`, 5,670,940 from 1,992,368, the
+field's three come to about 2.34, 2.26 and 1.18 MB against 5.73 for the one kernel, the MSL itself
+to be read from the macOS jobs' dump of the run. On the RTX 4070 with an empty cache the driver
+makes the seen, seed and plain kernels first in 12,002, 11,769 and 1,865 ms and 11,118, 9,048 and
+1,330 ms in two runs against 38,156 and 24,356 ms for the one kernel, the first frame taking 14,447
+and 13,634 ms against 40,553 and 31,532, and each later make of a kernel in the process 113 to 136
+ms against 232 to 262 for the one. Sponza at 800 by 450 through the field, each figure the mean of
+three runs before and after, takes the split's passes in 61.78 and 63.53 ms at view 1, 55.70 and
+56.97 at the door and 61.76 and 63.56 at the gallery, the frame in 65.50 and 66.98, 57.68 and 59.04
+and 65.24 and 67.18. The seen trace reads 32.99 and 33.04, 32.69 and 32.69 and 29.23 and 29.29, the
+seeds 17.22 and 19.34, 13.52 and 15.00 and 21.60 and 23.88, the merge 3.27 and 3.05, 2.54 and 2.46
+and 3.25 and 3.04, the gather 5.73 and 5.47, 4.41 and 4.23 and 4.98 and 4.59, and the other passes
+within 0.04 ms; the seeds take about 2 ms more in their own kernel at each view, a tenth of the pass
+or a little more, and the cause is not read, the driver's registers for each kernel not taken. The
+suite on the RTX 4070 on a copy of the mend's tree passes 2,466, fails 2 and skips 82 in 25 m 26 s
+with 3,333 MB at most, and on the desk's lavapipe of Mesa 26.3.1 in the Linux job's form, four
+threads on four processors and a cold shader cache, it passes 2,320, fails 2 and skips 166, 86 of
+them the split's, in 26 m 45 s with 2,597 MB at most. The two failing on each are N 4.1 and N 4.7 on
+the modules' documents a copy outside git reads, and the norms' 17 tests pass on the main tree with
+the mend. The review's working copy is carried as it stands.

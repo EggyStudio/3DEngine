@@ -79,18 +79,21 @@ internal sealed partial class SlangLoader : IAssetLoader<ShaderProgram>
 
     /// <summary>
     /// The names a built-in shader is compiled with beside its plain build where it mentions them,
-    /// each for a capability some devices lack or a frame that needs less, <c>RAY_QUERY</c> for the
-    /// GPU's own ray tracing, <c>NO_GLOW_LIGHTS</c> for the model pass's build for a frame with no
-    /// glow lights, which leaves half its fragment stage out, <c>NO_BOUNCE</c> for its build for a
-    /// frame without global illumination, which leaves it and the glow lights out, and
-    /// <c>NO_LIGHT_THROUGH</c> for the probes' trace's build for a frame where no surface lets light
-    /// through, which leaves the crossing of such a surface out, and <c>EIGHT_OCCLUDERS</c> for
-    /// the circular occluders' main pass at eight points a pixel where its plain build reads sixteen.
+    /// each for a capability some devices lack, a frame that needs less or a part of a shader's
+    /// passes, <c>RAY_QUERY</c> for the GPU's own ray tracing, <c>SEEN_HITS</c> and
+    /// <c>SEED_HITS</c> for the split cascades' kernels of the seen points' trace and of the
+    /// seeds', which leave the other passes out, <c>NO_GLOW_LIGHTS</c> for the model pass's build
+    /// for a frame with no glow lights, which leaves half its fragment stage out, <c>NO_BOUNCE</c>
+    /// for its build for a frame without global illumination, which leaves it and the glow lights
+    /// out, and <c>NO_LIGHT_THROUGH</c> for the probes' trace's build for a frame where no surface
+    /// lets light through, which leaves the crossing of such a surface out, and
+    /// <c>EIGHT_OCCLUDERS</c> for the circular occluders' main pass at eight points a pixel where
+    /// its plain build reads sixteen.
     /// </summary>
     /// <remarks>
     /// A build's names are given in this order, since the cache keys a build by them as given.
     /// </remarks>
-    internal static readonly string[] Variants = ["RAY_QUERY", "NO_GLOW_LIGHTS", "NO_BOUNCE", "NO_LIGHT_THROUGH", "EIGHT_OCCLUDERS"];
+    internal static readonly string[] Variants = ["RAY_QUERY", "SEEN_HITS", "SEED_HITS", "NO_GLOW_LIGHTS", "NO_BOUNCE", "NO_LIGHT_THROUGH", "EIGHT_OCCLUDERS"];
 
     /// <summary>
     /// The <see cref="Variants"/> built alone and never with another, since each leaves out all
@@ -98,6 +101,12 @@ internal sealed partial class SlangLoader : IAssetLoader<ShaderProgram>
     /// where global illumination is on.
     /// </summary>
     internal static readonly string[] Alone = ["NO_BOUNCE"];
+
+    /// <summary>
+    /// The <see cref="Variants"/> of which a build holds one at most, each the kernel of a part of
+    /// its shader's passes the others leave out.
+    /// </summary>
+    internal static readonly string[] Apart = ["SEEN_HITS", "SEED_HITS"];
 
     /// <summary>The name of the fragment stage the shadow pass cuts a masked surface by, kept apart from the one that colors it.</summary>
     internal const string ShadowEntryPoint = "shadowMain";
@@ -222,15 +231,19 @@ internal sealed partial class SlangLoader : IAssetLoader<ShaderProgram>
 
     /// <summary>
     /// The builds of <paramref name="source"/> beside its plain one, each set of the <see
-    /// cref="Variants"/> it mentions, its names in their order, and each it mentions of those
-    /// built <see cref="Alone"/> by itself.
+    /// cref="Variants"/> it mentions holding one of those built <see cref="Apart"/> at most, its
+    /// names in their order, and each it mentions of those built <see cref="Alone"/> by itself.
     /// </summary>
     internal static IEnumerable<string[]> BuildsOf(string source, string importDirectory)
     {
         var named = VariantsOf(source, importDirectory).ToArray();
         var together = named.Except(Alone).ToArray();
         for (int set = 1; set < 1 << together.Length; set++)
-            yield return [.. together.Where((_, i) => (set >> i & 1) != 0)];
+        {
+            string[] build = [.. together.Where((_, i) => (set >> i & 1) != 0)];
+            if (build.Count(Apart.Contains) <= 1)
+                yield return build;
+        }
         foreach (var alone in named.Intersect(Alone))
             yield return [alone];
     }

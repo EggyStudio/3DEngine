@@ -394,11 +394,13 @@ public partial class SlangCompilerTests : IDisposable
     public void The_Split_Cascades_Pass_Compiles_Through_The_Field_And_Through_The_Device_s_Rays()
     {
         // The module's split passes over the window's points, the store and the rays meeting the
-        // field or the meshes compile through the engine's compiler in each of their two builds.
+        // field or the meshes compile through the engine's compiler in each of their two builds,
+        // each in its three kernels, the seen points' trace and the seeds' never in one kernel.
         var shaders = Path.Combine(AppContext.BaseDirectory, "source", "shaders");
         var source = File.ReadAllText(Path.Combine(shaders, "gi_split.slang"));
-        SlangLoader.BuildsOf(source, shaders).Select(build => string.Join(' ', build)).Should().Equal("RAY_QUERY");
-        foreach (var defines in new[] { Array.Empty<string>(), ["RAY_QUERY"] })
+        SlangLoader.BuildsOf(source, shaders).Select(build => string.Join(' ', build)).Should()
+            .Equal("RAY_QUERY", "SEEN_HITS", "RAY_QUERY SEEN_HITS", "SEED_HITS", "RAY_QUERY SEED_HITS");
+        foreach (var defines in SlangLoader.BuildsOf(source, shaders).Prepend([]))
             new SlangLoader(_folder.Path, shaders).Compile(source, "gi_split.slang", defines).Stages.Keys.Should().Equal([ShaderStage.Compute], string.Join(' ', defines));
     }
 

@@ -15,8 +15,14 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
     /// <summary>The device's stages, made the first time they are asked for.</summary>
     internal static GlobalIlluminationStages Of(GraphicsDevice device) => device.Part(static device => new GlobalIlluminationStages(device));
 
-    private const int GlowFacesStage = 0, SplitStage = 1, RaySplitStage = 2;
-    private readonly ComputeStage[] _giStages = new ComputeStage[3];
+    // The glow lights' faces, and the split's kernels of its build through the field and of its
+    // build with the device's rays, each build's from its first stage on in the order of
+    // Renderer.SplitKernels.
+    private const int GlowFacesStage = 0, SplitStage = 1, RaySplitStage = SplitStage + SplitKernelCount;
+    private readonly ComputeStage[] _giStages = new ComputeStage[RaySplitStage + SplitKernelCount];
+
+    // The split's kernels by their place in Renderer.SplitKernels.
+    private const int UnlitKernel = 0, SeenKernel = 1, SeedKernel = 2, SplitKernelCount = 3;
 
     // The binding the split's build with the device's rays takes the ray scene at, as
     // meshrays.slang has it, the split's own bindings from it on moved past the scene's three.
@@ -74,15 +80,19 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
                 VkDescriptorType.StorageBuffer, VkDescriptorType.StorageImage, VkDescriptorType.StorageImage, VkDescriptorType.StorageBuffer,
                 VkDescriptorType.SampledImage];
             // Neither is made on a device whose driver ends the process in it, whose frames take no
-            // indirect light but the light from beyond the probes.
+            // indirect light but the light from beyond the probes, and a build is made where each
+            // of its kernels was given, each kernel's set and layout alike so a frame's sets serve
+            // all.
             var splits = !device.AdapterInfo.FaultsSplitTrace;
-            if (splits && spirv[SplitStage] is { Length: > 0 } fieldSplit)
-                made.Add((SplitStage, () => Logged(fieldSplit, () => device.MakeComputeStage(fieldSplit, [.. split, VkDescriptorType.UniformBuffer,
-                    VkDescriptorType.StorageImage, VkDescriptorType.StorageBuffer], SplitPushBytes))));
-            if (splits && spirv[RaySplitStage] is { Length: > 0 } raySplit && device.CanQueryRays)
-                made.Add((RaySplitStage, () => device.MakeComputeStage(raySplit, [.. split, VkDescriptorType.AccelerationStructureKHR,
-                    VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.UniformBuffer, VkDescriptorType.StorageImage,
-                    VkDescriptorType.StorageBuffer], SplitPushBytes)));
+            if (splits && Given(spirv, SplitStage))
+                foreach (var stage in Enumerable.Range(SplitStage, SplitKernelCount))
+                    made.Add((stage, () => Logged(spirv[stage], Renderer.SplitKernels[stage - SplitStage], () => device.MakeComputeStage(spirv[stage], [.. split, VkDescriptorType.UniformBuffer,
+                        VkDescriptorType.StorageImage, VkDescriptorType.StorageBuffer], SplitPushBytes))));
+            if (splits && Given(spirv, RaySplitStage) && device.CanQueryRays)
+                foreach (var stage in Enumerable.Range(RaySplitStage, SplitKernelCount))
+                    made.Add((stage, () => device.MakeComputeStage(spirv[stage], [.. split, VkDescriptorType.AccelerationStructureKHR,
+                        VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.UniformBuffer, VkDescriptorType.StorageImage,
+                        VkDescriptorType.StorageBuffer], SplitPushBytes)));
             var stages = new ComputeStage[made.Count];
             if (MadeTogether) Parallel.For(0, made.Count, i => stages[i] = made[i].Make());
             else for (int i = 0; i < made.Count; i++) stages[i] = made[i].Make();
@@ -93,23 +103,27 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
         }
     }
 
+    // Whether each of the split's kernels of the build from first on was given.
+    private static bool Given(byte[][] spirv, int first) => spirv.Skip(first).Take(SplitKernelCount).All(kernel => kernel.Length > 0);
+
     private static readonly ILogger Logger = Log.Category("Engine.GlobalIllumination");
 
-    // Makes the split's build through the field and logs the milliseconds its pipeline took by its
-    // shader's name, whether the driver made it or failed it, so a compile the driver ends is read
-    // against the time it ran.
-    private static ComputeStage Logged(byte[] spirv, Func<ComputeStage> make)
+    // Makes a kernel of the split's build through the field and logs the milliseconds its pipeline
+    // took by its shader's name and the names it is built with, whether the driver made it or
+    // failed it, so a compile the driver ends is read against the time it ran.
+    private static ComputeStage Logged(byte[] spirv, string[] names, Func<ComputeStage> make)
     {
         var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        var kernel = names.Length == 0 ? ShaderNames.Of(spirv) : $"{ShaderNames.Of(spirv)} with {string.Join(" and ", names)}";
         try
         {
             var stage = make();
-            Logger.Info($"The split's build through the field, {ShaderNames.Of(spirv)}, was made in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms.");
+            Logger.Info($"The split's build through the field, {kernel}, was made in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms.");
             return stage;
         }
         catch (Exception e)
         {
-            Logger.Info($"The split's build through the field, {ShaderNames.Of(spirv)}, failed after {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms, {e.Message}");
+            Logger.Info($"The split's build through the field, {kernel}, failed after {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms, {e.Message}");
             throw;
         }
     }
@@ -117,16 +131,21 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
     /// <summary>
     /// Takes the stages' shaders once, <paramref name="glowFaces"/>, <c>glow_faces.slang</c>, which
     /// reads the glow lights' faces open or closed in the field, every face open without it,
-    /// <paramref name="split"/>, <c>gi_split.slang</c>, which runs the module's split cascades over
-    /// the window, and <paramref name="raySplit"/>, its build with <c>RAY_QUERY</c>, whose rays
-    /// meet the meshes through the device's rays. Their pipelines are made the first time a frame
-    /// asks for them.
+    /// <paramref name="split"/>, the kernels of <c>gi_split.slang</c>, which run the module's split
+    /// cascades over the window, each built with its names of <see cref="Renderer.SplitKernels"/>
+    /// in their order, and <paramref name="raySplit"/>, the same kernels each built with
+    /// <c>RAY_QUERY</c> too, whose rays meet the meshes through the device's rays. A build is made
+    /// where each of its kernels is given, and the pipelines the first time a frame asks for them.
     /// </summary>
-    public void InitializeGlobalIllumination(ReadOnlySpan<byte> glowFaces = default, ReadOnlySpan<byte> split = default, ReadOnlySpan<byte> raySplit = default)
+    public void InitializeGlobalIllumination(byte[]? glowFaces = null, IReadOnlyList<byte[]?>? split = null, IReadOnlyList<byte[]?>? raySplit = null)
     {
         if (!device.IsInitialized || CanBounceLight) return;
-        _giSpirv = [glowFaces.ToArray(), split.ToArray(), raySplit.ToArray()];
+        _giSpirv = [glowFaces ?? [], .. Kernels(split), .. Kernels(raySplit)];
     }
+
+    // A build's kernels as given, one not given left empty.
+    private static IEnumerable<byte[]> Kernels(IReadOnlyList<byte[]?>? given) =>
+        Enumerable.Range(0, SplitKernelCount).Select(kernel => given is not null && kernel < given.Count ? given[kernel] ?? [] : []);
 
     // One frame's recording of a stage's work, the descriptor pool its sets come from, as many of
     // each stage as it is made for, freed once no frame in flight reads them.

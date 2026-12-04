@@ -37,15 +37,19 @@ internal sealed unsafe partial class GlobalIlluminationStages
     internal readonly record struct SplitView(GpuSurfaceGather Surface, IImageView Depth, ISampler DepthSampler, IImageView Normals, byte[] View);
 
     /// <summary>
-    /// Whether the split cascades' build through the field was given and its pipeline made.
+    /// Whether the split cascades' build through the field was given and its kernels' pipelines
+    /// made.
     /// </summary>
-    internal bool SplitsCascades => GiStages[SplitStage].Pipeline.Handle != 0;
+    internal bool SplitsCascades => Made(SplitStage);
 
     /// <summary>
     /// Whether the split cascades' build whose rays meet the meshes through the device's rays was
-    /// given and its pipeline made.
+    /// given and its kernels' pipelines made.
     /// </summary>
-    internal bool SplitTracesRays => GiStages[RaySplitStage].Pipeline.Handle != 0;
+    internal bool SplitTracesRays => Made(RaySplitStage);
+
+    // Whether each of the split's kernels of the build from first on was made.
+    private bool Made(int first) => GiStages.Skip(first).Take(SplitKernelCount).All(stage => stage.Pipeline.Handle != 0);
 
     /// <summary>
     /// Records a frame of the RadianceCascades module's split cascades over the window
@@ -68,8 +72,9 @@ internal sealed unsafe partial class GlobalIlluminationStages
         IImageView depth, ISampler depthSampler, IImageView normals, ReadOnlySpan<byte> view, IImageView environment, ISampler environmentSampler,
         GpuRayScene? rays, Vector3 origin, Vector3 eye, ReadOnlySpan<byte> changes, bool agree = false, IReadOnlyList<SplitView>? others = null)
     {
-        var meshes = rays is not null && GiStages[RaySplitStage].Pipeline.Handle != 0;
-        var stage = meshes ? RaySplitStage : SplitStage;
+        var meshes = rays is not null && SplitTracesRays;
+        var first = meshes ? RaySplitStage : SplitStage;
+        var stage = first + UnlitKernel;
         var viewed = others ?? [];
         var run = new ProbeRun(this, device, commandBuffer, [(stage, 1 + viewed.Count)]);
         var cmd = run.Commands;
@@ -94,9 +99,12 @@ internal sealed unsafe partial class GlobalIlluminationStages
         for (int i = 0; i < viewed.Count; i++)
             sets[i] = SplitSet(run, stage, meshes, lights, viewed[i].Surface, store, field, viewed[i].Depth, viewed[i].DepthSampler, viewed[i].Normals,
                 environment, environmentSampler, rays, surface);
-        var (pipeline, layout, _) = GiStages[stage];
-        device.Api.vkCmdBindPipeline(cmd, VkPipelineBindPoint.Compute, pipeline);
+        // The build's kernels' sets and pipelines are laid out alike, so the sets and pushes bound
+        // stay valid as each kernel's pipeline is bound in turn.
+        var layout = GiStages[stage].Layout;
+        void Kernel(int kernel) => device.Api.vkCmdBindPipeline(cmd, VkPipelineBindPoint.Compute, GiStages[first + kernel].Pipeline);
         void Bind(VkDescriptorSet bound) => device.Api.vkCmdBindDescriptorSets(cmd, VkPipelineBindPoint.Compute, layout, 0, 1, &bound, 0, null);
+        Kernel(UnlitKernel);
         Bind(set);
 
         // The passes a frame runs in the module's order, each over what it runs on
@@ -130,14 +138,17 @@ internal sealed unsafe partial class GlobalIlluminationStages
         for (int c = 0; c + 1 < shape.Cascades; c++)
             Pass(3, c, shape.PoolProbes(c));
         MarkGlobalIllumination(commandBuffer, "gi_split_ask_cascades");
+        Kernel(SeenKernel);
         Pass(4, 0, points);
         Viewed(4);
         MarkGlobalIllumination(commandBuffer, "gi_split_trace");
+        Kernel(SeedKernel);
         Pass(10, 0, shape.TableSlots);
         Pass(11, 0, shape.TableSlots);
         MarkGlobalIllumination(commandBuffer, "gi_split_seed_asks");
         Pass(9, 0, shape.CascadeLights(0));
         MarkGlobalIllumination(commandBuffer, "gi_split_seeds");
+        Kernel(UnlitKernel);
         Pass(5, 0, shape.OwnLights);
         MarkGlobalIllumination(commandBuffer, "gi_split_light");
         for (int c = shape.Cascades - 1; c >= 0; c--)
@@ -172,8 +183,8 @@ internal sealed unsafe partial class GlobalIlluminationStages
         IImageView depth, ISampler depthSampler, IImageView normals, ReadOnlySpan<byte> view, IImageView environment, ISampler environmentSampler,
         GpuRayScene? rays, Vector3 origin, Vector3 eye)
     {
-        var meshes = rays is not null && GiStages[RaySplitStage].Pipeline.Handle != 0;
-        var stage = meshes ? RaySplitStage : SplitStage;
+        var meshes = rays is not null && SplitTracesRays;
+        var stage = (meshes ? RaySplitStage : SplitStage) + UnlitKernel;
         var run = new ProbeRun(this, device, commandBuffer, [(stage, 1)]);
         var cmd = run.Commands;
         var readers = VkPipelineStageFlags2.VertexShader | VkPipelineStageFlags2.FragmentShader | VkPipelineStageFlags2.ComputeShader;

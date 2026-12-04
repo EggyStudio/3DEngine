@@ -47,12 +47,17 @@ internal sealed class GlobalIlluminationPlugin : IPlugin
 
         public void Initialize(Renderer renderer, GraphicsDevice? device, AssetServer server)
         {
-            // The glow lights' faces, the module's split cascades over the window, and their build
-            // whose rays meet the meshes through the device's rays.
+            // The glow lights' faces, the module's split cascades over the window in their kernels,
+            // and their kernels whose rays meet the meshes through the device's rays.
             if (device is not null)
                 GlobalIlluminationStages.Of(device).InitializeGlobalIllumination(server.LoadSync<ShaderProgram>("shaders/glow_faces.slang").Compute,
-                    server.LoadSync<ShaderProgram>("shaders/gi_split.slang").Compute,
-                    device.CanQueryRays ? Renderer.Build("gi_split.slang", ["RAY_QUERY"], "The split cascades' rays are traced through the field alone")?.Compute : default);
+                    [.. Renderer.SplitKernels.Select(kernel => kernel.Length == 0
+                        ? server.LoadSync<ShaderProgram>("shaders/gi_split.slang").Compute
+                        : Renderer.Build("gi_split.slang", kernel, "The frames take the light from all around alone")?.Compute)],
+                    device.CanQueryRays
+                        ? [.. Renderer.SplitKernels.Select(kernel =>
+                            Renderer.Build("gi_split.slang", ["RAY_QUERY", .. kernel], "The split cascades' rays are traced through the field alone")?.Compute)]
+                        : null);
             _illumination = new GlobalIlluminationRenderer();
             renderer.RenderWorld.Set(_illumination);
             renderer.RenderWorld.Set<IIlluminationPasses>(_illumination);

@@ -1,12 +1,16 @@
 // The RadianceCascades module's split cascades over the window, the store's probes asked for by the
 // points the eye sees, each pixel at full size, their light traced by a ray a point a frame and
 // gathered back onto the pixels, every pass of a frame one dispatch of this kernel picked by the
-// push (rc_split.slang). The rays meet the window's meshes where the device traces rays and the
-// field's march where it does not, and a face they meet is shaded by its own light and the light
-// the store's probes give it (litBy). The store's places are the frame's taken against an origin of
-// the store's own, which moves by whole repeats of the probes' keys, so a probe keeps its key and
-// its light as the frame's origin moves with the eye (GpuSplitStore). A render target or a probe's
-// face drawn through a camera of its own has its pixels gathered from the same store by the
+// push (rc_split.slang), in one of its three builds. Its build with SEEN_HITS traces the seen
+// points' rays and lights their hits, its build with SEED_HITS takes the seeds and traces their
+// rays, lighting their hits, and its plain build runs the passes that read where a ray ends alone,
+// so each holds a part of what the compiler is given, the hits' shading written once in each of the
+// first two and nowhere in the third. The rays meet the window's meshes where the device traces
+// rays and the field's march where it does not, and a face they meet is shaded by its own light and
+// the light the store's probes give it (litBy). The store's places are the frame's taken against an
+// origin of the store's own, which moves by whole repeats of the probes' keys, so a probe keeps its
+// key and its light as the frame's origin moves with the eye (GpuSplitStore). A render target or a
+// probe's face drawn through a camera of its own has its pixels gathered from the same store by the
 // gather's pass alone, run over its depth after the window's frame, and its points ask for probes
 // and trace their rays beside the window's the frame after.
 import gi;
@@ -457,6 +461,8 @@ float splitSkyAlong(WindowHits<false> hits, StoreUints store, StoreLightParts ke
 // points' rays asked for by their order and 11 taking an entry of the finest pool for each it has
 // room for, so the same seeds are taken in any order the threads run. Pass 9 runs after them and
 // traces the rays of the finest probes holding a seed over their ways, their own hits seeding none.
+// Pass 4 runs in the build with SEEN_HITS, passes 10, 11 and 9 in the build with SEED_HITS and
+// the rest in the plain build, each build's other passes doing nothing.
 [shader("compute")]
 [numthreads(64, 1, 1)]
 void computeMain(uint3 id : SV_DispatchThreadID)
@@ -467,25 +473,16 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     SplitStore shape = { push.shape.x, push.spacing.x, push.shape.y };
     StoreUints store = { uints };
     StoreSums sums = { sumsLight, sumsRays };
-    StoreLightParts kept = splitLightParts(lightOwn, lightMerged, lightCoarse, push.pass.z, push.pass.w);
     DepthPoints points;
-    WindowHits<false> hits = { at, shape, false };
-    WindowSky sky;
     bool pixel = index < uint(view.sizes.z) * uint(view.sizes.w);
-    if (pass == 0u)
-        clearSplitTable(store, at, shape, index);
-    else if (pass == 1u)
-        keepSplitProbes(store, at, shape, index);
-    else if (pass == 2u && pixel)
-        askSeenProbes(points, hits, store, at, shape, index);
-    else if (pass == 3u)
-        askCascadeProbes(store, at, shape, cascade, index);
-    else if (pass == 4u && pixel)
+#if defined(SEEN_HITS)
+    if (pass == 4u && pixel)
     {
         WindowHits<true> seen = { at, shape, true };
         traceSeenRays(points, seen, store, sums, at, shape, index);
     }
-    else if (pass == 10u)
+#elif defined(SEED_HITS)
+    if (pass == 10u)
         countSeedAsks(store, at, shape, index);
     else if (pass == 11u)
         takeSeedAsks(store, at, shape, index);
@@ -494,6 +491,18 @@ void computeMain(uint3 id : SV_DispatchThreadID)
         WindowHits<true> seeded = { at, shape, false };
         traceSeedRays(seeded, store, sums, at, shape, index);
     }
+#else
+    StoreLightParts kept = splitLightParts(lightOwn, lightMerged, lightCoarse, push.pass.z, push.pass.w);
+    WindowHits<false> hits = { at, shape, false };
+    WindowSky sky;
+    if (pass == 0u)
+        clearSplitTable(store, at, shape, index);
+    else if (pass == 1u)
+        keepSplitProbes(store, at, shape, index);
+    else if (pass == 2u && pixel)
+        askSeenProbes(points, hits, store, at, shape, index);
+    else if (pass == 3u)
+        askCascadeProbes(store, at, shape, cascade, index);
     else if (pass == 5u)
     {
         FrameChanges changes;
@@ -519,4 +528,5 @@ void computeMain(uint3 id : SV_DispatchThreadID)
         causes[points.pixelOf(index)] = points.seenAt(index)
             ? splitGatherCause(hits, store, kept, at, splitLaidOut(shape), points.placeAt(index), points.normalAt(index))
             : float4(-1.0);
+#endif
 }

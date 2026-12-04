@@ -157,7 +157,7 @@ bounce from the store's own probes. Once the bounce has settled they read a wall
 rays may cross a box of the world the frame changed lets the light it kept go, and what their rays
 meet reads the light each way of the store keeps, the mean of its last rays, which takes frames to
 follow a change, so a room seen open and then closed keeps 0.005 of its open light 16 frames after
-at `High` and 0.002 after 64. On a device whose driver ends the process in the split's kernel, as
+at `High` and 0.002 after 64. On a device whose driver ends the process in the split's kernels, as
 lavapipe's before Mesa 26.3 does, the engine makes no split stage, and its frames take the light
 from all around alone. `gi.split_agree on` has each way of the split cascades' probes let the light
 it keeps go and start again from the frame once its frames lie past that light by their spread, a
