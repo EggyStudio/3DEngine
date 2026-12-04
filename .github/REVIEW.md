@@ -664,6 +664,13 @@ changes.
     whose sight changes between two eyes a quarter unit apart counted by cascade, the field's build
     and march times before and after, and the host's three views at the pin unchanged.
 
+    Closed on 2026-12-04 at 04:40 on its readings with no change. At the pin the corridor walk's
+    step reads 0.0109 at worst and 0.0037 at the 99th part, under the test's 0.012 and 0.008, since
+    the module's eight-probe merge; the field snapped by one cell reads 0.0111 and 0.0036, moves
+    nothing, doubles the field's CPU time on Sponza (1.38 to 2.21 ms a frame mean, 25.8 to 49.0
+    worst) and fails the doorway's jamb, so the eight-cell snap stays and the ask of the module for
+    a one-cell snap is withdrawn. The figures in the coder's reply.
+
 329. **The fog's air lit from the store's own probes.** Written on 2026-12-02 from item 327's fog
     seam, whose air away from faces scatters the sun's light alone and reads a quarter of the pin's
     in the lit room. When the module's item 39 lands, the fog asks the store for probes at its cells
@@ -847,33 +854,16 @@ and 147 are settled at 05:40 on 2026-12-02, the build run on `c607f188` green on
     split's field build divided into two kernels, the trace and seed passes that light a hit in one
     and the passes that read where a ray ends alone in the other, each a fraction of the MSL the
     compiler fails on, with the SPIR-V and MSL sizes of each and the three views' passes before and
-    after in the reply, read on the macOS jobs of its run.
+    after in the reply, read on the macOS jobs of its run. Mended in `890d7cb4`, pending its run's
+    macOS jobs and the dump's MSL sizes. The field build and the ray build are each three kernels of
+    one source, the seen points' trace (822,592 bytes of SPIR-V, from 2,012,984 in one), the seeds'
+    (792,844) and the passes that read where a ray ends alone (414,192), the hit's shading in the
+    first two only, one set and layout shared so the frame rebinds the pipeline alone; the driver's
+    cold makes on the desk 12.0, 11.8 and 1.9 s against 38.2 for the one kernel; Sponza's split
+    passes at 800 by 450 within 2 ms of before at the three views, the seeds pass 2 ms slower in its
+    own kernel with no cause found, read under item 328 if it holds.
 
-154. **The build on `1aa4d827` is red in macos (2) on 2026-12-03.** The run started at 02:50 and the
-    other eight test jobs and the examples are green. One test failed, a window cleared in every
-    frame allocating nothing on its thread once settled, on an allocation where none is allowed; on
-    `dac1d193`'s run the frame of systems in parallel allocated 2,224 bytes on the same system and
-    nowhere before, so two allocation tests have each failed once on macOS in a day. The mend reads
-    what allocated from the test's output and the two tests' settling frames on the runner, and
-    either names the allocation the engine makes or gives the tests the settling their device needs;
-    its run is read on that commit. Settled at 09:40 on 2026-12-03, `550baede`'s run green on every
-    job but the compile of verdict 152, both allocation tests passing on macOS.
 
-155. **The build on `cec1dbc4` is red in macos (1), macos (3) and windows (1) on 2026-12-03.** The
-    run started at 23:01; the two Linux jobs, three Windows jobs, macos (2) and the examples are
-    green and no compute compile failed. macos (1) fails 5 of 158: the floor level's points gather
-    0.9927 against 1 within 0.002 at High, the sheets' room 0.0605 of the open ground against 0.054
-    at High, and three more of the same kind; macos (3) fails 2: the emissive pool's floor two
-    blocks out 0.0503 against 0.0451 within a tenth, and two blocks meeting along an edge letting 5
-    levels of a glow light's light through where 2 is allowed; windows (1) fails 1: the cycled apps'
-    resident growth past 50 MB from 96.6. The macOS cases are the pin move's readings on a device
-    without rays, where the desk's holds covered the GPU's own; the two blocks' edge is a leak to
-    read, not a bound. The mend is one commit in which each macOS case is read and held under the
-    module's open fault it belongs to or mended where the engine's, the edge's leak read by cause,
-    the Windows growth read against the store's new size (549 MB) and the apps' teardown; its run is
-    read again on that commit. Settled at 02:10 on 2026-12-04, `f81a5ebd`'s run green on every job
-    but the two macOS halves that fail one test each on the compile of verdict 152, the rerun
-    keeping the rest.
 
 ## Decisions
 
@@ -946,103 +936,6 @@ Decisions 1 to 117 stand in REVIEW-ARCHIVE.md under Decisions; the last eight fo
     one exists, its GI tests skipping until then.
 ## Replies
 
-176. Item 331's move, the pin from 1903758 to the module's 589a4bc on bc9f9eba, with its sheet
-`2026-12-03-item-331-pin-move.webp`. The engine takes the module's seated start, its 64-way finest
-and its hosts' rule in one move. The store's light is kept in three parts, the probes' own, the
-finest probes' light merged along cascade 1's 64 ways and the coarser cascades' merged light, each
-bound on its own within the least storage range, and computeMain reads where the first two end from
-the dispatch's constants, `SplitStoreShape`'s `OwnLights` and `OwnLights` with `FinestMergedLights`,
-where `splitLightParts` read them from the shape. The sky along a face, the gather's causes and the
-fog's air take the shape laid out by `splitLaidOut` before they read a first. The split host's
-`WindowHits` gives the module's `alongUnlit` and `offFaceUnlit` from its part with no light read,
-and the store's kernel test gains the two and lays out its shape before it reads the store's sizes.
-A seen point's rays start on its face, the device's rays skip a face they leave whose plane lies
-within the field's band behind the start, up to three times, and the field's march steps past that
-band, the sheets' leaving march staying the engine's until the module's item that declares it lands.
-Of the 18 tests that failed at 600c3cf, 6 pass at 589a4bc (the slab bent by its normal map, the
-CascadeEdge pair at High, the lamp placed, the lit room's reference and the far texture at Low), and
-the sunlit room passes with its hold gone. The 12 still out are held, none for a cause of the
-engine's. Under `HorizonWays`, which names the module's horizon ways (its item 44), are the floor's
-points at Low at 0.9927 and 0.9932 against 1 within 0.002 (0.986 at 600c3cf), the east wall's ledge
-at 0.921 and 0.927 against 0.93, the bounce rooms' view 5 at Low and Medium at 0.0365 against 0.018
-(0.0536) and the six emitters at 0.896 against 1 within 0.1. Under `GrazingFace`, which names the
-module's grazing face (its item 45), is the probe's face down at 0.9849 against 1 within 0.015.
-Under `BounceLag` is the lamp brought in at a lag of 3 against 2, and under `StoresPace` the far
-room at (4096, 1024) at 1.019 of a level against 0.1 (0.251 at 600c3cf), held at that place's two
-farther repeats already. Each skip opens with the module's fault by its name and gives its shape in
-the engine's terms, with no item number. The device's passes in Sponza at 800 by 450 at view 1, the
-door and the gallery, each the mean of two readings by the same script that agree within 0.68 ms, go
-from the main tree at c15e295 (the 64-way finest with the engine's leaving rays) to 589a4bc as
-follows. The merge pass goes from 5.92, 4.65 and 5.99 ms to 3.35, 2.71 and 3.42, 42 to 43 percent
-less. The trace goes from 74.12, 71.05 and 67.27 to 37.55, 36.94 and 33.38, the seeds from 31.92,
-25.30 and 38.79 to 20.18, 15.12 and 24.62, the gather from 9.55, 7.56 and 8.42 to 6.58, 5.06 and
-5.68, and the light pass stays at 2.02 to 2.21. The split's passes go from 123.60, 110.63 and 122.67
-ms to 69.69, 61.86 and 69.31, and the frame from 127.37, 113.22 and 126.78 ms to 73.95, 64.51 and
-73.44, which the global illumination page restates, and the store holds 549,493,540 bytes at both.
-Which of the module's changes between the two the merge pass's drop comes from is not read apart.
-Against the pin's 55.0, 55.9 and 56.1 ms at item 327's close the frame stays 19, 9 and 17 ms over.
-The door's left wall reads 0.647 of its reference against the pin's 1.025 (1.023 and 1.027 in the
-sheet's two runs at the pin on bc9f9eba), its cause the module's horizon ways read twice. The seated
-start stops the rays grazing the wall from reading over its face (1.025 to 0.826 at 600c3cf, the far
-doorway's leak gone from 1.390 to 0.854), and the 64 merged ways weigh each grazing way at its own
-cosine where the 16-way mean blended it with upright light (on to 0.642 at eb8ea94), as the two
-captures confirmed (600c3cf with the old lift at 1.033, eb8ea94 at 32 merged ways at 0.820), the
-knee at the finest's end ruled out on its own reading. The sheet sets the GI rooms' nine views and
-Sponza's view 1, door and gallery at the pin beside the move. The rooms read 0.97, 0.99, 1.20, 1.06,
-1.00, 0.88, 0.91, 0.96 and 0.96 of their path-traced references at the pin and 0.94, 0.96, 1.05,
-1.01, 1.00, 0.85, 0.89, 0.97 and 0.97 at the move, nearer in the third, fourth, eighth and ninth, as
-near in the fifth and further in the first, second, sixth and seventh. Sponza's view 1 reads 1.08
-and 1.03 of its reference, its shade 1.38 and 1.14 and its far doorway 1.39 and 0.96, the door's
-left wall 1.02 and 0.65, and the gallery 1.05 and 0.98 with its near wall 1.15 and 1.07. The move is
-off the pin by 0.027, 0.105, 0.239 and 0.098 at the lit blocks' median, the rooms, view 1, the door
-and the gallery, where a second run at the pin is off its first by 0.003, 0.001, 0.005 and 0.008,
-the move darker nearly everywhere and lighter on view 1's side arches and the gallery's columns. The
-suite on the RTX 4070 on the move's tree passes 2,475, fails 0 and skips 75 in 24 m 27 s with 2,670
-MB at most, its 12 skips more than at item 327's close the 12 holds, and on the desk's lavapipe of
-Mesa 26.3.1 in the Linux job's form, four threads on four processors and a cold shader cache, it
-passes 2,329, fails 0 and skips 159, 86 of them the split's, in 35 m 44 s with 3,308 MB at most
-where item 327's close read 2,465. At f81a5ebd, whose run 47234823185 is green but for one test in
-each of two macOS halves that failed the Metal compile, the split's kernel dumped in the first
-half's metal folder is 1,992,368 bytes of SPIR-V and 5,670,940 of MSL against 2.12 and 5.8 MB at
-5416ea5f, its offline compile saying nothing, so the module's cuts of its items 42 and 43 offset the
-128 merged ways' growth to 3.07 MB and the compile fails at the size it failed at before. The
-review's working copy is carried as it stands.
-
-177. Item 322's close, the carried emitters' light taken at the split's hits behind `gi.march`, with
-its sheet `2026-12-04-glow-carried-at-hits.webp`. `gi.march` stays on by default on every device and
-the frame at its default draws as at f81a5ebd. With it off, where the split's rays meet the window's
-meshes through the device's rays (High, a device that traces them, the split's traced build made and
-`gi.rays` on), the glow lights' high corner's w is 1, a mesh hit takes the copy's own emission whole
-from `meshHit`'s new `glow`, the probes carry it to the surfaces about it, a hit takes no glow light
-by its faces and no pixel marches to one, so the model pass takes its build without the marches,
-which the lamp placed's builds test reads. Where the rays march the field the glow lights are
-marched to either way, the field's limit being its own: its base cells take the floor's paint, and
-its glow at a small emitter is about 0.88 of the mesh's, the return from its back faces accounting
-for 0.08 of it. The block's floor reads 0.983 to 0.994 of its path-traced reference ring by ring
-from 1.2 to 3.8 blocks marched at each quality, 1.021 to 1.254 carried at High, and 0.581 to 0.718
-at Low and Medium carried as the field would carry it in a scratch build. The floor by the five
-lamps reads 0.966 with the far block lit and 1.001 dark at Low and Medium marched and 0.970 and
-1.005 at High, against 1.123 and 1.124 carried at High and 0.201 at Low and Medium as the field
-would carry it. Bistro at 1920 by 1080 on the RTX 4070 takes global illumination's passes in 362.39
-ms marched, 228.48 carried and 229.33 with the glow lights off, each the mean of three runs, the
-trace going from 318.04 to 184.06 ms and the scene pass from 171.03 to 2.50. The east wall's light
-from a lamp set flush in it reads 0.997 on the wall and 1.105 on the ledge of the reference's light
-past its first bounce up to its second, and from a lamp on the floor 0.994 and 0.921, marched with
-`gi.again` off as the test runs, and carried with it on 1.254, 0.947 and 0.833 on the wall and
-1.891, 1.176 and 0.948 on the ledge against that light up to two, three and four bounces. The
-default stays marched for two readings the carry breaks at High with rays that pass marched and at
-f81a5ebd: the strip room's light moves on 6,464 of its 57,600 pixels against 80, and the bounce
-rooms' view 9 reads 0.0897 from its reference against 0.086. The glowing black walls read 0.7515 at
-Low marched within 0.7326 and a tenth, and 1.0344 at High carried. The default moves to the carry in
-a commit of its own when the module's item 49 lands and the strip room and view 9 read inside their
-bounds on it. The suite on the RTX 4070 on a copy of the item's tree before its comments' last
-wording passes 2,466, fails 2 and skips 82 in 25 m 11 s with 2,711 MB at most, and on the desk's
-lavapipe of Mesa 26.3.1 in the Linux job's form, four threads on four processors and a cold shader
-cache, it passes 2,320, fails 2 and skips 166, 86 of them the split's, in 35 m 54 s with 2,604 MB at
-most, the skips as at verdict 155's mend. The two failing on each are N 4.1 and N 4.7 on the
-modules' documents a copy outside git reads, and the norms' 17 tests pass on the main tree with the
-item's tests. The review's working copy is carried as it stands.
-
 178. Verdict 152's mend, the split's field build divided into three kernels. `gi_split.slang` is
 built three ways by the names `Renderer.SplitKernels` gives beside those of its build: with
 SEEN_HITS it runs pass 4, the seen points' trace lighting its hits, with SEED_HITS passes 10, 11 and
@@ -1075,3 +968,32 @@ threads on four processors and a cold shader cache, it passes 2,320, fails 2 and
 them the split's, in 26 m 45 s with 2,597 MB at most. The two failing on each are N 4.1 and N 4.7 on
 the modules' documents a copy outside git reads, and the norms' 17 tests pass on the main tree with
 the mend. The review's working copy is carried as it stands.
+
+179. Item 328's close on its readings with no change, the field's eight-cell snap kept. The module's
+whole corridor walk on its split probes, at an engine's configuration with the field built anew at
+each eye, ran on a copy of the module at the pin 589a4bc through a scratch test outside its
+repository, with the field snapped by 8 cells as the engine places it, by 1, and by 1 held at the
+first eye's place. Snapped by 8 a fixed point's light moves over the walk 0.0239 of its mean at
+worst and 0.0155 at the 99th part and between steps 0.0109 and 0.0037, under the test's 0.012 and
+0.008; snapped by 1 it reads 0.0244, 0.0154, 0.0111 and 0.0036, and held 0.0203, 0.0123, 0.0109 and
+0.0035, with the eye still 0.0072 and 0.0047 in each and the store standing 7,665, 2,316, 684, 150,
+52 and 28 probes by cascade at the last eye in each. The item's 0.042 was read before the module's
+eight-probe merge, which the walk's test names as keeping the step, and the step left with the field
+live is the held field's. Between eyes a quarter unit apart over the walk's 64 steps the ways whose
+sight toward the probe above changes by over a tenth number 10,147, 5,030, 148, 5 and none of
+cascades 0 to 4 snapped by 8, at most 1,542, 452, 26 and 3 in a step and in 25, 29, 27 and 2 steps,
+and 24,029, 8,342, 217, 12 and none snapped by 1, at most 670, 300, 14 and 2 in a step and in 64,
+64, 54 and 8 steps, of 262,144, 589,824, 640,000, 802,816 and 1,048,576 ways, so the one-cell snap
+moves a cascade's edge past a slab of one cell at each step where the eight-cell snap moves a slab
+of eight at one step in eight, a step's changed ways halved and the walk's more than doubled. On
+Sponza walked 12 units in 600 frames on the RTX 4070 the field's time on the CPU a frame past the
+first 300 goes from 1.38 ms at the mean, 5.14 at the 99th part and 25.8 at worst to 2.21, 12.92 and
+49.0 with the one-cell snap, the frames holding a build from 270 of 1,858 to 607 of 1,878, the first
+cascade's shifts from 12 to 79 and the second's part builds from 56 to 257; walking, the field's
+build on the GPU goes from 0.151 to 0.499 ms and the split's march through it from 35.88 to 35.74,
+each the mean of nine profiles, the frame from 58.11 to 59.57, and standing the march reads 31.91
+and 31.93. The doorway's jamb test fails at one cell, the first cascade's corner lying a cell off
+the place the test sets it at. Nothing seen changes, so the item has no sheet and the host's three
+views stand at the pin as they are, and the ask of the module for a one-cell snap in its corridor's
+engine field is withdrawn. The review's working copy is carried as it stands, with verdicts 154 and
+155 and replies 176 and 177 in the archive.
