@@ -101,9 +101,9 @@ public sealed class WorldMoveTests : IDisposable
         return [.. LoadImageColors(LoadImage(path)).Select(c => 0.2126f * c.R + 0.7152f * c.G + 0.0722f * c.B)];
     }
 
-    [NeedsVulkanTheory]
+    [NeedsVulkanTheory(SplitAtWindowSize = true)]
     [HeldWithoutRays(SplitHolds.OverTheGrid, GlobalIllumination.Low)]
-    [InlineData(GlobalIllumination.High, Skip = SplitHolds.OverTheGrid)]
+    [InlineData(GlobalIllumination.High)]
     public void A_World_Moved_By_A_Whole_Step_Keeps_Its_Field_And_Its_Light_And_Draws_As_Before(GlobalIllumination quality)
     {
         var config = Config.Default.WithWindow("world move", Width, Height) with { Headless = true, Offscreen = true, Samples = 1, FrameSeconds = 1.0 / 60 };

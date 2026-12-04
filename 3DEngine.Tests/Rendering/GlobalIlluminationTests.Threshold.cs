@@ -9,7 +9,7 @@ public sealed partial class GlobalIlluminationTests
 {
     [NeedsRayQueryTheory]
     [Trait("Category", "Render")]
-    [InlineData(GlobalIllumination.Medium, 2.39f, Skip = SplitHolds.ThinWalls)]
+    [InlineData(GlobalIllumination.Medium, 2.39f)]
     [InlineData(GlobalIllumination.High, 2.33f)]
     public void The_Wall_Above_A_Threshold_On_A_Thin_Floor_Reads_A_Lamp_Under_The_Floor_Within_Its_Measured_Leak(GlobalIllumination quality, float bound)
     {

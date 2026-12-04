@@ -176,9 +176,9 @@ public sealed partial class GlobalIlluminationTests
             $"and keeps it as the far room goes dark, reading {string.Join(", ", reads.Select(level => $"{level:0.0}"))} from the frame before");
     }
 
-    [NeedsVulkanTheory(SplitAtWindowSize = true, Skip = SplitHolds.BounceLag)]
+    [NeedsVulkanTheory(SplitAtWindowSize = true)]
     [Trait("Category", "Render")]
-    [InlineData(GlobalIllumination.Low)]
+    [InlineData(GlobalIllumination.Low, Skip = SplitHolds.BounceLag)]
     [InlineData(GlobalIllumination.High)]
     public void A_Lamp_Carried_Away_Takes_Its_Indirect_Light_With_It(GlobalIllumination quality)
     {

@@ -750,7 +750,9 @@ and 147 are settled at 05:40 on 2026-12-02, the build run on `c607f188` green on
     own kernel with no cause found, read under item 328 if it holds. `890d7cb4`'s run of 2026-12-04
     at 03:23 is green on every job, the three macOS halves compiling at every test, the first such
     run of twelve; a green run keeps no test-results artifact, so the kernels' MSL sizes are not on
-    record and the SPIR-V sizes stand. The verdict settles on the next green macOS run.
+    record and the SPIR-V sizes stand. The verdict settles on the next green macOS run. Settled at
+    19:50 on 2026-12-04, `45ed8148`'s run green on every job, the second green macOS run on the
+    three kernels.
 
 
 
@@ -951,3 +953,72 @@ no rays and draws the split on its CPU. Their holds stay until the next pin's re
 lifted at this pin would be read again within hours. Both runs are kept in the scratch folder for
 the next pin's comparison. The review's working copy is carried as it stands, with the run's note
 under verdict 152, item 332, items 322, 327 and 331 in the archive and the devlog as regenerated.
+
+182. Item 332's pin moved to the module's `0364ff3`, where the finest probes keep past their 128
+merged ways the mean of each own way's four children and a ray's hit reads those 32 means. The
+engine's hosts size the finest's merged light by `SplitStoreShape.FinestMergedLights`, which follows
+the module's stride `MergedSlots`, and the fog loops the finest's `splitMergedWays` and reads them
+by the module's `splitLightAt`, so the move changes the engine only in the comment of
+`GpuSplitStore.Merged`. The store's six buffers grow by 8,388,608 bytes, from 549,493,540 to
+557,882,148. On Sponza on the RTX 4070 with no validation layer, the mean of two runs at each, the
+frame at the door takes 27.13 ms against 58.01 ms at the pin, the split's trace 9.99 against 32.22
+ms and its seeds 4.54 against 14.56 ms, its gather, merge and light within 0.12 ms of the pin's; at
+view 1 the frame takes 32.73 against 65.88 ms and at the gallery 36.30 against 66.75 ms. The sheet
+`2026-12-04-item-332-pin-move.webp` reads view 1 at 1.03 of its reference with its shade at 1.15 and
+the far doorway at 0.98, against 1.03, 1.14 and 0.97 at the pin; the door's left wall at 0.67
+against 0.65, its thirds at the top 0.69, 0.75 and 1.06 against 0.67, 0.73 and 1.34 and at the
+bottom 0.53, 0.67 and 0.72 against 0.51, 0.65 and 0.69, the top's right third reading 1.61 in the
+pin's second run; and the gallery at 0.98 with its near wall at 1.06 against 0.98 and 1.07. The move
+over the pin is off by 0.004, 0.015 and 0.012 at the lit blocks' median and by 0.011, 0.048 and
+0.045 at their tenth part furthest off, where the pin's second run over its first is off by 0.001,
+0.005 and 0.007 and by 0.004, 0.028 and 0.024. The 64 held cases were read twice at the move on the
+RTX 4070 in a copy outside git at `ef2c4ae3` with their holds taken off, 91 of the 99 cases alike in
+both runs and the rest given as both figures, each against reply 181's baseline. Over the grid's
+bound: the rooms' view 2 at Low, Medium and High reads 0.2260, 0.2260 and 0.2197 against 0.2160,
+0.2160 and 0.2111; view 3 at High 0.1738 against 0.1655; view 4 0.1664, 0.1664 and 0.1615 against
+0.1546, 0.1546 and 0.1472; view 6 0.3643, 0.3643 and 0.3605 against 0.3570, 0.3570 and 0.3544; view
+7 0.2415, 0.2415 and 0.2401 against 0.2283, 0.2283 and 0.2292; view 8 0.2029, 0.2029 and 0.2034
+against 0.1975, 0.1975 and 0.1995; the grazing floor at Low 0.2416 against 0.2283; the gloss room
+1.1828 against 1.1863; the pillar 0.1375 against 0.1396; the distant light at High 0.0635 in both
+runs against 0.0617 and 0.0635 and at Low 0.0851 and 0.0840 against 0.0861 and 0.0884; the floor's
+sky fade at Low 0.2260 and 0.1242 against 0.2806 and 0.2547 and the cascade end's fade at Low 0.1455
+and 0.1691 against 0.1797 and 0.1208; the corner's line reads 42 points at both pins; and the world
+moved by a whole step at High is met in both runs where the pin read 1.7152. For the module's
+causes: the slab letting all of the light through reads -0.0037 to 0.0068 of the open floor's sky
+against -0.0043 to 0.0068; the canopy -0.0026 to 0.0008 against -0.0026 to 0.0008; the leaves
+-0.0001 and -0.0006 against -0.0019 and -0.0016; the thin walls' foot 1.5430 against 1.5587; the
+board at Medium 0.1679 against 0.1889; and the threshold at Medium is met in both runs as at the
+pin. Under the store's bounce lag: the lamp brought in, the light gone out and the closed room's
+walls read as at the pin within 0.0001; the room of the panel no glow light carries reads 136.93 at
+High and 72.97 at Low against 138.70 and 74.08; the render texture's dark room 123.15 against
+123.81; and the lamp carried away reads 2.8207 at Low against its bound of 2.6982, where the pin
+read 2.7326 against 2.6332, and is met at High in both runs against 2.6207 over 2.6193 at the pin.
+Under the store's pace: the room 0.1664, 0.2109 and 0.3656 against 0.1640, 0.1989 and 0.3656; the
+camera turning 0.8732, 0.8392 and 0.8127 against 0.8544, 0.8392 and 0.7996; the fog 1.7192, 4.0352
+and 4.1467 against 1.7475, 3.9546 and 4.1010; the scene against an origin at High 73 against 72 and
+at Low 54 as at the pin; and the mirror room is met at all three places in both runs as at the pin.
+Under the reflection for item 310: the rooms' view 1 reads 0.1216, 0.1216 and 0.1150 against 0.1196,
+0.1196 and 0.1131; view 3 at Low and Medium 0.2975 against 0.3113 over its 0.295; the slab 0.1132
+against 0.1123; Cornell 46.0% against 46.1% and Glossy 22.1% as at the pin; the floor under the slab
+letting all the light through -0.0025 to -0.0010 against -0.0028 to -0.0015; and the mirrors, the
+polished floor and the hidden reflection reading none of the block they show as at the pin. The
+rooms' views over the grid's bound widen by 0.004 to 0.014 and the floor's sky fade narrows, and
+these moves' causes are not read here. Six cases met twice are lifted: the threshold at Medium and
+the mirror room's three places, met at the pin and in both runs at the move, the world moved by a
+whole step at High and the lamp carried away at High, met in both runs at the move, the lamp's hold
+moved from its theory to its Low row, which stays held. The six pass on the RTX 4070 in the main
+tree, 11 passing of the four tests' 12 rows with the lamp's Low row skipped, and 58 held cases stay.
+The world moved by a whole step at High, held on every device until this move, ran on lavapipe for
+the first time in the suite's first run there and lost it after 20 m 37 s, the build's 10 minutes
+passing with no line from it. Alone on lavapipe with a warm shader cache it passes in 9 m 52 s, so
+its theory takes the skip of a device that draws the split on its CPU (`SplitAtWindowSize`), as the
+split's other long tests do, and its Low row, held there, is skipped with it. The global
+illumination page gives Sponza's figures at the move, the split's passes 23.1 to 26.8 ms of a frame
+of 27.1 to 36.3 ms, their trace 9.3 to 10.4 ms and the store 558 MB, where it gave 61.8 to 69.8,
+64.4 to 74.0, 33.3 to 37.7 and 549. The suite on the RTX 4070 on the main tree passes 2,481, fails 0
+and skips 70 in 26 m 45 s with 4,030 MB at most, run before the world step's skip, which a device
+that draws on its GPU does not take, and on the desk's lavapipe of Mesa 26.3.1 in the Linux job's
+form, four threads on four processors and a cold shader cache, it passes 2,329, fails 0 and skips
+158, 88 of them the split's, in 26 m 14 s with 2,354 MB at most, where item 331's move read 2,329, 0
+and 159 with 86 the split's. The norms' 17 tests pass on the main tree. The review's working copy is
+carried as it stands, with verdict 152 settled.

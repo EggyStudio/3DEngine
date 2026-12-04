@@ -584,10 +584,10 @@ public sealed class RenderOriginTests : IDisposable
 
     [NeedsVulkanTheory(SplitAtWindowSize = true)]
     [InlineData(4096f, 0f)]
-    [InlineData(4096f, 1024f, Skip = SplitHolds.StoresPace)]
-    [InlineData(71680f, 17408f, Skip = SplitHolds.StoresPace)]
+    [InlineData(4096f, 1024f)]
+    [InlineData(71680f, 17408f)]
     [InlineData(73728f, 16384f)]
-    [InlineData(1140736f, 285696f, Skip = SplitHolds.StoresPace)]
+    [InlineData(1140736f, 285696f)]
     [InlineData(1142784f, 286720f)]
     public void A_Room_With_A_Mirror_A_Probe_And_Soft_Shadows_Far_From_The_Worlds_Origin_Reads_As_At_It(float x, float z)
     {
