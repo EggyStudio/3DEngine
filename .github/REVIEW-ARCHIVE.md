@@ -10769,6 +10769,134 @@ here, and the copy of the player's save is let go, made again on request. The lo
     46215470571 is green on every job at 04:52 on 2026-11-29; the module's share, item 30, lands at
     the pin.
 
+322. **The glow lights' light carried by the split cascades at their hits.** Read on 2026-11-27 at
+    22:09 on 101664a0 at 1920 by 1080 with no screen layer, five runs each. Bistro's scene pass is
+    182.7 ms, 16.2 with gi.glow off and 31.3 with the screen's probes on; 130 emitters carried, 64
+    lit. The cause is the per-pixel glow march that every pixel takes since Decision 126, where
+    before the screen's texels held most pixels. Its parts read by scratch variants, a closed form
+    over the 64 lights with no march about 17 ms, one march to each of up to 8 kept lights about 51,
+    the faces' halves up to 48 marches a pixel about 98. No per-pixel cut is taken, since a cut
+    either changes the halves' look that the penumbra test guards or leaves 33 ms. The way down is
+    the one Decision 126 named, the split cascades' rays depositing an emissive face's light at
+    their hits, so a surface point's glow light comes from its probes as the sun's bounce does and
+    the march goes, kept only as the reference the test reads. After items 21 to 24 land in the
+    module and the pin moves to them; the march stays until then, its cost named and not budgeted.
+    The hand read on 101664a0, no code. The split's hits take the whole surface glow on the field
+    path and the copy's own emission on the traced path, in place of the uncarried part; the model
+    pass's glow march stays on the grid layout and as the penumbra test's reference; the world
+    probes keep the carried mark so nothing is taken twice; the reference's first-bounce leave-out
+    goes for the split's reading. Two things for the module, a carried emitter is at most twice the
+    finest spacing, so the finest cascade's rays (22 to 24) set its noise, and with rays every
+    emitter lights, Bistro's 130 and not its 64 brightest.
+
+    Done at `f0e3dfae`, its run green on every job but macos (1), which fails 30 tests on the compile of verdict 152 and nothing of the item's. The glow lights gain the setting gi.march, on by default on
+    every device, whose off has the split's rays take a carried emitter's own light where they trace
+    the window's meshes; the march stays the default since, carried, a probe meets an emitter no
+    wider than twice its spacing along few rays, so the five lamps' floor reads 1.123 of its
+    reference at High against 0.970 marched, the strip room's light moves on 6,464 of 57,600 pixels
+    past a fiftieth against a bound of 80, and the bounce rooms' view 9 reads 0.0897 against 0.086,
+    which the module's item on small emitters' sampling takes up; the carry becomes the default in a
+    commit of its own when that lands and the two read inside their bounds. Bistro's global
+    illumination passes read 228 ms carried against 362 marched at 1920 by 1080, the carry's worth.
+    The sheet `2026-12-04-glow-carried-at-hits.webp`.
+
+327. **The grid's layout goes.** Decision 127's removal, sized in reply 162 on 2026-11-29, built
+    after the pin to the module's item 32. The grid's probes, their traces and merges, their
+    kernels, settings and tests go, about 2,300 lines of C#, 5,000 of shaders and 24 settings, with
+    the documents, and the 40 held cases and 18 files reading the grid's probes are read again under
+    the split or go with it. What the grid still lit under the split takes the split. The hits' own
+    light buffer is the store's (item 27), the model pass's bounced hold and the gather's misses
+    read the split gather, the render targets and captures draw with the split gather, and while the
+    field is not whole the environment lights alone for those frames, no second system kept. The
+    three reflection reads, the traced reflection, the probes' reflection and the sky along the
+    mirror, go with the grid and come back from the cascades under item 310 with the module's item
+    10, which reads the store from the model pass; until then a mirror reads the environment alone,
+    named in the documents. The fog and the screen layer read the split where they read the grid.
+    Sheets reread at the end, the suite on the three systems, the memory and the frame's time before
+    and after.
+
+    Done in the commit carrying this line, on `1aa4d827` with the module at `1903758`, the six seams
+    `f956e03d`, `d79ddf06`, `80cceb51`, `b57ad965`, `e286387d` and `aaec8fb1`. The suite on
+    `399aa03d`'s run is green on every job, Linux 2,321 passed, 0 failed and 165 skipped (88 for the
+    split on the CPU) in 43 minutes in order and 42 shuffled, Windows 2,303, 0 and 183, macOS 2,401,
+    0 and 96; the desk's lavapipe 26.3.1 reads 2,332, 0 and 155 in 37 minutes and its GPU 2,486, 0
+    and 63 in 18. The frame in Sponza at view 1, the door and the gallery reads 55.0, 55.9 and 56.1
+    ms against 67.4, 68.1 and 69.7 before the seams, the grid's 7.2, 6.5 and 7.3 ms gone; the
+    device's used memory at view 1 1,083,695,712 bytes against 1,082,068,912, the resident memory
+    1,927 and 1,942 MB against 1,878. The sheet `2026-12-03-item-327-views-close.webp` sets the
+    close beside the start of the seams, the three views and five of nine rooms nearer their
+    reference.
+
+331. **The engine takes the module's seated start and its 64-way finest as one pin move.** Written
+    on 2026-12-03 from the close's reading. With the module at `600c3cf` (the points' rays starting
+    a thousandth off their face, the band never blocking) and `offFace` on the engine's field and
+    device hits, 18 tests fail on the desk's GPU that pass at `1903758`, no bound changed, among
+    them the floor's points at Low (0.986 against 1), the probe's face down (0.985), the east wall's
+    ledge (0.927 against 0.93), the lamp brought in (lag 3 against 2), the CascadeEdge pair at High
+    with a row of the canyon's floor read as zero, the slab bent by its normal map (0.0313 against
+    0.02), the bounce rooms' view 5 (0.0536 against 0.018), the lit room's reference (2.1 against 2
+    percent), the far room at (4096, 1024) (0.251 against 0.1) and the far texture at Low (3.57
+    against 1.5). The module's ladder reads the seated start as a step through, its leak halved and
+    its mean 0.078 against 0.065, that the 64-way finest completes at 0.058, so the engine does not
+    carry the middle state; item 327's close stays at `1903758` with the pin step skipped for a day,
+    and the engine moves to the module's 64-way commit in one move under this item.
+
+    The device's leaving rays skip the primitive they leave and start at a TMin of the band,
+    `MarchHit` times the field's cell along the way, not a thousandth, since a thousandth lies under
+    float precision far from the origin and the zero rows are the device's rays meeting their own
+    floor (a scratch reading with the start 0.05 along passed the CascadeEdge pair and the slab).
+    The sheets' leaving march stays the engine's until the module's item that declares it lands. The
+    18 readings are read again at the pin move, those still outside their bounds held under item
+    330's skips with their cause or mended where the cause is the engine's, the suite on the desk's
+    GPU and on lavapipe before the push, and a sheet of the GI rooms and Sponza's three views before
+    and after, since the start moves the drawing.
+
+    Read on 2026-12-03 at 05:20 on the desk at the move to `15b4624`, by readings not committed. The
+    frame at Sponza's three views doubles (55.7 to 121.0 ms at view 1, the seeds and gather passes
+    about three times for the 64 merged ways, the trace 27.9 to 68.8 ms for the start on the face,
+    which the device's leaving trace already halves), the cold pipeline 57.6 against 26.0 seconds
+    and the SPIR-V 3.07 and 2.54 MB against 2.12 and 1.69, which bears on verdict 152. The rooms
+    read 0.94, 0.96, 1.05, 0.99, 1.00, 0.85, 0.88, 0.97 and 0.97 of their reference against 0.97,
+    0.98, 1.23, 1.07, 1.00, 0.88, 0.91, 0.96 and 0.96 at the pin; Sponza's far doorway 0.96 against
+    1.39 and the gallery's near wall 1.07 against 1.14, but the door's left wall 0.65 against 1.03,
+    under where the light comes grazing along a face. The move waits on that wall. `eb8ea94` is
+    captured alone to split the steps, then the wall's drop is read by cause in a scratch tree (the
+    horizon ways cut at a cosine of 0.2, the leaving rays' band against the finest cell, both), the
+    module's items 44 and 45 moved ahead of its kernel cuts on these figures; the frame's doubling
+    is the shape's cost, taken once the wall reads right.
+
+    Read on 2026-12-03 at 07:10 by cause in the scratch tree, by readings not committed. The door's
+    left wall drop splits about evenly, `600c3cf` alone 1.025 to 0.826 with the far doorway's leak
+    gone (1.390 to 0.854) and `eb8ea94` on to 0.642 with the doorway at 0.965; the horizon cut at a
+    cosine of 0.2 reads 0.630, the band against the finest cell 0.646, both 0.622, the pin's lifted
+    start 0.790 with the doorway's leak back at 1.438, the module's parts marched off the face 0.645
+    at 2 to 4 ms of trace a view, so neither cut nor march is the cause. Read as one thing, the wall
+    is lit grazing along it from the floor and the lit court, the seat stops those rays reading over
+    the face and the 64 ways weigh each grazing way at its own cosine where the 16-way mean blended
+    it with upright light, so the grazing ways' under-read of the module's item 44 shows twice; two
+    captures confirm the split (`600c3cf` with the lift, `eb8ea94` at 32 merged ways) and the move
+    waits on item 44's shape.
+
+    Read on 2026-12-03 at 07:40, the two captures confirming the split: `600c3cf` with the old lift
+    reads the pin's wall and doorway within 0.008 (1.033 and 1.390), and `eb8ea94` with the finest's
+    merged ways at 32 brings the wall back to 0.820 with the doorway at 0.930 and the door's frame
+    to 37.5 ms against 115.7 at 128, the trace 20.0 against 74.4, since every hit's light walks the
+    finest's 64 facing ways a probe. The seat and the 128 ways each take light from the rays grazing
+    the wall, the module's item 44; the trace's share of the doubling is the module's item 46, the
+    hit's light read at the finest's own 32 ways. The move waits on item 44's shape.
+
+    Done at `cec1dbc4`, the pin from `1903758` to `589a4bc` with the hosts' rule, the three-part
+    light and the unlit calls, its run red on the runners without rays and mended in `f81a5ebd`, green but for the compile of verdict 152. Of the 18 readings six pass and the sunlit room's
+    hold lifts; twelve stay held under the module's open faults, nine under the horizon ways, one
+    under the grazing face, the lamp brought in under the bounce lag and the far room under the
+    store's pace. The merge pass reads 3.35, 2.71 and 3.42 ms against 5.92, 4.65 and 5.99 at
+    `c15e295`, the trace 37.6, 36.9 and 33.4 against 74.1, 71.1 and 67.3, the frame 74.0, 64.5 and
+    73.4 against 127.4, 113.2 and 126.8; the store 549,493,540 bytes. The door's left wall reads
+    0.647 against the pin's 1.025, the seated start taking the doorway's leak and the wall to 0.826
+    and the 64 ways weighing the grazing ways at their own cosine taking it to 0.647, the module's
+    horizon ways. The sheet `2026-12-03-item-331-pin-move.webp`.
+
+
 ## Verdicts settled
 
 Verdicts 1 to 55 are settled, the last two, the drawing leak test's resident bound and the Windows
