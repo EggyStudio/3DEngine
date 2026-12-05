@@ -10922,6 +10922,17 @@ here, and the copy of the player's save is let go, made again on request. The lo
     at their median and under a second run's own spread, the frames within 1.1 ms; the 99 held cases
     give the outcome they gave, none lifted; the sheet `2026-12-04-item-332-pin-sheet-way.webp`.
 
+333. **The pin to the module's leaving crossing.** The pin moves from `2c46a72` to the module's
+    `4902be5`, where a ray leaving a face ends where its step crosses the plane a cell keeps of
+    another sheet within that face's band, no store or layout change.
+
+    Done at `db9dd680`, green on every job; the item is closed. The sheets' room at Low 0.0398 against 0.0449, darker where
+    it moves; High 0.0042 at both; Sponza's three views within 0.01 of the pin before at their
+    median and under a second run's spread, the door's lamp block 1.69 against 1.09 the small
+    emitter's run-to-run noise; the frames within 0.4 ms and the store unchanged; the 99 held cases
+    giving the outcomes they gave; the idle allocation test of verdict 157 passing in both suites;
+    the sheet `2026-12-04-pin-leaving-crossing.webp`.
+
 
 ## Verdicts settled
 
@@ -13555,6 +13566,14 @@ at `36cae0c2`.
     Mended in `0f4a3b26`, its run green on every job at 21:55 and the verdict settled, the High row
     held without rays under the bounces' lag as the others are keyed, the Low row held as before;
     the case read first on the desk's lavapipe, where it fails as on macOS at 2.88 against 2.72.
+
+157. **The build on `ab07defe` is red on macos (2) alone, 1 of 1,982.** The idle frame's allocation
+    test, a window cleared in every frame allocating nothing on its thread once settled, found 144
+    bytes on the macOS device; the commit changed no code, so the allocation is the device's or a
+    timing's. Open until the next green macOS run; if it recurs, the coder reads what the 144 bytes
+    are from the test's own record of the allocating frame and mends it in a commit of its own.
+    Settled at 02:00 on 2026-12-05, `db9dd680`'s run green on every job, the test passing on the
+    macOS device.
 
 
 ## Decisions
@@ -23218,6 +23237,216 @@ split's, in 17 m 7 s with 2,409 MB at most, the counts item 332's move read. The
 `2026-12-04-item-332-pin-sheet-way.webp`. The norms' 17 tests pass on the main tree. The review's
 working copy is carried as it stands, with the mend's note under verdict 156 and verdict 152 and
 replies 178 to 181 in the archive.
+
+185. Item 330's held cases read for their causes on the desk, at the module's `2c46a72` on the RTX
+4070 with their holds taken off in a scratch copy outside git, by region against references traced
+in place, a cause a reply and no code. The first is the store's slow settling of the light past the
+first bounce, which holds the rows of views 2, 4, 6, 7 and 8 of
+`Each_Room_Reads_Within_Its_Measured_Difference_From_Its_Reference`, the grazing floor and the room
+of smooth white walls. A probe keeps the mean of up to 256 rays and moves by a 256th a ray after,
+and a ray's hit takes the store's own light, so each bounce past the first comes in over about 256
+frames, where the grid settled in cycles of 16 frames and the tests read at the field's settling and
+190 frames, set for the grid. With `gi.again off` against the reference of one bounce the rooms read
+0.036 in view 2, 0.063 in view 7, 0.082 in view 8 and 0.120 in view 4 at High and within 0.012 of
+that at Low, where with every bounce at 190 frames they read 0.220, 0.240, 0.203 and 0.162, so most
+of their difference lies past the first bounce. Read at each doubling from 190 to 6,400 frames each
+difference falls and each room's light rises toward its reference, by 1 to 2.5 percent over the last
+doubling and still rising, at High view 2 from 0.220 to 0.071 against its 0.064, view 7 from 0.240
+to 0.110 against 0.051, view 8 from 0.203 to 0.102 against 0.060 and view 6 from 0.361 to 0.261
+against 0.215, their light 0.74 to 0.93 of their references, and view 4 meets its bounds at 6,400
+frames, High at 0.0863 against 0.091 and Low at 0.0955 against 0.100, Low reading 0.004 to 0.023
+over High in each view. View 6's floor takes the light of the strip glowing on its back wall in one
+bounce of the store's, since a hit takes the glow's light under `gi.march`, and in two of the
+reference's count, so with `gi.again off` it reads 0.1124 between the references of one and two
+bounces, 0.0747 and 0.1343, and 74 percent of its full reference of 0.2926 lies past the first
+bounce. The grazing floor, `The_Grazing_Floor_At_Low_Keeps_Its_Difference_With_A_Far_Cascade_Set`,
+reads 0.2416 at 190 frames, 0.1357 at 3,200 and 0.1170 at 6,400 against its 0.13, the same at each
+reading as view 7 at Low without the far cascade, so the far cascade plays no part in it. The back
+wall of `A_Closed_Room_Of_Smooth_White_Walls_Under_A_Lamp_Holds_Its_Light_Steady`, whose reference
+is 8.12 and whose reference of one bounce 0.754, so 91 percent of its light lies past the first
+bounce, reads 2.41 at the field's settling and 300 frames and 5.23 after 3,600 more, rising by 18
+percent over the test's first 300 frames and by 3 percent over the last 300, where the test asks 1
+percent.
+
+186. The second is in view 3 at High, the room lit through a window in one wall, whose difference
+reads 0.174 at 190 frames against its 0.164, its light 1.017 of the reference's, and which with
+settling passes its reference, 1.114 of it at 3,200 frames and 1.130 at 6,400, where its difference
+reads 0.230, 0.180 of it over and 0.050 under. Its side walls, which take no direct light, read
+0.0068 against 0.0061 and 0.0059 at 190 frames and 0.0089 and 0.0088 at 6,400, 46 and 49 percent
+over, while its floor and ceiling read 0.0114 against 0.0144 and 0.0077 against 0.0107 at 190 frames
+and 0.0143 and 0.0104 at 6,400, within 3 percent. With `gi.again off` against the reference of one
+bounce, read with High alone in the app at 190 and at 6,400 frames alike, the walls read 0.0017
+against 0.0014 and 0.0013, the floor 0.0049 against 0.0077, of which 0.0039 is direct, and the
+ceiling 0.0017 against 0.0047, so the first bounce of the light that comes in at the window reads a
+quarter of the traced one on the floor and a third on the ceiling. The light past the first bounce,
+the frame's less its reading of one bounce against the reference less the reference of one bounce,
+reads within 11 percent of the traced on the walls, floor and ceiling at 190 frames and 40 to 54
+percent over at 6,400, still rising, where the reference traces 32 bounces. So two causes meet in
+this view: the first bounce of the window's light reads short on the faces that see it, and the
+store's bounces past the first gain on the traced ones as they settle, so the walls, 77 percent of
+whose light lies past the first bounce, pass their reference by half, while the floor and ceiling,
+short of their first bounce, come to theirs by the gain. The readings do not settle which hits lend
+the gain.
+
+187. The third is the pillar's,
+`A_Lamps_Light_Past_A_Pillars_Edge_Rises_On_The_Wall_Behind_Without_A_Step`, at High, whose steepest
+step along the red wall reads 0.1375 at 150 frames against its 0.085 and 0.1313 at 1,500, the line
+within 0.0002 between the two, so settling plays no part. The line of 26 points a tenth of a unit
+apart from x 9 falls in flats near a unit long and drops over the quarter of a unit past each whole
+unit of x, from 0.0092 to 0.0066 over x 9.0 to 9.3, from 0.0056 to 0.0045 over 10.0 to 10.3 and from
+0.0040 to 0.0036 over 11.0 to 11.2, and by 11 to 15 percent across each flat between. The store's
+finest probes stand a quarter of a unit apart and the cascade two above them a unit apart, and the
+lamp lies 4.9 to 7.3 units from the line, mostly within that cascade's part of a ray, from 1.6 to
+6.4 units, so the flats' length and places are that cascade's cells, the lamp's light reaching the
+line through its probes, and the gather's trilinear weights among the finest probes spread each drop
+over one finest cell. A reference of 16,384 samples a pixel, averaged over the five rows across the
+line, falls over the same points with no such flats, its steps from x 9.0 to 9.3 0.03 to 0.07 where
+the frame's are 0.11 and 0.13, though its own steepest, 0.166 from its noise near the line's far
+end, lies over the test's bound; the frame's light reads 0.71 of the reference's at x 9 and 0.53 at
+x 11.5.
+
+188. The fourth is the corner's, `A_Corner_Lit_By_Glow_Lights_Carries_No_Line_Of_Light_Along_It`,
+which divides the brightest of the nine pixels at the corner by the greater of the means of nine on
+the floor and on the wall a quarter of a unit off it, asks a mean under 0.1 and fewer than 15 of its
+101 rows over 0.2, and reads a mean of 0.091 and 42 rows over. A reference of 16,384 samples read by
+the same measure gives 0.025 and 4 rows, so the measure holds against the traced light, where one of
+1,024 samples gives 0.287 and 54 rows, lifted by its noise. Against it the frame's mean of the nine
+at the corner reads 0.0029 against 0.0030, the floor a quarter of a unit off 0.0046 against 0.0041,
+the wall 0.0019 against 0.0024 and the brightest of the nine at the corner 0.0051 against 0.0042. So
+the frame's floor brightens by a tenth over its last quarter of a unit toward the wall, where the
+reference's stays within 2 percent, the floor over by 0.0005 and the wall under by as much, the
+corner's mean right. That quarter of a unit is the finest probes' cell along the corner, where the
+floor's points and the wall's stand within one cell of the same probes, and the readings place the
+line in that cell's gather and do not settle which probe lends it.
+
+189. The fifth is at High across the store's and the field's ends.
+`The_Floors_Light_Fades_Across_Each_Cascades_End_Rather_Than_Stepping` and
+`The_Floors_Reflection_Of_The_Sky_Fades_Across_The_Fields_End_Rather_Than_Stepping`, held at High on
+devices without the device's rays, pass on the RTX 4070 at 0.028 to 0.043 against their 0.06, their
+largest steps lying from 53.8 to 62.4 units out, within the store's outer band, where a point's
+light fades from three quarters of the store's reach of 63.5 units along an axis to its whole into
+the light from beyond the probes, which Low and High both read past it; on a device without rays
+High marches the field as Low does, which the sixth cause holds.
+`A_Floor_And_A_Wall_Along_It_Take_Their_Light_Across_The_Fields_Edge_With_No_Step` reads its floor
+at High within 0.0015 against its 0.01 and its wall at 0.0607 or 0.0635 at 34.1 units against its
+0.015 in runs alike, 5 or 6 of the wall's 166 steps over that bound and their median 0.0012. With
+the field's finest cells at 0.18 and 0.35 of a unit in place of 0.25 the wall's step reads 0.0607 at
+34.1 units in both, and at 600 and 3,000 frames in place of 60 it reads 0.0440 at 40.9 and 0.0665 at
+34.1, so the step is neither the field's nor the settling's, and it stands at one place across runs,
+which the readings do not settle.
+
+190. The sixth is Low's march through the field's coarser cells, which holds the cascade end's fade
+and the floor's sky fade at Low and the floor and wall across the field's edge at Low, and the first
+two's High rows on a device without rays. Low alone steps over the bounds in these views, and its
+steps do not settle, the cascade end's fade reading 10 of its 101 rows over 0.06 at 60 frames, 16 at
+600 and 17 at 3,000, its largest 0.257 at 44.1 units, and the edge's floor 22 of 125 rows over 0.01
+at 60 frames, 28 at 600 and 26 at 3,000. Their counts and places move with the field's cells: with
+the finest cell at 0.18 of a unit the cascade end's fade reads 3 rows over and the sky fade 5, with
+0.35 6 and 3, their largest 0.107 to 0.257. The edge's floor dips under High's in the field's
+coarsest cascade, past the third cascade's end at 32 units with the default's cells, at 44.8 with
+cells of 0.35 and at 23 with cells of 0.18, by 12, 9 and 3 percent at its deepest, deeper the
+coarser that cascade's cells of 2, 2.8 and 1.44 units, until the store's outer band from 47.6 units
+brings both qualities to the light from beyond the probes; in the canyon Low reads 7 to 15 percent
+under High from 25 to 50 units. A march through cells coarser than the scene's walls meets them
+sooner and closes more of the sky than the scene does, by more the coarser the cell, so Low's light
+dips and steps where its rays cross into coarser cells, a cause of the field's resolution under the
+march.
+
+191. The seventh is the bounce's lag, which holds ten cases, among them
+`A_Closed_Rooms_Walls_Stay_Dark_At_Every_Heading_Of_An_Eye_Inside`, the indirect light following a
+change over many frames. A ray's hit takes the store's own light, which moves by a 256th a ray once
+a probe holds 256, so the light past the first bounce follows a change at the pace of the first
+cause. With `gi.split_agree on` in a scratch copy with the holds taken off, which lets a way's kept
+light go once its frames lie far enough past it, the ten read within about 3 percent of their
+readings with it off, the closed room at High apart, 0.0052 to 0.0030 against its 0.002, and none is
+lifted, since the fresh rays' hits read the store's old light and so agree with it. The world moved
+by a whole step, held at Low on devices without the device's rays, passes on the RTX 4070, and its
+theory is skipped on lavapipe for the window's size, so no device on the desk reads it failing. The
+norms' 17 tests pass on the main tree. The review's working copy is carried as it stands, with item
+332, verdict 156 and replies 182 to 184 moved to the archive and the devlog regenerated.
+
+192. The next pin, to the module's `4902be5`, the second part of the module's item 48, where a ray
+leaving a face ends where its step crosses the plane a cell keeps of another sheet lying within the
+band the field reads that face within, in both leaving marches, the store's and the probes'
+(`traceLeavingSheets`, `marchProbeRay`), with no change to the store, its layout or the engine's
+hosts. The module's readme says where such a ray ends, and the rendering document, which does not
+describe the band, is left as it stands. The sheets' room of the field's tests, read from inside at
+800 by 450 as the mean of three frames in a scratch test outside the tree, keeps 0.0398 of the open
+ground's light at Low against 0.0449 at `2c46a72`, each in two runs alike, under the test's 0.081,
+`4902be5`'s light over `2c46a72`'s off by 0.0222 at the median of the lit blocks and by 0.1749 at
+their tenth part furthest off, darker where it moves, and 0.0042 at High at both, under its 0.054,
+with no block moved. Sponza's three views: `4902be5`'s light over `2c46a72`'s is off by 0.0035,
+0.0094 and 0.0051 at the median of the lit blocks at view 1, the door and the gallery and by 0.0249,
+0.0452 and 0.0268 at their tenth part furthest off, a second run at `2c46a72` over its first by
+0.0007, 0.0083 and 0.0071 and by 0.0038, 0.0408 and 0.0274, so view 1 moves by more than a second
+run does and the door and the gallery by about as much; the door's left wall reads 0.68 of its
+reference against 0.67, 0.69 in the second run, view 1 1.03 and the gallery 0.98 at both. The frame
+with no validation layer takes 31.73 ms at view 1 against 31.70, 26.72 at the door against 27.07 and
+33.09 at the gallery against 33.05, each the mean of two runs, the split's passes within 0.03 ms of
+each other and the store 557,882,148 bytes at both. The held cases' theories, read twice on the RTX
+4070 with their holds taken off in a copy outside git as at item 332, give each of their 99 cases
+the outcome it gave at `2c46a72`, 71 failing, 26 passing and 2 not run, so no hold is met and none
+is lifted. Moved by more than half a percent: the floor and wall across the field's edge at High
+0.0607 in both runs to 0.0635 in both against 0.015, the figure `0364ff3` gave, and at Low 0.0742
+and 0.0983 to 0.0971 and 0.0753 against 0.01; the cascade end's fade at Low 0.3081 and 0.2160 to
+0.1390 and 0.2325 and the floor's sky fade at Low 0.2100 and 0.1635 to 0.1965 and 0.1736, against
+0.06; the canopy's and the leaves' light within 0.0011 of none at both, where the tests ask 0.11 and
+more. The field's 63 tests pass on the RTX 4070 with no validation error. The suite on the RTX 4070
+on the main tree passes 2,481, fails 0 and skips 70 in 19 m 37 s with 2,680 MB at most, the counts
+and the 18 lines of objects a device leaves at its end that `2c46a72`'s pin read, and on the desk's
+lavapipe of Mesa 26.3.1 in the Linux job's form, four threads on four processors and a cold shader
+cache, it passes 2,329, fails 0 and skips 158, 88 of them the split's, in 16 m 51 s with 2,628 MB at
+most, the counts `2c46a72`'s pin read; the idle frame's allocation test of verdict 157 passes in
+both. The sheet is `2026-12-04-pin-leaving-crossing.webp`. The norms' 17 tests pass on the main
+tree. The review's working copy is carried as it stands, with verdict 157.
+
+193. The corner's lender of reply 188, read at `4902be5` in a scratch copy on the RTX 4070 at 800 by
+450 at High in the ninth room after the settling frames and 90 more, each pixel of the floor and of
+the wall within five units along the corner placed by its eye's ray and kept by its distance from
+the corner in bins of an 80th of a unit, with the gather, its causes and a reference of 16,384
+samples. No probe lends the line. The floor's light rises in its first 80th of a unit alone, 0.0048
+against 0.0044 to 0.0046 over the rest of its quarter of a unit, where the reference's falls to
+0.0035 from 0.0039, the gather there 0.0055 against 0.0049 to 0.0050; the probes standing on the
+wall's plane take a trilinear weight growing across the whole quarter of a unit, so a light of
+theirs would rise across it. In that first 80th 33 of the floor's 141 pixels, and 7 of the next 141,
+read a gather of 0.0074 where the others read 0.0049, the wall's gather by the corner, 0.0068 to
+0.0074, and the frame lights them 0.0063 against 0.0044; on the wall's side 50 of its 213 pixels
+read the floor's, 0.0050 against 0.0073, and show darker, 0.0009 against 0.0011. The split's gather
+takes each pixel's point and normal at the middle of the depth's texel at half the window's size the
+pixel falls in, so along the corner a texel showing the wall serves floor pixels beside it, and the
+model pass takes a gather as its pixel's own where its point lies within a fiftieth of the eye's
+distance and a twentieth of a unit of the distance its own plane gives at that texel
+(`windowGathered`), which a wall's point a texel off the corner meets on the floor's plane, the two
+faces meeting there. The wall is black, so its gather, raised by the white floor's light, shows only
+where the floor takes it. With `gi.again` off the two faces' gathers lie closer, 0.0042 against
+0.0034 on the 26 pixels taking the wall's, so the bounces past the first make most of the line's
+height. The sun and the ambient light lend none, the room being closed, the frame, the gather and
+the reference reading alike to the fourth figure in all 160 bins with both off. The weights by sight
+and by trilinear weight alone read whole in every bin by the corner, and the share lent from behind
+the plane 0.28 in the first 80th against 0.33 to 0.38 further out, mixed by the same texels. So the
+line is the engine's, in the model pass's choice of gather where two faces meet at one distance,
+which a test of the texel's normal against the fragment's beside the distance would tell apart.
+
+194. The distant wall's step at 34.1 units of reply 189, read at `4902be5` in a scratch copy of the
+test's scene at High at 320 by 180, the wall's light along seven lines from 1 to 10 units up, each
+pixel once from 20 to 70 units out, with the gather and its causes. The step is one texel of the
+gather, which takes its point at the depth's half size: at 34.08 units 3 units up the texel's gather
+reads 0.461 against 0.549 at the next, and the frame 0.498 against 0.530, 0.0635 as the test reads
+it. The sun's shadows, the specular and the bounces past the first do not make it, the step reading
+0.0607, 0.0671 and 0.0522 with each off. Along the seven lines from 22 to 58 units out 5 to 7 of the
+wall's 368 gather texels read under 0.93 of their two neighbors' mean, a tenth to a sixth under, at
+places that move with the frames run: the texel at 34.08 units reads 0.889 of its neighbors at 60
+frames, 0.884 at 1,500 and 0.862 at 3,000, and 0.997 at 600, where the deepest is 0.831 at 37.94
+units 6 up, and the texel at 25.28 units 8 up reads 0.838 at 60 and at 3,000. Their weights by sight
+sum to 0.59 to 0.64 on the mean against 0.65 and 0.66 for every texel, 0.43 at 34.08, and one or two
+of each count's lie wholly behind the face's plane, so neither fewer probes nor the side they stand
+on marks them. A run's frames repeat, so a frame count's dips stand at the same places across runs,
+the step at 34.1 being the one the test's line meets at its 60 frames. So the step is the store's
+light at the few probes a texel reads lying a tenth to a sixth under its neighbors' at a given
+frame, which these readings do not trace to one probe, and the test's 0.015 on the line's largest
+step from one pixel to the next falls on whichever such texel the line crosses. The norms' 17 tests
+pass on the main tree. The review's working copy is carried as it stands, with item 333 and its Done
+line.
 
 
 ## Items closed, parked or shortened

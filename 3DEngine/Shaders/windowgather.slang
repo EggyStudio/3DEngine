@@ -6,25 +6,34 @@ module windowgather;
 import lightset;
 import modelvertex;
 
-// Whether a pixel's gather (surfaceGathered) stands on the fragment's own surface, its point's
-// distance from the eye near the distance the fragment's plane lies at under the middle of the
-// depth's texel it was taken at, the gap between them weighed against a fiftieth of the distance
-// from the eye and a twentieth of a unit and the weight a quarter at least.
-bool gatheredHere(ModelVertexOutput input, float4 gathered, float2 middle, float2 place, float3 acrossOne, float3 downOne)
+// Whether a pixel's gather (surfaceGathered) stands on the fragment's plane, its point's distance
+// from the eye near the distance the fragment's plane lies at under the middle of the depth's texel
+// it was taken at, the gap between them weighed against a fiftieth of the distance from the eye and
+// a twentieth of a unit and the weight a quarter at least.
+bool gatheredOnPlane(ModelVertexOutput input, float4 gathered, float2 middle, float2 place, float3 acrossOne, float3 downOne)
 {
     float2 toTexel = middle - place;
     float expected = length(input.toEye - acrossOne * toTexel.x - downOne * toTexel.y);
     return gathered.a >= 0.0 && exp(-abs(gathered.a - expected) / (0.02 * length(input.toEye) + 0.05)) >= 0.25;
 }
 
+// Whether a gather's point faces as the fragment's face does, its normal (surfaceSkies) within 60
+// degrees of the face's. Where a floor meets a wall the wall's point a texel off the corner lies on
+// the floor's plane, and the normals tell the two faces apart. The 60 degrees leave a face's own
+// gather to it where its normal map bends the point's normal.
+bool gatheredFacing(float4 skies, float3 face) { return dot(skies.gba * 2.0 - 1.0, face) >= 0.5; }
+
 // The light the module's gather took at the point of the view's depth the pixel at place shows
 // (gi_split.slang), or -1 where it took none, and in sky the share of the sky the store lets
 // through along the way the same texel's point reflects the eye's (surfaceSkies). Each pixel's
 // gather stands at the middle of the depth's texel its own middle falls in, which at the depth's
-// half size may show the surface behind where the pixel lies at an edge, so a pixel whose gather
-// stands on another surface reads the nearest of the eight texels around whose gather stands on its
-// own, and its own where none does. A pixel along a column's edge would take the light of the wall
-// behind it otherwise, a line of specks a pixel wide down the edge.
+// half size may show another surface where the pixel lies at an edge. A pixel along a column's edge
+// would take the light of the wall behind it, a line of specks a pixel wide down the edge, and a
+// floor's pixel by a wall the wall's light, a line of light along the corner. So a pixel whose
+// gather stands on another surface reads the nearest of the eight texels around whose gather lies
+// on its plane and faces as it does. Where none does it reads its own if that lies on its plane,
+// else the nearest around on its plane, else its own, so a pixel the normals find no texel for
+// reads the texel the distance alone chooses.
 public float3 windowGathered(ModelVertexOutput input, float2 place, out float sky)
 {
     uint width, height, across, down;
@@ -32,15 +41,22 @@ public float3 windowGathered(ModelVertexOutput input, float2 place, out float sk
     reflectDepth.GetDimensions(across, down);
     int2 at = clamp(int2(place), int2(0), int2(int(width), int(height)) - 1);
     float4 own = surfaceGathered.Load(int3(at, 0));
-    sky = surfaceSkies.Load(int3(at, 0)).r;
+    float4 skies = surfaceSkies.Load(int3(at, 0));
+    sky = skies.r;
     // The depth's texels to a pixel along each axis, and the texel the pixel's middle falls in.
     float2 scale = float2(float(across), float(down)) / float2(float(width), float(height));
     int2 texel = int2(floor((float2(at) + 0.5) * scale));
     float3 acrossOne = worldAcross(input), downOne = worldDown(input);
-    if (gatheredHere(input, own, (float2(texel) + 0.5) / scale, place, acrossOne, downOne))
+    // The normal of the fragment's face toward the eye, from its plane's ways across the pixel.
+    float3 face = cross(acrossOne, downOne);
+    face = (dot(face, input.toEye) < 0.0 ? -face : face) * rsqrt(max(dot(face, face), 1e-30));
+    bool ownOnPlane = gatheredOnPlane(input, own, (float2(texel) + 0.5) / scale, place, acrossOne, downOne);
+    if (ownOnPlane && gatheredFacing(skies, face))
         return own.rgb;
-    float nearest = 1e9;
-    float3 found = own.rgb;
+    // The nearest texel around on the plane facing as the fragment does, and the nearest on it.
+    float facingFar = 1e9, planeFar = 1e9;
+    float3 facing = own.rgb, onPlane = own.rgb;
+    float facingSky = sky, planeSky = sky;
     for (int y = -1; y <= 1; y++)
         for (int x = -1; x <= 1; x++)
         {
@@ -49,15 +65,32 @@ public float3 windowGathered(ModelVertexOutput input, float2 place, out float sk
             if ((x == 0 && y == 0) || any(there < int2(0)) || there.x >= int(width) || there.y >= int(height))
                 continue;
             float4 gathered = surfaceGathered.Load(int3(there, 0));
+            if (gathered.x < 0.0 || !gatheredOnPlane(input, gathered, middle, place, acrossOne, downOne))
+                continue;
+            float4 skiesThere = surfaceSkies.Load(int3(there, 0));
             float far = dot(middle - place, middle - place);
-            if (far < nearest && gathered.x >= 0.0 && gatheredHere(input, gathered, middle, place, acrossOne, downOne))
+            if (far < facingFar && gatheredFacing(skiesThere, face))
             {
-                nearest = far;
-                found = gathered.rgb;
-                sky = surfaceSkies.Load(int3(there, 0)).r;
+                facingFar = far;
+                facing = gathered.rgb;
+                facingSky = skiesThere.r;
+            }
+            if (far < planeFar)
+            {
+                planeFar = far;
+                onPlane = gathered.rgb;
+                planeSky = skiesThere.r;
             }
         }
-    return found;
+    if (facingFar < 1e9)
+    {
+        sky = facingSky;
+        return facing;
+    }
+    if (ownOnPlane)
+        return own.rgb;
+    sky = planeSky;
+    return onPlane;
 }
 
 // The light of the nearest of the eight depth texels around the pixel at place whose gather took

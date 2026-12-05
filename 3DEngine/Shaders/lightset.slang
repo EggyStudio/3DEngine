@@ -187,6 +187,8 @@ public Texture2D surfaceGathered;
 // r: the share of the sky the split's store lets through along the way each of the window's
 // pixels' points reflects the eye's way (splitSkyAlong in gi_split.slang), 1 where the store does
 // not hold the point or the view takes no gather, which the environment's reflection is weighed by.
+// gba: the point's normal, each axis halved and raised by a half, which a pixel's gather is told
+// to stand on its own surface by (windowGathered in windowgather.slang).
 [[vk::binding(43, 1)]]
 public Texture2D surfaceSkies;
 

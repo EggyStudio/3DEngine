@@ -119,7 +119,10 @@ ConstantBuffer<SplitChangeBoxes> changed;
 
 // r: the share of the sky the store lets through along the way each pixel's point reflects the
 // eye's way, by which the model pass weighs the environment's reflection (splitSkyAlong), 1 where
-// the depth holds no surface or the store does not hold the point. It stands past the boxes.
+// the depth holds no surface or the store does not hold the point. gba: the point's normal, each
+// axis halved and raised by a half, by which the model pass tells the gather of its own surface
+// where two faces meet at one distance (windowGathered), the normal of none where the depth holds
+// no surface. It stands past the boxes.
 #if defined(RAY_QUERY)
 [[vk::binding(22, 0)]]
 #else
@@ -513,16 +516,21 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     else if (pass == 7u && pixel)
     {
         float sky = 1.0;
+        float3 normal = float3(0.0);
         if (!points.seenAt(index))
             gathered[points.pixelOf(index)] = float4(-1.0);
-        else if (!splitHolds(at, shape, points.placeAt(index)))
-            gathered[points.pixelOf(index)] = float4(float3(-1.0), points.distanceAt(index));
         else
         {
-            gatherSurface(hits, store, kept, at, shape, points, index);
-            sky = splitSkyAlong(hits, store, kept, at, splitLaidOut(shape), points, index);
+            normal = points.normalAt(index);
+            if (!splitHolds(at, shape, points.placeAt(index)))
+                gathered[points.pixelOf(index)] = float4(float3(-1.0), points.distanceAt(index));
+            else
+            {
+                gatherSurface(hits, store, kept, at, shape, points, index);
+                sky = splitSkyAlong(hits, store, kept, at, splitLaidOut(shape), points, index);
+            }
         }
-        skyShares[points.pixelOf(index)] = float4(sky, 0.0, 0.0, 1.0);
+        skyShares[points.pixelOf(index)] = float4(sky, normal * 0.5 + 0.5);
     }
     else if (pass == 8u && pixel)
         causes[points.pixelOf(index)] = points.seenAt(index)

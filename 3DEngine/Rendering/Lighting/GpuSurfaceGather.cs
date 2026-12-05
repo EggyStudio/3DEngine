@@ -40,7 +40,9 @@ internal sealed unsafe class GpuSurfaceGather : IDisposable
     /// <summary>
     /// The share of the sky the split's store lets through along the way each pixel's point
     /// reflects the eye's in red, which the model pass weighs the environment's reflection by, 1
-    /// where the depth holds no surface or the store does not hold the point.
+    /// where the depth holds no surface or the store does not hold the point, and the point's
+    /// normal in green, blue and alpha, each axis halved and raised by a half, by which the model
+    /// pass tells the gather of its own surface where two faces meet at one distance.
     /// </summary>
     public IImage Skies { get; }
 

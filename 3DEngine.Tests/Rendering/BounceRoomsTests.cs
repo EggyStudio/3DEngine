@@ -182,8 +182,11 @@ public sealed partial class BounceRoomsTests(ITestOutputHelper output) : IDispos
     // distance from the eye alone, and at a corner the other surface's texels lie as far, so the
     // floor took the wall's share of its rough light times its own, a line of light along the
     // corner a texel apart. Taken only from texels facing as the point does, the corner's points
-    // read as the floor and the wall beside them.
-    [NeedsVulkanFact(Skip = SplitHolds.OverTheGrid)]
+    // read as the floor and the wall beside them. The split's gather stands at the middle of the
+    // depth's texel at half the window's size, where a wall's point a texel off the corner lies on
+    // the floor's plane, so its window reads the texels whose points face as the pixel's face does
+    // before those on its plane alone.
+    [NeedsVulkanFact(SplitAtWindowSize = true)]
     public void A_Corner_Lit_By_Glow_Lights_Carries_No_Line_Of_Light_Along_It()
     {
         var config = Config.Default.WithWindow("bounce rooms", 800, 450) with { Headless = true, Offscreen = true, Samples = 1 };

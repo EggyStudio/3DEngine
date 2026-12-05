@@ -47,6 +47,16 @@ light over the open ground's as its test reads it and the views read against the
 references, beside 2c46a72's light over 0364ff3's and a second run at 0364ff3 over its first in red
 and blue, with the frame's time at each view under the rows.
 
+![](.github/assets/readings/2026-12-04-pin-leaving-crossing.webp)
+The field's tests' closed room of double-sided sheets seen from inside at Low and at High, and
+scenes_sponza at view 1, the door and the gallery with the surfaces' reflections on, offscreen at
+800 by 450, each the mean of three frames with 8 waited between them lit by the RadianceCascades
+module's split cascades, at the module's 2c46a72 on 9fda05c3 and at the pin to the module's 4902be5,
+where a ray leaving a face ends where its step crosses the plane a cell keeps of another sheet lying
+within that face's band, the room's light over the open ground's as its test reads it and the views
+read against their path-traced references, beside 4902be5's light over 2c46a72's and a second run at
+2c46a72 over its first in red and blue, with the frame's time at each view under the rows.
+
 ## 2026-12-03
 
 ![](.github/assets/readings/2026-12-03-item-327-views-close.webp)
