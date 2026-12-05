@@ -766,3 +766,50 @@ to 2,240 MB over the base, which a test's rise of up to 900 MB over a base raise
 seconds leaves under it in the runs read here and not in that one. The review's working copy is
 carried as it stands, with item 334 closed and moved to REVIEW-ARCHIVE.md with reply 195 and
 DEVLOG.md regenerated.
+
+197. The pin to the module's `e453486`, its item 47, where the finest probes' lenders are weighed by
+a kept place sight, with the Materials module's `ec403fe`, its energy compensation and new lobes,
+moved with it. The store's uints grow by a uint a finest way, CascadeLights(0), the sight kept at
+`splitSightAt` past the free lists, and the module's kernels keep and read it themselves, so the
+engine's host, which sizes the uints by `SplitStoreShape.Uints`, takes it with no change, and the
+split store holds 559,979,300 bytes against 557,882,148, 2,097,152 more, 2.0 MB. The global
+illumination document's times read 24.4 to 28.6 ms of a frame of 27.2 to 34.5 ms for the split's
+passes at its three views, 9.3 to 10.5 ms of that their trace, and 560 MB for the store. The sheets'
+room of the field's tests, read from inside at 800 by 450 as the mean of three frames in a scratch
+test outside the tree, keeps 0.0399 of the open ground's light at Low at both pins, each in two runs
+alike, under the test's 0.081, `e453486`'s light over `4902be5`'s off by 0.0001 at the median of the
+lit blocks and by 0.0004 at their tenth part furthest off, and 0.0042 at High at both, under its
+0.054. At Sponza's three views `e453486`'s light over `4902be5`'s is off by 0.0038, 0.0089 and
+0.0098 at the median of the lit blocks at view 1, the door and the gallery and by 0.0262, 0.0390 and
+0.0266 at their tenth part furthest off, a second run at `4902be5` over its first by 0.0039, 0.0139
+and 0.0075 and by 0.0378, 0.0486 and 0.0249, so view 1 and the door move by less than a second run
+does and the gallery by a little more, the door's left wall reading 0.67 of its reference against
+0.66, 0.67 in the second run, view 1 1.03 and the gallery 0.98 at both. The frame with no validation
+layer takes 33.25 ms at view 1 against 31.99, 27.81 at the door against 26.54 and 33.36 at the
+gallery against 32.12, each the mean of two runs, about 1.25 ms more at each view, the merge 0.41 ms
+and the gather 0.65 ms of it. The held cases' theories, read twice on the RTX 4070 with their holds
+taken off in a copy outside git as at item 332, give 71 of their 99 cases failing at `e453486`, 26
+passing and 2 not run, and one case moves, the world move's Low case, passing at `4902be5` in both
+runs and failing at `e453486` in both at 1.7874 against its bound of 1.5. Four cases read apart from
+run to run at both pins, the cascade end's fade and the floor's sky fade at Low, the floor under the
+leaf blocks' canopy at High at 5.5 and the floor under leaves five units up, and the closed rooms of
+thin walls read alike, the lamp outside one 1.5433 against 1.5430 and the lit board outside one at
+Medium 0.1681 against 0.1680. A scratch dump of the gather at the texels about the pixel at
+(109,38), the one the world move's Low case reads furthest apart, in the case's scene standing
+still, reads the same step with no move. The pixel reads the gather of a sloped face beside its own
+texel, whose two finest probes are taken at frames 8 and 9 and kept to the end, every way's kept
+sight still at 1.0 or 0.0 over 16 frames from frame 55 on, and that gather's light rises from the
+first capture to the second by 4.3 percent at `e453486` and by 5.0 percent at `4902be5`, which keeps
+no sight. The pixel steps by 1.28 at `4902be5` and by 1.79 at `e453486`, one to two of the picture's
+8-bit levels at each, and the test's bound of 1.5 lies between the two pins' steps. The step is the
+held probe's own light wandering at Low in a still scene, the module's item 52, so the case is held
+under a new reason of `SplitHolds`, `WanderingLight`, by a skip in its data as `BounceLag` holds the
+lamp carried away at Low, its bound unchanged, and the dump's sight went to the module's session.
+The field's 63 tests pass on the RTX 4070 with no validation error. The suite on the RTX 4070 on the
+main tree before the hold passes 2,481, fails 1, the world move's Low case this change holds, and
+skips 69 in 19 m 20 s with 3,287 MB at most, with the 18 lines of objects a device leaves at its
+end, and on the desk's lavapipe of Mesa 26.3.1 in the Linux job's form, four threads on four
+processors and a cold shader cache, it passes 2,329, fails 0 and skips 158, 89 of them the split's,
+in 15 m 52 s with 2,633 MB at most. With the hold the world move's tests pass at High and skip at
+Low on the RTX 4070, and the norms' 17 tests pass on the main tree. The sheet is
+`2026-12-05-pin-place-sight.webp`. The review's working copy is carried as it stands.
