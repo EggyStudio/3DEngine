@@ -30,6 +30,17 @@ sight, the room's light over the open ground's as its test reads it and the view
 path-traced references, beside e453486's light over 4902be5's and a second run at 4902be5 over its
 first in red and blue, with the frame's time at each view under the rows.
 
+![](.github/assets/readings/2026-12-05-pin-asked-kept.webp)
+The field's tests' closed room of double-sided sheets seen from inside at Low and at High, and
+scenes_sponza at view 1, the door and the gallery with the surfaces' reflections on, offscreen at
+800 by 450, each the mean of three frames with 8 waited between them lit by the RadianceCascades
+module's split cascades, at the module's e453486 and at the pin to its e716ed5, both with the
+Materials module's ec403fe on a334e925, where the gather asks for the probes it reads, the merge for
+the lenders of an asked probe and an asked probe is kept, the room's light over the open ground's as
+its test reads it and the views read against their path-traced references, beside e716ed5's light
+over e453486's and a second run at e453486 over its first in red and blue, with the frame's time at
+each view under the rows.
+
 ## 2026-12-04
 
 ![](.github/assets/readings/2026-12-04-edge-hit-from-behind.webp)

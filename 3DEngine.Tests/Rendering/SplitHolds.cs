@@ -49,13 +49,6 @@ internal static class SplitHolds
         + "through them until the module's leaving march reads the face it leaves to no deeper than a band under the field's "
         + "surface.";
 
-    // An open fault of the module, its wandering light. A held finest probe's own light wanders
-    // from frame to frame at Low in a scene that stands still.
-    internal const string WanderingLight = "An open fault of the module, the wandering light. A held finest probe's own light "
-        + "wanders from frame to frame at Low in a scene that stands still, by up to 5 percent of the light a point gathers in "
-        + "a frame, so a pixel that reads it steps by one to two of the picture's levels between two frames and passes the "
-        + "bound this test keeps until the module's held probes keep a still light in a still scene.";
-
     // The split reads over a bound the grid's probes met, for a cause not yet read.
     internal const string OverTheGrid = "The split cascades read over the bound the grid's probes met in this test, for a cause "
         + "not yet read, so the test is held until the split meets that bound.";
