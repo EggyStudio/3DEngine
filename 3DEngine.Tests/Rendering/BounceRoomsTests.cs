@@ -176,16 +176,15 @@ public sealed partial class BounceRoomsTests(ITestOutputHelper output) : IDispos
         (lit / dark).Should().BeLessThan(1.1, $"the wall's foot reads {lit:0.0000} with the lamp outside and {dark:0.0000} without it");
     }
 
-    // The ninth room's right corner, where its floor meets the wall, at 800 by 450 at High, each
-    // point of the corner the brightest of the pixels around it against the floor and the wall a
-    // quarter of a block off it. The glow lights' pass took a texel of the frame before by its
-    // distance from the eye alone, and at a corner the other surface's texels lie as far, so the
-    // floor took the wall's share of its rough light times its own, a line of light along the
-    // corner a texel apart. Taken only from texels facing as the point does, the corner's points
-    // read as the floor and the wall beside them. The split's gather stands at the middle of the
-    // depth's texel at half the window's size, where a wall's point a texel off the corner lies on
-    // the floor's plane, so its window reads the texels whose points face as the pixel's face does
-    // before those on its plane alone.
+    // The ninth room's right corner, where its floor meets the wall, drawn at 800 by 450 at High.
+    // Each point along the corner is read as the brightest of the pixels around it against the
+    // floor and the wall a quarter of a block off it, and the corner reads as the two beside it
+    // with no line of light along it. The glow lights' light off the floor and the wall reaches the
+    // corner through the split's gather, which stands at the middle of the depth's texel at half
+    // the window's size. There a wall's point a texel off the corner lies on the floor's plane, so
+    // the split's window reads the texels whose points face as the pixel's face does before those
+    // on its plane alone, and a floor's pixel by the wall reads the floor's light and not the
+    // wall's.
     [NeedsVulkanFact(SplitAtWindowSize = true)]
     public void A_Corner_Lit_By_Glow_Lights_Carries_No_Line_Of_Light_Along_It()
     {

@@ -637,24 +637,24 @@ changes.
     0.2907, 0.2907 and 0.2933 and 0.3339, 0.3339 and 0.3362; view 7, bound 0.052, 0.055 and 0.051,
     against 0.1209, 0.1220 and 0.1318 and 0.2101, 0.2101 and 0.2209; view 8, bound 0.067, 0.067 and
     0.060, against 0.1258, 0.1258 and 0.1379 and 0.1946, 0.1946 and 0.2072; the grazing floor at Low
-    0.13 against 0.2101 with the seam; the corner's line 15 points against 42 and 42; the gloss
-    room's rise over 300 frames 1.01 against 1.1587 and 1.1944; the pillar's step 0.085 against
-    0.1089 and 0.1179; the distant light at High 0.015 against 0.0234 and 0.0231 and at Low 0.01
-    against 0.0913 and 0.0823; the floor's sky fade at Low 0.06 against 0.0910 and 0.0925, 0.1154 in
-    a run of its own; the cascade end's fade at Low 0.06 against 0.2072 with the seam, 0.1545 in a
-    run of its own; the world moved by a whole step at High 1.5 against 2.4252 and 2.4252.
+    0.13 against 0.2101 with the seam; the gloss room's rise over 300 frames 1.01 against 1.1587 and
+    1.1944; the pillar's step 0.085 against 0.1089 and 0.1179; the distant light at High 0.015
+    against 0.0234 and 0.0231 and at Low 0.01 against 0.0913 and 0.0823; the floor's sky fade at Low
+    0.06 against 0.0910 and 0.0925, 0.1154 in a run of its own; the cascade end's fade at Low 0.06
+    against 0.2072 with the seam, 0.1545 in a run of its own; the world moved by a whole step at Low
+    on a device without rays, bound 1.5, passing with rays in both runs at `e716ed5`.
 
     Held for the module's causes. Light through, where a floor under a slab reads -0.0028 to 0.0097
     of the sky against at least 0.33 to 0.38, the canopy about -0.0017 against 0.11 to 0.28 and the
-    leaves -0.0006 against 0.33; thin walls, the foot 3.7579 and 3.8209 against 1.1, the threshold
-    at Medium 4.5072 and 4.5941 against 2.39, the board at Medium 0.1061 and 0.1054 against 0.00184.
-    Held under the store's bounce lag, the panel's two frames (the light never under 1 where it fell
-    within two frames), the panel's room after it goes dark 148.73 and 84.60 against 1, the render
-    texture's dark room 126.86 against 20, the lamp carried away at Low 2.46 against 2.32 and at
-    High 2.62 against 2.47, the closed room at Low and High 0.0385 and 0.0048 against 0.002. Held
-    under the store's pace, the far places' rows off a whole repeat, the room 0.3625 and 0.3592, the
-    camera turning 1.218 to 1.364, the fog 0.3639 to 0.4684 against 0.1, the scene against an origin
-    at High 10 and at Low 52 and 56 against 4; the rows at whole repeats run and pass.
+    leaves -0.0006 against 0.33; thin walls, the foot 3.7579 and 3.8209 against 1.1, the board at
+    Medium 0.1061 and 0.1054 against 0.00184. Held under the store's bounce lag, the panel's two
+    frames (the light never under 1 where it fell within two frames), the panel's room after it goes
+    dark 148.73 and 84.60 against 1, the render texture's dark room 126.86 against 20, the lamp
+    carried away at Low 2.46 against 2.32 and at High 2.62 against 2.47, the closed room at Low and
+    High 0.0385 and 0.0048 against 0.002. Held under the store's pace, the far places' rows off a
+    whole repeat, the room 0.3625 and 0.3592, the camera turning 1.218 to 1.364, the fog 0.3639 to
+    0.4684 against 0.1, the scene against an origin at High 10 and at Low 52 and 56 against 4; the
+    rows at whole repeats run and pass.
 
     Held under the reflection for item 310, the rooms' view 1 (0.1052, 0.1052 and 0.0980 against
     0.093, 0.093 and 0.092) and view 3 at Low and Medium (0.3028 against 0.295), the slab, Cornell,
@@ -674,6 +674,19 @@ changes.
     move's Low case off its `WanderingLight` hold, passing in both runs at `e716ed5`, with the
     `OverTheGrid` hold back on it as reply 198 says, the push's run its gate. The pin's frame, 0.53,
     0.93 and 1.79 ms over `a334e925`'s at the three views, stands under the direction that sets no
+    budget.
+
+336. **The module's pools sized by the views' asks, taken in the hand.** Written on 2026-12-05 from
+    reply 199 and the asks read in a scratch tree at `e716ed5` with every pool above the finest at
+    twice its size, where no cascade refuses at Sponza's three views or through the world move at
+    High and the store reads 1,046,059,140 bytes. The module's item 53 sizes each pool from the
+    largest ask over every reading plus a quarter and cuts each binding past 2^27 in two at one
+    cascade, the bindings going from 6 to 10. At its commit `IStoreLight` and `IStoreSums` take the
+    cut in the same commit that moves the submodule's pointer, the three views reread against the
+    pin by block of 10 pixels at the median of the lit blocks and at their tenth part furthest off,
+    against a second run, with the frame's time and the store's bytes beside, and no cascade
+    refusing past its first frames at the three views or through the world move. The store's growth,
+    to about 790 MB at High against 566,270,756 bytes, stands under the direction that sets no
     budget.
 
 ## Verdicts
