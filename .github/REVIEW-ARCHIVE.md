@@ -23523,7 +23523,32 @@ most, the pin's counts, 89 of the skips the split's against the pin's 88 with th
 norms' 17 tests pass on the main tree. The review's working copy is carried as it stands, with item
 333 closed, verdict 157 settled, replies 185 to 194 moved to REVIEW-ARCHIVE.md and DEVLOG.md
 regenerated.
-
+196. The suite's peak in one process, the 4,158 MB that ended reply 195's first run at 5 m 34 s,
+read with a scratch script taking the largest process's memory every half second beside each test's
+times in the results, in two runs of the suite on the main tree at 1d4e288a on the RTX 4070, one
+with its compiled shaders and the driver's pipelines in empty folders of its own and its bound
+raised to 8,192 MB, one with the caches the suites use. No namespace holds it alone. The process
+reaches 2,110 MB in the cold run and 2,353 MB in the warm one within its first 15 seconds, when
+1,305 and 1,354 tests of 26 namespaces start together, Api, Modeling, Rendering and Scenes the most,
+1,570 to 1,770 MB of it anonymous, and keeps it, so that through Rendering's 14 minutes it holds
+1,853 MB on the mean in the cold run and 2,208 MB in the warm one, rising under 50 MB from
+Rendering's first minute to its last. After the first 90 seconds the tests run one at a time, two at
+most of those longer than 0.3 s in flight, and the peaks are a test or two over that base for under
+a second to 15 seconds. Graphics' shipped cache of SlangCompilerTests beside DiagnosticsHost's
+recording of eight frames reads 3,293 MB at 0.84 minutes in the warm run, its peak, 2,618 MB of it
+anonymous, and 2,201 MB in the cold. Graphics' ten thousand buffers and three thousand textures of
+DeviceMemoryTests read 2,317 MB in the cold run, its peak, and 3,002 MB in the warm, 700 MB over the
+base. Rendering's readback in its frame of ComputeReadbackTests reads 3,157 MB in the warm run, 640
+MB over the base, and makes no rise in the cold. The two runs peak at 2,323 and 3,293 MB by test.py
+with the same tests, the warm one under another session's tests at about 13 processors at its start
+and taking 26 m 4 s against 20 m 48 s, so the cold caches do not make the first run's peak. That
+run's loss came early in Rendering after its Subsurface tests ended, the Graphics tests above having
+ended before it, and its output does not name the test in flight. Rendering's 626 tests that run
+left, run again in a process of their own, held 3,105 MB at most. The bound of 4,096 MB stands 1,740
+to 2,240 MB over the base, which a test's rise of up to 900 MB over a base raised by the run's first
+seconds leaves under it in the runs read here and not in that one. The review's working copy is
+carried as it stands, with item 334 closed and moved to REVIEW-ARCHIVE.md with reply 195 and
+DEVLOG.md regenerated.
 
 ## Items closed, parked or shortened
 

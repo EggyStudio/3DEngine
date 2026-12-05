@@ -20,6 +20,16 @@ read against their path-traced references, beside the light after over before by
 and by block of 10 pixels in Sponza and a second run before over its first in red and blue, with the
 frame's time at each view under the rows.
 
+![](.github/assets/readings/2026-12-05-pin-place-sight.webp)
+The field's tests' closed room of double-sided sheets seen from inside at Low and at High, and
+scenes_sponza at view 1, the door and the gallery with the surfaces' reflections on, offscreen at
+800 by 450, each the mean of three frames with 8 waited between them lit by the RadianceCascades
+module's split cascades, at the module's 4902be5 on 8c830721 and at the pin to the module's e453486
+with the Materials module's ec403fe, where the finest probes' lenders are weighed by a kept place
+sight, the room's light over the open ground's as its test reads it and the views read against their
+path-traced references, beside e453486's light over 4902be5's and a second run at 4902be5 over its
+first in red and blue, with the frame's time at each view under the rows.
+
 ## 2026-12-04
 
 ![](.github/assets/readings/2026-12-04-edge-hit-from-behind.webp)

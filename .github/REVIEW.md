@@ -738,34 +738,7 @@ Decisions 1 to 117 stand in REVIEW-ARCHIVE.md under Decisions; the last eight fo
 
 ## Replies
 
-The replies up to 195 stand in REVIEW-ARCHIVE.md under Replies archived.
-
-196. The suite's peak in one process, the 4,158 MB that ended reply 195's first run at 5 m 34 s,
-read with a scratch script taking the largest process's memory every half second beside each test's
-times in the results, in two runs of the suite on the main tree at 1d4e288a on the RTX 4070, one
-with its compiled shaders and the driver's pipelines in empty folders of its own and its bound
-raised to 8,192 MB, one with the caches the suites use. No namespace holds it alone. The process
-reaches 2,110 MB in the cold run and 2,353 MB in the warm one within its first 15 seconds, when
-1,305 and 1,354 tests of 26 namespaces start together, Api, Modeling, Rendering and Scenes the most,
-1,570 to 1,770 MB of it anonymous, and keeps it, so that through Rendering's 14 minutes it holds
-1,853 MB on the mean in the cold run and 2,208 MB in the warm one, rising under 50 MB from
-Rendering's first minute to its last. After the first 90 seconds the tests run one at a time, two at
-most of those longer than 0.3 s in flight, and the peaks are a test or two over that base for under
-a second to 15 seconds. Graphics' shipped cache of SlangCompilerTests beside DiagnosticsHost's
-recording of eight frames reads 3,293 MB at 0.84 minutes in the warm run, its peak, 2,618 MB of it
-anonymous, and 2,201 MB in the cold. Graphics' ten thousand buffers and three thousand textures of
-DeviceMemoryTests read 2,317 MB in the cold run, its peak, and 3,002 MB in the warm, 700 MB over the
-base. Rendering's readback in its frame of ComputeReadbackTests reads 3,157 MB in the warm run, 640
-MB over the base, and makes no rise in the cold. The two runs peak at 2,323 and 3,293 MB by test.py
-with the same tests, the warm one under another session's tests at about 13 processors at its start
-and taking 26 m 4 s against 20 m 48 s, so the cold caches do not make the first run's peak. That
-run's loss came early in Rendering after its Subsurface tests ended, the Graphics tests above having
-ended before it, and its output does not name the test in flight. Rendering's 626 tests that run
-left, run again in a process of their own, held 3,105 MB at most. The bound of 4,096 MB stands 1,740
-to 2,240 MB over the base, which a test's rise of up to 900 MB over a base raised by the run's first
-seconds leaves under it in the runs read here and not in that one. The review's working copy is
-carried as it stands, with item 334 closed and moved to REVIEW-ARCHIVE.md with reply 195 and
-DEVLOG.md regenerated.
+The replies up to 196 stand in REVIEW-ARCHIVE.md under Replies archived.
 
 197. The pin to the module's `e453486`, its item 47, where the finest probes' lenders are weighed by
 a kept place sight, with the Materials module's `ec403fe`, its energy compensation and new lobes,
@@ -805,11 +778,100 @@ no sight. The pixel steps by 1.28 at `4902be5` and by 1.79 at `e453486`, one to 
 held probe's own light wandering at Low in a still scene, the module's item 52, so the case is held
 under a new reason of `SplitHolds`, `WanderingLight`, by a skip in its data as `BounceLag` holds the
 lamp carried away at Low, its bound unchanged, and the dump's sight went to the module's session.
-The field's 63 tests pass on the RTX 4070 with no validation error. The suite on the RTX 4070 on the
-main tree before the hold passes 2,481, fails 1, the world move's Low case this change holds, and
-skips 69 in 19 m 20 s with 3,287 MB at most, with the 18 lines of objects a device leaves at its
-end, and on the desk's lavapipe of Mesa 26.3.1 in the Linux job's form, four threads on four
-processors and a cold shader cache, it passes 2,329, fails 0 and skips 158, 89 of them the split's,
-in 15 m 52 s with 2,633 MB at most. With the hold the world move's tests pass at High and skip at
-Low on the RTX 4070, and the norms' 17 tests pass on the main tree. The sheet is
+The skip takes the place of the case's `HeldWithoutRays` hold under `OverTheGrid`, so when the
+wandering light's hold is lifted the `OverTheGrid` hold returns to the case unless its cause is
+closed by then. The field's 63 tests pass on the RTX 4070 with no validation error. The suite on the
+RTX 4070 on the main tree before the hold passes 2,481, fails 1, the world move's Low case this
+change holds, and skips 69 in 19 m 20 s with 3,287 MB at most, with the 18 lines of objects a device
+leaves at its end, and on the desk's lavapipe of Mesa 26.3.1 in the Linux job's form, four threads
+on four processors and a cold shader cache, it passes 2,329, fails 0 and skips 158, 89 of them the
+split's, in 15 m 52 s with 2,633 MB at most. With the hold the world move's tests pass at High and
+skip at Low on the RTX 4070, and the norms' 17 tests pass on the main tree. The sheet is
 `2026-12-05-pin-place-sight.webp`. The review's working copy is carried as it stands.
+
+198. The pin to the module's `e716ed5`, its item 52, where the gather asks for every finest probe it
+reads with any weight, the merge asks for every weighted lender of an asked probe and an asked probe
+is never let go, a short pool refusing new takes in its place and counting them by cascade for
+`SplitStoreShape.Refused`, with `f6878cc`'s four sights a finest way under it and the Materials
+module's `ec403fe` unchanged. The engine calls the gather alone and sizes the store's uints by
+`SplitStoreShape.Uints`, so it takes the pin with no change, and the split store holds 566,270,756
+bytes against 559,979,300 at `e453486`, 6,291,456 more, 6.0 MB. The global illumination document's
+times read 24.8 to 29.2 ms of a frame of 27.4 to 36.4 ms for the split's passes at its three views,
+each the lowest and the highest block of three runs, 9.3 to 10.5 ms of that their trace, and 566 MB
+for the store. The sheets' room of the field's tests, read from inside at 800 by 450 as the mean of
+three frames in a scratch test outside the tree, keeps 0.0398 of the open ground's light at Low at
+`e716ed5` against 0.0399 at `e453486`, each in two runs alike, under the test's 0.081, `e716ed5`'s
+light over `e453486`'s off by 0.0049 at the median of the lit blocks and by 0.0590 at their tenth
+part furthest off, and 0.0042 at High at both, under its 0.054, off by 0.0095 and 0.0310, where a
+second run at `e453486` reads within 0.0002 of its first. At Sponza's three views `e716ed5`'s light
+over `e453486`'s is off by 0.0057, 0.0195 and 0.0111 at the median of the lit blocks at view 1, the
+door and the gallery and by 0.0385, 0.0487 and 0.0424 at their tenth part furthest off, a second run
+at `e453486` over its first by 0.0041, 0.0071 and 0.0075 and by 0.0316, 0.0294 and 0.0252, so each
+view moves by more than a second run does and the door the most, its top right block reading 1.65 of
+its reference against 0.90 and 1.12 in the second run and its left wall 0.69 against 0.67, view 1
+1.03 at both with its shade 1.15 against 1.14, and the gallery 0.97 against 0.98. The frame with no
+validation layer takes 33.78 ms at view 1 against 33.39, 28.74 at the door against 27.95 and 35.15
+at the gallery against 33.65, each the mean of three runs taken in turn with `e453486`'s, 0.39, 0.79
+and 1.50 ms more, the merge 1.51, 1.13 and 1.58 ms more and the gather 0.85, 0.39 and 0.43 ms less,
+after two runs at each under another session's tests read 1.2 to 6.4 ms higher on their means and
+were set aside. Against `a334e925`'s figures of 33.25, 27.81 and 33.36 ms that is 0.53, 0.93 and
+1.79 ms more, `e453486` reading 0.14, 0.14 and 0.29 ms more in this reading than in that one. The
+held cases' theories, read twice on the RTX 4070 with their holds taken off in a copy outside git as
+at item 332, give 70 of their 99 cases failing at `e716ed5`, 27 passing and 2 not run, against 71,
+26 and 2 at `e453486`, and one case moves, the world move's Low case, failing at `e453486` in both
+runs at 1.7874 against its bound of 1.5 and passing at `e716ed5` in both, the High case passing at
+both pins. The Low case keeps its `WanderingLight` hold in this change, and its passing at `e716ed5`
+in both runs leaves that hold ready to lift, the `OverTheGrid` hold returning to the case then
+unless its cause is closed. The world move's scratch, the frame after the move over the frame before
+and the same with the scene standing still, two runs at each pin, steps at the first capture by
+1.0000 at High and at Low, moved and still, at `e716ed5` in both runs, against 1.0000 at High and
+1.7874 at Low at `e453486`. Over the later captures the High picture drifts by 4.0 to 5.0 levels at
+most at `e716ed5`, at (135,57) the most, against 10.57 to 11.36 at (97,25) at `e453486`, its mean at
+the second capture 0.110 to 0.112 against 0.120, and the Low picture by 7.0 to 11.49 against 18.85
+to 19.06. The closed rooms of thin walls read apart, the lamp outside one 1.5860 against 1.5433 and
+the lit board outside one at Medium 0.1688 against 0.1681, the figures `f6878cc` read. The pool's 32
+counts, read after each frame by a scratch command in a copy outside git at `e716ed5` with the High
+configuration's 16,384 slots and pools of 16,384, 8,712, 2,312, 648, 200 and 72 probes over the six
+cascades, show refusals above 0 at this pool size, which is a finding. In the world move's High
+scene standing still, two runs alike, cascade 2's pool of 2,312 stands full and refuses 140 and 138
+takes a frame on the mean from frame 30 to frame 134, 108 to 196, of 154 and 151 asked, 22,948 and
+22,584 in all over 126 of the 127 frames read, cascade 1 refuses 1,598 and 1,577 over frames 11 to
+15, cascade 3 509 and 469 before frame 30, cascade 4 77 and 54, all but 27 and 6 of them before
+frame 30, and cascades 0 and 5 none, where `e453486` and `f6878cc` refuse over frames 9 to 16 alone,
+cascade 2 1,749 and 1,778, cascade 3 174 and 173 and cascade 4 14 and 15. In Sponza cascade 2
+refuses on every one of 300 frames at view 1, 257.5 takes a frame on the mean, 250 to 266, of 258.2
+asked, and on every one of 300 at the gallery, 116.7 on the mean and 199 at most of 120.8 asked,
+1,146 over the first 19 frames of a walk of 0.05 a frame from view 1, and none at the door, where
+its pool stands at 1,461, or in a turn of 1.5 degrees a frame, the other cascades refusing none at
+any view. So cascade 2's pool is short at this configuration's views, nearly every take it is asked
+for at view 1 refused, and the light those refused asks cost is not read here. In the dump of the
+gather in that still scene, two runs alike, corner 7's parent probe at (13,3,-24) is first held at
+frame 14 and never let go, and corner 7 reads 0.2143 to 0.3065 from frame 20 on with no dark frame,
+where at `e453486` and at `f6878cc` it reads under 0.05 on 64 frames, 35 to 49 and 86 to 134, its
+parent let go at 16 to 18, 35 to 49 and 86 to 134. Along corner 7's sixteen child ways over frames
+50 to 90 the parent is held on all 41 frames at `e716ed5` against 36 at `e453486`, each way holding
+17 to 41 rays, way 113 6 to 13, against 0 to 20. Of way 4's four, ways 16, 17 and 25 read their own
+light alone, 0.215 to 0.223, 0.116 to 0.118 and 0.105 to 0.110, and way 24 reads 0.089 to 0.126 of
+its own with 0.079 to 0.092 lent. Way 6's four read 0.041 to 0.064 of their own and none lent on way
+20, 0.028 to 0.041 and 0.058 to 0.104 lent on way 21, 0.068 to 0.094 and 0.011 to 0.018 lent on way
+28 and 0.014 to 0.017 and 0.015 to 0.023 lent on way 29, against 0.000 to 0.065 and up to 0.380 lent
+on way 21 and 0.070 to 0.373 and up to 0.168 lent on way 28 at `e453486`, so their mean keeps to
+0.0652 to 0.0798 where `e453486`'s ranged over 0.0517 to 0.1428. The eight ways of ways 13 and 28
+read 0 and take all of their light from their lenders at both pins. The first capture steps by
+1.0000 at both qualities as the scratch above reads it, and in the dump the own texel of the pixel
+at (97,25) moves from the capture before to the next by 0.24 percent, 0.09422 to 0.09444, where it
+falls by 4.85 percent at `e453486` and by 6.13 percent at `f6878cc`. The dump's two runs at
+`e716ed5` with their pool counts went beside the earlier ones at
+`~/.cache/3dengine-tools/work/3dengine-scratch882b/3dengine-dump52` for the module, the still High
+run the held pin's note asked to keep among them. The field's 63 tests pass on the RTX 4070 with no
+validation error. The suite on the RTX 4070 on the main tree passes 2,481, fails 0 and skips 70, the
+world move's Low case among the skips under its hold, in 27 m 20 s with 4,331 MB at most, its one
+process ending at its memory bound after 8 m 11 s with 1,899 passed and the namespaces left run in
+processes of their own, with the 18 lines of objects a device leaves at its end, and on the desk's
+lavapipe of Mesa 26.3.1 in the Linux job's form, four threads on four processors and a cold shader
+cache, it passes 2,329, fails 0 and skips 158, 89 of them the split's, in 27 m 13 s with 3,791 MB at
+most, the two suites run side by side under another session's tests. The solution builds with
+warnings as errors and gives none, and the norms' 21 tests and the documents' links pass on the main
+tree. The sheet is `2026-12-05-pin-asked-kept.webp`. The review's working copy is carried as it
+stands, with reply 196 moved to REVIEW-ARCHIVE.md, a sentence on the `OverTheGrid` hold added to
+reply 197 and DEVLOG.md regenerated.
