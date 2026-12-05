@@ -6,6 +6,20 @@ under `.github/assets/readings` as WebP files named by their day, each on the da
 the notes written beside them as Markdown files named the same way. A line under Done names the item
 of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
+## 2026-12-05
+
+![](.github/assets/readings/2026-12-05-gather-window-faces.webp)
+The bounce rooms' ninth view at High, where its floor meets the wall, after the settling frames and
+90 more, and scenes_sponza at view 1, the door and the gallery with the surfaces' reflections on,
+offscreen at 800 by 450, each Sponza view the mean of three frames with 8 waited between them, lit
+by the RadianceCascades module's split cascades at a0be7581 and with the gather's window reading
+first the texels whose points face within 60 degrees of the pixel's face and then those on its plane
+alone, the corner's line as its test reads it and its floor's first 80th of a unit beside a path-
+traced reference of 16,384 samples, the corner drawn three and a half times its size, and the views
+read against their path-traced references, beside the light after over before by pixel at the corner
+and by block of 10 pixels in Sponza and a second run before over its first in red and blue, with the
+frame's time at each view under the rows.
+
 ## 2026-12-04
 
 ![](.github/assets/readings/2026-12-04-edge-hit-from-behind.webp)

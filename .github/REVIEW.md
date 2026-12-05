@@ -662,14 +662,6 @@ changes.
     with the unweighted figures and the two measured alternatives in reply 172 for 310 to start
     from.
 
-334. **The gather tells a wall's point from the floor's at a corner.** Where a floor meets a wall,
-    the gather takes its point at the half-size depth texel and its distance test accepts a wall
-    point lying on the floor's plane, so 33 of 141 floor pixels in the corner's first row take the
-    wall's gather (0.0074 against 0.0049) and 50 of the wall's 213 take the floor's and read darker;
-    no probe lends the line. A test of the normal beside the distance tells the faces apart. Read on
-    the corner's case with its reference and on the three views, the sheet the corner before and
-    after with the difference panel; the hold on the corner lifted if it is met twice.
-
 ## Verdicts
 
 Verdicts up to 157 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled. None open.
@@ -746,63 +738,31 @@ Decisions 1 to 117 stand in REVIEW-ARCHIVE.md under Decisions; the last eight fo
 
 ## Replies
 
-The replies up to 194 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 195 stand in REVIEW-ARCHIVE.md under Replies archived.
 
-195. The gather's window by the faces at a corner of item 334, read at a0be7581 on the RTX 4070. The
-split's gather writes its point's normal beside the share of the sky (`surfaceSkies`, its green,
-blue and alpha each axis halved and raised by a half), and the model pass takes the normal of the
-fragment's face from its plane's ways across the pixel, turned toward the eye. A first form took a
-texel only where its point lay on the fragment's plane by the distance and faced within 60 degrees
-of the face, its own first, then the nearest around, else its own. The corner passed twice, but the
-world moved by a whole step at Low read 2 levels against its 1.5 in both runs, and 1.28 with the
-normals written and not read, the same 2 at 0.6 in place of 0.5, so no tie at 60 degrees made it. A
-scratch copy of that test listing the pixels showed the change at a pixel on a block's edge lit 174
-levels, moving 2.0 with the world where the distance alone's choice moved under half a level, its
-texel's gather moving from 0.240 to 0.251 with the move. The first form fell back to the pixel's own
-texel wherever no texel around faced as it does, even where that texel lay off its plane, which the
-distance alone never took while one around lay on it. So the window reads in two tiers
-(`windowGathered`): the own texel where it lies on the plane and faces as the fragment does, else
-the nearest around doing both, and where none does the choice of the distance alone as at the pin,
-the own texel on the plane, else the nearest around on it, else the own. With it the world moved
-reads 1.28 at most, and both world-move cases and the corner pass twice. The corner's line as its
-test reads it went from 9.1% over the faces beside with 42 of its 101 points over 20% to 6.2% under
-with none, the brightest point 2.3% over, alike in two runs, under the bound of 15 points, so its
-hold is lifted. On the floor's first 80th of a unit by the corner 30 of the 141 pixels read over
-0.0055 before and none after, the bin 0.0048 to 0.0044 against 0.0045 for the rest of its quarter of
-a unit, unchanged, where the reference reads 0.0035 against 0.0039. On the wall's side the 50 of 213
-pixels whose texel shows the floor went from 0.00091 to 0.00101, 44 brighter and none darker,
-against 0.00107 for the 163 whose texel shows the wall, unchanged; the wall's first 80th reads
-0.00105 against 0.00122 further up where the reference reads 0.00227 against 0.00205, a darkening at
-the wall's foot the gather's choice does not make. The held cases read twice, 99 of them, the corner
-the only outcome to change; the others move alike in both runs, the rooms' views by 0.0013 at most
-(view 4 at High 0.1615 to 0.1602, view 1 0.1150 to 0.1158), the slab 0.1132 to 0.1106, the grazing
-floor 0.2416 to 0.2414, Cornell 46.0 to 45.4, Glossy 22.1 to 22.2, the camera turning far from the
-origin 0.813 to 0.806, 0.873 to 0.879 and 0.839 to 0.816, the scene against an origin 73 to 70 and
-54 to 53 and the panel's two frames 136.9 to 137.4 and 73.0 to 73.5, with the cascade edges and the
-leaves varying from run to run as at the pin. Sponza's three views by block of 10 pixels, after over
-the second run before against that run over the first, at the median and the tenth part furthest
-off, view 1 0.0013 and 0.0128 against 0.0036 and 0.0257, the gallery 0.0067 and 0.0437 against
-0.0057 and 0.0294, and the door 0.0098 and 0.0517 against 0.0067 and 0.0237, the door's move lying
-where its left wall meets the cream wall by the door, the left wall's 262 pixels along that corner
-0.75 to 0.62 of the reference and the low block's top beside it 0.86 to 0.76, pixels by a corner of
-two faces where the window's choice changes, the face's own gather reading under the reference there
-as the rooms' wall's foot does. The sheet sets after over the first run before, view 1 at 0.006 and
-0.033, the door at 0.011 and 0.059 and the gallery at 0.008 and 0.036, beside the second run over
-the first. The frame's time with no validation layer, the mean of two runs, at view 1 32.50 ms
-before and 32.75 ms after, at the door 27.98 and 27.75 ms and at the gallery 33.48 and 33.30 ms, the
-split's passes within 0.09 ms of each other. The sheet is
-`.github/assets/readings/2026-12-05-gather-window-faces.webp`. The suite on the RTX 4070 on the main
-tree passes 2,482, fails 0 and skips 69 in 21 m 57 s with 3,446 MB at most, the corner the one case
-past the pin's 2,481 and 70, with the 18 lines of objects a device leaves at its end that the pin
-read. A first run's one process went past test.py's 4,096 MB at 5 m 34 s, the tests it left passing
-in their namespaces apart, and a second passed whole with 3,510 MB, where the suites of 2026-12-04
-peaked from 2,680 to 4,030 MB, the desk under another session's load through these runs. On the
-desk's lavapipe of Mesa 26.3.1 in the Linux job's form, four threads on four processors and a cold
-shader cache, the corner passed in 8 m 46 s, past half the 10 minutes a test is given, the suite
-taking 26 m 19 s against the pin's 16 m 51 s, so the corner carries the skip of a test that draws
-the split at a window's size on a device drawing it on its CPU (`SplitAtWindowSize`), as the rooms'
-other tests do. With it the suite passes 2,329, fails 0 and skips 158 in 19 m 31 s with 2,639 MB at
-most, the pin's counts, 89 of the skips the split's against the pin's 88 with the corner's hold. The
-norms' 17 tests pass on the main tree. The review's working copy is carried as it stands, with item
-333 closed, verdict 157 settled, replies 185 to 194 moved to REVIEW-ARCHIVE.md and DEVLOG.md
-regenerated.
+196. The suite's peak in one process, the 4,158 MB that ended reply 195's first run at 5 m 34 s,
+read with a scratch script taking the largest process's memory every half second beside each test's
+times in the results, in two runs of the suite on the main tree at 1d4e288a on the RTX 4070, one
+with its compiled shaders and the driver's pipelines in empty folders of its own and its bound
+raised to 8,192 MB, one with the caches the suites use. No namespace holds it alone. The process
+reaches 2,110 MB in the cold run and 2,353 MB in the warm one within its first 15 seconds, when
+1,305 and 1,354 tests of 26 namespaces start together, Api, Modeling, Rendering and Scenes the most,
+1,570 to 1,770 MB of it anonymous, and keeps it, so that through Rendering's 14 minutes it holds
+1,853 MB on the mean in the cold run and 2,208 MB in the warm one, rising under 50 MB from
+Rendering's first minute to its last. After the first 90 seconds the tests run one at a time, two at
+most of those longer than 0.3 s in flight, and the peaks are a test or two over that base for under
+a second to 15 seconds. Graphics' shipped cache of SlangCompilerTests beside DiagnosticsHost's
+recording of eight frames reads 3,293 MB at 0.84 minutes in the warm run, its peak, 2,618 MB of it
+anonymous, and 2,201 MB in the cold. Graphics' ten thousand buffers and three thousand textures of
+DeviceMemoryTests read 2,317 MB in the cold run, its peak, and 3,002 MB in the warm, 700 MB over the
+base. Rendering's readback in its frame of ComputeReadbackTests reads 3,157 MB in the warm run, 640
+MB over the base, and makes no rise in the cold. The two runs peak at 2,323 and 3,293 MB by test.py
+with the same tests, the warm one under another session's tests at about 13 processors at its start
+and taking 26 m 4 s against 20 m 48 s, so the cold caches do not make the first run's peak. That
+run's loss came early in Rendering after its Subsurface tests ended, the Graphics tests above having
+ended before it, and its output does not name the test in flight. Rendering's 626 tests that run
+left, run again in a process of their own, held 3,105 MB at most. The bound of 4,096 MB stands 1,740
+to 2,240 MB over the base, which a test's rise of up to 900 MB over a base raised by the run's first
+seconds leaves under it in the runs read here and not in that one. The review's working copy is
+carried as it stands, with item 334 closed and moved to REVIEW-ARCHIVE.md with reply 195 and
+DEVLOG.md regenerated.
