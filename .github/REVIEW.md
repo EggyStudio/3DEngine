@@ -27,9 +27,10 @@ Replies (N 7.7), and the archive when an item, a verdict or a decision named her
 By the direction of 2026-10-04 the work here does not stop. A batch that ends is followed by the
 next item in the order under the head with no wait for a reply, and global illumination comes before
 every other engine item (Decisions 74 and 75). By the direction of 2026-11-25 the cascades' items
-alone run until the cascades work, 313 through the module's item 13 (its gatherSurface bound over
-the engine's images) while 304 waits on the module's item 14, then 304 to its mark and its landing,
-then 316's trial, then 311; items 305 to 309, 312, 314 and 315 wait.
+alone run until the cascades work. From 2026-12-06 the order is 330's held readings read again at
+the pin of each module item as it lands, the module's item 53 at `a74a59ba` the first, then 337,
+then 329 once the module's item 39 lands; 304 and 310 wait as written, and items 305 to 309, 312,
+314 and 315 wait.
 
 1. **What the next page says.** Each push's run and each pack run is read by the reviewing session
     from GitHub's API, and a failure it names is a verdict here and comes first. The runs' record
@@ -662,22 +663,29 @@ changes.
     with the unweighted figures and the two measured alternatives in reply 172 for 310 to start
     from.
 
-336. **The module's pools sized by the views' asks, taken in the hand.** Written on 2026-12-05 from
-    reply 199 and the asks read in a scratch tree at `e716ed5` with every pool above the finest at
-    twice its size, where no cascade refuses at Sponza's three views or through the world move at
-    High and the store reads 1,046,059,140 bytes. The module's item 53 sizes each pool from the
-    largest ask over every reading plus a quarter and cuts each binding past 2^27 in two at one
-    cascade, the bindings going from 6 to 10. At its commit `IStoreLight` and `IStoreSums` take the
-    cut in the same commit that moves the submodule's pointer, the three views reread against the
-    pin by block of 10 pixels at the median of the lit blocks and at their tenth part furthest off,
-    against a second run, with the frame's time and the store's bytes beside, and no cascade
-    refusing past its first frames at the three views or through the world move. The store's growth,
-    to about 790 MB at High against 566,270,756 bytes, stands under the direction that sets no
-    budget.
+337. **The door's speck read at its pixels, from run to run.** Written on 2026-12-06 from reply 200.
+    At `2028895` the door's left wall's top right third reads 1.60 of its reference in one run and
+    1.17 in the next, ten of its 1,028 pixels holding a third of its light in the first and a
+    twentieth in the second, the tree with twice the pools 1.76 and `e716ed5` 1.65, where the pin
+    before read 1.09 and 1.12. Within a run the speck holds from frame to frame, so the picture a run
+    settles on hangs on something that differs between runs at one commit. Read at the ten pixels in
+    two runs at the head, each pixel's probes with their slots, cascades, ages, values and weights,
+    through splitGatherCause or a reading of its own, and name what differs between the runs: the
+    slot a probe is given, a ray's direction or its seed, the order of a sum, or the field. Where the
+    cause is in the engine's hand, it is mended in one commit with a sheet and the two runs within
+    0.05 of each other at that third; where it is the module's, the pixels and the figures go to the
+    module's session. No screen layer.
 
 ## Verdicts
 
-Verdicts up to 157 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled. None open.
+Verdicts up to 157 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
+
+158. **The build on `a74a59ba` is red on macos (3) alone, at its checkout.** The job's checkout of
+    the Diagnostics submodule at `669be6f` met a connection reset from GitHub 18 seconds in, so no
+    test ran; the other eight test jobs and the examples are green, and the captures and the games
+    were skipped behind it. No code is at fault. The failed job is run again at 09:3x on
+    2026-12-06, and the verdict is settled when it is green. Settled at 09:50, the second attempt
+    green on every job, the captures and the games skipped as on every push.
 
 ## Decisions
 
@@ -816,3 +824,83 @@ in 21 m 6 s with 3,317 MB at most, where the pin's suite in a scratch tree outsi
 the second GPU run, held 3,370 MB, so the peak over reply 199's 2,540 MB is not the cut's. The
 norms' and the document links' 21 tests pass. The review's working copy is carried as it stands,
 with item 335 and reply 199 moved into REVIEW-ARCHIVE.md.
+
+201. Item 330's held readings read again at `a74a59ba`, the module's item 53 the first of its items
+to close since the list was written. Every case the item holds ran with its skip lifted in a scratch
+tree outside git, twice on the RTX 4070 at `a74a59ba` and twice at `e716ed5` before it, and the
+cases held where the split marches the field alone ran on the desk's lavapipe of Mesa 26.3.1 in the
+Linux job's form through copies of their own. Each reading stands below with its bound, the figures
+item 330 lists, the pin's first and the seam's second where it gives both, and the two runs at each
+commit on the RTX 4070, one figure where they agree to the fourth place.
+
+| Reading | Bound | Item 330 | `e716ed5` | `a74a59ba` |
+|---|---|---|---|---|
+| Rooms' view 2 at Low | 0.082 | 0.1286, 0.1867 | 0.2259 | 0.2259 |
+| View 2 at Medium | 0.082 | 0.1286, 0.1867 | 0.2259 | 0.2259 |
+| View 2 at High | 0.064 | 0.1435, 0.2006 | 0.2201 | 0.2201 |
+| View 3 at High | 0.164 | 0.2126, 0.2004 | 0.1733 | 0.1733 |
+| View 4 at Low | 0.100 | 0.1107, 0.1518 | 0.1654 | 0.1654 |
+| View 4 at Medium | 0.101 | 0.1108, 0.1518 | 0.1654 | 0.1654 |
+| View 4 at High | 0.091 | 0.0971, 0.1365 | 0.1601 | 0.1601 |
+| View 6 at Low | 0.225 | 0.2907, 0.3339 | 0.3644 | 0.3644 |
+| View 6 at Medium | 0.225 | 0.2907, 0.3339 | 0.3644 | 0.3644 |
+| View 6 at High | 0.215 | 0.2933, 0.3362 | 0.3604 | 0.3604 |
+| View 7 at Low | 0.052 | 0.1209, 0.2101 | 0.2411 | 0.2411 |
+| View 7 at Medium | 0.055 | 0.1220, 0.2101 | 0.2411 | 0.2411 |
+| View 7 at High | 0.051 | 0.1318, 0.2209 | 0.2393 | 0.2393 |
+| View 8 at Low | 0.067 | 0.1258, 0.1946 | 0.2024 | 0.2024 |
+| View 8 at Medium | 0.067 | 0.1258, 0.1946 | 0.2024 | 0.2024 |
+| View 8 at High | 0.060 | 0.1379, 0.2072 | 0.2029 | 0.2029 |
+| Grazing floor at Low | 0.13 | 0.2101 with the seam | 0.2411 | 0.2411 |
+| Gloss room's rise | 1.01 | 1.1587, 1.1944 | 1.1825 | 1.1825 |
+| Pillar's step | 0.085 | 0.1089, 0.1179 | 0.1367 | 0.1367 |
+| Distant light at High, wall | 0.015 | 0.0234, 0.0231 | 0.0660, 0.0690 | passes |
+| Distant light at Low, floor | 0.01 | 0.0913, 0.0823 | 0.0707, 0.1077 | 0.1278, 0.0244 |
+| Floor's sky fade at Low | 0.06 | 0.0910, 0.0925 | 0.3685, 0.1860 | 0.1125, 0.1127 |
+| Cascade end's fade at Low | 0.06 | 0.2072 with the seam | 0.1616, 0.1822 | 0.0741 |
+| Slab, four cases | 0.33 to 0.38 | -0.0028 to 0.0097 | -0.0037 to 0.0069 | -0.0037 to 0.0069 |
+| Canopy, three cases | 0.11 to 0.28 | about -0.0017 | -0.0025 to 0.0050 | -0.0023 to 0.0054 |
+| Leaves | 0.33 | -0.0006 | 0.0010, -0.0001 | 0.0001, -0.0006 |
+| Wall foot | 1.1 | 3.7579, 3.8209 | 1.5860 | 1.5860 |
+| Board at Medium | 0.00184 | 0.1061, 0.1054 | 0.1688 | 0.1688 |
+| Panel's two frames | 2 | never under 1 | never under 1 | never under 1 |
+| Panel's room dark, High, Low | 1 | 148.73, 84.60 | 137.50, 73.75 | 137.50, 73.75 |
+| Render texture's dark room | 20 | 126.86 | 123.04 | 123.04 |
+| Lamp carried away at Low | 2.71 | 2.46 against 2.32 | 2.8294 | 2.8294 |
+| Lamp brought in, frames | 2 | not listed | 3 | 3 |
+| Closed room at Low | 0.002 | 0.0385 | 0.0305, 0.0307 | 0.0311, 0.0309 |
+| Closed room at High | 0.002 | 0.0048 | 0.0051 | 0.0051 |
+| Room far out, three places | 0.1 | 0.3625, 0.3592 | 0.1989 to 0.3939 | 0.1989 to 0.3939 |
+| Camera turning, three places | 0.1 | 1.218 to 1.364 | 0.7912 to 0.8473 | 0.7912 to 0.8473 |
+| Fog, three places | 0.1 | 0.3639 to 0.4684 | 1.7192 to 4.1467 | 1.7192 to 4.1467 |
+| Scene off an origin, High | 4 | 10 | 71 | 71 |
+| Scene off an origin, Low | 4 | 52, 56 | 53 | 53 |
+
+The pools item 53 sizes by the views' asks leave every reading where `e716ed5` read it but the
+field's edge. The store's pace and its bounce lag read alike at both commits to the fourth place, so
+no refusal of the smaller pools accounts for those holds in these scenes, and the rooms, the gloss
+room, the pillar and the grazing floor read alike as well. The distant light at High meets its three
+bounds on the RTX 4070 in both runs, the floor stepping by 0.0016 at most from one pixel to the next
+against 0.01, the wall by 0.0064 against 0.015 and the wall past the field reading 1.0216 of its
+light inside against 1 within 0.04, and so in three runs more of a copy of the case that writes its
+figures, where at `e716ed5` its wall stepped by 0.0660 and 0.0690. On lavapipe its floor steps by
+0.0244, 0.0246 and 0.0244 in three runs, so the commit lifts the case where the device traces rays
+and holds it where the split marches the field (`HeldWithoutRays`), as the two fades beside it are
+held, and Low stays skipped, its floor stepping by 0.1278 and 0.0244 on the RTX 4070 and by 0.0244,
+0.0239 and 0.0244 on lavapipe. Of the cases held on lavapipe alone, the cascade end's fade at High
+reads 0.0731 there against 0.06, the sky fade at High 0.1138 and the board at High 0.1681 against
+0.00184, and the lamp carried away at High and the world moved by a whole step at Low pass on the
+RTX 4070 and are held on lavapipe for the time their frames take there, so each stays held as it is.
+Every other reading stays held with the figures of the table, the cascade end's fade at Low the
+nearest its bound at 0.0741 against 0.06. The rooms read further from their bounds than item 330's
+figures in every view it lists but views 3 and 8 at High, the change lying in the commits between
+the seam and `e716ed5`, which item 53 does not move.
+
+With the lift on the main tree the suite on the RTX 4070 passes 2,483, fails 0 and skips 69 in 23 m
+34 s with 3,361 MB at most, one passing more than reply 200's run, with the 18 lines of objects a
+device leaves at its end. On the desk's lavapipe of Mesa 26.3.1 in the Linux job's form, four
+threads on four processors and a cold shader cache, it passes 2,329, fails 0 and skips 159, one more
+than reply 200's run, 89 of them the split's, in 26 m 48 s with 2,657 MB at most, the two suites run
+side by side. The norms' and the document links' 21 tests pass. The review's working copy is carried
+as it stands, with item 336 moved into REVIEW-ARCHIVE.md and item 337, the head's order from
+2026-12-06 and verdict 158 written.

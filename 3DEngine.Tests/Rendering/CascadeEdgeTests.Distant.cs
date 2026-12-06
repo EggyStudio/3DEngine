@@ -8,9 +8,9 @@ namespace Engine.Tests.Rendering;
 // light from all around is a sky over a ground (distantAround in lights.slang).
 public sealed partial class CascadeEdgeTests
 {
-    [NeedsVulkanTheory(Skip = SplitHolds.OverTheGrid)]
-    [InlineData(GlobalIllumination.Low)]
-    [InlineData(GlobalIllumination.High)]
+    [NeedsVulkanTheory]
+    [InlineData(GlobalIllumination.Low, Skip = SplitHolds.OverTheGrid)]
+    [HeldWithoutRays(SplitHolds.OverTheGrid, GlobalIllumination.High)]
     public void A_Floor_And_A_Wall_Along_It_Take_Their_Light_Across_The_Fields_Edge_With_No_Step(GlobalIllumination quality)
     {
         // A floor 420 units long and a wall along its left side facing +x, under a sky and a sun from

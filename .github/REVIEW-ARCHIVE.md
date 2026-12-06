@@ -10964,6 +10964,26 @@ here, and the copy of the player's save is let go, made again on request. The lo
     0.93 and 1.79 ms over `a334e925`'s at the three views, stands under the direction that sets no
     budget.
 
+336. **The module's pools sized by the views' asks, taken in the hand.** Written on 2026-12-05 from
+    reply 199 and the asks read in a scratch tree at `e716ed5` with every pool above the finest at
+    twice its size, where no cascade refuses at Sponza's three views or through the world move at
+    High and the store reads 1,046,059,140 bytes. The module's item 53 sizes each pool from the
+    largest ask over every reading plus a quarter and cuts each binding past 2^27 in two at one
+    cascade, the bindings going from 6 to 10. At its commit `IStoreLight` and `IStoreSums` take the
+    cut in the same commit that moves the submodule's pointer, the three views reread against the
+    pin by block of 10 pixels at the median of the lit blocks and at their tenth part furthest off,
+    against a second run, with the frame's time and the store's bytes beside, and no cascade
+    refusing past its first frames at the three views or through the world move. The store's growth,
+    to about 790 MB at High against 566,270,756 bytes, stands under the direction that sets no
+    budget.
+
+    Done at `a74a59ba`, green on every job on 2026-12-06 after its checkout was run again; the item is
+    closed. The pools are sized from the views' asks over every reading plus a quarter, the store's
+    light and sums cut at one cascade into ten storage bindings, the push block grown from 64 to 80
+    bytes; the store reads 785,090,824 bytes at High, the door's left wall 0.8982 and 0.9013 of its
+    reference in two runs against 0.8475 at the pin before, the frames up to 2.47 ms longer under the
+    direction that sets no budget; the door's speck, which moves between runs at one commit, read
+    under item 337.
 
 ## Verdicts settled
 
