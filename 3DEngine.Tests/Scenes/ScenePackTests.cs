@@ -12,6 +12,7 @@ namespace Engine.Tests.Scenes;
 /// machine, checked and unpacked, told stage by stage, and kept only where its hash is the
 /// manifest's and the fetch was not stopped.
 /// </summary>
+[Collection("E3D")]
 [Trait("Category", "Unit")]
 public sealed class ScenePackTests : IDisposable
 {

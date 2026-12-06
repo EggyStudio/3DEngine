@@ -20,7 +20,7 @@ public sealed class GlowPillarTests : IDisposable
         UseApp(null);
     }
 
-    [NeedsVulkanFact(Skip = SplitHolds.OverTheGrid)]
+    [NeedsVulkanFact(SplitAtWindowSize = true)]
     public void A_Lamps_Light_Past_A_Pillars_Edge_Rises_On_The_Wall_Behind_Without_A_Step()
     {
         // The wall's light past the pillar rises smoothly where the march to the lamp's face grazes

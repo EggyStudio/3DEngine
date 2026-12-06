@@ -27,10 +27,11 @@ Replies (N 7.7), and the archive when an item, a verdict or a decision named her
 By the direction of 2026-10-04 the work here does not stop. A batch that ends is followed by the
 next item in the order under the head with no wait for a reply, and global illumination comes before
 every other engine item (Decisions 74 and 75). By the direction of 2026-11-25 the cascades' items
-alone run until the cascades work. From 2026-12-06 the order is 330's held readings read again at
-the pin of each module item as it lands, the module's item 53 at `a74a59ba` the first, then 337,
-then 329 once the module's item 39 lands; 304 and 310 wait as written, and items 305 to 309, 312,
-314 and 315 wait.
+alone run until the cascades work. From the evening of 2026-12-06 the order is the module's item
+57 taken at its pin with 330's held readings read again, then the module's item 31 taken at its pin
+with Sponza's sun stepped an hour each way, then item 339, the frame's cost brought as low as it
+goes; 337, 338 and 329 wait behind it, 304 and 310 wait as written, and items 305 to 309, 312, 314
+and 315 wait.
 
 1. **What the next page says.** Each push's run and each pack run is read by the reviewing session
     from GitHub's API, and a failure it names is a verdict here and comes first. The runs' record
@@ -676,6 +677,35 @@ changes.
     0.05 of each other at that third; where it is the module's, the pixels and the figures go to the
     module's session. No screen layer.
 
+338. **The door's left wall at Low lit many times its reference beside the window's recess.**
+    Written on 2026-12-06 from reply 202. At Low the wall's top right third reads 25.94 to 27.05 of
+    its reference and its bottom right third 43.17 to 45.87, in all four runs at `a74a59ba` and at
+    `fe9b68d`, where High reads 0.79 to 0.83 at the bottom right. Of the wall's 65,897 pixels 429 to
+    434 are lit past ten times the reference and past a twentieth of the view's mean, on the left
+    side of the window's recess beside the lamp and along the recess's foot, and hold 0.17 of the
+    wall's light; at High 2 to 18 pixels are so lit. At Low the far doorway at view 1 reads 0.65
+    against High's 0.99 besides. Read at those pixels at the head first, each one's light split into
+    the lamp's direct light with its shadow, the sun's, and the store's gather by cascade, at Low and
+    at High, and name what Low does there that High does not: the shadow's resolution or bias, the
+    field's cell size, the store's shape at Low, or the gather's sight. Where the cause is in the
+    engine's hand it is mended in one commit with a sheet, the two thirds at Low within 0.3 of
+    High's at the same commit; where it is the module's, the pixels and the figures go to the
+    module's session. The far doorway is read in the same commit's reply. After item 337.
+
+339. **The frame's cost brought as low as it goes, the readings held.** Written on 2026-12-06 from
+    the direction of that evening, the world light reading stable with no flicker at Sponza. The
+    global illumination document has the split's passes at 27.2 to 30.0 ms of a frame of 30.7 to
+    41.4 ms at the three views, 9.1 to 10.2 ms of that their trace, and 785 MB for the store. At the
+    pin after the module's item 31, each pass's time is read at view 1, the door and the gallery at
+    1080p with no validation layer, the mean of four runs under the GPU lock held alone, the split's
+    seeds, trace, deposits, merge, light and gather apart and the engine's own passes beside, as a
+    table in the global illumination document. The largest pass is cut first, each cut one commit
+    with the table before and after and the readings held: the walk's step under 2%, 330's readings,
+    the door's and the gallery's thirds within their run-to-run spread, and a sheet where the look
+    could move. A cut inside a shared kernel goes to the module's item 58 with its figures. The
+    published method's 8.6 ms for its Sponza on a laptop RTX 3080 at one ray a pixel stands beside
+    the table as a known point, not a bound. Before 337, 338 and 329.
+
 ## Verdicts
 
 Verdicts up to 157 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
@@ -686,6 +716,19 @@ Verdicts up to 157 are settled and stand in REVIEW-ARCHIVE.md under Verdicts set
     were skipped behind it. No code is at fault. The failed job is run again at 09:3x on
     2026-12-06, and the verdict is settled when it is green. Settled at 09:50, the second attempt
     green on every job, the captures and the games skipped as on every push.
+
+159. **The build on `2e1fbacd` is red on linux (shuffled) alone, at a scene pack's fetch.** Under
+    the seed 20261206, `ScenePackTests.A_Pack_Is_Fetched_From_A_File_Checked_And_Unpacked_And_One_Of_Another_Hash_Keeps_Nothing`
+    found its pack not fetched right after the fetch returned no error (`ScenePackTests.cs`, line
+    118); 2,317 tests passed and 169 skipped there, and the other eight test jobs are green. The
+    class sets the static `ScenePacks.Folder` in its constructor and clears it in `Dispose`, and
+    `CacheCommandsTests` sets the same folder and clears it in its first test's `finally`, with
+    `UserCache.Folder`, the folder below it, set as well. `CacheCommandsTests`, `UserCacheTests`,
+    `SlangCompilerPlaceTests` and `PipelineCacheTests` share the collection `E3D`, while
+    `ScenePackTests` stands in none, so xUnit runs it beside them and a clear lands between its
+    fetch and its check. The commit's change, the fog's seam flag and the module's pointer, touches
+    neither. The mend goes in the coder's next commit: `ScenePackTests` joins `E3D`, so no two
+    classes that set either folder run at once. The next push's run settles the verdict.
 
 ## Decisions
 
@@ -965,3 +1008,85 @@ lavapipe of Mesa 26.3.1 in the Linux job's form, four threads on four processors
 cache, it passes 2,329, fails 0 and skips 159, 89 of them the split's, in 25 m 8 s with 2,807 MB at
 most, the two suites run side by side. The norms' and the document links' 21 tests pass. The
 review's working copy is carried as it stands, with nothing in it changed since `7557d4aa`.
+
+203. Item 330's held readings read again at `fe9b68d`, the module's item 51, whose merge reads a
+probe's share across both halves of its ways at their seam. Every case the item holds ran with its
+skip lifted in the scratch tree outside git that reply 202's figures came from, twice on the RTX
+4070 at `fe9b68d`, beside the two runs at `a74a59ba` of reply 201, and the cases held where the
+split marches the field alone ran on the desk's lavapipe of Mesa 26.3.1 in the Linux job's form
+through copies of their own, three times. Each reading stands below with its bound and the two runs
+at each commit on the RTX 4070, one figure where they agree to the fourth place.
+
+| Reading | Bound | `a74a59ba` | `fe9b68d` |
+|---|---|---|---|
+| Rooms' view 2 at Low and Medium | 0.082 | 0.2259 | 0.2258 |
+| View 2 at High | 0.064 | 0.2201 | 0.2206 |
+| View 3 at High | 0.164 | 0.1733 | 0.1725 |
+| View 4 at Low, Medium | 0.100, 0.101 | 0.1654 | 0.1658 |
+| View 4 at High | 0.091 | 0.1601 | 0.1600 |
+| View 6 at Low and Medium | 0.225 | 0.3644 | 0.3644 |
+| View 6 at High | 0.215 | 0.3604 | 0.3596 |
+| View 7 at Low, Medium | 0.052, 0.055 | 0.2411 | 0.2411 |
+| View 7 at High | 0.051 | 0.2393 | 0.2392 |
+| View 8 at Low and Medium | 0.067 | 0.2024 | 0.2026 |
+| View 8 at High | 0.060 | 0.2029 | 0.2032 |
+| Grazing floor at Low | 0.13 | 0.2411 | 0.2412 |
+| Gloss room's rise | 1.01 | 1.1825 | 1.1823 |
+| Pillar's step | 0.085 | 0.1367 | passes, 0.0580 |
+| Distant light at Low, floor | 0.01 | 0.1278, 0.0244 | 0.0643, 0.0244 |
+| Floor's sky fade at Low | 0.06 | 0.1125, 0.1127 | 0.1127 |
+| Cascade end's fade at Low | 0.06 | 0.0741 | 0.0738, 0.0740 |
+| Slab, four cases | 0.33 to 0.38 | -0.0037 to 0.0069 | -0.0037 to 0.0069 |
+| Canopy, three cases | 0.11 to 0.28 | -0.0023 to 0.0054 | -0.0022 to 0.0068 |
+| Leaves | 0.33 | 0.0001, -0.0006 | 0.0005, -0.0003 |
+| Wall foot | 1.1 | 1.5860 | 1.5854 |
+| Board at Medium | 0.00184 | 0.1688 | 0.1688 |
+| Panel's two frames | 2 | never under 1 | never under 1 |
+| Panel's room dark, High, Low | 1 | 137.50, 73.75 | 137.53, 73.78 |
+| Render texture's dark room | 20 | 123.04 | 123.04 |
+| Lamp carried away at Low | 2.71 | 2.8294 | 2.8402 |
+| Lamp brought in, frames | 2 | 3 | 3 |
+| Closed room at Low | 0.002 | 0.0311, 0.0309 | 0.0310, 0.0308 |
+| Closed room at High | 0.002 | 0.0051 | 0.0051 |
+| Room far out, three places | 0.1 | 0.1989 to 0.3939 | 0.1989 to 0.3939 |
+| Camera turning, three places | 0.1 | 0.7912 to 0.8473 | 0.8294 to 0.8875 |
+| Fog, three places | 0.1 | 1.7192 to 4.1467 | 1.7344 to 4.1333 |
+| Scene off an origin, High | 4 | 71 | 72 |
+| Scene off an origin, Low | 4 | 53 | 53 |
+
+The pillar's step passes on the RTX 4070 in both runs at `fe9b68d`, and a copy of the case that
+writes its line reads 0.0580 in three runs there, against 0.1367 at `a74a59ba` and at `e716ed5`. Its
+steepest tenth of a block lies where it lay at `a74a59ba`, between x 9.1 and 9.2 at the lamp's side,
+and the line falls from 0.0084 at x 9 to 0.0034 at x 11.5 on the red wall, a face looking down z as
+the faces that moved in Sponza's views are. On the desk's lavapipe the copy reads 0.0632 in three
+runs, under the bound as well, but takes 7 m 16 s to 14 m 52 s alone, and in the suite beside the
+RTX 4070's the case ran past the time the build gives a test and its process was ended, the case
+passing in 7 m 59 s when the rest of its part ran again. So the commit lifts the hold and gives the
+case the skip `SplitAtWindowSize` sets, of a test whose frames draw the split at a window's size on
+a device that draws on its CPU, and the case runs on every device that draws on its GPU. Verdict
+159's mend goes in the same commit. `ScenePackTests` joins the collection `E3D` beside
+`CacheCommandsTests`, `UserCacheTests`, `SlangCompilerPlaceTests` and `PipelineCacheTests`, so no
+two classes that set `ScenePacks.Folder` or `UserCache.Folder` run at once. Twenty runs of the pack
+tests beside the cache commands' and the user cache's in one process fail 8 times in the tree at
+`7557d4aa` and none with the class in `E3D`, so the race shows on the desk and the collection mends
+it there, and the next push's run settles the verdict.
+
+The seam's share leaves every other reading within a run of where `a74a59ba` read it. The rooms move
+by 0.0008 at most, the gloss room, the wall foot, the board and the dark rooms by under 0.0004 of
+their figure, and the lamp carried away at Low by 0.0108 against its bound of 2.71. The camera
+turning far out reads 0.024 to 0.040 more at its three places in both runs and the fog by 0.015 at
+most either way, both far past their bound of 0.1 at either commit. The distant light's floor at Low
+steps by 0.0643 in one run against 0.1278, the other run at 0.0244 at both, so its hold stands. On
+lavapipe the cases held where the split marches the field read as at `a74a59ba` in three runs, the
+cascade end's fade at High 0.0731 against 0.06 in each, the floor's sky fade at High 0.1137, 0.1131
+and 0.1138 against 0.06 and the board at High 0.1681 against 0.00184 in each, and the distant light
+at High steps on its floor by 0.0244, 0.0496 and 0.0244, so its hold where the device traces no rays
+stands.
+
+With the pillar lifted and the pack tests in `E3D` the suite on the RTX 4070 passes 2,484, fails 0
+and skips 68 in 22 m 20 s with 2,979 MB at most. On the desk's lavapipe in the Linux job's form, run
+beside it, it passes 2,330, fails 0 and skips 158 in 41 m 9 s with 2,847 MB at most, the pillar's
+case the one lost to the time a test is given. With the case's skip on such a device the build gives
+no warning, and the case alone skips on lavapipe and passes on the RTX 4070. The norms' and the
+document links' 21 tests pass. The review's working copy is carried as it stands, with item 338,
+item 339, the evening's order and verdict 159 in it.
