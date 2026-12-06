@@ -188,9 +188,12 @@ internal sealed partial class GlobalIlluminationRenderer
         // too.
         var storeOrigin = GpuSplitStore.OriginAgainst(SplitShape, origin);
         var storeEye = origin.Against(eye) + storeOrigin;
+        // A hit takes the glow lights in closed form where the pixels march to them, so with none
+        // marched to, the rays are traced by the kernels built without them.
         _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordSplitGather(renderContext.CommandBuffer, _lights!, first.Surface, _split, field, first.Depth,
             first.DepthSampler, first.Normals, first.View, environment, environmentSampler, _rays, storeOrigin, storeEye,
-            GpuSplitStore.ChangesOf(SplitChanges(renderWorld, origin), storeOrigin), renderWorld.TryGet<GlobalIlluminationSettings>()!.SplitAgree, others)));
+            GpuSplitStore.ChangesOf(SplitChanges(renderWorld, origin), storeOrigin), renderWorld.TryGet<GlobalIlluminationSettings>()!.SplitAgree, others,
+            glowing: _glowMarched > 0)));
         _splitRan = (_frame, storeEye, storeOrigin, field, environment, environmentSampler);
     }
 

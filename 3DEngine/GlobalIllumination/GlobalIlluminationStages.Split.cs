@@ -67,12 +67,14 @@ internal sealed unsafe partial class GlobalIlluminationStages
     /// light it kept go. The store holds its probes about <paramref name="eye"/>, the window's eye
     /// in its places.
     /// The rays meet the meshes through <paramref name="rays"/> where it is given and its build was
-    /// made, and else the field.
+    /// made, and else the field. Their hits take the glow lights in closed form through the traces
+    /// built with them where <paramref name="glowing"/> says, and else through those built without.
     /// </summary>
     /// <returns>What the recording holds, to free once no frame in flight reads it.</returns>
     public IDisposable RecordSplitGather(ICommandBuffer commandBuffer, GpuGiLights lights, GpuSurfaceGather surface, GpuSplitStore store, GpuSceneField field,
         IImageView depth, ISampler depthSampler, IImageView normals, ReadOnlySpan<byte> view, IImageView environment, ISampler environmentSampler,
-        GpuRayScene? rays, Vector3 origin, Vector3 eye, ReadOnlySpan<byte> changes, bool agree = false, IReadOnlyList<SplitView>? others = null)
+        GpuRayScene? rays, Vector3 origin, Vector3 eye, ReadOnlySpan<byte> changes, bool agree = false, IReadOnlyList<SplitView>? others = null,
+        bool glowing = true)
     {
         var meshes = rays is not null && SplitTracesRays;
         var first = meshes ? RaySplitStage : SplitStage;
@@ -141,11 +143,11 @@ internal sealed unsafe partial class GlobalIlluminationStages
         for (int c = 0; c + 1 < shape.Cascades; c++)
             Pass(3, c, shape.PoolProbes(c));
         MarkGlobalIllumination(commandBuffer, "gi_split_ask_cascades");
-        Kernel(SeenKernel);
+        Kernel(glowing ? SeenKernel : LamplessSeenKernel);
         Pass(4, 0, points);
         Viewed(4);
         MarkGlobalIllumination(commandBuffer, "gi_split_trace");
-        Kernel(SeedKernel);
+        Kernel(glowing ? SeedKernel : LamplessSeedKernel);
         Pass(10, 0, shape.TableSlots);
         Pass(11, 0, shape.TableSlots);
         MarkGlobalIllumination(commandBuffer, "gi_split_seed_asks");

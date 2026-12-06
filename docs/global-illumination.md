@@ -238,6 +238,11 @@ every face and each face's slant toward the hit taken from the face, and the res
 forms, so the many faint lights cost one point each where their faces were up to three.
 `gi.points off` takes every light by its own form, and `gi.state` says which.
 
+Where no pixel marches to a glow light, in a frame that has none or with `gi.march off`, the split's
+two traces are the kernels built without the glow lights' form, whose code gives a hit none of their
+light there. At Sponza, which has none, at 1920 by 1080 at `High`, that takes 10.9 to 11.8 ms off
+the trace, read back to back with the kernels built with it.
+
 ## Emissive surfaces
 
 A small emissive surface, one whose box is no longer than 16 cells of the field's first cascade, 4
@@ -290,8 +295,8 @@ On an RTX 4070 Laptop GPU, with the module at `fe9b68d`, no validation layer and
 each pass takes the GPU time below in milliseconds at Sponza's first view, the door's and the
 gallery's, the mean of four runs of three readings of `./e3d command profile` each with the GPU held
 by no other job, and after it half the four runs' spread where that is 0.05 ms or more. The split's
-passes take 90.1 to 95.4 ms of a frame of 94.2 to 101.7 ms, their trace 51.6 to 56.0 ms of that, and
-the engine's own passes 4.1 to 6.5 ms, the GPU's passes summing to the frame within 0.2 ms at each
+passes take 80.1 to 84.0 ms of a frame of 84.4 to 90.5 ms, their trace 40.7 to 44.2 ms of that, and
+the engine's own passes 4.2 to 6.6 ms, the GPU's passes summing to the frame within 0.1 ms at each
 view, and the split store holds 785 MB of the GPU's memory.
 
 The trace and the seeds are each read as two numbers, their rays as the pass in runs whose hits are
@@ -308,23 +313,23 @@ of its stages.
 | Pass | What it runs | First view | Door | Gallery | Table 2's stage, ms |
 |---|---|---|---|---|---|
 | `gi_split_trace`, its rays | The seen points' rays, marched through the field or traced by the GPU where the field misses them, read with their hits lit by nothing | 5.54 | 5.79 | 4.53 | Generate rays 0.4, Trace rays 1.3 |
-| `gi_split_trace`, its hits' light | Each hit lit by the sun, the lamps, the glow lights and the probes about it, the rest of the pass | 50.45 ± 0.10 | 49.45 ± 0.25 | 47.11 ± 0.14 | Within Trace rays, its shadow rays left out |
-| `gi_split_gather` | Each pixel's light gathered from the finest probes, with the sky's share along its mirror way | 26.06 | 21.17 ± 0.09 | 23.71 | Shade pixels 2.5 |
-| `gi_split_merge` | Each cascade's light merged into the one below, the coarsest first | 5.60 | 6.38 | 7.19 | Merge 1.0 |
+| `gi_split_trace`, its hits' light | Each hit lit by the sun, the lamps and the probes about it, the rest of the pass | 38.62 ± 0.17 | 38.05 ± 0.31 | 36.21 ± 0.33 | Within Trace rays, its shadow rays left out |
+| `gi_split_gather` | Each pixel's light gathered from the finest probes, with the sky's share along its mirror way | 27.12 ± 0.07 | 22.60 ± 0.12 | 25.25 ± 0.22 | Shade pixels 2.5 |
+| `gi_split_merge` | Each cascade's light merged into the one below, the coarsest first | 5.80 | 6.74 | 7.58 | Merge 1.0 |
 | `gi_split_seeds`, its rays | The rays of the finest probes the hits seeded, read with their hits lit by nothing | 0.40 | 0.23 | 0.64 |  |
-| `gi_split_seeds`, its hits' light | Their hits lit as the points' are, the rest of the pass | 3.43 | 2.18 | 5.47 |  |
-| `gi_split_light` | Each way's light kept from the sums the trace adds its rays' light to | 2.19 | 2.33 | 2.55 | Deposit 2.2, its adds made in the trace |
-| `gi_split_clear`, `gi_split_keep`, `gi_split_ask`, `gi_split_ask_cascades` | The store's table emptied, its probes kept, each seen point's ask for its finest probe, and each cascade's probes asked for from the one below | 1.51 | 2.49 | 1.35 | Initialize probes 1.2 |
-| `gi_split_seed_asks` | The seeds the hits asked for, counted and taken | 0.22 | 0.08 | 0.20 |  |
-| `hdr_scene` | The window's meshes drawn into the HDR target, each pixel lit with its gathered light | 3.13 ± 0.06 | 1.85 | 2.98 ± 0.12 |  |
-| `shadows` | The lights' shadow maps | 1.91 | 1.48 | 1.93 |  |
-| `window_depth` | The window's own depth, for its ambient occlusion and the sun's contact shadows | 0.79 | 0.11 | 0.81 |  |
-| `ambient_occlusion` | The window's ambient occlusion | 0.37 | 0.36 | 0.40 |  |
-| `bloom`, `main_pass` | The bloom's spread and the window's pass that tonemaps the HDR target | 0.26 | 0.26 | 0.27 |  |
+| `gi_split_seeds`, its hits' light | Their hits lit as the points' are, the rest of the pass | 2.54 | 1.67 | 3.98 |  |
+| `gi_split_light` | Each way's light kept from the sums the trace adds its rays' light to | 2.20 | 2.34 | 2.55 | Deposit 2.2, its adds made in the trace |
+| `gi_split_clear`, `gi_split_keep`, `gi_split_ask`, `gi_split_ask_cascades` | The store's table emptied, its probes kept, each seen point's ask for its finest probe, and each cascade's probes asked for from the one below | 1.54 | 2.60 | 1.40 | Initialize probes 1.2 |
+| `gi_split_seed_asks` | The seeds the hits asked for, counted and taken | 0.20 | 0.08 | 0.19 |  |
+| `hdr_scene` | The window's meshes drawn into the HDR target, each pixel lit with its gathered light | 3.18 | 1.92 | 3.07 ± 0.14 |  |
+| `shadows` | The lights' shadow maps | 1.95 | 1.54 | 2.01 |  |
+| `window_depth` | The window's own depth, for its ambient occlusion and the sun's contact shadows | 0.80 | 0.11 | 0.83 |  |
+| `ambient_occlusion` | The window's ambient occlusion | 0.38 | 0.38 | 0.41 |  |
+| `bloom`, `main_pass` | The bloom's spread and the window's pass that tonemaps the HDR target | 0.27 | 0.27 | 0.28 |  |
 | `scene_field`, `gi_glow_faces` | The field's builds and the glow lights' faces | 0.01 | 0.01 | 0.02 |  |
-| The split's passes |  | 95.4 ± 0.2 | 90.1 ± 0.4 | 92.7 ± 0.2 | 8.6 in all |
-| The engine's own passes |  | 6.5 ± 0.1 | 4.1 | 6.4 ± 0.1 |  |
-| The frame |  | 101.7 ± 0.3 | 94.2 ± 0.4 | 99.2 ± 0.1 |  |
+| The split's passes |  | 84.0 ± 0.3 | 80.1 ± 0.5 | 82.3 ± 0.6 | 8.6 in all |
+| The engine's own passes |  | 6.6 | 4.2 | 6.6 ± 0.2 |  |
+| The frame |  | 90.5 ± 0.3 | 84.4 ± 0.5 | 89.0 ± 0.8 |  |
 
 Each emissive surface carried as a light costs a little more, its light taken at each split ray's
 hit in its reach and at each pixel's.

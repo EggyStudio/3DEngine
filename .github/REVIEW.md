@@ -870,3 +870,67 @@ the glow lights' form are the engine's, and the first cut follows in a commit of
 traces built without the glow lights' form for a frame where no pixel marches to one, with its table
 before and after and its readings. The review's working copy is carried as it stands, with replies
 200 to 203 in REVIEW-ARCHIVE.md and item 339's reply of the evening.
+
+205. Item 339's first cut, the glow lights' closed form left out of the split's two traces for a
+frame where no pixel marches to a glow light. Under `NO_GLOW_LIGHTS` the engine's `hitOwnLight` in
+`probelight.slang` gives a hit none of their light, `Renderer.SplitKernels` builds the seen points'
+trace and the seeds' a second time with it, and the split's recording takes those two where
+`_glowMarched` is 0, which is every frame without glow lights, Sponza's among them, and every frame
+under `gi.march off`, whose hits take the carried emitters' own light. The glow lights' form gives
+such a frame's hits none of their light, so the cut leaves the light the same, and the corridor walk
+reads the same to the fourth place before and after it at Low and at High, its step 0.0034 and
+0.0042 against the bound of 0.02, its worst swing 0.249 and 0.017 and its 99th part 0.159 and 0.013.
+
+The document's table is the tree after the cut, its four runs taken in the rounds of the table
+before it, each round the tree before, the tree after and the two that read the rays alone one after
+another. The trace goes from 55.98, 55.24 and 51.64 ms to 44.15, 43.84 and 40.75 at the first view,
+the door and the gallery, 11.8, 11.4 and 10.9 ms less, its hits' light from 50.45, 49.45 and 47.11
+to 38.62, 38.05 and 36.21, and the seeds from 3.83, 2.40 and 6.10 to 2.94, 1.89 and 4.61. The frame
+goes from 101.7, 94.2 and 99.2 ms to 90.5, 84.4 and 89.0, and the split's passes from 95.4, 90.1 and
+92.7 to 84.0, 80.1 and 82.3.
+
+The passes the cut leaves alone read up to 7 percent longer after it, the gather from 26.06, 21.17
+and 23.71 ms to 27.12, 22.60 and 25.25. Two more runs of each tree in turn, the GPU's clocks read
+every half second through them, give its SM's clock over the ten seconds before each reading at
+2,403 to 2,490 MHz before the cut and 2,298 to 2,434 after, at 93 to 103 W and 83 to 87 C, and its
+memory's at 8,001 MHz throughout. So the faster frame runs the SM 2 to 6 percent slower, and the
+passes the cut leaves alone read longer by about as much, the gather at the door and the gallery
+about two points more.
+
+The sheet `2026-12-06-traces-without-glow.webp` reads each view at 800 by 450 under validation, with
+no error in any of its eight runs, two before the cut and two after at High and at Low. The light
+after over before is off by 0.004, 0.007 and 0.007 at its median at High at the first view, the door
+and the gallery, where a second run before is off from the first by 0.003, 0.012 and 0.006, and at
+Low by 0.004, 0.012 and 0.006 where a second run is off by 0.004, 0.013 and 0.007. The door's thirds
+and the gallery's near wall at High read as below against the reference.
+
+| Run at High | Door's top thirds | Door's bottom thirds | Gallery's near wall |
+|---|---|---|---|
+| Before, first | 0.74, 0.81, 2.13 | 0.59, 0.79, 0.78 | 1.051 |
+| Before, second | 0.74, 0.84, 1.08 | 0.60, 0.81, 0.84 | 1.051 |
+| After, first | 0.73, 0.84, 1.71 | 0.59, 0.80, 0.84 | 1.071 |
+| After, second | 0.74, 0.82, 1.04 | 0.60, 0.79, 0.76 | 1.053 |
+
+The two runs after are as far from each other as from the two before, the top right third holding
+the lit speck that reads 1.04 to 2.13 in any run, and the gallery's wall reads 0.018 apart between
+them where the two before are within 0.001.
+
+The desk's GPU suite with the cut ran 2,482 passed, 2 failed and 68 skipped in 20 m 48 s, and
+lavapipe's in the Linux job's form 2,327 passed, 2 failed and 159 skipped in 19 m 34 s, against
+2e1fbacd's 2,484 and 68 in 22 m 20 s and 2,330 and 158 in 41 m 9 s, the pillar's test skipped on
+lavapipe since 81566904. Lavapipe's 39 split tests took 93.4 s against 135.2, so the two kernels
+more show no cost there. The two that failed are the split's list of builds, which gains its four
+with `NO_GLOW_LIGHTS` in this commit, its test then passing with all ten compiled beside the
+loader's tests, the norms and the document links, 51 in all, and the package's count of its cache,
+read from the desk's package of 2 December, whose older `gi_split.slang` has two builds where the
+staged imports it is read against give it four. The staged shaders compiled as `build/pack.sh`
+compiles them give `gi_split.slang` its ten kernels, as the test asks of a package packed from this
+tree.
+
+The loader built every set of the names a shader mentions, which compiled the plain kernel and its
+build with the device's rays a second time with `NO_GLOW_LIGHTS`, byte for byte the same, 1.28 MB of
+the cache's 10.7 MB that no frame loads. As the review decided, `SlangLoader.BuildsOf` builds a name
+of `SlangLoader.BesideApart`, `NO_GLOW_LIGHTS`, in a shader that mentions `SEEN_HITS` or `SEED_HITS`
+only beside one of them, so `gi_split.slang` is built ten ways, the model pass keeps its own build
+without the glow lights, and the cache holds 9.4 MB with no two of the split's kernels alike. The
+review's working copy is carried as it stands, with item 339's first cut and its reply.

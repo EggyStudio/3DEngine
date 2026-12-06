@@ -21,8 +21,9 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
     private const int GlowFacesStage = 0, SplitStage = 1, RaySplitStage = SplitStage + SplitKernelCount;
     private readonly ComputeStage[] _giStages = new ComputeStage[RaySplitStage + SplitKernelCount];
 
-    // The split's kernels by their place in Renderer.SplitKernels.
-    private const int UnlitKernel = 0, SeenKernel = 1, SeedKernel = 2, SplitKernelCount = 3;
+    // The split's kernels by their place in Renderer.SplitKernels, the traces without the glow
+    // lights after the whole ones.
+    private const int UnlitKernel = 0, SeenKernel = 1, SeedKernel = 2, LamplessSeenKernel = 3, LamplessSeedKernel = 4, SplitKernelCount = 5;
 
     // The binding the split's build with the device's rays takes the ray scene at, as
     // meshrays.slang has it, the split's own bindings from it on moved past the scene's three.
