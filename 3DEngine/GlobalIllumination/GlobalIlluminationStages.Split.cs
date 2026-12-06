@@ -10,7 +10,8 @@ internal sealed unsafe partial class GlobalIlluminationStages
 {
     // What gi_split.slang is pushed, the pass and its cascade, the store's shape, whether each way
     // starts again from the frame once its frames disagree with its light, the window's eye and the
-    // frame's origin, each in the store's places.
+    // frame's origin, each in the store's places, and where the own light's and the coarser
+    // cascades' merged light's parts from the cut start.
     [StructLayout(LayoutKind.Sequential)]
     private struct SplitPush
     {
@@ -20,9 +21,10 @@ internal sealed unsafe partial class GlobalIlluminationStages
         public Vector3 Eye;
         public Vector3 Origin;
         public float Unused7;
+        public uint OwnCut, CoarseCut, Unused10, Unused11;
     }
 
-    private const uint SplitPushBytes = 64;
+    private const uint SplitPushBytes = 80;
 
     // The threads a row of a split pass's dispatch, 1024 groups of 64, as gi_split.slang numbers
     // an index.
@@ -115,6 +117,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
         {
             OwnLights = (uint)shape.OwnLights, FinestLights = (uint)(shape.OwnLights + shape.FinestMergedLights),
             Slots = (uint)shape.Slots, Cascades = (uint)shape.Cascades, Agree = agree ? 1u : 0u, Spacing = shape.Spacing, Eye = eye, Origin = origin,
+            OwnCut = (uint)GpuSplitStore.OwnCut(shape), CoarseCut = (uint)GpuSplitStore.CoarseCut(shape),
         };
         var points = (long)surface.Width * surface.Height;
         void Pass(uint pass, int cascade, long threads) => SplitPass(cmd, layout, ref push, pass, cascade, threads);
@@ -206,6 +209,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
         {
             OwnLights = (uint)shape.OwnLights, FinestLights = (uint)(shape.OwnLights + shape.FinestMergedLights),
             Slots = (uint)shape.Slots, Cascades = (uint)shape.Cascades, Spacing = shape.Spacing, Eye = eye, Origin = origin,
+            OwnCut = (uint)GpuSplitStore.OwnCut(shape), CoarseCut = (uint)GpuSplitStore.CoarseCut(shape),
         };
         SplitPass(cmd, layout, ref push, 7, 0, (long)surface.Width * surface.Height);
         MarkGlobalIllumination(commandBuffer, "gi_split_view");
@@ -271,6 +275,11 @@ internal sealed unsafe partial class GlobalIlluminationStages
         run.Image(set, (uint)(meshes ? RaySceneFirst + 4 : RaySceneFirst + 1), VkDescriptorType.StorageImage, ((VulkanImageView)gathered.SkiesView).View, null,
             VkImageLayout.General);
         run.Buffer(set, (uint)(meshes ? RaySceneFirst + 5 : RaySceneFirst + 2), VkDescriptorType.StorageBuffer, store.Coarse);
+        // The parts from the cut, past the coarser cascades' merged light below it.
+        run.Buffer(set, (uint)(meshes ? RaySceneFirst + 6 : RaySceneFirst + 3), VkDescriptorType.StorageBuffer, store.SumsLightPast);
+        run.Buffer(set, (uint)(meshes ? RaySceneFirst + 7 : RaySceneFirst + 4), VkDescriptorType.StorageBuffer, store.SumsRaysPast);
+        run.Buffer(set, (uint)(meshes ? RaySceneFirst + 8 : RaySceneFirst + 5), VkDescriptorType.StorageBuffer, store.LightPast);
+        run.Buffer(set, (uint)(meshes ? RaySceneFirst + 9 : RaySceneFirst + 6), VkDescriptorType.StorageBuffer, store.CoarsePast);
         return set;
     }
 }

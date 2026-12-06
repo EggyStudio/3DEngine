@@ -67,18 +67,22 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
                     VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer], (uint)sizeof(GlowFacesPush))));
             // The module's split cascades over the window (gi_split.slang), the depth, the field's
             // distance, info, albedo and glow, the lights, the rays' sums of the light and of the
-            // rays, the view, the light from all around, the field's second sheets and faces, the
-            // store's uints and its probes' own light, the light it gathers, what each pixel's
-            // gather is read by, the store's finest merged light and the surfaces' normals, the
-            // boxes the frame changed, the surfaces' shares of the sky and the store's coarser
-            // merged light after them, and in the build with the device's rays the ray scene
-            // before the boxes.
+            // rays below the cut, the view, the light from all around, the field's second sheets
+            // and faces, the store's uints and its probes' own light below the cut, the light it
+            // gathers, what each pixel's gather is read by, the store's finest merged light and the
+            // surfaces' normals, the boxes the frame changed, the surfaces' shares of the sky, the
+            // store's coarser merged light below the cut and the four parts from the cut after
+            // them, and in the build with the device's rays the ray scene before the boxes.
             VkDescriptorType[] split = [VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler, VkDescriptorType.UniformBuffer,
                 VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler, VkDescriptorType.UniformBuffer,
                 VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.UniformBuffer,
                 VkDescriptorType.CombinedImageSampler, VkDescriptorType.SampledImage, VkDescriptorType.SampledImage, VkDescriptorType.StorageBuffer,
                 VkDescriptorType.StorageBuffer, VkDescriptorType.StorageImage, VkDescriptorType.StorageImage, VkDescriptorType.StorageBuffer,
                 VkDescriptorType.SampledImage];
+            // The store's coarser merged light below the cut, then the light's sums, the rays'
+            // sums, the own light and the coarser merged light from the cut.
+            VkDescriptorType[] pastCut = [VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer,
+                VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer];
             // Neither is made on a device whose driver ends the process in it, whose frames take no
             // indirect light but the light from beyond the probes, and a build is made where each
             // of its kernels was given, each kernel's set and layout alike so a frame's sets serve
@@ -87,12 +91,12 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
             if (splits && Given(spirv, SplitStage))
                 foreach (var stage in Enumerable.Range(SplitStage, SplitKernelCount))
                     made.Add((stage, () => Logged(spirv[stage], Renderer.SplitKernels[stage - SplitStage], () => device.MakeComputeStage(spirv[stage], [.. split, VkDescriptorType.UniformBuffer,
-                        VkDescriptorType.StorageImage, VkDescriptorType.StorageBuffer], SplitPushBytes))));
+                        VkDescriptorType.StorageImage, .. pastCut], SplitPushBytes))));
             if (splits && Given(spirv, RaySplitStage) && device.CanQueryRays)
                 foreach (var stage in Enumerable.Range(RaySplitStage, SplitKernelCount))
                     made.Add((stage, () => device.MakeComputeStage(spirv[stage], [.. split, VkDescriptorType.AccelerationStructureKHR,
                         VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.UniformBuffer, VkDescriptorType.StorageImage,
-                        VkDescriptorType.StorageBuffer], SplitPushBytes)));
+                        .. pastCut], SplitPushBytes)));
             var stages = new ComputeStage[made.Count];
             if (MadeTogether) Parallel.For(0, made.Count, i => stages[i] = made[i].Make());
             else for (int i = 0; i < made.Count; i++) stages[i] = made[i].Make();

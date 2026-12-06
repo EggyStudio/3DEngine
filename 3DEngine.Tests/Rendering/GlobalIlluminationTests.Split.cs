@@ -37,10 +37,11 @@ public sealed partial class GlobalIlluminationTests
     public void Split_The_Store_s_Every_Buffer_Binds_Whole_Within_The_Least_Storage_Range_A_Device_Holds()
     {
         // Lavapipe holds the least range Vulkan lets a device bind a storage buffer over, which the
-        // store's light taken whole at the engine's shape is larger than, so its probes' own light,
-        // the finest probes' merged and the coarser cascades' merged stand apart, as the module
-        // lays out its light for the least device, and the rays' sums stand apart from the uints in
-        // the two halves the module lays them out in.
+        // store's light taken whole at the engine's shape is larger than, so the probes' own light
+        // and the coarser cascades' merged light each stand in two parts cut at one cascade beside
+        // the finest probes' merged light, as the module lays out its light for the least device,
+        // and the rays' sums stand apart from the uints in the two halves the module lays them out
+        // in, each cut where the own light is.
         var shape = GlobalIlluminationRenderer.SplitShape;
         var bytes = GpuSplitStore.Bytes(shape);
         bytes.Should().AllSatisfy(b => b.Should().BeLessThanOrEqualTo(GpuSplitStore.LeastStorageRange));

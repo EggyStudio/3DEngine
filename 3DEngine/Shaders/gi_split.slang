@@ -41,7 +41,8 @@ Sampler3D fieldGlow;
 ConstantBuffer<GiLights> lights;
 
 // The rays' sums along each way, laid out by the store's shape (splitSums), the light's and the
-// rays' (StoreSums).
+// rays' below the cut, their parts from it standing past the coarser cascades' merged light
+// (StoreSumsParts).
 [[vk::binding(6, 0)]]
 RWStructuredBuffer<Atomic<uint>> sumsLight;
 
@@ -63,8 +64,8 @@ Texture3D<float4> fieldSecond;
 Texture3D<uint> fieldFaces;
 
 // The store's uints and its light, laid out by its shape (splitUints, splitLights), the probes'
-// own light here, the finest's merged at binding 16 and the coarser cascades' merged past the
-// sky's shares (StoreLightParts).
+// own light below the cut here, the finest's merged at binding 16, the coarser cascades' merged
+// below the cut past the sky's shares and the parts from the cut past that (StoreLightParts).
 [[vk::binding(12, 0)]]
 RWStructuredBuffer<Atomic<uint>> uints;
 
@@ -131,14 +132,45 @@ ConstantBuffer<SplitChangeBoxes> changed;
 [format("rgba8")]
 RWTexture2D<float4> skyShares;
 
-// The coarser cascades' light merged from those above them (StoreLightParts). It stands past the
-// sky's shares.
+// The coarser cascades' light merged from those above them below the cut (StoreLightParts). It
+// stands past the sky's shares.
 #if defined(RAY_QUERY)
 [[vk::binding(23, 0)]]
 #else
 [[vk::binding(20, 0)]]
 #endif
 RWStructuredBuffer<float4> lightCoarse;
+
+// The parts from the cut of the rays' sums of the light and of the rays, of the probes' own light
+// and of the coarser cascades' merged light, past the coarser cascades' merged light below it
+// (StoreSumsParts, StoreLightParts).
+#if defined(RAY_QUERY)
+[[vk::binding(24, 0)]]
+#else
+[[vk::binding(21, 0)]]
+#endif
+RWStructuredBuffer<Atomic<uint>> sumsLightPast;
+
+#if defined(RAY_QUERY)
+[[vk::binding(25, 0)]]
+#else
+[[vk::binding(22, 0)]]
+#endif
+RWStructuredBuffer<Atomic<uint>> sumsRaysPast;
+
+#if defined(RAY_QUERY)
+[[vk::binding(26, 0)]]
+#else
+[[vk::binding(23, 0)]]
+#endif
+RWStructuredBuffer<float4> lightOwnPast;
+
+#if defined(RAY_QUERY)
+[[vk::binding(27, 0)]]
+#else
+[[vk::binding(24, 0)]]
+#endif
+RWStructuredBuffer<float4> lightCoarsePast;
 
 // The frame's changes as the store's light takes them, each way whose rays may cross a box letting
 // what it kept go (keepSplitLight).
@@ -166,6 +198,10 @@ struct SplitPush
     // xyz: the frame's origin against the store's, added to a place of the frame to give the
     // store's place.
     float4 origin;
+    // x: where the probes' own light's part from the cut starts in the store's light
+    // (SplitStoreShape.LightFirst at LightCut). y: where the coarser cascades' merged light's part
+    // from the cut starts (OwnLights with MergedFirst at LightCut added).
+    uint4 cuts;
 };
 
 [[vk::push_constant]]
@@ -291,7 +327,7 @@ struct WindowHits<let Lit : bool> : IRayHits
     float3 litBy(float3 own, float3 p, float3 n, float3 paint, float2 gloss, float3 way)
     {
         StoreUints store = { uints };
-        StoreLightParts kept = splitLightParts(lightOwn, lightMerged, lightCoarse, push.pass.z, push.pass.w);
+        StoreLightParts kept = splitLightParts(lightOwn, lightOwnPast, lightMerged, lightCoarse, lightCoarsePast, push.cuts.x, push.pass.z, push.pass.w, push.cuts.y);
         float3 q = p + push.origin.xyz;
         if (asks)
             askHitProbe(store, frame, shape, q, n);
@@ -475,7 +511,7 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     SplitFrame at = { push.spacing.yzw, uint(lights.counts.y) };
     SplitStore shape = { push.shape.x, push.spacing.x, push.shape.y };
     StoreUints store = { uints };
-    StoreSums sums = { sumsLight, sumsRays };
+    StoreSumsParts sums = { sumsLight, sumsLightPast, sumsRays, sumsRaysPast, SplitSumUints * push.cuts.x };
     DepthPoints points;
     bool pixel = index < uint(view.sizes.z) * uint(view.sizes.w);
 #if defined(SEEN_HITS)
@@ -495,7 +531,7 @@ void computeMain(uint3 id : SV_DispatchThreadID)
         traceSeedRays(seeded, store, sums, at, shape, index);
     }
 #else
-    StoreLightParts kept = splitLightParts(lightOwn, lightMerged, lightCoarse, push.pass.z, push.pass.w);
+    StoreLightParts kept = splitLightParts(lightOwn, lightOwnPast, lightMerged, lightCoarse, lightCoarsePast, push.cuts.x, push.pass.z, push.pass.w, push.cuts.y);
     WindowHits<false> hits = { at, shape, false };
     WindowSky sky;
     if (pass == 0u)

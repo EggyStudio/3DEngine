@@ -13,9 +13,16 @@ namespace Engine;
 /// </summary>
 internal sealed class GpuSplitStore : IDisposable
 {
-    private GpuSplitStore(SplitStoreShape shape, IBuffer uints, IBuffer sumsLight, IBuffer sumsRays, IBuffer light, IBuffer merged,
-        IBuffer coarse, IBuffer changes) =>
-        (Shape, Uints, SumsLight, SumsRays, Light, Merged, Coarse, Changes) = (shape, uints, sumsLight, sumsRays, light, merged, coarse, changes);
+    private GpuSplitStore(SplitStoreShape shape, IBuffer[] buffers, IBuffer changes)
+    {
+        (Shape, Changes) = (shape, changes);
+        (Uints, SumsLight, SumsLightPast, SumsRays, SumsRaysPast) = (buffers[0], buffers[1], buffers[2], buffers[3], buffers[4]);
+        (Light, LightPast, Merged, Coarse, CoarsePast) = (buffers[5], buffers[6], buffers[7], buffers[8], buffers[9]);
+        _buffers = buffers;
+    }
+
+    // The store's buffers in the order Bytes gives them.
+    private readonly IBuffer[] _buffers;
 
     /// <summary>
     /// The most boxes of changes a frame gives the store, a frame of more giving the box around
@@ -31,9 +38,10 @@ internal sealed class GpuSplitStore : IDisposable
 
     /// <summary>
     /// The least range of a storage buffer's binding Vulkan lets a device hold, which lavapipe
-    /// holds, so every buffer of the store binds whole within it on any device.
+    /// holds, so every buffer of the store binds whole within it on any device, as
+    /// <see cref="SplitStoreShape.BindingBytes"/> lays the store out for.
     /// </summary>
-    internal const ulong LeastStorageRange = 1UL << 27;
+    internal const ulong LeastStorageRange = SplitStoreShape.BindingBytes;
 
     /// <summary>
     /// The store's shape, which its passes are pushed and its buffers are laid out by.
@@ -48,36 +56,75 @@ internal sealed class GpuSplitStore : IDisposable
     /// <summary>
     /// The light the frame's rays add to each probe's ways and the share of them that left the
     /// world, <see cref="SplitStoreShape.SumUints"/> uints a way, the first half of the sums the
-    /// module lays out.
+    /// module lays out, for the ways of the own light below the cut
+    /// (<see cref="SplitStoreShape.LightCut"/>).
     /// </summary>
     public IBuffer SumsLight { get; }
 
     /// <summary>
+    /// The first half of the sums for the ways of the own light from the cut, kept apart from
+    /// <see cref="SumsLight"/> so each part binds within <see cref="LeastStorageRange"/>.
+    /// </summary>
+    public IBuffer SumsLightPast { get; }
+
+    /// <summary>
     /// The share the frame's rays let through along each probe's ways, their count, the squares of
     /// the light its frames brought and the share that left the world the way's kept light holds,
-    /// laid out as <see cref="SumsLight"/> is, the second half of
-    /// the sums, kept apart so each half binds within <see cref="LeastStorageRange"/>.
+    /// laid out as <see cref="SumsLight"/> is, the second half of the sums, for the ways of the own
+    /// light below the cut.
     /// </summary>
     public IBuffer SumsRays { get; }
 
     /// <summary>
-    /// The store's light its probes keep along their ways, a float4 a way, the first of the three
-    /// parts of the light the module lays out, each kept apart so it binds within
-    /// <see cref="LeastStorageRange"/> where the whole light need not.
+    /// The second half of the sums for the ways of the own light from the cut.
+    /// </summary>
+    public IBuffer SumsRaysPast { get; }
+
+    /// <summary>
+    /// The store's light its probes keep along their ways, a float4 a way, below the cut, the first
+    /// of the five parts of the light the module lays out, each kept apart so it binds within
+    /// <see cref="LeastStorageRange"/> where the whole light need not. The cut falls past the
+    /// finest cascade, so this part holds every finest probe's own light.
     /// </summary>
     public IBuffer Light { get; }
 
     /// <summary>
+    /// The light the probes of the cascades from the cut keep along their ways, the second part of
+    /// the light.
+    /// </summary>
+    public IBuffer LightPast { get; }
+
+    /// <summary>
     /// The finest probes' light merged from the cascades above, a float4 along each of their merged
     /// ways and past them a float4 for the mean of the four within each of their own ways
-    /// (<see cref="SplitStoreShape.MergedSlots"/>), the second part of the light.
+    /// (<see cref="SplitStoreShape.MergedSlots"/>), the third part of the light.
     /// </summary>
     public IBuffer Merged { get; }
 
     /// <summary>
-    /// The coarser cascades' light merged from those above them, the third part of the light.
+    /// The light of the coarser cascades below the cut merged from those above them, the fourth
+    /// part of the light.
     /// </summary>
     public IBuffer Coarse { get; }
+
+    /// <summary>
+    /// The light of the cascades from the cut merged from those above them, the fifth part of the
+    /// light.
+    /// </summary>
+    public IBuffer CoarsePast { get; }
+
+    /// <summary>
+    /// Where the own light's part from the cut starts in the store's light, the float4 of the own
+    /// light below <see cref="SplitStoreShape.LightCut"/>, as the module's <c>splitLightCut</c>
+    /// lays the store out for the least device.
+    /// </summary>
+    public static int OwnCut(SplitStoreShape shape) => shape.LightFirst(shape.LightCut);
+
+    /// <summary>
+    /// Where the coarser cascades' merged light's part from the cut starts in the store's light,
+    /// past the own light and the merged light of the cascades below the cut.
+    /// </summary>
+    public static int CoarseCut(SplitStoreShape shape) => shape.OwnLights + shape.MergedFirst(shape.LightCut);
 
     /// <summary>
     /// The boxes of the world whose surfaces or light changed at the frame, in the store's places,
@@ -111,12 +158,18 @@ internal sealed class GpuSplitStore : IDisposable
 
     /// <summary>
     /// The bytes of the store's buffers of <paramref name="shape"/>, its uints, its light's sums
-    /// and its rays', its own light, the finest probes' merged light and the coarser cascades', as
-    /// <see cref="Create"/> makes them.
+    /// below the cut and from it and its rays' below the cut and from it, its own light below the
+    /// cut and from it, the finest probes' merged light, and the coarser cascades' below the cut
+    /// and from it, as <see cref="Create"/> makes them.
     /// </summary>
-    public static ulong[] Bytes(SplitStoreShape shape) =>
-        [4UL * (ulong)shape.Uints, 4UL * (ulong)shape.Sums, 4UL * (ulong)shape.Sums, 16UL * (ulong)shape.OwnLights,
-            16UL * (ulong)shape.FinestMergedLights, 16UL * (ulong)shape.CoarseMergedLights];
+    public static ulong[] Bytes(SplitStoreShape shape)
+    {
+        var (own, cut) = ((ulong)shape.OwnLights, (ulong)OwnCut(shape));
+        var sums = 4UL * SplitStoreShape.SumUints;
+        var coarse = (ulong)CoarseCut(shape) - (ulong)shape.OwnLights - (ulong)shape.FinestMergedLights;
+        return [4UL * (ulong)shape.Uints, sums * cut, sums * (own - cut), sums * cut, sums * (own - cut), 16UL * cut, 16UL * (own - cut),
+            16UL * (ulong)shape.FinestMergedLights, 16UL * coarse, 16UL * ((ulong)shape.CoarseMergedLights - coarse)];
+    }
 
     /// <summary>
     /// The span along each axis over which every probe's key repeats, 512 of the coarsest
@@ -157,8 +210,9 @@ internal sealed class GpuSplitStore : IDisposable
     {
         var bytes = Bytes(shape);
         var buffers = new IBuffer[bytes.Length];
-        string[] names = ["Split cascades' uints", "Split cascades' light sums", "Split cascades' rays' sums", "Split cascades' own light",
-            "Split cascades' finest merged light", "Split cascades' coarse merged light"];
+        string[] names = ["Split cascades' uints", "Split cascades' light sums", "Split cascades' light sums past the cut", "Split cascades' rays' sums",
+            "Split cascades' rays' sums past the cut", "Split cascades' own light", "Split cascades' own light past the cut",
+            "Split cascades' finest merged light", "Split cascades' coarse merged light", "Split cascades' coarse merged light past the cut"];
         var own = (frame as VulkanCommandBuffer)?.Handle;
         var cmd = own ?? device.BeginSingleTimeCommands();
         for (int i = 0; i < buffers.Length; i++)
@@ -172,18 +226,14 @@ internal sealed class GpuSplitStore : IDisposable
         if (own is null) device.EndSingleTimeCommands(cmd);
         var changes = device.CreateBuffer(new BufferDesc(ChangesBytes, BufferUsage.Uniform | BufferUsage.TransferDst));
         device.Name(changes, "Split cascades' changes");
-        return new GpuSplitStore(shape, buffers[0], buffers[1], buffers[2], buffers[3], buffers[4], buffers[5], changes);
+        return new GpuSplitStore(shape, buffers, changes);
     }
 
     /// <inheritdoc />
     public void Dispose()
     {
         Changes.Dispose();
-        Coarse.Dispose();
-        Merged.Dispose();
-        Light.Dispose();
-        SumsRays.Dispose();
-        SumsLight.Dispose();
-        Uints.Dispose();
+        for (int i = _buffers.Length - 1; i >= 0; i--)
+            _buffers[i].Dispose();
     }
 }

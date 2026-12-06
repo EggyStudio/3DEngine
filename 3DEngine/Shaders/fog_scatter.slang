@@ -19,8 +19,8 @@ Sampler2D sunShadow;
 ConstantBuffer<FogUniforms> fog;
 
 // The split cascades' store as the window's frame of them left it this frame, its uints, its
-// probes' own light and the finest probes' light merged from the cascades above (StoreFinestLight),
-// read where fog.store.w asks.
+// probes' own light below the cut, which holds the finest probes' own light, and the finest probes'
+// light merged from the cascades above (StoreFinestLight), read where fog.store.w asks.
 [[vk::binding(3, 0)]]
 RWStructuredBuffer<Atomic<uint>> storeUints;
 
