@@ -282,10 +282,49 @@ sun's shadow, through the shadow map, falls as before.
 The qualities differ in what the split's rays are traced through. `Low` and `Medium` march them
 through the scene's distance field alone, and `High`, on a GPU that traces rays itself, traces what
 the field misses, past its cascades or thinner than its cells, against the meshes' own triangles,
-which `./e3d command gi.rays off` turns off and `gi.rays on` back on. In Intel's Sponza at 800 by
-450 on an RTX 4070 Laptop GPU, the split's passes take 27.2 to 30.0 ms of a frame of 30.7 to 41.4 ms
-at its three views, their trace 9.1 to 10.2 ms of that, and the split store holds 785 MB of the
-GPU's memory.
+which `./e3d command gi.rays off` turns off and `gi.rays on` back on.
+
+### Intel's Sponza at 1920 by 1080 at `High` with `gi.rays on`
+
+On an RTX 4070 Laptop GPU, with the module at `fe9b68d`, no validation layer and `gi.passes on`,
+each pass takes the GPU time below in milliseconds at Sponza's first view, the door's and the
+gallery's, the mean of four runs of three readings of `./e3d command profile` each with the GPU held
+by no other job, and after it half the four runs' spread where that is 0.05 ms or more. The split's
+passes take 90.1 to 95.4 ms of a frame of 94.2 to 101.7 ms, their trace 51.6 to 56.0 ms of that, and
+the engine's own passes 4.1 to 6.5 ms, the GPU's passes summing to the frame within 0.2 ms at each
+view, and the split store holds 785 MB of the GPU's memory.
+
+The trace and the seeds are each read as two numbers, their rays as the pass in runs whose hits are
+lit by nothing, taken in turn with these, and their hits' light as the rest of the pass, round by
+round.
+
+The last column sets the rows beside the six stages of Table 2 of "Split Radiance Cascades:
+Real-Time Global Illumination via Sparse Radiance Probes" (arXiv 2607.20384v2), a single frame of
+its split cascades in its Sponza on an RTX 3080 Laptop GPU, 8.6 ms in all. Its figures leave out the
+G-buffer and the shadow rays, cast every frame's full rays and hold the light in 32-bit floats, and
+the table gives no resolution. Its table's frames light one bounce, so the seeds stand beside none
+of its stages.
+
+| Pass | What it runs | First view | Door | Gallery | Table 2's stage, ms |
+|---|---|---|---|---|---|
+| `gi_split_trace`, its rays | The seen points' rays, marched through the field or traced by the GPU where the field misses them, read with their hits lit by nothing | 5.54 | 5.79 | 4.53 | Generate rays 0.4, Trace rays 1.3 |
+| `gi_split_trace`, its hits' light | Each hit lit by the sun, the lamps, the glow lights and the probes about it, the rest of the pass | 50.45 ± 0.10 | 49.45 ± 0.25 | 47.11 ± 0.14 | Within Trace rays, its shadow rays left out |
+| `gi_split_gather` | Each pixel's light gathered from the finest probes, with the sky's share along its mirror way | 26.06 | 21.17 ± 0.09 | 23.71 | Shade pixels 2.5 |
+| `gi_split_merge` | Each cascade's light merged into the one below, the coarsest first | 5.60 | 6.38 | 7.19 | Merge 1.0 |
+| `gi_split_seeds`, its rays | The rays of the finest probes the hits seeded, read with their hits lit by nothing | 0.40 | 0.23 | 0.64 |  |
+| `gi_split_seeds`, its hits' light | Their hits lit as the points' are, the rest of the pass | 3.43 | 2.18 | 5.47 |  |
+| `gi_split_light` | Each way's light kept from the sums the trace adds its rays' light to | 2.19 | 2.33 | 2.55 | Deposit 2.2, its adds made in the trace |
+| `gi_split_clear`, `gi_split_keep`, `gi_split_ask`, `gi_split_ask_cascades` | The store's table emptied, its probes kept, each seen point's ask for its finest probe, and each cascade's probes asked for from the one below | 1.51 | 2.49 | 1.35 | Initialize probes 1.2 |
+| `gi_split_seed_asks` | The seeds the hits asked for, counted and taken | 0.22 | 0.08 | 0.20 |  |
+| `hdr_scene` | The window's meshes drawn into the HDR target, each pixel lit with its gathered light | 3.13 ± 0.06 | 1.85 | 2.98 ± 0.12 |  |
+| `shadows` | The lights' shadow maps | 1.91 | 1.48 | 1.93 |  |
+| `window_depth` | The window's own depth, for its ambient occlusion and the sun's contact shadows | 0.79 | 0.11 | 0.81 |  |
+| `ambient_occlusion` | The window's ambient occlusion | 0.37 | 0.36 | 0.40 |  |
+| `bloom`, `main_pass` | The bloom's spread and the window's pass that tonemaps the HDR target | 0.26 | 0.26 | 0.27 |  |
+| `scene_field`, `gi_glow_faces` | The field's builds and the glow lights' faces | 0.01 | 0.01 | 0.02 |  |
+| The split's passes |  | 95.4 ± 0.2 | 90.1 ± 0.4 | 92.7 ± 0.2 | 8.6 in all |
+| The engine's own passes |  | 6.5 ± 0.1 | 4.1 | 6.4 ± 0.1 |  |
+| The frame |  | 101.7 ± 0.3 | 94.2 ± 0.4 | 99.2 ± 0.1 |  |
 
 Each emissive surface carried as a light costs a little more, its light taken at each split ray's
 hit in its reach and at each pixel's.
