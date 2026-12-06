@@ -904,3 +904,64 @@ than reply 200's run, 89 of them the split's, in 26 m 48 s with 2,657 MB at most
 side by side. The norms' and the document links' 21 tests pass. The review's working copy is carried
 as it stands, with item 336 moved into REVIEW-ARCHIVE.md and item 337, the head's order from
 2026-12-06 and verdict 158 written.
+
+202. The submodule's pointer moved to the module's `fe9b68d`, its item 51, which reads the merge's
+share toward a probe above across both halves of the probe's ways at their seam. `splitShareToward`
+takes whether it reads the seam, and the fog's air reads the finest probes toward a point with it
+off, as the module's own read of the finest probes does, so the engine's one call of it changes in
+the commit that moves the pointer. The split's kernels with and without the device's rays and the
+fog's compile with slangc with no message, the build holds no warning, and the store's tests pass on
+the RTX 4070 under validation, 21 passing and 5 skipped. Sponza's three views were captured at High
+and at Low, at `a74a59ba` and at `fe9b68d` in turn, two runs at each, each view the mean of three
+frames 8 apart after 300 past the field's wait, Low taken in scratch trees outside git whose Sponza
+starts at Low where the run asks. Each figure below is a view's light against its path-traced
+reference in the two runs at each commit.
+
+| Reading | `a74a59ba` at High | `fe9b68d` at High | `a74a59ba` at Low | `fe9b68d` at Low |
+|---|---|---|---|---|
+| View 1 | 1.0313, 1.0312 | 1.0313, 1.0313 | 1.0641, 1.0642 | 1.0643, 1.0643 |
+| View 1's shade | 1.1483, 1.1482 | 1.1483, 1.1487 | 1.2759, 1.2760 | 1.2769, 1.2770 |
+| The far doorway | 0.9872, 0.9874 | 0.9869, 0.9874 | 0.6541, 0.6560 | 0.6555, 0.6556 |
+| The door | 0.9012, 0.9025 | 0.9078, 0.9012 | 1.0615, 1.0598 | 1.0622, 1.0610 |
+| The door's left wall | 0.7338, 0.7497 | 0.7424, 0.7429 | 1.2072, 1.1782 | 1.1857, 1.1858 |
+| Its top right third | 1.16, 1.77 | 1.94, 1.70 | 27.05, 25.94 | 26.22, 26.07 |
+| Its bottom right third | 0.79, 0.83 | 0.80, 0.81 | 45.87, 43.17 | 43.38, 44.23 |
+| The gallery | 0.9780, 0.9777 | 0.9785, 0.9795 | 1.0541, 1.0559 | 1.0591, 1.0587 |
+| Its near wall | 1.0527, 1.0534 | 1.0565, 1.0625 | 1.0221, 1.0296 | 1.0317, 1.0312 |
+
+The moves are small, as the module's ladder read them. By block of 10 pixels `fe9b68d`'s light over
+`a74a59ba`'s in the same turn is off at view 1 by 0.0019 and 0.0013 at the median of the lit blocks
+and by 0.0125 and 0.0122 at their tenth part furthest off at High, where a second run over the first
+is off by 0.0004 and 0.0016 at `a74a59ba` and by 0.0007 and 0.0027 at `fe9b68d`, and at Low by
+0.0014 and 0.0014 and by 0.0079 and 0.0081 against 0.0007 and 0.0025 and 0.0007 and 0.0023. The
+blocks that move past a second run lie on faces looking down z, the stone blocks' faces at view 1's
+lower left lit up to 11 percent more at High and 5 percent more at Low in both runs, as the change
+lends a probe on such a face the probes above beside it. Over every face looking down z view 1 reads
+1.0509 and 1.0511 of its reference at High against 1.0498 and 1.0499, the gallery 0.9038 and 0.9015
+against 0.8960 and 0.8973 and the door 0.9476 and 0.9478 against 0.9565 and 0.9537. The door moves
+within its second runs, off by 0.0092 and 0.0054 at the median and by 0.0364 and 0.0190 at the tenth
+part against 0.0084 and 0.0359 and 0.0062 and 0.0267, and the gallery a little past them, off by
+0.0092 and 0.0065 at the median against 0.0045 and 0.0055. The door's left wall's top right third at
+High reads 1.16 and 1.77 at `a74a59ba` and 1.94 and 1.70 at `fe9b68d`, the speck of item 337 in
+three of the four runs, ten pixels holding 0.283 to 0.316 of the third's light in each frame where
+it shows and 0.048 where it does not, and item 337 reads it at its pixels.
+
+At Low the door's left wall reads 25.94 to 27.05 of its reference at its top right third and 43.17
+to 45.87 at its bottom right in all four runs at both commits, so the module's change neither makes
+it nor mends it. The reference lights the top right third at 0.31 of the view's mean and the bottom
+right at 0.12, where Low lights them at 8.07 to 8.41 and 5.18 to 5.44 of it in a run's first frame.
+Of the wall's 65,897 pixels 429 to 434 are lit past ten times the reference and past a twentieth of
+the view's mean at Low, on the left side of the window's recess beside the lamp and along the
+recess's foot, holding 0.17 of the wall's light in every run, where at High 2 pixels are so lit in a
+run at `a74a59ba` and 18 in a run at `fe9b68d`. At Low the far doorway at view 1 reads 0.6541 to
+0.6560 against 0.9869 to 0.9874 at High, and view 1's faces looking down z 1.2741 to 1.2762. It is
+named here and not mended, since it stands alike on either side of the pointer. Item 330's held
+cases read at `fe9b68d` go in the reply of the commit that lifts the pillar's step, which passes in
+both runs there on the RTX 4070.
+
+With the pointer on the main tree the suite on the RTX 4070 passes 2,483, fails 0 and skips 69 in 23
+m 18 s with 3,939 MB at most, with the 18 lines of objects a device leaves at its end. On the desk's
+lavapipe of Mesa 26.3.1 in the Linux job's form, four threads on four processors and a cold shader
+cache, it passes 2,329, fails 0 and skips 159, 89 of them the split's, in 25 m 8 s with 2,807 MB at
+most, the two suites run side by side. The norms' and the document links' 21 tests pass. The
+review's working copy is carried as it stands, with nothing in it changed since `7557d4aa`.

@@ -80,7 +80,7 @@ float3 splitAirAt(SplitStore shape, float3 p)
         uint entry = findSplitProbe(uints, shape, splitKey(0u, base + offset));
         if (weight <= 0.0 || entry == SplitNone)
             continue;
-        weight *= splitShareToward(light, shape, entry, 0u, float3(base + offset) * spacing, p, SeeingSlack * spacing, 1.0);
+        weight *= splitShareToward(light, shape, entry, 0u, float3(base + offset) * spacing, p, SeeingSlack * spacing, 1.0, false);
         if (weight <= 0.0)
             continue;
         float3 up = float3(0.0), down = float3(0.0);
