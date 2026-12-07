@@ -42,7 +42,7 @@ public sealed class SplitStoreTests : IDisposable
         static GraphicsAdapterInfo Lavapipe(string mesa) => new("llvmpipe (LLVM 20.1.2, 256 bits)", 0x10005, 0, GraphicsDeviceType.Cpu, mesa, "1.4.318");
         Lavapipe("25.2.8").FaultsSplitTrace.Should().BeTrue("Mesa 25.2.8's lavapipe ends the process in the trace");
         Lavapipe("26.3.1").FaultsSplitTrace.Should().BeFalse("Mesa 26.3.1's lavapipe runs the trace");
-        new GraphicsAdapterInfo("NVIDIA GeForce RTX 4070", 0x10DE, 0x2786, GraphicsDeviceType.DiscreteGpu, "25.2.8.0", "1.4.312").FaultsSplitTrace
+        new GraphicsAdapterInfo("NVIDIA Test GPU", 0x10DE, 0x5678, GraphicsDeviceType.DiscreteGpu, "25.2.8.0", "1.4.312").FaultsSplitTrace
             .Should().BeFalse("a GPU runs the trace whatever its driver's number");
     }
 

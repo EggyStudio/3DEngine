@@ -293,8 +293,8 @@ public sealed class DebugOverlayTests : IDisposable
         _atEnd.Should().BeGreaterThan(4 * (3 + 2));
     }
 
-    // An overlay of the lines the bounce rooms example shows on the RTX machine, the longest of
-    // each place, laid out at a width.
+    // An overlay of lines as long as those the bounce rooms example shows on a discrete GPU, the
+    // longest of each place, laid out at a width.
     private static (List<OverlayBox> Lines, int Strip) LaidOut(int width)
     {
         var overlay = new OverlayModel();
@@ -306,10 +306,10 @@ public sealed class DebugOverlayTests : IDisposable
         [
             ".NET 10.0.12, x64",
             "Bazzite",
-            "CPU Intel(R) Core(TM) i9-14900HX, 32 logical cores",
+            "CPU Intel(R) Core(TM) Test-00000, 32 logical cores",
             "Memory 779 MB of 63984 MB, managed 35 MB",
             "",
-            "GPU NVIDIA GeForce RTX 4070 Laptop GPU (discrete gpu)",
+            "GPU NVIDIA Test Graphics Adapter 00000 (discrete gpu)",
             "",
             "Global illumination High: 3 cascades of 512 probes, 256, 256, 256 rays each, 393216 rays a frame",
         ]);
@@ -332,7 +332,7 @@ public sealed class DebugOverlayTests : IDisposable
                 $"'{line.Text}' keeps eight pixels from the left's lines and the strip");
 
         right.Select(line => line.Text).Should().ContainInOrder(
-            ".NET 10.0.12, x64", "CPU Intel(R) Core(TM) i9-14900HX, 32 logical cores",
+            ".NET 10.0.12, x64", "CPU Intel(R) Core(TM) Test-00000, 32 logical cores",
             "Global illumination High: 3 cascades of 512 probes, 256, 256, 256 rays each,", "393216 rays a frame");
         right.Should().BeInAscendingOrder(line => line.Y, "the lines keep their order down the column");
         var cpu = right.Single(line => line.Text.StartsWith("CPU ", StringComparison.Ordinal));

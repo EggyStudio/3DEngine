@@ -158,7 +158,7 @@ physics, text and fonts, audio, audio streams and waves, and files
   (RENDERING.md §4). A device that draws on its CPU traces no rays, since lavapipe crashes in a
   fragment shader that reads a uniform buffer in a loop after a ray query, on Mesa 25.2, 26.2 and
   main, whose reproduction and the text of an issue for Mesa's tracker are in
-  `build/mesa/ray-query-fragment`, so CI tests the ray-query path nowhere and the laptop's RTX 4070
+  `build/mesa/ray-query-fragment`, so CI tests the ray-query path nowhere and the development GPU
   alone draws it. Global illumination itself traces through the field alone, with no ray query.
   Lavapipe also crashes, reading a null pointer the same way, where `directLight`'s loop over the
   lamps stands ahead of its sun's branch, in the model pass and in the compute passes of global

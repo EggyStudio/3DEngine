@@ -20,8 +20,8 @@ follows STYLE.md, and no entry names a person (NORM.md's rule 4.7).
 
 `3DEngine.Game.Tests` holds 22 tests of the game's light levels, its meshes' faces and corners, the
 player's body, its saves and its generation, each in a small world laid out without a window or a
-GPU, which `dotnet test 3DEngine.Game.Tests` runs in about a second on the RTX 4070 Laptop's
-machine. The solution builds the project under `-warnaserror` on every system, and `build/test.py`
+GPU, which `dotnet test 3DEngine.Game.Tests` runs in about a second on the development machine.
+The solution builds the project under `-warnaserror` on every system, and `build/test.py`
 runs `3DEngine.Tests` alone, so a test of the game that fails reaches no page. The engine lacks a
 step that runs the game's tests and counts them on the page beside its own. The game runs them by
 hand before each of its commits.
@@ -38,7 +38,7 @@ In a closed room of white concrete 11 by 6 by 11 inside (`voxel.room 10 4 -22 22
 white_concrete` on a flat world), its west wall red and its east wall green, with sixteen glowstones
 on its floor at x 13, 15, 17 and 19 and z -19, -17, -15 and -13, the eye inside at 16.5, 6, -11.5
 facing north 20 degrees down, hour 23, High, bloom off, the glow lights left out by `gi.toggle glow
-off`; a hidden window of 1280 by 720 and an RTX 4070 Laptop GPU. The model pass, `gpu.hdr_scene`
+off`; a hidden window of 1280 by 720 and the development GPU. The model pass, `gpu.hdr_scene`
 from `./e3d command profile`, reads 1.42 ms at a render distance of 8 columns and 0.83 ms at 2, as
 the engine's session read it in a copy of the game's build with `214feb11`'s shaders, so the land
 outside the room, all of it behind the room's walls, costs the pass about 0.6 ms though none of it
@@ -102,7 +102,7 @@ white_concrete` on a flat world) built at hour 23, the game's light levels and c
 off (`voxel.shade off off`), which the game gives the room's sections as new colors written by
 `UpdateMeshBuffer` into their color stream, their vertices kept, and a glowstone placed at 16, 5,
 -16; the eye at 16.5, 5, -11.8 facing north 25 degrees down, High; a hidden window of 1280 by 720
-and an RTX 4070 Laptop GPU. Each figure is a region's mean linear light in the frame, as
+and the development GPU. Each figure is a region's mean linear light in the frame, as
 `gi.compare` reads it beside a reference of 1024 paths a pixel.
 
 From 300 frames after the lamp to 2,100 the frame's floor reads 0.099, 0.060 and 0.020 and its far
@@ -247,7 +247,7 @@ names. For the stars the engine lacks two things:
 Meanwhile the game draws each star with `DrawBillboardPro` in `Sky.Draw`
 (`VoxelSandbox/Rendering/Sky.cs`), 500 fixed ways on the sky turned by one matrix a frame, of which
 those above the horizon, about half, are drawn. On a flat world in a hidden window of 1280 by 720 on
-the RTX 4070 Laptop GPU, facing the moon 25 degrees up, `./e3d command profile` over about a second
+the development GPU, facing the moon 25 degrees up, `./e3d command profile` over about a second
 read `program.drawing` at 2.08 and 1.82 ms at hour 20 with the stars and 1.76 and 1.77 ms at noon
 without them, and `gpu.immediate` at 0.000 ms in both. The billboards cost the frame little, and the
 entry asks for the stars to be the engine's particles rather than for time. The game moves them to
@@ -280,7 +280,7 @@ cells of the finest cascade, 8 blocks at the game's cells of 0.25, blurred with 
 read by the fragment's place in the window, so the game's snapped point does not reach it. It is on
 wherever the field is built and the sun casts shadows (`AmbientOcclusionRenderer.ContactShadows`),
 and the package turns it off only with the field, which global illumination needs. On a flat world
-in a hidden window of 1280 by 720 on the RTX 4070 Laptop GPU, a pillar of stone one block across and
+in a hidden window of 1280 by 720 on the development GPU, a pillar of stone one block across and
 six high (`voxel.fill 0 4 -10 0 9 -10 stone`) under the sun of 8.30 (`voxel.time 8.5`), seen from
 above looking down 70 degrees, casts a hard shadow 208 pixels across a row of the frame. Beside it
 the contact shadow darkens the grass from 90 to 150 pixels past the hard edge, 0.4 to 0.7 of a
@@ -309,7 +309,7 @@ pass binds for each command drawn with it, as ImGui's own Vulkan backend binds a
 
 Meanwhile the inventory window draws each icon's pixels as `AddRectFilled` rectangles, a row's
 stretch of one color each, 11,087 for the 97 icons the creative window shows at once. On a flat
-world in a hidden window of 1280 by 720 on the RTX 4070 Laptop GPU, `./e3d command profile` over two
+world in a hidden window of 1280 by 720 on the development GPU, `./e3d command profile` over two
 seconds, read with the window open and then closed four times, put `program.drawing` 0.53, 0.63,
 0.78 and 1.15 ms higher with it open and `cpu.imgui` 0.09 to 0.12 ms higher, and `gpu.imgui` at
 0.015 ms. The game at `344ef5b`, whose window drew a square of one color for each item, read
@@ -331,7 +331,7 @@ boxes a block of 64 at a time in each pass, the camera's, the depth's, each shad
 light's, and gives a batch drawn through a shader of the program's own no blocks
 (`3DEngine/Rendering/Models/ModelRenderer.Instances.cs:108`), which every pass then draws whole
 (`3DEngine/Rendering/Models/ModelRenderer.Culling.cs:104` and `:115`). On seed 1's overworld at the
-spawn at noon looking east, rendered offscreen at 1280 by 720 on the RTX 4070 Laptop GPU with no
+spawn at noon looking east, rendered offscreen at 1280 by 720 on the development GPU with no
 other program on it, once every column in reach was meshed, `./e3d command models.draws` read the
 draws of each pass at each render distance in columns of 16 blocks:
 
@@ -378,7 +378,7 @@ back through `ReadShaderBuffer`, whose remark says it waits for the dispatches s
 the program until the GPU has caught up, which a game reading every frame pays for each time
 (`3DEngine/Api/E3D.Compute.cs:113`). Read on the 3DEngine 5.2.190 package, built from `b3922179`, on
 seed 1's overworld at noon from above the forest at the spawn looking east, 12 columns drawn and
-every one meshed, offscreen at 1280 by 720 on the RTX 4070 Laptop GPU with no other program on it,
+every one meshed, offscreen at 1280 by 720 on the development GPU with no other program on it,
 a fragment sent by `./e3d eval -f` between frames dispatched a compute shader writing 128 KB, a
 column's 32,768 cells at four bytes each, and read it back at once, timed by a stopwatch on the main
 thread, eight times five frames apart. The dispatch's call took 0.60 to 0.83 ms after the first,
@@ -437,7 +437,7 @@ penumbrae on the ground with zig-zags, the screen's probes shifting as the eye m
 the light and the blocks' faces fight, and noise in the engine's bounce rooms 3 to 6. Each was read
 at the game's `28eb41c` on the 3DEngine 5.2.190 package, built from `b3922179`, with `voxel.gi
 high`, the game's default, its four cascades and its screen's probes every 8 pixels, offscreen at
-1280 by 720 on the RTX 4070 Laptop GPU, on the flat world opened by `./e3d open
+1280 by 720 on the development GPU, on the flat world opened by `./e3d open
 VoxelSandbox/bin/Debug/net10.0/VoxelSandbox --offscreen --transient --flat`, after `voxel.cycle
 off`, `voxel.hud off`, `voxel.clouds off`, `voxel.fly on` and `voxel.kill all`, and again after
 `gi.toggle screen off`, which leaves the screen's probes out.
@@ -509,7 +509,7 @@ the rule that no view's distance to its reference widens, or named where the met
 What read as fireflies shows in the game's captures of a room lit at night, soft round
 blotches of light about 40 pixels across standing still on the ceiling and the walls. Each was read
 at the game's `6845654` on the 3DEngine 5.2.190 package, with `voxel.gi high`, the game's default,
-offscreen at 1280 by 720 on the RTX 4070 Laptop GPU, on seed 1 opened by `./e3d open
+offscreen at 1280 by 720 on the development GPU, on seed 1 opened by `./e3d open
 VoxelSandbox/bin/Debug/net10.0/VoxelSandbox --offscreen --transient`, after `voxel.cycle off`,
 `voxel.still on`, `voxel.hud off`, `voxel.clouds off`, `voxel.fly on` and `voxel.kill all`. The room
 is built in the air, `voxel.room 300 100 300 308 105 308 oak_planks`, lit by a lantern hanging from
@@ -561,7 +561,7 @@ of the sun's map, which fit the game's look. The game's plants are a mesh of fla
 through its own shader, `VoxelSandbox/resources/shaders/terrain.slang`, with a `ModelMaterial` of
 `AlphaMode` Mask and `BouncesLight` off, its fragment stage cutting each blade out by its tile's
 alpha in an atlas the shader declares itself. Read at the game's `fc38219` on the 3DEngine 5.2.190
-package, offscreen at 1280 by 720 on the RTX 4070 Laptop GPU, on the flat world, `voxel.world flat
+package, offscreen at 1280 by 720 on the development GPU, on the flat world, `voxel.world flat
 1`, after `voxel.still on`, `voxel.hud off`, `voxel.fly on`, `voxel.kill all` and `voxel.clouds
 off`, with Bare Bones on. A row of nine plants, `voxel.set 0 4 -6 short_grass` and on along x to 8
 with tall grass, a poppy, a dandelion, a fern, a cornflower, short grass, an oxeye daisy and a blue
@@ -595,7 +595,7 @@ The game asks for its light to look as a modpack's shader, Aurora's Shaders afte
 draws its light with a player's settings. Its ambient light is the sky's color to
 the power of 0.65 times 0.85, whitened, and its AMBIENT_MULT of 50 against a default of 150 leaves a
 surface in full shade at noon 0.55 of that and the default 1.45. Read at the game's `fa7fba0` on the
-3DEngine 5.2.190 package, offscreen at 1280 by 720 on the RTX 4070 Laptop GPU, with the default
+3DEngine 5.2.190 package, offscreen at 1280 by 720 on the development GPU, with the default
 packs on, on the flat world, `voxel.world flat 1`, after `voxel.still on`, `voxel.hud off`,
 `voxel.fly on`, `voxel.kill all` and `voxel.clouds off`. A wall of cobblestone, `voxel.fill 0 4 -10 0
 11 0 cobblestone`, at hour 9, its east face in the sun from `voxel.tp 6.5 6 -4.5` and `voxel.look 270
@@ -651,7 +651,7 @@ fragment stage over the frame in the tonemap's place; after item 79.
 The README's pictures are taken again at a field of view of 40 degrees (REVIEW.md item 46), and the
 view of seed 1's desert village draws most of its land pure black. It was read at the game's
 `edbc3b2` on the 3DEngine 5.2.215 package, with `voxel.gi high`, offscreen at 1280 by 720 on the
-RTX 4070 Laptop GPU, driver 615.78.08, the game opened as `build/pictures.sh` opens it, with its
+development GPU, driver 615.78.08, the game opened as `build/pictures.sh` opens it, with its
 three default packs, `voxel.world overworld 1`, `voxel.still on`, `voxel.hud off`, `voxel.fly on` and
 `voxel.fov 40`, the eye's feet at 728.8, 69, -678.2, `voxel.look 315 -18`, hour 17, 240 frames after
 the place is meshed. `gi.state` carries 56 small emitters as lights, the village's torches, the 56
@@ -692,7 +692,7 @@ hand.
 The game's frame at a player's settings, render distance 12, global illumination High, the three
 default packs and the screen's probes off, is bound by the GPU, and the scene pass is most of it.
 Read with `./e3d command profile` over 300 frames at an unlimited rate, the Release build at
-`2263618` on the 5.2.215 package, offscreen on the development machine's RTX 4070 Laptop GPU, seed 1's
+`2263618` on the 5.2.215 package, offscreen on the development GPU, seed 1's
 cherry grove from -736, 79, -960 facing 345 and pitched -12 at hour 16, 1683 draws and 1.18 million
 triangles.
 
@@ -720,7 +720,7 @@ covered-fault rule; after item 94.
 ### 2026-10-24, the voxel game in `Voxel-Sandbox`, a point light at the camera's own point shades black specks on lavapipe
 
 A point light standing at the camera's own point, a torch held at the eye, shades the pixels it
-lights with black specks on lavapipe, while the RTX 4070 Laptop GPU draws them clean. Read on the
+lights with black specks on lavapipe, while the development GPU draws them clean. Read on the
 5.2.215 package with the validation layer on and no error from it, the flat world at hour 20 from
 the roof of a stone room at 13.5, 12, -19 looking down at -60, with `voxel.pixel 13.5 12.001 -20.5`.
 The roof reads 27, 25, 39 by moonlight and 0, 0, 0 with the torch held, where the GPU reads 109, 68,
@@ -751,7 +751,7 @@ sun's light read at the middle of the step (`litStepped` in `resources/shaders/t
 it reads the sun's shadow three times a pixel within the map, once inside `litLight`, once at the
 point to take that share back out, and once at the step's middle. Read with `./e3d command profile`
 over 300 frames at an unlimited rate, the Release build at `3236b56` on the 5.2.215 package,
-offscreen at 1920 by 1080 on the RTX 4070 Laptop GPU, seed 1's cherry grove from -736, 79, -960
+offscreen at 1920 by 1080 on the development GPU, seed 1's cherry grove from -736, 79, -960
 facing 345 at hour 16, two runs of each in turn:
 
 | terrain shader | frame | scene pass |
@@ -777,7 +777,7 @@ of open ground's light on the screen. The scene's distance field holds a leaf's 
 stone, so the cascades' rays toward the sky stop at the canopy and the floor under it takes none of
 the sky's light. Read with `./e3d command
 voxel.pixel` from straight above at noon, the Release build at `aaeaa2a` on the 5.2.215 package,
-offscreen at 1280 by 720 on the RTX 4070 Laptop GPU and on lavapipe alike, on the flat world with a
+offscreen at 1280 by 720 on the development GPU and on lavapipe alike, on the flat world with a
 roof of jungle leaves 21 by 21 and two deep five blocks over the grass and a stone wall 11 long and
 11 high on open ground, the luminance of the grass in sRGB levels:
 
@@ -804,8 +804,8 @@ before 93.
 ### 2026-10-24, the voxel game in `Voxel-Sandbox`, the sun's map lights a deep cave's block tops and their edges at 45 blocks on 5.2.281 as on 5.2.215
 
 Read with `./e3d command voxel.pixel` at the game's `758e9df`, a Release build on the 3DEngine
-5.2.281 package beside one at `9a3d746` on 5.2.215, offscreen at 1280 by 720 on the RTX 4070 Laptop
-GPU, with the game's three default packs, `voxel.world overworld 1`, render distance 12, the screen
+5.2.281 package beside one at `9a3d746` on 5.2.215, offscreen at 1280 by 720 on the development GPU,
+with the game's three default packs, `voxel.world overworld 1`, render distance 12, the screen
 probes off, the eye's feet on the floor of a cave at -59.5, -4, -91.5, 73 blocks under the ground,
 `voxel.look 0 -30`, 150 frames after each change. The tops of deepslate blocks 45 blocks ahead are
 read at -65.5, 1, -136.5 and of stone blocks 90 blocks ahead at -45.5, 2, -180.5, each in sRGB levels,
@@ -835,8 +835,8 @@ on the game's own build at the place, with 94's test widened; first.
 
 ### 2026-10-24, the voxel game in `Voxel-Sandbox`, the far cascade's coarse cells take the sky's light from walls near the ground and leave a cave's light as it was
 
-Read at the game's `758e9df` on the 3DEngine 5.2.281 package, offscreen at 1280 by 720 on the RTX
-4070 Laptop GPU, the far cascade set through `./e3d eval "SetSceneField(4, 0.25f, 2, farCascade: <d>)"`
+Read at the game's `758e9df` on the 3DEngine 5.2.281 package, offscreen at 1280 by 720 on the
+development GPU, the far cascade set through `./e3d eval "SetSceneField(4, 0.25f, 2, farCascade: <d>)"`
 over the game's own field of four cascades of 0.25. At `float.PositiveInfinity` `field.state` gives
 the far cascade 73.75 blocks a cell, at 2048 37.75, at 1024 19, at 512 9.5 and at 256 4.75.
 
@@ -991,7 +991,7 @@ after item 100.
 ### 2026-10-24, the voxel game in `Voxel-Sandbox`, a flat surface of water mirrors nothing of the shore or the sky
 
 Read on the 3DEngine 5.2.283 package for the game's item 42, water that mirrors the sky and the shore,
-offscreen at 1280 by 720 on the RTX 4070 Laptop GPU with the default packs. The game's water is its
+offscreen at 1280 by 720 on the development GPU with the default packs. The game's water is its
 terrain shader's see-through material, blended, at a roughness of 1 since its `10cf3f3`. Set to a
 roughness of 0.05 in a live session, as glossy as the engine traces for (`tracedReflection` under
 0.5), the water of seed 1's river by its plains village, from 550.5, 72, -356.5 facing 45 and
@@ -1140,7 +1140,7 @@ section would hold buffers as large as its fullest case, or the game would count
 CPU first, which is half the meshing.
 
 Read with `./e3d command profile` after `profile.reset`, three ten-second flights east at sprint over
-land not yet loaded on seed 1 at render distance 12, offscreen at 1280 by 720 on the RTX 4070 Laptop
+land not yet loaded on seed 1 at render distance 12, offscreen at 1280 by 720 on the development
 GPU, on the game's tree after `1d31dda` with the main thread's meshing given as `update.mesh` and its
 taking in of columns as `update.stream`, both eased over about a second. The frame took 22.0, 37.5
 and 37.0 ms, `update.mesh` 1.0, 7.8 and 6.9 ms, `update.stream` 0.9, 1.9 and 2.4 ms,
@@ -1183,8 +1183,8 @@ Material's or a component each, the coder's call; with item 100 at its first cle
 Read on the 3DEngine 5.2.319 package for the game's item 133, its leaf blocks' faces a part of their
 own whose material's `LightThrough` is 0.5 a unit of depth, and its plants' 0.71, so a canopy's floor
 takes the light through the leaves the engine's item 100 lets pass. At seed 1's cherry grove at 1920
-by 1080 at High, the three default packs, render distance 12, Release, offscreen on the RTX 4070
-Laptop GPU on the power-saving profile, a profile over 300 frames read in turns with the shares and
+by 1080 at High, the three default packs, render distance 12, Release, offscreen on the development
+GPU on the power-saving profile, a profile over 300 frames read in turns with the shares and
 with none on the same package and build but for them, with no other program on the GPU, the
 `gpu.global_illumination` read 6.14 and 6.09 ms with the shares against 3.44 and 3.42 with none, and
 the frame 19.58 and 19.51 against 16.70 and 16.64, the scene pass and the shadows within 0.1 ms. A
@@ -1228,7 +1228,7 @@ Review: taken as 3DEngine item 128 on 2026-10-26, a text field of the interface'
 Read on the 3DEngine 5.2.326 package for the game's item 139, its sections drawn as mesh entities,
 one `Mesh` and `Material` each, about 1,100 of them seen at 12 columns. Flying at a height of 90
 over seed 1's spawn at noon, looking east over the forest to the sea, at 1280 by 720 offscreen on
-the RTX 4070 Laptop GPU, Debug, the power-saving profile, every reading with no other program on
+the development GPU, Debug, the power-saving profile, every reading with no other program on
 the GPU and the engine's shadow fill off, a profile over ten seconds, three readings each:
 
 | Columns | Frame | The main thread's `stage.Last`, the render graph's | GPU's passes | Draws | Depth | Camera with the mirror | Cascades |
@@ -1267,7 +1267,7 @@ where 5.2.342 took 7.6 and 7.8 in the same hour, 1.5 to 1.8 µs a draw where 3.9
 
 Read on the 3DEngine 5.2.326 package for the game's item 140, which puts the window into the
 resolution its options file keeps right after `InitWindow` and before the world loads. A plain
-`dotnet run` on the development machine, Debug, SDL's x11 driver, the RTX 4070 Laptop GPU, with an
+`dotnet run` on the development machine, Debug, SDL's x11 driver, the development GPU, with an
 options file keeping a window of 2560 by 1440: the engine made its swapchain at 1280 by 720 at 0.87
 s, the window took 2560 by 1440 within the next second, the Startup stage and the loading screen's
 first frame came at 2.35 s, and the swapchain stayed 1280 by 720 until the first present after the
@@ -1283,8 +1283,8 @@ Review: taken as 3DEngine item 134 on 2026-10-30, the swapchain made again on a 
 ### 2026-10-30, the voxel game in `Voxel-Sandbox`, the sun's cascades draw every section in their boxes, where a slice swept toward the sun holds half
 
 Read on the 3DEngine 5.2.326 package for the game's item 141, the sun's shadows at 128 blocks.
-Flying at a height of 90 over seed 1's spawn at noon at 1280 by 720, Debug, the RTX 4070 Laptop
-GPU, at 12 columns, the three cascades draw 1,276 to 1,311 sections, 3.0 ms of the CPU and 2.6 of the
+Flying at a height of 90 over seed 1's spawn at noon at 1280 by 720, Debug, the development GPU,
+at 12 columns, the three cascades draw 1,276 to 1,311 sections, 3.0 ms of the CPU and 2.6 of the
 GPU, where at 64 blocks they drew 389 for 2.0 and 0.8. The voxel engine ochre (github.com/rornic/ochre,
 `crates/ochre-world/src/shadow.rs`) keeps for each cascade only the casters within its view's slice
 swept toward the sun, with a margin of a few texels and the depth bias, and read its shadow lists at
@@ -1329,7 +1329,7 @@ group's packed stream and colors written in place with `UpdateMeshBuffer` where 
 section changed, so the scene's field keeps the mesh settled. `GpuMeshes` moves such a mesh's stream
 into a ring of `RetireFrames` and one buffers kept mapped and keeps the ring for the mesh's life,
 though a section's light changes a few times as the land around it arrives and seldom after. At 8
-columns over seed 1's spawn, Debug, the RTX 4070 Laptop GPU, the process maps 499 MB of the driver's
+columns over seed 1's spawn, Debug, the development GPU, the process maps 499 MB of the driver's
 memory with the groups against 244 with a mesh to each section's part, whose rings were a quarter
 the size, and 371 MB where a relit group is uploaded again instead.
 
@@ -1343,7 +1343,7 @@ Review: taken as 3DEngine item 145 on 2026-10-30, the ring of mapped buffers giv
 
 Read on the 3DEngine 5.2.333 package for the game's item 145, its field `SetSceneField(4, 0.25f, 2)`
 with the far cascade reaching 192 blocks, its sections drawn as mesh entities, Debug, offscreen at
-1280 by 720, the RTX 4070 Laptop GPU. Stepping the eye 16 blocks over land already loaded and
+1280 by 720, the development GPU. Stepping the eye 16 blocks over land already loaded and
 meshed, with nothing streaming, `profile.slowest` read the frame at 32 to 82 ms with
 `cpu.scene_field` at 12.5 to 41.6 ms at every step, against a still frame of 17.3 ms. Flights over
 land not yet loaded read their slowest frames at 64 to 79 ms with the field 7.8 to 30.2 ms, and the
@@ -1375,7 +1375,7 @@ the rock the eye cannot see kept in the field, and the same with the far cascade
 ### 2026-10-31, the voxel game in `Voxel-Sandbox`, the first frame with a reflection plane compiles the mirrored pass's pipelines in 22.5 s
 
 Read on the 3DEngine 5.2.342 package for the game's item 151, Debug, offscreen at 1280 by 720, the
-RTX 4070 Laptop GPU with driver 615.78.08, on tuned's power-saving profile with the processor's
+development GPU with driver 615.78.08, on tuned's power-saving profile with the processor's
 energy preference at power. The game sets `SetReflectionPlane` at the water in view, and over seed 1
 the first water comes into view 64 blocks east of the spawn. The frame it is first set in took 23.7
 to 24.0 s of the wall clock, `profile.slowest` reading `cpu.mirror` at 22.5 to 23.0 s and the frame
@@ -1416,7 +1416,7 @@ cascades' entry of 2026-10-30 is answered by it.
 ### 2026-11-09, the voxel game in `Voxel-Sandbox`, a walk moves the far cascade a cell and the light of what stands outside the field steps in one frame
 
 Read on the 3DEngine 6.1.12 package for the game's item 166, Debug, offscreen at 1280 by 720, the
-RTX 4070 Laptop GPU with driver 615.78.08, on tuned's power-saving profile, every frame recorded by
+development GPU with driver 615.78.08, on tuned's power-saving profile, every frame recorded by
 `record <path> 900f every 1f` while the game's `voxel.flicker` moved the eye. The game's settings
 are the illumination at High, four cascades with a cell of 0.25 and a budget of two, and the far
 cascade reaching the 192 blocks of 12 columns, the field's center half the finest cascade ahead of
@@ -1451,7 +1451,7 @@ settled shots of the walk's frames 90, 122 and 123, of 90 and 122 with the far c
 ### 2026-11-09, the voxel game in `Voxel-Sandbox`, a settled view's indirect light depends on how the eye came to it, in the screen probes' tiles
 
 Read on the 3DEngine 6.1.12 package for the game's item 166, Debug, offscreen at 1280 by 720, the
-RTX 4070 Laptop GPU with driver 615.78.08, on tuned's power-saving profile, at the game's settings
+development GPU with driver 615.78.08, on tuned's power-saving profile, at the game's settings
 as in the entry above. Seed 1's cherry grove at hour 16 with the clock held, the eye at -739.34, 79,
 -972.47 facing 345 and pitched -12. Walked there over 180 frames from 12.9 blocks back and let
 settle, `field.wait` and 240 frames, then taken 64 blocks off and back and let settle the same, the
@@ -1490,7 +1490,7 @@ floats place them. The pictures are in the game's `.github/dump/2026-11-10` unde
 ### 2026-11-10, the voxel game in `Voxel-Sandbox`, `build/flicker.py`'s carried turn reads a floor ten times Sponza's in a game of pixel textures
 
 Read on the 3DEngine 6.2.12 and 6.1.12 packages for the game's item 166, Debug, offscreen at 1280 by
-720, the RTX 4070 Laptop GPU on tuned's power-saving profile, at the game's settings. Seed 1's
+720, the development GPU on tuned's power-saving profile, at the game's settings. Seed 1's
 cherry grove at hour 16 with the clock held, the eye at -736, 79, -960 pitched -12, turned in place
 by the game's `voxel.flicker` at 0.75 degrees a frame to the right over 120 frames and recorded
 every frame by `./e3d record`, once with the screen probes on, once with them off (`gi.toggle screen
@@ -1526,7 +1526,7 @@ The pictures are in the game's `.github/dump/2026-11-10` under `item-166-carried
 ### 2026-11-10, the voxel game in `Voxel-Sandbox`, after a cut the scene field builds what the game meshes under its base triangle budget, and a grove's shaded ground reads open for 35 to 77 frames
 
 Read on the 3DEngine 6.2.17 package for the game's item 166, Debug, offscreen at 1280 by 720, the
-RTX 4070 Laptop GPU on tuned's power-saving profile, at the game's settings of four cascades of 0.25
+development GPU on tuned's power-saving profile, at the game's settings of four cascades of 0.25
 with two built a frame, the far cascade to 192 and the engine's default of 32,768 triangles a frame.
 Seed 1 at hour 16 with the clock held and each frame's time fixed at a 60th of a second. The eye was
 teleported by `voxel.tp` 150 blocks, from -736, 79, -810 into the cherry grove at -736, 79, -960
@@ -1580,9 +1580,9 @@ The pictures are in the game's `.github/dump/2026-11-10` under `item-166-levers`
 ### 2026-11-11, the voxel game in `Voxel-Sandbox`, the scene field placed by `SetSceneFieldCenter` each frame lights a closed room wrong, where `SetSceneFieldAhead` at the same point lights it as 6.2.17 did
 
 Read on the 3DEngine 6.2.32 package at the game's pin of it, Debug, through the game's scripted run
-`build/play.sh` with the validation layer, offscreen at 1280 by 720 in a flat world, on the RTX 4070
-Laptop GPU with driver 615.78.08 on tuned's power-saving profile. Before the pin the game laid the
-scene field half its finest cascade ahead of the eye by calling
+`build/play.sh` with the validation layer, offscreen at 1280 by 720 in a flat world, on the
+development GPU with driver 615.78.08 on tuned's power-saving profile. Before the pin the game laid
+the scene field half its finest cascade ahead of the eye by calling
 `SetSceneFieldCenter(camera.Position + GetCameraForward(camera) * (64 * CellSize / 2))` before
 `BeginDrawing` each frame, eight blocks at cells of 0.25. The run was taken with that and with
 `SetSceneFieldAhead(0.5f)` in its place, called once with the field's other settings, which the
@@ -1683,7 +1683,7 @@ cache it took 4.4, 4.4 and 4.6 s. The logs are in `~/.cache/3dengine-tools/work/
 ### 2026-11-11, the voxel game in `Voxel-Sandbox`, a sea lantern's light on the wall beside it is drawn in stripes of small squares
 
 Read on the 3DEngine 6.2.41 package with the game at `1f1e955`, Debug, offscreen at 1280 by 720, on
-the RTX 4070 Laptop GPU with driver 615.78.08 on tuned's power-saving profile, from a copy of a
+the development GPU with driver 615.78.08 on tuned's power-saving profile, from a copy of a
 player's data folder, a saved world of seed 1 with its options, the illumination at Low and the
 scene field at 4 cascades with cells of 0.25. The world opens with the eye at 4448.4, 25.6, 599.8
 facing 48 degrees east of north in a closed room of white concrete whose inside is x 4447 to 4454,
@@ -1725,7 +1725,7 @@ with both copies of the data, in `~/.cache/3dengine-tools/work/i173`.
 ### 2026-11-11, the voxel game in `Voxel-Sandbox`, one pixel at a trunk's edge against snow takes about ten times the trunk's light, and bloom spreads it into a red blob
 
 Read on the 3DEngine 6.2.41 package with the game at `1f1e955`, Debug, offscreen at 1280 by 720, on
-the RTX 4070 Laptop GPU with driver 615.78.08 on tuned's power-saving profile, from a copy of a
+the development GPU with driver 615.78.08 on tuned's power-saving profile, from a copy of a
 player's data folder, a saved world of seed 1 with its options, the illumination at Low, the hour
 held at 13.35, the weather clear and the clouds hidden. The player names the fault as colored blobs
 under bloom in the distance during play.
@@ -1799,7 +1799,7 @@ The engine lacks a way to read one pixel's light by its terms in linear light.
 ### 2026-11-11, the voxel game in `Voxel-Sandbox`, the screen's probes mottle a wall a glow light lights at 4,432 blocks from the origin, where the same wall near the origin is smooth
 
 For the engine's item 258. Read on the 3DEngine 6.2.41 package with the game at `1f1e955`, Debug,
-offscreen at 1280 by 720, on the RTX 4070 Laptop GPU with driver 615.78.08 on tuned's power-saving
+offscreen at 1280 by 720, on the development GPU with driver 615.78.08 on tuned's power-saving
 profile, from a copy of a player's data folder with its options, ambient occlusion at 0, bloom set
 to 0 for the reads, the hour held at 13.35, the weather clear, the clouds hidden. One scene is built
 twice block for block on a platform in the air, its corner at 16, 120, 16 and at 4432, 120, 592,
@@ -1858,7 +1858,7 @@ The engine lacks a sun's shadow that steps the same far from the origin as near 
 ### 2026-11-11, the voxel game in `Voxel-Sandbox`, the land cracks from 284,688 blocks out and a built scene's faces tear at 1,139,984, every vertex placed in world floats
 
 For the engine's item 258. Read on the 3DEngine 6.2.41 package with the game at `6b0043b`, Debug, offscreen at 1280 by 720, on
-the RTX 4070 Laptop GPU with driver 615.78.08 on tuned's power-saving profile, from a copy of a
+the development GPU with driver 615.78.08 on tuned's power-saving profile, from a copy of a
 player's data folder, the illumination at Low, the hour held at 13.35. The scene of the entry on the
 screen's probes above, with four spruce logs on snow and a pool, is built block for block with its
 corner at 16, 4,432, 17,808, 70,992, 284,688 and 1,139,984 blocks out along x, z 592, the offset a
@@ -1890,7 +1890,7 @@ For the engine's item 258. The game keeps its places against an origin near the 
 of 1,024 blocks, and moves the origin by 1,024 once the player is 1,024 from it, so the engine is
 handed places within about a thousand of zero, where the losses of the entries above do not show.
 Read on the 3DEngine 6.2.41 package with the game's working tree on 2026-11-12, Debug, offscreen at
-1280 by 720, on the RTX 4070 Laptop GPU with driver 615.78.08 on tuned's power-saving profile, from
+1280 by 720, on the development GPU with driver 615.78.08 on tuned's power-saving profile, from
 a copy of a player's data folder, the illumination at Low and at High, the hour held.
 
 At a move every mesh the game draws and the camera move by the same whole offset, and nothing in
@@ -1922,7 +1922,7 @@ histories and the glow lights' keys, moves with it and nothing is built again.
 ### 2026-11-12, the voxel game in `Voxel-Sandbox`, ambient occlusion lights one scene by where it stands in the world
 
 For the engine's item 264. Read on the 3DEngine 6.2.56 package with the game at `4d96da7`, Debug,
-offscreen at 1280 by 720 on the RTX 4070 Laptop GPU with driver 615.78.08, the dither off by
+offscreen at 1280 by 720 on the development GPU with driver 615.78.08, the dither off by
 `SetDither`, bloom at 0 and the hour held at 13.35, in item 174's built scene of the entries above,
 a closed room of white concrete with sea lanterns, built alike at two places from a copy of a
 player's data folder, by the origin with its corner at 16, 120, 16 and at 4432, 120, 592. The game's
@@ -1966,7 +1966,7 @@ look is off unless chosen.
 
 Read on a package of the engine's `42483382` built locally as 6.2.83, with the game at `fc97f0f` and
 the pin's diffs, on a copy of the review's data, the built room with its sea lantern at 4448.36, 24,
-599.75 facing 48, the illumination at High, offscreen at 1280 by 720 on the RTX 4070 Laptop GPU, its
+599.75 facing 48, the illumination at High, offscreen at 1280 by 720 on the development GPU, its
 frame's mean luminance against one traced reference of 4096 samples
 (`./e3d command gi.reference ref.png 4096`, then `gi.compare`). With the game's floor of the sky's
 light the room reads 1.198 of the reference, within the game's bar of 1.2, where 6.2.60 read 2.206.
@@ -1997,7 +1997,7 @@ where it could make the folder meanwhile.
 The game's `voxel.gi` read its quality by `Enum.TryParse`, which takes `7` or `-1` as a value of
 `GlobalIllumination` the enum names none of, and handed it to `SetGlobalIllumination`. Read on the
 game at `9f96eae` on 6.2.60, the flat world in a room of glowstone offscreen at 1280 by 720 on the
-RTX 4070 Laptop GPU, a quality of 7 is kept as given, `Illumination.TexelsAt` gives it no cascades,
+development GPU, a quality of 7 is kept as given, `Illumination.TexelsAt` gives it no cascades,
 and `Illumination.TexelsFor` indexes that empty array from `GlobalIlluminationRenderer.Draw`, so
 `RenderPlugin.Render` throws `IndexOutOfRangeException` in every frame, 100 times within 1.8 s, and
 no frame is drawn. The window holds the last frame drawn at High and `./e3d shot` gives no answer
@@ -2027,7 +2027,7 @@ own place for it, and has no system that needs the enter.
 ### 2026-11-16, the voxel game in `Voxel-Sandbox`, the scene field and the ray scene take 4 to 46 ms of the CPU in a frame that brings new meshes, and the field 21 to 26 ms at the eye's steps with nothing new
 
 Read on the 3DEngine 6.2.86 package with the game at `24d5b8e` and a probe beside it, Release,
-offscreen at 1280 by 720 with the frame unlimited, on the RTX 4070 Laptop GPU on tuned's
+offscreen at 1280 by 720 with the frame unlimited, on the development GPU on tuned's
 power-saving profile, three runs under the exclusive lock with the GPU at 0% before each. The game
 ran with a fresh data folder's settings, global illumination at High and the field at 4 cascades of
 0.25 with a budget of 2, the far cascade reaching 192 blocks and set half a cascade ahead
@@ -2063,7 +2063,7 @@ streaming in shows no frame of three times the median at each batch of columns a
 ### 2026-11-16, the voxel game in `Voxel-Sandbox`, global illumination's light on what is drawn moves with meshes the traced reference shows give it nothing
 
 Read on the 3DEngine 6.2.86 package with the game at `da25069` and a probe beside it, Release,
-offscreen at 1280 by 720, on the RTX 4070 Laptop GPU on tuned's power-saving profile, under the
+offscreen at 1280 by 720, on the development GPU on tuned's power-saving profile, under the
 shared lock. The game ran with a fresh data folder's settings, global illumination at High and the
 field at 4 cascades of 0.25 with a budget of 2 and its far cascade reaching 192 blocks. Over seed
 1's overworld the eye stands at 4450.5, 4466.5 and 4482.5 with feet at 110 and z 600.5, looking east
@@ -2107,7 +2107,7 @@ here is 70% more meshes, each taken into the field and the ray scene in the fram
 ### 2026-11-17, the voxel game in `Voxel-Sandbox`, the water mirror's first frame takes 34 to 41 ms of the CPU in one run of the game and 0.5 to 16 ms in another, the meshes drawn the same
 
 Read on the 3DEngine 6.2.86 package with the game at `27546f0` and its item 208 beside it, Release,
-offscreen at 1280 by 720 with the frame unlimited, on the RTX 4070 Laptop GPU on tuned's
+offscreen at 1280 by 720 with the frame unlimited, on the development GPU on tuned's
 power-saving profile. A spectator flies east at 110 over seed 1's overworld from 4400.5, 110, 600.5
 for 900 frames at the render distance of 12, and the game sets `SetReflectionPlane` at the water it
 finds in view. `profile.slowest` is read every twenty frames.
@@ -2136,7 +2136,7 @@ earlier does not double the frame in which water first comes into view.
 
 Read on the 3DEngine 6.2.86 package with the game at `84abe75` and a probe beside it that reads the
 ray scene at each frame's end by reflection, Release, offscreen at 1280 by 720 with the frame
-unlimited, on the RTX 4070 Laptop GPU on tuned's power-saving profile, five runs under the exclusive
+unlimited, on the development GPU on tuned's power-saving profile, five runs under the exclusive
 lock with the GPU at 0% before each and global illumination at High. A spectator flies east at 110
 over seed 1's overworld from (4400.5, 110, 600.5) for 900 frames at the render distance of 12, and
 `profile.slowest` is read every twenty frames.

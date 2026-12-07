@@ -539,7 +539,7 @@ as the example's `mesher.slang` does with `InterlockedAdd`, puts the faces where
 engine turns the count into the draw's arguments on the GPU before the frame draws, held to the
 capacity, so a dispatch and the draw after it share the buffers with no copy and no wait. For a
 frame of 500 such meshes under a sun that casts shadows that takes 0.02 ms of the GPU and 0.09 ms of
-the CPU at 800 by 450 on an RTX 4070 Laptop GPU, as `./e3d command profile` gives it under
+the CPU at 800 by 450 on the development GPU, as `./e3d command profile` gives it under
 `mesh_counts`.
 
 The mesh is drawn by `DrawMesh`, casts its shadow and is culled by the box `SetMeshBoundingBox`

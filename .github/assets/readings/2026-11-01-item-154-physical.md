@@ -1,7 +1,7 @@
 Intel's Sponza in `scenes_sponza` in physical units at the values of the scene its last three
 views are matched against, a sun of 97,050 lux at 5,633 K, a clear sky of 20,000 lux on a level
 floor and a camera at ISO 200, 1/200 s and f/16, EV 14.64, under AgX's curve, at 15:00 at High on
-an RTX 4070 Laptop GPU under tuned's `powersave-bazzite`, each view at its picture's shape.
+the development GPU under tuned's `powersave-bazzite`, each view at its picture's shape.
 
 | The first floor's gallery | The main door under the vault | Up from the atrium's floor |
 |---|---|---|

@@ -1,5 +1,5 @@
 The coarse cascades inside a space narrower than their spacing, read on the engine's tree against
-`19658e55` on an RTX 4070 Laptop GPU under tuned's `powersave-bazzite`, in `shaders_bounce_rooms` at
+`19658e55` on the development GPU under tuned's `powersave-bazzite`, in `shaders_bounce_rooms` at
 800 by 450 against path-traced references of 1,024 paths a pixel, in item 89's wheat room, and in
 the voxel game's rain forest at seed 1 against references of 256 paths a pixel crossing its leaves.
 

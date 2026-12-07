@@ -524,8 +524,7 @@ here, and the copy of the player's save is let go, made again on request. The lo
     game by measure, every place that named Pusher following, and SHARED.md's rows naming Slide.
 
 14. **The development machine's GPU is named nowhere a user reads (Decision 32), done at
-    `e910f4f4`.** Asked on 2026-10-11 at 17:26 that the mention of the development machine, the RTX
-    4070, leave the code and comments a user sees. Seventeen files outside `.github` name it, the
+    `e910f4f4`.** Asked on 2026-10-11 at 17:26 that the mention of the development machine's GPU leave the code and comments a user sees. Seventeen files outside `.github` name it, the
     shaders' comments, the rendering tests' comments and the guides among them, each naming it where
     a measurement was taken; the measurement stays and the device becomes a plain phrase, the
     development machine's GPU or a laptop GPU of its class, so a reader knows the class of device
@@ -3240,7 +3239,7 @@ here, and the copy of the player's save is let go, made again on request. The lo
     run on lavapipe in the cloud since github.com answers it and slangc was fetched, 45 passing in
     that run with the screenshot and recording tests; the whole lavapipe suite running there and
     reported when it ends. The item's code is whole on the branch. On main as `b48762bb`, pushed at
-    22:49; the lavapipe test on the device to come. The device test passed on the 4070 at
+    22:49; the lavapipe test on the device to come. The device test passed on the development GPU at
     `511e0fed`; item 76 done.
 
 78. **F1 hides the interface, F3 shows a debug overlay like the newest Minecraft's with sections a
@@ -3520,7 +3519,7 @@ here, and the copy of the player's save is let go, made again on request. The lo
 90. **A small emitter's light never reaches the screen's probes as a non-number, and whatever gives
     one is mended.** From the voxel game's ASKS.md entry of 2026-10-24, read at 05:57: seed 1's
     desert village at a field of view of 40 degrees, 56 torches as the small emitters' lights, draws
-    215,459 pixels pure black at High on the 4070, 596,201 six hundred frames later, 320 with the
+    215,459 pixels pure black at High on the development GPU, 596,201 six hundred frames later, 320 with the
     screen probes' history off, 36 with the glow lights off as well and none with them off from the
     start, so a glow light's light gives a value that is not a number, which the history keeps and
     every blend spreads over the land; neither global illumination off and on nor the view widened
@@ -4920,7 +4919,7 @@ here, and the copy of the player's save is let go, made again on request. The lo
     and the slab at Low 5.5 0.39, recorded in RENDERING.md. The tests' bounds hold what the batch
     reads. 2,154 on the GPU in both orders, 82 on lavapipe with 2 skipped.
 
-151. **Sponza's shadows cost what the field's triangles cost.** From item 148's reading, on the 4070
+151. **Sponza's shadows cost what the field's triangles cost.** From item 148's reading, on the development GPU
     at 1280 by 720 uncapped gpu.shadows reads 31.2 ms with 3.75 million triangles drawn into each
     cascade and the fill, hdr_scene 13.0, window_depth 7.5 and global illumination 2.7, a frame of
     40 to 57 ms at 800 by 450. A cascade that holds still is not redrawn, and the far cascades draw
@@ -4976,7 +4975,7 @@ here, and the copy of the player's save is let go, made again on request. The lo
     rest, joints, weights, morphs and posed output come from it, the per-frame joint rows staying
     host memory since the CPU writes them each frame; the field's corner pool is storage in device
     memory, the corners added written into a CPU array and copied in, the counted meshes' corners
-    still written on the GPU after; LogMemoryTypes at start, the 4070 laptop listing plain system
+    still written on the GPU after; LogMemoryTypes at start, the development GPU listing plain system
     memory, device local, host visible coherent, host visible coherent cached, and device local host
     visible coherent of 8 GB. models_stress at a thousand with 64 arms reads gpu.skinning 0.223 to
     0.229 ms to 0.179, the animation example 0.011 to 0.008 with hdr_scene 0.09 to 0.07, Sponza's
@@ -5044,14 +5043,14 @@ here, and the copy of the player's save is let go, made again on request. The lo
     factor and carries both faults, item 159. The pictures in the dump.
 
 157. **A buffer the CPU writes each frame takes the device's host-visible local memory where it has
-    one.** From item 156's leads, CpuAccessMode.Write buffers take plain system memory while the
-    4070 offers a device-local host-visible coherent type of 8 GB, which the per-frame instance
+    one.** From item 156's leads, CpuAccessMode.Write buffers take plain system memory while the development
+    GPU offers a device-local host-visible coherent type of 8 GB, which the per-frame instance
     ring, the uniforms, the joint rows and the field's instance and shape buffers could take, and
     the ray scene's corners mapped in host memory are read by the BLAS builds; each goes to that
     type where the device has it and stays as it is where not, read by the game's four passes at 16
     columns, the stress example and a BLAS build before and after, pictures unchanged. Small, after
     152. Done at `6f6ba558`, read at 04:26 on 2026-11-01, each placement read before it was kept at
-    1280 by 720 uncapped on the 4070 with nothing else on the GPU. Not kept, the buffers the CPU
+    1280 by 720 uncapped on the development GPU with nothing else on the GPU. Not kept, the buffers the CPU
     writes each frame on the device-local host-visible type, which models_stress at twenty thousand
     read slower in every one of three alternating rounds, hdr_scene 1.195 to 1.220 ms against 1.209
     to 1.296, the shadows 0.701 to 0.735 against 0.735 to 0.778 and the graph's CPU 2.25 to 2.30
@@ -5600,7 +5599,7 @@ here, and the copy of the player's save is let go, made again on request. The lo
     32-bit unsigned, every load undefined to the whole image; read with the blotches and the leak
     first, since an undefined read of the faces could be either. The faces image warning mended at
     `fade1730` on 2026-10-23, the sampled integer images given their r8ui format with a test over
-    every built-in shader's integer images, the capture pixel-identical on the 4070 so the blotches
+    every built-in shader's integer images, the capture pixel-identical on the development GPU so the blotches
     have another cause, read next in an engine room of the game's kind at the game's spot measure.
     The blotches read at 23:43 in an engine room of the game's kind, a plank shell at night with a
     lantern under the ceiling and two torches on the walls, field cell 0.25, High: round spots of 20
@@ -5828,7 +5827,7 @@ here, and the copy of the player's save is let go, made again on request. The lo
     the device test of the five hundred meshes, the field times reading 0.0 ms there so the slowest
     frame is asked to be under 0; the test skips with its reason where the device gives no field
     time, or reads the counts alone there; a fix commit on `modeling` from the cloud session before
-    the cherry-pick. On main as `4c629a7c`, held. The default read on the 4070 at 05:3x on
+    the cherry-pick. On main as `4c629a7c`, held. The default read on the development GPU at 05:3x on
     2026-10-24 with the frames unlimited: the 500 sections take 41.8 ms in one frame unbounded, a
     slowest frame of 4.0 to 4.4 ms over 14 frames at 65,536 and 2.5 to 6.5 over 27 at the default,
     every frame a sixth of the whole at most; Ore at 4 cascades of 0.5 splats 18,824 a frame within
@@ -6062,7 +6061,7 @@ here, and the copy of the player's save is let go, made again on request. The lo
     staying float; UpdateMeshBuffer on a packed mesh re-packing or warning and unpacking. Done at
     `a170718d`, the second commit, read at 21:32. A positions-only mesh whose every position is an
     exact multiple of a power of two within 32,767 of it goes up as three-component 16-bit SSCALED
-    (the RTX 4070), else four, else floats, named in the device line, the quantum folded into the
+    (the development GPU), else four, else floats, named in the device line, the quantum folded into the
     instance rows' 3 by 3 and the motion pass's previous rows, no shader change; the vertex buffers
     at 12 columns from 55.03 to 40.0 MB, the meshes' prepare while streaming from 0.043 to 0.065 to
     0.081 ms for the grid check and the pack, the spawn's and village's pictures packed against
@@ -6707,8 +6706,8 @@ here, and the copy of the player's save is let go, made again on request. The lo
     Vulkan 1.4, under Ubuntu's loader 1.3.275 with LunarG's validation layer 1.4.363.0 pinned in
     build/fetch-validation-layer.sh; Windows lavapipe from mesa-dist-win's latest release, unpinned,
     26.2.6 at that run, with LunarG's loader and layer 1.4.363.0 pinned; macOS (macos-15, the
-    paravirtual device) MoltenVK 1.4.2 with loader and layer 1.4.363.0 from Homebrew; locally the
-    RTX 4070 on NVIDIA 615.78.08 at 1.4.351 and Fedora's lavapipe at 1.4.354. Two points to read on
+    paravirtual device) MoltenVK 1.4.2 with loader and layer 1.4.363.0 from Homebrew; locally the development
+    GPU on NVIDIA 615.78.08 at 1.4.351 and Fedora's lavapipe at 1.4.354. Two points to read on
     the runners once pushed, whether Linux's 1.3 loader passes an instance asked for 1.4 and the
     driver's 1.4 device functions (if not, LunarG's loader on Linux as Windows has it), and the
     paravirtual device's own apiVersion under MoltenVK, which nothing logs today. The first commit,
@@ -6720,7 +6719,7 @@ here, and the copy of the player's save is let go, made again on request. The lo
     1.4 is passed over, and where none qualifies the error names the device, its version and the
     version asked with the drivers that have it (lavapipe from Mesa 25, NVIDIA from 550, MoltenVK
     from 1.4); the device line gives the version and the driver's own name and information from
-    VkPhysicalDeviceDriverProperties, 1.4.351 and NVIDIA 615.78.08 on the RTX 4070, 1.4.354 and Mesa
+    VkPhysicalDeviceDriverProperties, 1.4.351 and NVIDIA 615.78.08 on the development GPU, 1.4.354 and Mesa
     26.2.4 on Fedora's lavapipe; DeviceVersionTests reads the chosen device's 1.4 in that plain
     form; the docs that named 1.3 say 1.4. On lavapipe under the validation layer 145 tests, the
     suite 2,228 in both orders; its Shared line a row. Its run answers the two points. Next the host
@@ -6735,8 +6734,8 @@ here, and the copy of the player's save is let go, made again on request. The lo
     transition and vkCopyMemoryToImage of every level with no staging buffer and no command, a fresh
     RGBA8's level 0 on the host with its mips blitted as before, a region written into a live image
     and every other format by the staging path. HostCopyTests puts a 7-level BC7 and a 7-level RGBA8
-    through a device forced to stage and the default, every level's texels equal on the RTX 4070 and
-    lavapipe. Sponza's 72 textures ready in 39 to 71 ms on the RTX 4070 where staged 88 to 154, on
+    through a device forced to stage and the default, every level's texels equal on the development GPU and
+    lavapipe. Sponza's 72 textures ready in 39 to 71 ms on the development GPU where staged 88 to 154, on
     lavapipe 43 to 44 where 86 to 87, the staging's host-visible blocks of 128 MB at peak and 64
     kept gone, the atrium's scene pass at 1080p High 15.78 ms against 16.03 to 16.09; 266 texture,
     model and reference tests on lavapipe under the validation layer, the suite 2,229 in both
@@ -8927,7 +8926,7 @@ here, and the copy of the player's save is let go, made again on request. The lo
     remakes churn the blocks. The mend maps an unmapped block when a host-visible request carves
     from it, held by a test at the device, a device-local 30 MB until a new block and then a 32 MB
     write buffer, which fails on lavapipe without the mend; the null device cannot reach the
-    allocator, and on the 4070 the two requests take different types. Done at `20acb49e`, pushed at
+    allocator, and on the development GPU the two requests take different types. Done at `20acb49e`, pushed at
     20:24 on 2026-11-08; the device maps a block once a buffer the CPU writes is carved from it,
     held by the test at the device, and the package that carries it is the game's next pin.
 
@@ -9221,8 +9220,8 @@ here, and the copy of the player's save is let go, made again on request. The lo
     mend; before cut two of 225. Placed at 02:48 on 2026-11-09 and mended, committing after its
     suite. The cause is item 201's anisotropic filtering of 2026-11-04, `b2be1e28`, 25 minutes after
     f14a9530's passing pack run, since LoadTextureFromImage gives a texture the bilinear filter
-    where raylib's default is point, which reads crisp on a GPU at a texture's own size and on the
-    RTX 4070 here, while lavapipe's 16 anisotropic samples blur it even at 1 to 1, so raylib's frame
+    where raylib's default is point, which reads crisp on a GPU at a texture's own size and on the development
+    GPU here, while lavapipe's 16 anisotropic samples blur it even at 1 to 1, so raylib's frame
     stood and the engine's moved, the whole 6% of the automaton's drift the blur. On lavapipe with
     the same frame and seed the four pairs read 7.0, 3.0, 7.7 and 0.7 at 16 samples and 1.0, 1.9,
     1.9 and 0.2 at one, at or near their records, so all four are this. The mend gives a device that
@@ -9282,7 +9281,7 @@ here, and the copy of the player's save is let go, made again on request. The lo
 
 237. **Sponza flickers whole frames at views 6 and 7.** From the captures of 2026-11-09 at 17:21, in
     .github/dump/2026-11-09, two recordings of scenes_sponza held on F2 at 15 pictures a second, run
-    from the examples' project on the RTX 4070 with the shader stages read from the cache, none
+    from the examples' project on the development GPU with the shader stages read from the cache, none
     compiled, and two pipelines made by the driver mid-run in 2.1 seconds each at frames 408 and
     438. The recording is the one of 17:21:25, kept from its twenty-ninth picture, which opens on
     view 6, the balcony at 07:00 metered with the lamps off, and flickers from its first picture.
@@ -9336,7 +9335,7 @@ here, and the copy of the player's save is let go, made again on request. The lo
     pair by N 4.9, the after runs reading the pack unpacked into a work folder through E3D_SCENES.
     Two findings the same evening shape it. The whole field built in a cut's frame costs too much,
     since the startup line times the GPU resources' creation alone before any splat, and the build
-    itself timed with its budgets lifted is 132 to 308 milliseconds on the RTX 4070 for 4.1 million
+    itself timed with its budgets lifted is 132 to 308 milliseconds on the development GPU for 4.1 million
     triangles against the illumination's 3.5 for a whole frame, eight to eighteen frames of hitch,
     so the build stays spread over frames and the shown light blends the new places in. And the
     screen probes step too, since with their history off view 7 falls to its settled light in about
@@ -12111,7 +12110,7 @@ at `36cae0c2`.
     slot before the base, the frames in flight and one, then waits for idle and for compute before
     the count and the census, asserts the pool against its own cap and the device's count less the
     pool's back at the base exactly after the loop, naming each line of the census over the start in
-    the failure; 3 of 3 on the RTX 4070 and 5 of 5 under lavapipe with the layer, a planted leak of
+    the failure; 3 of 3 on the development GPU and 5 of 5 under lavapipe with the layer, a planted leak of
     every released buffer failing with its line named. The engine is unchanged, the test file alone.
     Mended again at `ec87f64b` on 2026-10-21 in that form, the test file alone; settles on the
     Windows suites of its push and of the pack run 39561720109 started at 09:24. The push's Windows
@@ -12198,7 +12197,7 @@ at `36cae0c2`.
     Windows run is green with both. The run of `783213f3`, pushed before the mends, lost the part
     the same way at 45 minutes 18 seconds in the same test, 350 passed. The second commit at
     `68545bcf`: GlowPillarTests settling in 150 frames where 400, the same reading to the last digit
-    on the 4070 and lavapipe, 43 seconds without the cache where 84; the shut-in glowstone keeping
+    on the development GPU and lavapipe, 43 seconds without the cache where 84; the shut-in glowstone keeping
     its 360 frames and the Windows job's call taking ten hang minutes with the reason. Both pushed
     at 05:30; settles on that run's Windows. That run, read at 06:58: no hang, and the Rendering
     part ended at its own limit of 70 minutes with 420 passed and 10 skipped, 475 tests without a
@@ -12613,7 +12612,7 @@ at `36cae0c2`.
      4,579) and 4,718 where 3,985 on Windows (4,583), the rest green, 2,180 on Linux in 53 minutes
      and 199 on the half in 67; macOS and the second Windows half green, the examples skipped. The
      commit is 205, the screen probes' kept cycle shown while the light holds with the running mean
-     for sixteen frames after any field build or lights change, and the test passed on the RTX 4070
+     for sixteen frames after any field build or lights change, and the test passed on the development GPU
      and on MoltenVK, so the difference is lavapipe's, where frames are slow and few, a scene far
      from the origin building its field and so holding the running mean, or gathering its first
      whole cycle, while the test reads, the far land's screen probes darker than the near land's at
@@ -13213,7 +13212,7 @@ at `36cae0c2`.
     Both Linux legs are lost to a crash in SplitStoreTests' even sky and closed room on lavapipe,
     the ordered run after 5 s in its Rendering part with 618 tests left without a result and the
     shuffled run after 12 minutes, a minidump written each time; Windows and macOS pass, and the
-    test passes on the RTX 4070. `b43c619f`, pushed at 12:44 behind it, carries the same test. The
+    test passes on the development GPU. `b43c619f`, pushed at 12:44 behind it, carries the same test. The
     mend, its own commit ahead of 318's cost and sheet, finds what the split kernels do on a CPU
     device that ends the process, the atomics over the store's buffers or the rays' hits where the
     device has no ray queries, read from the minidump in the run's results, and either makes it run
@@ -14868,7 +14867,7 @@ wall's farther face, which took a corridor two units wide in walls 0.3 thick fro
 path-traced reference to 54 and 53% at Low, its view 18% nearer at High (item 137).
 
 Shared: a buffer the CPU only reads takes memory the CPU caches where the device has it, since the
-first host-visible memory an RTX 4070 offers is write combined and unpacking and reading a texture's
+first host-visible memory the development GPU offers is write combined and unpacking and reading a texture's
 4 MB through it took 34 ms where 5 through the same memory cached, which took the upload of Sponza's
 72 BC textures, each read back for its average color, from 2.4 s to 0.07 with the level read
 narrowed as well (item 148).
@@ -14938,7 +14937,7 @@ Shared: the day sky's air is drawn on the GPU from the Sky module's model (item 
 they hold, and an image of 1,024 by 512 is marched 48 steps a texel ahead of the environment's
 filter, so the drawn sky, the light from all around and the field's sky are one image. The sky
 cube reads within 0.21% of the module's luminance along 5,850 texels' ways and the irradiance
-within 0.2% of the module's sky projected onto the nine harmonics, on an RTX 4070, and the air's
+within 0.2% of the module's sky projected onto the nine harmonics, on the development GPU, and the air's
 tests pass on lavapipe under the validation layer (`AirSkyTests`). The sun's disc is added by the
 sky's shader alone, so the light from all around holds no second sun, and the stars wait for the
 sun six degrees down.
@@ -15042,13 +15041,13 @@ Shared: the engine asks for Vulkan 1.4 outright, takes maintenance5 and Bresenha
 VkPhysicalDeviceVulkan14Features where it asked for their extensions, passes over a device whose
 driver offers less and names it, its version and the version asked where no device has it, and its
 device line gives the version and the driver's own name and information, 1.4.351 and NVIDIA
-615.78.08 on the RTX 4070, 1.4.354 and Mesa 26.2.4 on Fedora's lavapipe (item 182's first commit).
+615.78.08 on the development GPU, 1.4.354 and Mesa 26.2.4 on Fedora's lavapipe (item 182's first commit).
 
 Shared: a texture the CPU writes is copied into its image by the CPU where the device has Vulkan
 1.4's host image copy, with no staging buffer and for a KTX2 file's levels no command, chosen when
 the device is made per format whose image samples as fast with the copy's usage
 (VkHostImageCopyDevicePerformanceQuery) and named in the device's line, the staging path kept
-elsewhere, which readied Sponza's 72 textures in 39 to 71 ms where 88 to 154 on the RTX 4070 and 43
+elsewhere, which readied Sponza's 72 textures in 39 to 71 ms where 88 to 154 on the development GPU and 43
 where 86 on lavapipe, with none of the staging buffers' 128 MB (item 182's second commit).
 
 Shared: textures go through a staging buffer under MoltenVK however it offers host image copy, since
@@ -15185,7 +15184,7 @@ and 1.078, the first bounce as it was, and the thin room of BounceRoomsTests rea
 reference at High where 0.092. The strip's room reads 0.263, 0.266 and 0.258 at Low, Medium and
 High against its bound of 0.25, the grazing floor 0.060 at Low against 0.05 with and without its
 far cascade, Sponza's door view 9 points darker at 8:00 and at noon, and global illumination
-3.16 to 3.18 ms in the atrium at High where 3.03 to 3.09 on the RTX 4070 under powersave-bazzite.
+3.16 to 3.18 ms in the atrium at High where 3.03 to 3.09 on the development GPU under powersave-bazzite.
 Each of the gather's three rules changed back, a ray that met nothing kept at infinity, a face met
 from behind taken for a surface, and the share of the surface's hemisphere no ray covers taken at
 the covered mean, gives back 5 to 11% of the light the door view at 8:00 and the strip's room
@@ -15246,7 +15245,7 @@ a history (gi.probe at 1 and 1,024 paths, field.march, the frame toward the sun 
 
 201, read at b0214860 on 2026-11-04. Every texture sampler that blends, Bilinear and Trilinear,
 takes 16 samples along a slant or the device's most, read when the device is made and named in its
-line, 16 of the RTX 4070's 16, and Point keeps the nearest texel with none. Sponza's atrium floor at
+line, 16 of the development GPU's 16, and Point keeps the nearest texel with none. Sponza's atrium floor at
 noon seen from 0.35 up along its length holds its far slabs' joints where trilinear smeared them,
 its far band's mean step between neighbor pixels 2.04 and 2.02 where 1.58 in two runs, the pair in
 `.github/assets/readings/2026-11-04-item-201-floor.webp`. The scene pass in the atrium at noon reads
@@ -16211,7 +16210,7 @@ points by their magnitudes, the Milky Way's band and a moonless sky's glow under
 the light once the sun is twelve degrees down (`DaySky.Night`, `sky.slang`). The device lost on the
 stars' reads had one cause, placed by one bounded read. The sky's model draw carried no storage
 buffer, so the pass bound its stand-in of 16 bytes where the stars belong, and the cells' ends read
-past it were whatever memory lay beyond, loops long enough to lose the device on the RTX 4070 and no
+past it were whatever memory lay beyond, loops long enough to lose the device on the development GPU and no
 star at all on lavapipe, which reads zero there. Sirius drew nothing in a frame 4 degrees high
 without the buffer and lands with 0.9991 of its light with it. No read crosses a face's edge, a
 neighbor off the face being left out, and the clamp stays as a guard with the cause named. The two
@@ -16293,7 +16292,7 @@ to land in one. A block is mapped for good once a buffer the CPU writes is carve
 (`GraphicsDevice.Memory`). `DeviceMemoryTests` makes buffers of 30 MB of the device's own until one
 takes a new block, then one of 32 MB the CPU writes, which fits that block alone, and writes it,
 failing on lavapipe with the game's NullReferenceException without the mend and passing on it, and
-on the RTX 4070, whose two kinds take two types, passing either way, so CI's Linux job holds it. The
+on the development GPU, whose two kinds take two types, passing either way, so CI's Linux job holds it. The
 null device has no memory to carve, so a test that remakes the field there cannot reach the fault.
 Lavapipe ran the memory and scene field tests, 52 of them, with the mend.
 
@@ -16484,7 +16483,7 @@ share of the job steady.
 anisotropic filtering, which item 201 gave every filter that blends at sixteen samples on 2026-11-04
 after the last pack run passed. The frame raylib's program draws of textures_cellular_automata
 stands as it was, and ours blurs, the texture drawn at its own size through the bilinear filter
-LoadTextureFromImage gives it, where the RTX 4070 leaves it crisp. On lavapipe here with compare.py
+LoadTextureFromImage gives it, where the development GPU leaves it crisp. On lavapipe here with compare.py
 and the same frame and seed, cellular automata, bullet hell, cel shading and hybrid rendering read
 7.0, 3.0, 7.7 and 0.7% apart with sixteen samples and 1.0, 1.9, 1.9 and 0.2% with one, the first
 three at or near their records, so a device that draws on its CPU takes no samples along a slant, as
@@ -17073,7 +17072,7 @@ running on past 130 were not it. The device now says once in the log that its dr
 nothing past its header and no pipelines are written (`PipelineCacheHolds`), and the test draws until
 the file is written or 130 frames have made no pipeline on a driver whose cache holds nothing, at most
 1,000, and then asks the device which: where it holds pipelines the file must be there and the bound
-is read, and where it holds none no file must be. The class passes on the RTX 4070 and on lavapipe,
+is read, and where it holds none no file must be. The class passes on the development GPU and on lavapipe,
 with Mesa's cache on and off.
 
 Verdict 112 again, on 2026-11-10. On 40c00405's run both Linux legs failed the mended test's other
@@ -17801,7 +17800,7 @@ instance less zero and a fourth row plus zero being themselves and world being p
 RenderOriginTests draws a scene at 160 by 90 against the world's origin and against 64, -32, 128,
 a floor, a wall, a block, a ball whose light scatters under its surface, still lit particles, and a
 sun, a lamp and a spot light casting shadows, and reads every pixel within a level; the largest
-difference is 0.10 of a level on the RTX 4070 and 0.13 on lavapipe. With the shadow pass's push
+difference is 0.10 of a level on the development GPU and 0.13 on lavapipe. With the shadow pass's push
 left against the world's origin it reads 249 levels apart at the most and 294 pixels past 4, and
 with the particle stage's middle left so, 114 and 79. It takes 48 s on lavapipe here held to four
 cores with its pipelines made cold and 16 s with them kept; the Windows runner's time comes from
@@ -17834,7 +17833,7 @@ RenderOriginTests runs at Low and at High. The High scene adds fog, the occlusio
 and mirrored in its plane, a reflection probe, a lantern carried as a glow light and the probes'
 rays traced through the device's rays, and each pixel's light is bent as l / (1 + l) before its
 level, so the floor's light past 1 is read. Every pixel reads within a level, the largest difference
-0.21 at Low and 0.42 at High on the RTX 4070 and 0.39 and 0.37 on lavapipe; drawn twice at the
+0.21 at Low and 0.42 at High on the development GPU and 0.39 and 0.37 on lavapipe; drawn twice at the
 world's origin, the High scene read 0.05 apart on the RTX with its light clamped at 1. Left against
 the world's origin, global illumination's lights read 30 and 69 levels apart at Low and High, the
 lighting buffer 111 and 187, the fog 47 at High, and the ray scene's copies 3.8 at High with 901
@@ -17878,7 +17877,7 @@ adds a room drawn at 4,096, 71,680 and 1,140,736 units out with the origin at th
 wall and blocks, a mesh entity, a lamp, the sun, the immediate pass's cubes and line and particles
 in their emitter's space on eighths of a unit, the lights without shadows and global illumination at
 Low, and reads it against the room at the world's origin within a tenth of a level at every pixel.
-It reads 0.000 at all three on the RTX 4070 and on lavapipe, every pixel the same, since every place
+It reads 0.000 at all three on the development GPU and on lavapipe, every pixel the same, since every place
 handed is the float the room at the origin hands. With each view pushed from its float matrix, the
 eyes set aside, it reads 0.14, 175 and 180 levels apart. Its places are whole counts of 1,024 so the
 field's cascades and the probes lie alike about it; at 4,450 and 1,112.5, off the field's snap, a
@@ -17963,11 +17962,11 @@ crossing 30.0, near its 32. The three take the bounds the review set, a count of
 small level, which tells a fault, and a largest about twice the most read on the three devices,
 each assertion's words saying its reason. The scene takes at most 4 pixels past a level and none
 past 4, the shadowed room at most 16 past 4 and none past 48, and the crossing at most 32 past a
-level and none past 64. On ed3cd9ca with them RenderOriginTests passes whole on the RTX 4070, on
+level and none past 64. On ed3cd9ca with them RenderOriginTests passes whole on the development GPU, on
 Mesa 26.2.4 and on 25.2.8, each case's largest and its pixels past the level its count is held at
 as follows.
 
-| Case | RTX 4070 | Mesa 26.2.4 | Mesa 25.2.8 |
+| Case | Development GPU | Mesa 26.2.4 | Mesa 25.2.8 |
 |---|---|---|---|
 | Scene at Low, past 1 | 0.088, 0 | 0.393, 0 | 1.480, 1 |
 | Scene at High, past 1 | 0.424, 0 | 0.367, 0 | 1.424, 1 |
@@ -17998,7 +17997,7 @@ at every step; fitted in world numbers it fails at both, and with the origin's p
 snap the point jumps by 0.19 of a texel at the step. RenderOriginTests adds the room far out with
 the sun and the lamp casting shadows, within 24 levels at every pixel and no more than 16 pixels
 past 4, the room falling at another phase of the texels, which lie in world numbers and divide no
-whole count of 1,024 units; it reads 7.7, 7.7 and 10.7 levels at the most on the RTX 4070 and 7.8,
+whole count of 1,024 units; it reads 7.7, 7.7 and 10.7 levels at the most on the development GPU and 7.8,
 7.8 and 11.3 on lavapipe at 4,096, 71,680 and 1,140,736, against 7.6, 17.2 and 87.5 with 363 pixels
 past 4 at the last on part 2's fit.
 
@@ -18012,7 +18011,7 @@ world numbers and placed by rows handed each frame; and the sun's cascades of th
 moved from that frame's origin. RenderOriginTests adds a camera at High crossing a step, the origin
 going from 0 to 16 two frames before the last, under temporal antialiasing with the shadows, still
 particles and global illumination keeping their frames, against the same frames with the origin held
-at the world's; it reads within a level at all but a few pixels, 0.073 at the most on the RTX 4070
+at the world's; it reads within a level at all but a few pixels, 0.073 at the most on the development GPU
 and 8 pixels past a level on lavapipe at the floor's edge by the frame's side, where the places
 round against the other origin, 13.2 at the most, the same frames with the origin held in both
 reading 0.000 there. With the screen probes' frame before handed against the world's origin it reads
@@ -18055,8 +18054,8 @@ frame before, its target stepping an eighth of a unit a frame for eight frames o
 settles, a float's step at 1,140,736, and reads the last frame after the motion blur
 (`BloomRenderer.Blurred`), since the decoded scene the other tests read is the frame before the
 lens passes, under a tenth of a level at every pixel at 4,096, 71,680 and 1,140,736 against the
-same frames at the world's origin. It reads 0.000 at all three on the RTX 4070 and on Mesa 25.2.8 and 0.022 at the most on 26.2.4, and
-on part 3's engine 40.8, 123.9 and 118.4 levels at the most on the RTX 4070. Each piece put back
+same frames at the world's origin. It reads 0.000 at all three on the development GPU and on Mesa 25.2.8 and 0.022 at the most on 26.2.4, and
+on part 3's engine 40.8, 123.9 and 118.4 levels at the most on the development GPU. Each piece put back
 alone fails it at one distance at least.
 
 | Put back alone | 4,096 | 71,680 | 1,140,736 |
@@ -18078,14 +18077,14 @@ of this camera against the origin times the other against the origin, the same m
 within the fifth decimal, but it rounded otherwise as the origin stepped. The antialiasing lets a
 pixel's history go where the depths the frame before saw around it stand nearer than its own, a
 comparison the sky's depth makes within the reprojection's rounding, so the crossing lost the
-wall's top edge against the sky, 50.2 levels at the most with 178 pixels past a level on the RTX
-4070 against the frames with the origin held. Part 3's product of the two world matrices was the
+wall's top edge against the sky, 50.2 levels at the most with 178 pixels past a level on the development
+GPU against the frames with the origin held. Part 3's product of the two world matrices was the
 same bits in both runs. From the eyes it reads 0.089 and none past a level.
 
 RenderOriginTests whole on the three devices, each case's largest and its pixels past the level its
 count is held at, the turning room's past a level.
 
-| Case | RTX 4070 | Mesa 26.2.4 | Mesa 25.2.8 |
+| Case | Development GPU | Mesa 26.2.4 | Mesa 25.2.8 |
 |---|---|---|---|
 | Scene at Low, past 1 | 0.088, 0 | 0.393, 0 | 1.480, 1 |
 | Scene at High, past 1 | 0.246, 0 | 0.367, 0 | 1.424, 2 |
@@ -18134,9 +18133,9 @@ since part 4.
 RenderOriginTests adds a room standing in fog that thins upward, lit by the sun and the lamp,
 through the depth of field's blur, with a block whose light scatters under its surface, read in the
 frame the lens passes leave, under a tenth of a level at every pixel at 4,096, 71,680 and 1,140,736
-against the same frames at the world's origin. It reads 0.000 at all three on the RTX 4070 and on
+against the same frames at the world's origin. It reads 0.000 at all three on the development GPU and on
 Mesa 25.2.8 and 0.058 at one pixel at 71,680 on 26.2.4, and on part 4's engine 0.78, 17.2 and 40.3
-levels at the most on the RTX 4070, 13,307 pixels past a level at the last. Each piece put back
+levels at the most on the development GPU, 13,307 pixels past a level at the last. Each piece put back
 alone fails it.
 
 | Put back alone | 4,096 | 71,680 | 1,140,736 |
@@ -18172,7 +18171,7 @@ does not tell the piece; it showed in five runs of five on part 4 and in none of
 RenderOriginTests whole on the three devices, each case's largest and its pixels past the level its
 count is held at.
 
-| Case | RTX 4070 | Mesa 26.2.4 | Mesa 25.2.8 |
+| Case | Development GPU | Mesa 26.2.4 | Mesa 25.2.8 |
 |---|---|---|---|
 | Scene at Low, past 1 | 0.088, 0 | 0.393, 0 | 1.480, 1 |
 | Scene at High, past 1 | 0.246, 0 | 0.367, 0 | 1.424, 2 |
@@ -18233,7 +18232,7 @@ ready is a counted mesh's, of which the room has none.
 
 RenderOriginTests whole on the three devices.
 
-| Case | RTX 4070 | Mesa 26.2.4 | Mesa 25.2.8 |
+| Case | Development GPU | Mesa 26.2.4 | Mesa 25.2.8 |
 |---|---|---|---|
 | Scene at Low, past 1 | 0.088, 0 | 0.393, 0 | 1.480, 1 |
 | Scene at High, past 1 | 0.246, 0 | 0.367, 0 | 1.424, 2 |
@@ -18467,13 +18466,13 @@ RenderOriginTests adds four, each failing without its mend.
   before the last, drawn until the mirrored view is whole, at most 16 pixels past a level and none
   past 24 against the same at the world's origin, the sun's shadow edges at another phase of its
   texels allowed as in the shadowed room. On the code before it read 6.3, 5.8 and 9.2 levels at the
-  most at 4,096, 71,680 and 1,140,736 on the RTX 4070, 2,171 pixels past a level at the last; with
+  most at 4,096, 71,680 and 1,140,736 on the development GPU, 2,171 pixels past a level at the last; with
   the mends 5.6, 4.4 and 7.3 with 4, 6 and 4 past a level. Put back alone at 1,140,736, the
   probes' gather reads 2,146 pixels past a level, the mirrored view 28 and 73 past half a level,
   the grain 7 against 4, and the lamp's signature none, which its own test holds.
 - A room drawn into a render texture alone, the window drawing it in 2D through no camera,
   global illumination off, within its 8 bits' rounding at every texel. Before the mend it reads
-  222 and 232 levels at the most at 71,680 and 1,140,736 on the RTX 4070, 4,096 within its
+  222 and 232 levels at the most at 71,680 and 1,140,736 on the development GPU, 4,096 within its
   rounding, and 0.000 with it on the three devices. With global illumination at Low a render target far out still reads
   4 levels at 686 of its texels at 1,140,736 and within a level nearer, global illumination off
   taking it to nothing and the window's room under the same light reading nothing; the target's
@@ -18494,7 +18493,7 @@ part in the third Windows job, which took 26.7 minutes in run 43529308891 agains
 
 RenderOriginTests whole on the three devices.
 
-| Case | RTX 4070 | Mesa 26.2.4 | Mesa 25.2.8 |
+| Case | Development GPU | Mesa 26.2.4 | Mesa 25.2.8 |
 |---|---|---|---|
 | Scene at Low, past 1 | 0.088, 0 | 0.393, 0 | 1.480, 1 |
 | Scene at High, past 1 | 0.246, 0 | 0.367, 0 | 1.424, 2 |
@@ -18567,7 +18566,7 @@ and that memory is never read back.
 - The moving instances' velocity is written placed and folded as it goes in, where it was copied
   and read back twice.
 
-Read on the RTX 4070 under the lock held alone, no validation layer, a room 71,680 units out at 1280
+Read on the development GPU under the lock held alone, no validation layer, a room 71,680 units out at 1280
 by 720 with 700 model draws and 4,000 immediate cubes, 96,000 vertices, each figure the profile's
 average after 120 frames to settle and then over three runs of 120.
 
@@ -18602,7 +18601,7 @@ RenderOriginTests whole on the three devices.
 
 Every case reads as it did at 5b6696b2, all 30 passing on each.
 
-| Case | RTX 4070 | Mesa 26.2.4 | Mesa 25.2.8 |
+| Case | Development GPU | Mesa 26.2.4 | Mesa 25.2.8 |
 |---|---|---|---|
 | Scene at Low and High, past 1 | 0.246, 0 | 0.393, 0 | 1.480, 2 |
 | Shadowed room, past 4 | 10.73, 2 | 11.34, 2 | 25.43, 5 |
@@ -18690,7 +18689,7 @@ each looked for once, where each was looked for 660 times; ModelOrderTests reads
 a sun pushed fewer than sixteen times, 66 without the mend, and a frame of 48 mesh entities of the
 game's kind pushing and finding its views as often as one of 16.
 
-Read on the RTX 4070 under the lock held alone, no validation layer, 1280 by 720, the profile reset
+Read on the development GPU under the lock held alone, no validation layer, 1280 by 720, the profile reset
 and read over 240 frames, three rounds a run, two runs each.
 
 | Stage | 6.2.60 | Part 9b |
@@ -18724,7 +18723,7 @@ physics are left as the read says.
 RenderOriginTests whole on the three devices, all 30 passing on each, every case as at 010671f7
 but the room in fog and the room on Mesa 25.2.8, each a few hundredths.
 
-| Case | RTX 4070 | Mesa 26.2.4 | Mesa 25.2.8 |
+| Case | Development GPU | Mesa 26.2.4 | Mesa 25.2.8 |
 |---|---|---|---|
 | Scene at Low and High, past 1 | 0.246, 0 | 0.393, 0 | 1.480, 2 |
 | Shadowed room, past 4 | 10.73, 2 | 11.34, 2 | 25.43, 5 |
@@ -18796,7 +18795,7 @@ leaves the music.
 
 Read on the three devices, the most of either quality and the pixels past a level, the bound 1.5.
 
-| Quality | RTX 4070 | Mesa 26.2.4 | Mesa 25.2.8 |
+| Quality | Development GPU | Mesa 26.2.4 | Mesa 25.2.8 |
 |---|---|---|---|
 | Low | 0.000, 0 | 0.000, 0 | 0.000, 0 |
 | High | 0.213, 0 | 0.000, 0 | 0.000, 0 |
@@ -18969,7 +18968,7 @@ growing in steps it keeps, takes it with the rest.
 
 The occlusion by place. A room of blocks drawn at fractions of the finest cascade's cell of 0.25
 apart, the camera moved with it, the sun casting no shadow so the shadow map's texels play no part,
-at Low on the RTX 4070 against the room at no offset. At an eighth to a half of a cell 3 to 11 of
+at Low on the development GPU against the room at no offset. At an eighth to a half of a cell 3 to 11 of
 57,600 pixels differ by 2 levels or more, the edges of the blocks moving with the camera's
 rounding, and the same with the occlusion off. The occlusion follows no phase of the field's grid,
 since a whole wall lies on a cell's side in every cascade whose corner snaps to a multiple of 2, 4
@@ -18986,7 +18985,7 @@ read alike where their walls fall at the same phase of the cells of 2.
 RenderOriginTests whole on the three devices, all 31 passing on each, the most of each case and the
 pixels past a level where any.
 
-| Case | RTX 4070 | Mesa 26.2.4 | Mesa 25.2.8 |
+| Case | Development GPU | Mesa 26.2.4 | Mesa 25.2.8 |
 |---|---|---|---|
 | Room in fog, its ball back | 0.000 | 0.000 | 0.000 |
 | Room in a texture, off and at Low | 0.000 | 0.000 | 0.000 |
@@ -19008,7 +19007,7 @@ drawn within a thousandth there, where 0.022 and 0.376; `NotedEyeTests` reads th
 and 8,901.6; all on the CPU. `SceneFieldTests` draws a floor slab with blocks of six colors sunk
 into its front, each block's front face in the slab's, twice, and reads the two frames alike at
 every pixel; without the mesh's bits Mesa 26.2.4 read them 10,900 and 1,841 pixels apart in two runs
-of three, the RTX 4070 alike each time, its threads keeping their order. RenderOriginTests' room in
+of three, the development GPU alike each time, its threads keeping their order. RenderOriginTests' room in
 a render texture keeps its three cases at global illumination off, which read its camera's place
 in the frame, and gains one at Low at 1,140,736, which reads the field's build of its turned block:
 without the rows 4.00 levels at 686 texels against the bound of 1.5, 0.000 with them on the three
@@ -19527,7 +19526,7 @@ Rendering 7, and no class moves.
 Item 284, a flush lamp's own wall.
 
 The splits. The room of item 273's sheet with its lamp set flush in the east wall, at High with the
-light past the first bounce off and no ambient light, at 480 by 270 on the RTX 4070, the reference
+light past the first bounce off and no ambient light, at 480 by 270 on the development GPU, the reference
 traced at 4,096 paths a pixel at one bounce, its direct light, and at two, its bounce the second
 less the first, and the frame by the model pass's terms (`GlobalIlluminationSettings.Term`), the
 glow lights' straight to the pixel and the probes'. The east wall, its faces toward -x, by its mean
@@ -19608,7 +19607,7 @@ moves.
 
 Item 285, a screen probe's rays onto the floor past the ledge.
 
-The rays. The flush lamp's room of item 284 at the head, at 480 by 270 on the RTX 4070, 37 of the
+The rays. The flush lamp's room of item 284 at the head, at 480 by 270 on the development GPU, 37 of the
 screen's probes on the east wall, 592 rays, each set beside the reference along its own way
 (`BounceReference.ScreenProbe`), and where each truly first meets a block found by walking the ray
 through the room's own blocks. By where each ended and what it truly meets, with what it brings over
@@ -19713,7 +19712,7 @@ class, whose four processes deal its methods as before, and no class moves.
 
 Item 286, the gather onto the flush lamp's wall.
 
-The parts. The flush lamp's room as item 285 left it, at 480 by 270 at High on the RTX 4070, the
+The parts. The flush lamp's room as item 285 left it, at 480 by 270 at High on the development GPU, the
 light past the first bounce off, the lamp and 4 pixels around it out, its faces toward -x split by
 the block each pixel's ray from the eye meets.
 
@@ -19866,7 +19865,7 @@ legs of the suite pass 2,509 of 2,510, the one failing the same norm test, in 27
 at 2,869 and 2,772 MB at most, the second shuffled by the seed 20261023. On Windows the five new
 tests join `GlobalIlluminationTests` in its four pieces, and no class moves.
 
-Item 250, read on 2026-11-10. Ore by day at 1280 by 720, offscreen and unpaced, on the RTX 4070
+Item 250, read on 2026-11-10. Ore by day at 1280 by 720, offscreen and unpaced, on the development GPU
 alone under the lock held exclusively, each reading the mean of 600 frames after 200 to settle. At
 High the frame takes 8.91 ms: gi_screen 3.50, gi_trace0 1.58, hdr_scene 1.36, trace1 0.94, trace2
 0.38, trace3 0.23, gather 0.23, merge 0.21, glow 0.19, filter 0.07; Medium 7.41, gi_screen 3.38;
@@ -19975,7 +19974,7 @@ point moves nothing and fails its other half.
 
 Item 287, the ledge's front under the flush lamp.
 
-The parts. The flush lamp's room as item 286 left it, at 480 by 270 at High on the RTX 4070, the
+The parts. The flush lamp's room as item 286 left it, at 480 by 270 at High on the development GPU, the
 light past the first bounce off, the ledge a mesh of its own. The front's 158 screen probes, each
 read in 4 frames ray by ray against the reference along its ways at 512 samples a ray, bring 1.236
 of the reference along their ways and 1.261 of it over their hemispheres, their 10,112 rays named by
@@ -20199,7 +20198,7 @@ azimuth's convention. The solver's scripts stay in the scratch folder.
 
 The sheet. `2026-11-17-item-291-bistro.webp`, the five street views at 13:42 and at 22:00 metered as
 the example opens, and at 22:00 held at ISO 3200, 1/15 s and f/1.4, so the 2 lux the lamps give
-shows as it is, at 800 by 450 at High with the circular occluders on, on the RTX 4070, the interface
+shows as it is, at 800 by 450 at High with the circular occluders on, on the development GPU, the interface
 hidden. Each view's stages are the profile's means over 300 frames under the lock held exclusive,
 the examples built in Debug as `build/open-game.sh` runs them, and the device's memory the `memory`
 command's.
@@ -20565,7 +20564,7 @@ darker, each frame's linear light at one gain.
 
 The runs. The tree builds strict with no warnings, and the focused tests, the glow lights', the
 bounce reference's, global illumination's, the norm's, the public and device surfaces' and the model
-calls' classes, 256 pass. GlowLightsTests passes on the RTX 4070, 23 of 23, and on Mesa 26.2.4 and
+calls' classes, 256 pass. GlowLightsTests passes on the development GPU, 23 of 23, and on Mesa 26.2.4 and
 Mesa 25.2.8, 22 of 23 each, the room read against a path-traced reference skipped there, since
 neither device traces the GPU's own rays. The suite passes in its parts in order, 2,514 of 2,514 in
 86 minutes, and shuffled by the seed 20261023, 2,514 of 2,514 in 51 minutes.
@@ -20677,7 +20676,7 @@ emitters there the rank drops.
 The runs. The tree builds strict with no warnings, and the focused tests, the glow lights', the
 bounce reference's, global illumination's, the norm's, the public and device surfaces' and the model
 calls' classes, 259 pass. The 49 tests named for the glow lights, global illumination's own among
-them, pass on the RTX 4070, 49 of 49, and on Mesa 26.2.4 and Mesa 25.2.8, 47 of 49 each, the two
+them, pass on the development GPU, 49 of 49, and on Mesa 26.2.4 and Mesa 25.2.8, 47 of 49 each, the two
 read against the GPU's own rays skipped there. The suite passes in its parts in order, 2,517 of
 2,517 in 88 minutes, and shuffled by the seed 20261023, 2,517 of 2,517 in 49 minutes.
 `GlowLightCapTests` fails on the tree before, whose `glow.slang` states the probes' uints as 20.
@@ -20720,7 +20719,7 @@ drive fixed the frame's time once the game served, so the castle settled under t
 until then, a different count each run. The play opens Siege with `E3D_FRAME_TIME` at a sixtieth, so
 every frame is a fixed step from the first.
 
-The plays. Siege played as the games job plays it, on an Intel Core i9-14900HX here, the welds
+The plays. Siege played as the games job plays it, on the development CPU here, the welds
 broken after each throw.
 
 | Play | Stone | First bomb | Second bomb | Third bomb, won | The banner down at |
@@ -20800,7 +20799,7 @@ eighth at every probe and went to the fainter lights' sum, and the floor took th
 light for it. The block's own light at the floor reads 0.00005.
 
 The readings. The kept floor at Low, read over the 11 by 11 pixels about the point, against
-references traced at 16384 paths a pixel on the RTX 4070 over the same pixels, of the emitters'
+references traced at 16384 paths a pixel on the development GPU over the same pixels, of the emitters'
 light alone and of every bounce.
 
 | Lit | Low, before | Reference, one bounce | Reference, every bounce |
@@ -20894,7 +20893,7 @@ Nothing is built for it.
 The runs. The tree builds strict with no warnings, and the focused tests, the glow lights', the
 bounce reference's, global illumination's, the norm's, the public and device surfaces', the model
 calls' and the bounce rooms' classes, 304 pass. The 51 tests named for the glow lights, the tier's
-among them, pass on the RTX 4070, 51 of 51, and on Mesa 26.2.4 and Mesa 25.2.8, 48 of 51 each, the
+among them, pass on the development GPU, 51 of 51, and on Mesa 26.2.4 and Mesa 25.2.8, 48 of 51 each, the
 three read against the GPU's own rays skipped there. The suite passes in its parts in order, 2,521
 of 2,521 in 30 minutes, and shuffled by the seed 20261023, 2,521 of 2,521 in 29 minutes.
 
@@ -21301,7 +21300,7 @@ moves there change by 17 percent more of their light as the camera turns, being 
 stone moves next to nothing. In the controlled scene of the test the widened highlights hold eight
 times stiller.
 
-The cost, the scene's pass on the RTX 4070. The Bistro's corner takes 19.79 ms before, 21.17 with
+The cost, the scene's pass on the development GPU. The Bistro's corner takes 19.79 ms before, 21.17 with
 coverage and 22.22 with both; Sponza's atrium 8.47, 8.45 and 8.21, a run each. Four hundred masked
 discs at 800 by 450 take 0.313 ms before and 0.095 with coverage, the discard gone that kept the
 early depth test off, and four hundred glossy spheres 0.169 and 0.171. On lavapipe at a load near 9,
@@ -21335,7 +21334,7 @@ suite at 751e62a7, set against what run 45585734572 gave on the EPYC 7763, every
 the five slowest of each part of halves 3 and 4, run 3.97 times as long there at the median of the
 35 tests that take 30 s or more on lavapipe, 4.45 at the upper quartile, and from 1.30 to 8.35, a
 short test's app start weighing more there. By the upper quartile eight would pass five minutes
-there. Five of them draw fewer frames, and each figure they print reads as before on the RTX 4070
+there. Five of them draw fewer frames, and each figure they print reads as before on the development GPU
 and on lavapipe. The grid of eight draws 68 frames a count where it drew 248, from 162 s to 46 s on
 lavapipe and from past ten minutes to about 3 m 1 s there, its rays and frame apart by 0 on lavapipe
 and 0 and 1.7e-8 on the RTX as before. The emissive block shut in a room draws 30 and 90 frames
@@ -21474,7 +21473,7 @@ one made them again. The screenshot key parses the setting's text only as it cha
 renderer takes each prepare system's name once as it is added. The idle test reads the profile's
 slowest before its window and collects halfway through it, and found 19,152 bytes without the
 mends, the two together. A unit test of the profile stalls a frame after frames of forty values and
-found 4,408 bytes without its mend. Both pass with the mends on lavapipe and on the RTX 4070. The
+found 4,408 bytes without its mend. Both pass with the mends on lavapipe and on the development GPU. The
 whole ordered run was not read on lavapipe here.
 
 148. Verdict 141. The run's minidump was not read here, gh holding no login for its artifacts, so
@@ -21500,7 +21499,7 @@ the floor's bound is now Low's 0.003 wherever the device traces none. On 25.2.8 
 filter, the split store's tests among them, passed 152 tests and skipped 27, none failing and
 none ending the process, the two above and those that need the device's rays among the skipped.
 On the host's lavapipe of Mesa 26.3.1 the split store's and the split tests ran all eight and
-passed. On the RTX 4070 with the layer required, the whole suite on this tree passed 2,591 tests
+passed. On the development GPU with the layer required, the whole suite on this tree passed 2,591 tests
 and skipped 1, none failing.
 
 144. Item 318, its first part. `gi_split_store.slang` gives the module's `IStoreUints` over a buffer
@@ -21535,7 +21534,7 @@ light a point takes over pi, where the comment of `ISurfacePoints.keepTaken` say
 `lightTaken`, pi under that sky. The kernel keeps the gather as it comes. Read dividing by pi as
 gi_surface.slang does for the grid, the floor under a sky of 1 gathered 0.318, which the floor test
 fails at. The comment or the gather goes to the module's session as an ask.
-Read on the RTX 4070, the floor under a sky of 1 gathers 0.9995 to 1.0000 at Low through the
+Read on the development GPU, the floor under a sky of 1 gathers 0.9995 to 1.0000 at Low through the
 field's march and at High through the device's rays, the bound a thousandth, and the sky's pixels
 gather none. A closed room of black walls that glow gathers a mean of 0.745 at Low and 0.771 at
 High where the module's gather over the grid's probes reads 0.733 at both, so the split's rays
@@ -21551,7 +21550,7 @@ further. With the bounce at zero the top left and the bottom left lie within 0.1
 empties the split store with the grid's images, and the validation layer read no error in either
 run. Both guides name `gi.layout`, and the package carries the module's assembly and its
 documentation (PackageContentsTests). The surface gather's image is made to be copied from as well,
-as the tests read it. On the RTX 4070 with the layer required, the whole suite on this tree passed
+as the tests read it. On the development GPU with the layer required, the whole suite on this tree passed
 2,590 tests and skipped 1, none failing.
 
 147. Item 318, the module's 0d3f67d. The engine's `modules/RadianceCascades` moves from 3c43c5e
@@ -21570,7 +21569,7 @@ until the field holds the scene (`SceneFieldPlan.Whole`), the grid's probes ligh
 until then. It had kept the mean of rays marched through a field still building in the first
 frames, and a way keeps its mean, so the closed room of glowing black walls read 0.50 at Low
 without the hold, and reply 145's 0.745 and 0.771 were diluted by those frames.
-Read on the RTX 4070 with the layer required, the floor gathers 0.9995 to 1.0000 at High through
+Read on the development GPU with the layer required, the floor gathers 0.9995 to 1.0000 at High through
 the device's rays and 0.9976 to 0.9985 at Low through the field's march. A second cell of skip gave
 0.9985 to 0.9990, so most of what is left at Low is not the floor's band. The bound at Low is 0.003
 over the 0.0024 measured, a thousandth at High. The floor's bottom row of pixels, outside the rows
@@ -21580,7 +21579,7 @@ the hold on 3c43c5e, 5dec8d3 and 3d9cbfc gives 0.795 to 0.797 at both, so the mo
 not move it and the 8.7% is the split's own against the grid. The whole suite on this tree passed
 2,590 tests and skipped 1, none failing.
 
-Read on the RTX 4070 (`dotnet test --filter FullyQualifiedName~SplitStoreTests`, four tests in 8
+Read on the development GPU (`dotnet test --filter FullyQualifiedName~SplitStoreTests`, four tests in 8
 seconds), the module's passes run by the device's atomics over the engine's store read what the
 module's CPU tests read. The corridor's points seen from (0.3, 1.5, 0) stand 322, 108, 46 and 28
 probes by cascade, each counted standing, and the store's layout on the device is
@@ -21595,7 +21594,7 @@ builds (SlangCompilerTests). The test project references the module's library fo
 shape, and the module's gitlink moves from e042398 to 3c43c5e, which brings its merge by reach
 sight marching a ray whose far cascade ends at the field's edge on to twice where it ended, and its
 gather taking the level above's light for a point no probe of its level sees. The whole suite on
-the RTX 4070 read 2,583 passing, 1 skipped and 3 failing, the three mended and passing among their
+the development GPU read 2,583 passing, 1 skipped and 3 failing, the three mended and passing among their
 classes' 43. The built-in shaders' copies of the table of cascades rise from 80 to 96
 (FieldReadCopiesTests), gi_split.slang's field build copying it 4 times for its march and 12 for
 the shading of a face, the copies gi_trace.slang and gi_screen.slang make for theirs. Its faces'
@@ -21639,7 +21638,7 @@ ornament_doors_07 on 3,237 of 32,848. The model pass shades by them, so the spec
 door at the door view stay, 266 on its face.
 The split's test of a floor whose points take the normal its surface is shaded with gains two
 cases, a see-through film of leaning normals 2 mm over the level floor and an opaque slab of
-leaning normals 2 mm under it, drawn after it. On the RTX 4070 both read 0.9995 to 1.0 at Low and
+leaning normals 2 mm under it, drawn after it. On the development GPU both read 0.9995 to 1.0 at Low and
 at High along the middle row, the bottom row and the side columns. Without see-through meshes left
 out the film's floor read 0.776, and without the nearest fragment kept the slab's read 0.773 to
 0.778, each failing. Without the surface's normal the leaning floor reads 1.0 and fails, and with
@@ -21666,13 +21665,13 @@ Read by a scratch build that writes the gathered normal at each pixel, the speck
 median 8.8 degrees off the face the reference names in view 1, 14.4 at the door and 9.7 in the
 gallery, against 96, 72 and 89 at 1dc336e, and the other lit pixels' 3.1 to 4.0. Of the specks 11%,
 13% and 22% have a normal facing away from the face, against 0.3% to 1.1% of the other lit pixels.
-Timed at 1080p on the RTX 4070 with no layer, five sessions a scene, the window's depth with the
+Timed at 1080p on the development GPU with no layer, five sessions a scene, the window's depth with the
 normals drawn beside it takes 0.198 to 0.205 ms on Sponza and 0.785 to 0.826 on the Bistro, against
 0.094 to 0.096 and 0.364 to 0.419 at 1dc336e. The occlusion takes 0.383 to 0.405 and 0.356 to 0.361
 against 0.386 to 0.400 and 0.358 to 0.366. The split's gather takes 13.4 and 14.8 ms against 13.5
 and 15.5, its trace 30.7 and 41.0 against 30.4 and 41.1, and global illumination 54.0 and 69.3
 against 53.5 and 70.1.
-On the RTX 4070 with the layer required, the whole suite passed 2,596 tests, skipped 1 and failed
+On the development GPU with the layer required, the whole suite passed 2,596 tests, skipped 1 and failed
 1, the package test that finds each shader in the newest package of build/package, packed before
 surface_normals.slang was made. Packed again by build/pack.sh, and built again after two comments
 alone changed, the package, global illumination, norms and docs tests passed 274 and skipped 1.
@@ -21684,7 +21683,7 @@ in, the film's and the slab's floors reading 1.0 on both.
 cascades' passes are timed apart, the clear, the keep, the ask, the cascades' asks, the trace, the
 light, the merges and the gather (gi_split_clear to gi_split_gather), and a test finds each of them
 named under the split layout.
-Read on the RTX 4070 at 1920 by 1080 with no layer, five sessions each, global illumination takes
+Read on the development GPU at 1920 by 1080 with no layer, five sessions each, global illumination takes
 10.08 ms a frame on the grid and 71.58 ms split on Sponza, and 18.12 and 82.87 ms on the Bistro.
 The split's passes take 61.71 and 64.40 ms of it, the trace 54.55 and 57.23 ms, the gather 6.40
 and 6.41 ms, and each of the rest 0.4 ms or less. The model pass (hdr_scene) reads the gathered
@@ -21705,7 +21704,7 @@ where reply 146 read 0.877 and 1.685 split. Settled, its parts read 1.309 split 
 grid at the top left, 2.706 and 1.473 at the top middle, 6.806 and 4.814 at the top right, 0.996
 and 0.778 at the bottom left, 1.886 and 1.167 at the bottom middle, and 13.276 and 5.829 at the
 bottom right. The top left alone lies within 0.10 of the grid's, as in reply 146. The validation
-layer read no error in the door's runs or the views'. On the RTX 4070 with the layer required,
+layer read no error in the door's runs or the views'. On the development GPU with the layer required,
 the whole suite on this tree passed 2,591 tests and skipped 1, none failing.
 
 150. Item 318, a correction to 149. The views of 149's sheet were read with the screen's probes on,
@@ -21755,7 +21754,7 @@ layer, Low and Medium alike since their cascades differ in the third alone, and 
 sits 15% over its reading. The corridor stands furthest from its reference, 0.256 at Low and Medium
 and 0.142 at High, and then the strip's room, 0.196 and 0.187. The Cornell box's and the
 reflections' reference frames are written again with no screen layer, and the captures of the two
-scenes, the bounce rooms, the Cornell box and the reflections are taken again. On the RTX 4070 with
+scenes, the bounce rooms, the Cornell box and the reflections are taken again. On the development GPU with
 the layer required, the whole suite passed 2,591 tests and skipped 1, none failing, and on lavapipe
 the classes touched passed 250 and skipped 51, the two reference frames and the fog test among the
 passed and none failing. Comments alone changed after the suite, and the norms', the shaders', the
@@ -21799,7 +21798,7 @@ cascades, against 43 and 67 at 0d3f67d.
 The passes were not timed again, the machine taken for play. Of the runs that finished, two a layout
 on the Bistro at 1920 by 1080, the scene pass took 185.2 ms on the grid and 183.3 split with no
 screen layer, where 0d3f67d's timing with the screen layer on read 31.27 and 25.53, while global
-illumination's own passes read as before. Its cause is not checked. On the RTX 4070 with the layer
+illumination's own passes read as before. Its cause is not checked. On the development GPU with the layer
 required, the whole suite passed 2,591 tests and skipped 1, none failing, and lavapipe of Mesa
 26.3.1 passed the store's, the split's and the copies' 11 tests. After the suite only comments and
 the guide changed, and the global illumination, norms and docs tests passed 240 and skipped 1 on
@@ -21818,7 +21817,7 @@ run, the passes test with them. The split cascades' part of the test is a test o
 The rule's comments name the split cascades' kernel where they named the store's trace in the
 walk's second level, since the module's 10c530a walks no levels. On 25.2.8 the passes test passed
 and the split one was skipped, and the Rendering tests passed 751 and skipped 59, none failing and
-none ending the process. On 26.3.1 the two passed. On the RTX 4070 with the layer required, the GI
+none ending the process. On 26.3.1 the two passed. On the development GPU with the layer required, the GI
 filter with the norms' and the docs' tests passed 241 and skipped 1.
 
 154. The pin to the module's 1dc336e. The engine's `modules/RadianceCascades` moves from 10c530a to
@@ -21837,7 +21836,7 @@ of them the split's kernel at 4485327 and at 1dc336e alike, its asks and gather 
 The store holds 88 MB of uints and 139 MB of light at six cascades, against 64 and 101 at 10c530a.
 Its light whole is 138,756,096 bytes, more than the 134,217,728 lavapipe lets a storage buffer
 bind, and the split's tests on lavapipe of Mesa 25.2.8 and 26.3.1 logged that as a validation error
-where the RTX 4070 passed them. The store keeps its probes' own light and the merged light in two
+where the development GPU passed them. The store keeps its probes' own light and the merged light in two
 buffers of half the light each, `GpuSplitStore.Light` and `GpuSplitStore.Merged`, which
 gi_split.slang binds at 13 and 16 and reads through `StoreLightHalves` in gi_split_store.slang,
 each index as the module lays it. A test holds every buffer of the engine's store within 2 to the
@@ -21884,7 +21883,7 @@ weights by share over the sum by the trilinear weights reading 0.84, 0.84 and 0.
 against 0.98 to 1.00 in the first frame, but the gather divides by the first sum. A speck that
 meets none of the causes takes the light its standing probes hold along their ways facing it, and
 that light is dark.
-Timed at 1080p on the RTX 4070 with no layer, five sessions a scene, the split's trace pass takes
+Timed at 1080p on the development GPU with no layer, five sessions a scene, the split's trace pass takes
 30.4 ms on Sponza and 41.1 ms on the Bistro at 1dc336e, against 46.7 and 59.7 at 4485327 on the
 same build with a query a part and the 54.6 and 57.2 item 318 read at 0d3f67d, each spread under
 0.5 ms. The split's passes take 46.8 and 61.6 ms of global illumination's 53.5 and 70.1, against
@@ -21892,7 +21891,7 @@ same build with a query a part and the 54.6 and 57.2 item 318 read at 0d3f67d, e
 read from the probes' own rays since 4485327. On the Bistro the field is not whole within the 30
 seconds its wait gives at either pin, its scene pass taking 180 ms a frame, and its passes are
 timed from 60 frames after the wait as Sponza's are.
-On the RTX 4070 with the layer required, the whole suite passed 2,595 tests at 1dc336e and skipped
+On the development GPU with the layer required, the whole suite passed 2,595 tests at 1dc336e and skipped
 1, none failing. Lavapipe of Mesa 26.3.1 passed the store's, the split's and the copies' 15 tests,
 and that of Mesa 25.2.8 in the Linux job's image passed 12 and skipped the 3 whose split kernel it
 ends the process in. After the suite a test's comment alone changed, and on that build the global
@@ -21963,7 +21962,7 @@ reference as the grid does and as at 44225621. Its parts read 1.32, 1.36 and 1.4
 44225621's 1.33, 1.38, 1.46, 0.89, 1.21 and 1.80, two of the six further from the reference than
 the grid's as before. With the bounce at zero the wall reads 0.55 against the grid's 0.63. The
 command-line guide's figures hold. Both sheets are made again at 40e1a90.
-Timed at 1080p on the RTX 4070 with no layer, five sessions a scene, the split's trace pass takes
+Timed at 1080p on the development GPU with no layer, five sessions a scene, the split's trace pass takes
 30.6 ms on Sponza and 41.4 on the Bistro at 40e1a90, against 30.7 and 41.0 at 44225621, its gather
 13.3 and 15.6 against 13.4 and 14.8, and global illumination 53.8 and 71.0 against 54.0 and 69.3.
 The Bistro's field is whole about 340 frames into the session, past the 30 seconds e3d gives
@@ -21973,7 +21972,7 @@ the Bistro's trace read 152.2 ms, the window holding those frames, and a scratch
 ray always read 41.3 in the same window. Its passes are timed here from 60 frames after the field
 is whole, the wait given 400 seconds. Over the frames from the store's making, the layout set to
 dense and back once the field is whole, the trace takes 140 to 170 ms a frame in three sessions.
-On the RTX 4070 with the layer required, the whole suite passed 2,598 tests at 40e1a90 and skipped
+On the development GPU with the layer required, the whole suite passed 2,598 tests at 40e1a90 and skipped
 1, none failing, and at 4527b67 the package, global illumination, norms, docs, settings and switch
 tests passed 278 and skipped 1. Lavapipe of Mesa 26.3.1 passed the store's, the split's, the
 copies' and the switch's 17 tests, the switch reading 0.426 and 1.576 in 14.7 minutes, and that of
@@ -21992,7 +21991,7 @@ the kernel. With the stages made on every device, as at 52aa46fb, it fails on Me
 in the Linux job's image, the stage made at Low on a driver that faults in it, and with the guard it
 passes there and on lavapipe of Mesa 26.3.1.
 `Lavapipe_Before_Mesa_26_3_Faults_In_The_Split_Kernel_And_Its_Later_Mesa_And_A_GPU_Do_Not` reads the
-property for lavapipe of Mesa 25.2.8 and 26.3.1 and for the RTX 4070.
+property for lavapipe of Mesa 25.2.8 and 26.3.1 and for the development GPU.
 The frame gives the store its boxes of changes through the module's `ISplitChanges`
 (`GlobalIllumination.Changes.cs`), against the frame's origin and on the frame of the change alone,
 with no hold. A field build of the cells the field came to or left gives its box grown by a cell, a
@@ -22068,8 +22067,8 @@ their mean. The two read alike frame by frame, 0.331 on the frame of the switch,
 rays' hits shaded with it, so the bound is 0.05 at the 32nd frame for this commit and returns to the
 4th at item 27's pin. The comparison between the two forms goes, and starting again stays off by
 default as `gi.split_agree` until the grid's removal. The test takes `NeedsGpuFact`, skipped with
-its cause on a device that draws on its CPU, and takes 21 s on the RTX 4070 in the suite. The engine
-has no ladder setting, so the whole set runs on the RTX 4070 in the suite as it stands.
+its cause on a device that draws on its CPU, and takes 21 s on the development GPU in the suite. The engine
+has no ladder setting, so the whole set runs on the development GPU in the suite as it stands.
 The split's tests at a window's size skip on a device that draws on its CPU and runs the split's
 kernels, lavapipe of Mesa 26.3.1 in the Windows job, with the cause named, through
 `SplitAtWindowSize` on `NeedsVulkanFact` and `NeedsVulkanTheory` (`SplitOnTheCpu`).
@@ -22083,7 +22082,7 @@ of such a device, measured here at 15 s and runs too, so the Windows job still d
 small sizes and reads the guard, the store and the kernels. 88 tests skip there, 118 cases, those of
 the class measured over 102 s (6 tests, 9 cases) and the tests that draw the split and were not
 measured, 37 of the class (45 cases) and 45 of other classes (64 cases), each found by a run of the
-suite on the RTX 4070 that noted which tests made global illumination's probes. A test on the grid
+suite on the development GPU that noted which tests made global illumination's probes. A test on the grid
 through `GridLayout` draws the grid and runs, and the tests that trace rays from a shader skip on a
 CPU as before. Lavapipe of Mesa 25.2.8 in the Linux job draws the grid under the split layout and
 runs them all as at 52aa46fb. `build/test.py` counts the cases so skipped in its head, which the
@@ -22096,7 +22095,7 @@ blue. View 1 reads 1.03 of the reference, its shade 1.18 and the far doorway 1.3
 wall 1.18 with its six parts 0.87 to 1.48, and the gallery 1.00 with its near wall 0.97. At the door
 with the bounce at zero the wall reads 0.59, and settled 1.24 with its parts 0.91 to 1.93, which
 `docs/command-line.md` carries.
-The whole suite passes on the RTX 4070 in one process, 2,609 cases passed, none failed and 1 skipped
+The whole suite passes on the development GPU in one process, 2,609 cases passed, none failed and 1 skipped
 of 2,610, in 30 minutes.
 
 158. Item 324, the Diagnostics module's 669be6f. The engine's `modules/Diagnostics` moves from
@@ -22121,7 +22120,7 @@ run from its own project's build folder while its setting's default is off, so a
 a development run's live reload off, as `reset live.reload` alone does. The other reads the same in
 `list` before and after. Both are named here and left as they are in this commit.
 
-159. Verdict 145, 75847d10's run on macOS and Linux. Each failing test was read on the RTX 4070
+159. Verdict 145, 75847d10's run on macOS and Linux. Each failing test was read on the development GPU
 with the device's rays switched off for the macOS device, and with them and the split stage
 switched off for the Linux one, by scratch lines that stay out of the commit, and each failed there
 at its job's figures.
@@ -22177,9 +22176,9 @@ Windows skips it as before through `SplitAtWindowSize`.
 With the device's rays all of `GlobalIlluminationTests.Split_*`, `SplitStoreTests` and the three
 pass, and with them off the foot skips and the rest pass, the floor at Low gathering the sky within
 its 0.015 from half a cell as from a whole one.
-The whole suite passes with the device's rays off on the RTX 4070 in one process, on the mend
+The whole suite passes with the device's rays off on the development GPU in one process, on the mend
 before the second foot test was written, 2,517 cases passed, none failed and 56 skipped, in 19
-minutes and in 18 shuffled. The whole suite passes on the RTX 4070 in one process, 2,611 cases
+minutes and in 18 shuffled. The whole suite passes on the development GPU in one process, 2,611 cases
 passed, none failed and 1 skipped of 2,612, in 27 minutes and in 27 shuffled.
 
 160. Item 325, the engine's share. The split's points come from the window's depth, drawn at half
@@ -22196,7 +22195,7 @@ the head's specks of its second run it takes away 359/1,045/1,520 and adds 215/1
 added ones are a lattice of dotted specks over the stone walls and the columns, whose normals lie
 116 to 132 degrees off their face's middle normal (the quartiles) at half size and full alike, a
 cause not yet read. Its depth pass takes 0.365 ms against 0.201 and the split's gather 14.057 ms
-against 13.530 at 1080p on the RTX 4070.
+against 13.530 at 1080p on the development GPU.
 The other means the hand gives at an edge is the pick this commit makes. The split's gather and the
 module's gather keep each point's distance from the eye in alpha, where the module's gather kept the
 share of the sky in it, which nothing read. The model pass reads the gather of the texel its pixel's
@@ -22226,7 +22225,7 @@ the most reads 1.005 against a bound of 1.1, and 1.005 as well with the device's
 split's rays march the field as on the macOS device. It skips where `NeedsSplitTraceFact` and
 `SplitAtWindowSize` skip. The pick lies in `windowgather.slang`, so `modelpass.slang` stays within
 the 800 lines of N 1.3.
-The whole suite passes on the RTX 4070 in one process, 2,612 cases passed, none failed and 1 skipped
+The whole suite passes on the development GPU in one process, 2,612 cases passed, none failed and 1 skipped
 of 2,613, in 29 minutes and in 28 shuffled. An earlier run in order ended at its memory limit after
 8 minutes at 4,101 MB, its cases passing when run again in parts, where this run held 3,259 MB at
 most and the shuffled one 2,825, and the runs at 13df9598 3,045 to 3,553.
@@ -22392,7 +22391,7 @@ return at item 31's pin.
 pace after the lamp moves, not by the sun's shadow edges. With the sun's shadows off, at Low and the
 test's frames, lavapipe reads the room at (4096, 1024), (71680, 17408) and (1140736, 285696) apart
 from the room at the origin by more than 1 at 8, 48 and 42 pixels, at most 1.65, 1.98 and 1.96, all
-of them in one patch of the back wall the moved lamp lights, the far room darker, where the RTX 4070
+of them in one patch of the back wall the moved lamp lights, the far room darker, where the development GPU
 reads 0 at each. The store's keys repeat every 4,096 units (`GpuSplitStore.Repeat`), its origin is
 the frame's rounded to whole repeats (`OriginAgainst`), and `gi_split.slang` takes every place and
 the eye against it (lines 174, 266 and 365), so the keys are already relative to the store's origin.
@@ -22403,8 +22402,8 @@ repeat out the coarse cascades' keys differ from the origin's, cascade 5's along
 and 5 along z, so their probes take other slots of the table, and on a device that draws on its CPU
 the store's light follows the lamp's move at another pace there, the module's item 38. With the
 shadows on, the room at whole repeats reads apart at 5, 6 and 3 pixels at (4096, 0), (73728, 16384)
-and (1142784, 286720), at most 4.80, 4.72 and 3.26 on lavapipe and 5.74, 4.61 and 3.26 on the RTX
-4070, the shadow edges alone. The test runs at those three places under its bound of 16 and holds
+and (1142784, 286720), at most 4.80, 4.72 and 3.26 on lavapipe and 5.74, 4.61 and 3.26 on the development
+GPU, the shadow edges alone. The test runs at those three places under its bound of 16 and holds
 the three between whole repeats under a skip that names the store's pace, (4096, 1024) among them,
 since its z is a quarter repeat and it reads the patch too, 16 pixels with the shadows on. Lavapipe
 of Mesa 26.3 skips the test whole here, as the split at a window's size on a CPU device, so its
@@ -22470,7 +22469,7 @@ methods dealt by name as before. By 8534c890's times on the 7763, the nine at th
 share and the methods that gave no time there at 2.4 times the desk's lavapipe, the five take 26 to
 41 minutes where the four took 42 to 73, and the jobs' suites about 60 minutes before the games, 81,
 79 and 68, under two thirds of 160 and each part under 45. No limit is raised. The nine and
-NormTests pass on the RTX 4070, 46 of 46, and the nine on lavapipe in both forms, 15 passed and 14
+NormTests pass on the development GPU, 46 of 46, and the nine on lavapipe in both forms, 15 passed and 14
 skipped short and 29 passed whole.
 
 169. Verdict 148's mend, on b57ad965, with no sheet since it draws nothing. No test holds memory
@@ -22588,7 +22587,7 @@ probes' indirect light. Against the trace they read 0.639 at the pin, 0.655 in i
 0.773 with the seam, each pixel 1.26 times the pin's at their median. The nearest texel can be read
 only where the gather took none, nowhere in the door or the gallery, at most at the 708 pixels of
 view 1 and the street's 12,704 that show it no surface, and at the 69,065 surfaces seen from above,
-whose texels around took none either. The Rendering part passes on the RTX 4070, 865 of 865 in each
+whose texels around took none either. The Rendering part passes on the development GPU, 865 of 865 in each
 of two runs at the pin and two with the seam, in 21 m 45 s and 24 m 34 s at the pin and 24 m 57 s
 and 23 m 22 s with the seam, its process at 2,282 MB and 2,401 MB at most at the pin and 2,370 MB in
 the second run with the seam. The first run with the seam reached 4,083 MB once, during the ray
@@ -22633,7 +22632,7 @@ median. The mirror's reflection reads 1.273 of the pin, the environment alone wi
 the pin the probe's faces light it, the room above the floor 1.000. The window's views of Sponza and
 the Bistro hold, off from the second seam's capture by 0.002 to 0.006 at their lit blocks' median
 where a second run at the pin is off from its first by 0.005 to 0.007, the Bistro from above by
-none. The Rendering part passes on the RTX 4070, 868 of 868 with the seam in 24 m 50 s, its process
+none. The Rendering part passes on the development GPU, 868 of 868 with the seam in 24 m 50 s, its process
 at 2,137 MB at most, and 867 of 867 in 21 m 25 s at 2,193 MB in the run before the probe's test,
 where a run with the seam before the four tests went to the grid reached 4,000 MB once, a swing as
 reply 166's 4,083 MB was. The device's teardown line of two leaked buffers shows 16 times in each
@@ -22825,7 +22824,7 @@ shading of a hit is compiled into the trace and seed passes' rays alone, 10 copi
 `along` held it, and the work each pass does is as it was. The field build's SPIR-V goes from
 2,628,020 bytes to 2,120,424 and the ray query build's from 2,058,388 to 1,688,072, slangc takes
 3.02 to 3.13 s and 2.63 to 2.73 s over three runs where it took 4.45 to 5.30 s and 4.18 to 4.83 s,
-and the pipeline's first build on the RTX 4070 with no cache takes 26,015 and 24,869 ms where it
+and the pipeline's first build on the development GPU with no cache takes 26,015 and 24,869 ms where it
 took 32,385 and 31,037. The MSL's size is not read, since Metal's side of a compile is written to
 the metal folder where a macOS half fails, and the halves pass. The split's trace pass in Sponza at
 800 by 450, three runs of each build in turn, reads 27.03 to 27.74, 33.46 to 33.64 and 26.61 to
@@ -22838,7 +22837,7 @@ pushed. The module's asks, its pool layout and a call of `IRayHits` for a ray wh
 read, which would take the shading out of the part start's 6 lit copies, stand as items 42 and 43.
 The suite on the desk's lavapipe of Mesa 26.3.1 in the Linux job's form, four threads on four
 processors and a cold shader cache, passes 2,332, fails 0 and skips 155, 88 of them the split's, in
-36 m 35 s with 2,465 MB at most. The suite on the RTX 4070 on the close's tree passes 2,486, fails 0
+36 m 35 s with 2,465 MB at most. The suite on the development GPU on the close's tree passes 2,486, fails 0
 and skips 63 in 17 m 35 s with 2,275 MB at most, where on 17d1d77e's kernel the same counts took 42
 m 14 s, its whole process ending at its 40 minutes and its parts reading the rest. The frame's time
 and the GPU's memory in Sponza at 800 by 450 at view 1, the door and the gallery, read by the same
@@ -22926,7 +22925,7 @@ halves' marches were 128,704 bytes of the field build. The field build's SPIR-V 
 bytes to 1,946,800 and the ray query build's from 1,688,072 to 1,575,264, their instructions from
 164,301 to 142,455 and from 139,411 to 117,565, and the model pass's SPIR-V from 255,568 bytes to
 244,180. slangc takes 2.14 to 2.26 s and 1.72 to 2.01 s over three runs where it took 2.24 to 2.40 s
-and 2.00 to 2.22 s, and the pipeline's first build on the RTX 4070 with no cache takes 21,146 and
+and 2.00 to 2.22 s, and the pipeline's first build on the development GPU with no cache takes 21,146 and
 22,457 ms where it took 22,545 and 22,617. The split's trace pass in Sponza at 800 by 450, three
 runs of each build in turn, reads 26.14 to 26.35, 32.82 to 33.37 and 25.69 to 25.75 ms at view 1,
 the door and the gallery where the kernel before reads 27.03 to 27.98, 33.48 to 34.62 and 26.57 to
@@ -22992,7 +22991,7 @@ left wall 1.02 and 0.65, and the gallery 1.05 and 0.98 with its near wall 1.15 a
 off the pin by 0.027, 0.105, 0.239 and 0.098 at the lit blocks' median, the rooms, view 1, the door
 and the gallery, where a second run at the pin is off its first by 0.003, 0.001, 0.005 and 0.008,
 the move darker nearly everywhere and lighter on view 1's side arches and the gallery's columns. The
-suite on the RTX 4070 on the move's tree passes 2,475, fails 0 and skips 75 in 24 m 27 s with 2,670
+suite on the development GPU on the move's tree passes 2,475, fails 0 and skips 75 in 24 m 27 s with 2,670
 MB at most, its 12 skips more than at item 327's close the 12 holds, and on the desk's lavapipe of
 Mesa 26.3.1 in the Linux job's form, four threads on four processors and a cold shader cache, it
 passes 2,329, fails 0 and skips 159, 86 of them the split's, in 35 m 44 s with 3,308 MB at most
@@ -23018,7 +23017,7 @@ from 1.2 to 3.8 blocks marched at each quality, 1.021 to 1.254 carried at High, 
 at Low and Medium carried as the field would carry it in a scratch build. The floor by the five
 lamps reads 0.966 with the far block lit and 1.001 dark at Low and Medium marched and 0.970 and
 1.005 at High, against 1.123 and 1.124 carried at High and 0.201 at Low and Medium as the field
-would carry it. Bistro at 1920 by 1080 on the RTX 4070 takes global illumination's passes in 362.39
+would carry it. Bistro at 1920 by 1080 on the development GPU takes global illumination's passes in 362.39
 ms marched, 228.48 carried and 229.33 with the glow lights off, each the mean of three runs, the
 trace going from 318.04 to 184.06 ms and the scene pass from 171.03 to 2.50. The east wall's light
 from a lamp set flush in it reads 0.997 on the wall and 1.105 on the ledge of the reference's light
@@ -23030,7 +23029,7 @@ f81a5ebd: the strip room's light moves on 6,464 of its 57,600 pixels against 80,
 rooms' view 9 reads 0.0897 from its reference against 0.086. The glowing black walls read 0.7515 at
 Low marched within 0.7326 and a tenth, and 1.0344 at High carried. The default moves to the carry in
 a commit of its own when the module's item 49 lands and the strip room and view 9 read inside their
-bounds on it. The suite on the RTX 4070 on a copy of the item's tree before its comments' last
+bounds on it. The suite on the development GPU on a copy of the item's tree before its comments' last
 wording passes 2,466, fails 2 and skips 82 in 25 m 11 s with 2,711 MB at most, and on the desk's
 lavapipe of Mesa 26.3.1 in the Linux job's form, four threads on four processors and a cold shader
 cache, it passes 2,320, fails 2 and skips 166, 86 of them the split's, in 35 m 54 s with 2,604 MB at
@@ -23052,7 +23051,7 @@ build's SPIR-V goes from 2,012,984 bytes in one kernel to 822,592 seen, 792,844 
 plain, and the build with the device's rays from 1,618,624 to 651,260, 647,192 and 337,736. At the
 2.85 bytes of MSL to one of SPIR-V the CI's dump read at `f81a5ebd`, 5,670,940 from 1,992,368, the
 field's three come to about 2.34, 2.26 and 1.18 MB against 5.73 for the one kernel, the MSL itself
-to be read from the macOS jobs' dump of the run. On the RTX 4070 with an empty cache the driver
+to be read from the macOS jobs' dump of the run. On the development GPU with an empty cache the driver
 makes the seen, seed and plain kernels first in 12,002, 11,769 and 1,865 ms and 11,118, 9,048 and
 1,330 ms in two runs against 38,156 and 24,356 ms for the one kernel, the first frame taking 14,447
 and 13,634 ms against 40,553 and 31,532, and each later make of a kernel in the process 113 to 136
@@ -23064,7 +23063,7 @@ seeds 17.22 and 19.34, 13.52 and 15.00 and 21.60 and 23.88, the merge 3.27 and 3
 and 3.25 and 3.04, the gather 5.73 and 5.47, 4.41 and 4.23 and 4.98 and 4.59, and the other passes
 within 0.04 ms; the seeds take about 2 ms more in their own kernel at each view, a tenth of the pass
 or a little more, and the cause is not read, the driver's registers for each kernel not taken. The
-suite on the RTX 4070 on a copy of the mend's tree passes 2,466, fails 2 and skips 82 in 25 m 26 s
+suite on the development GPU on a copy of the mend's tree passes 2,466, fails 2 and skips 82 in 25 m 26 s
 with 3,333 MB at most, and on the desk's lavapipe of Mesa 26.3.1 in the Linux job's form, four
 threads on four processors and a cold shader cache, it passes 2,320, fails 2 and skips 166, 86 of
 them the split's, in 26 m 45 s with 2,597 MB at most. The two failing on each are N 4.1 and N 4.7 on
@@ -23088,7 +23087,7 @@ and 24,029, 8,342, 217, 12 and none snapped by 1, at most 670, 300, 14 and 2 in 
 64, 54 and 8 steps, of 262,144, 589,824, 640,000, 802,816 and 1,048,576 ways, so the one-cell snap
 moves a cascade's edge past a slab of one cell at each step where the eight-cell snap moves a slab
 of eight at one step in eight, a step's changed ways halved and the walk's more than doubled. On
-Sponza walked 12 units in 600 frames on the RTX 4070 the field's time on the CPU a frame past the
+Sponza walked 12 units in 600 frames on the development GPU the field's time on the CPU a frame past the
 first 300 goes from 1.38 ms at the mean, 5.14 at the 99th part and 25.8 at worst to 2.21, 12.92 and
 49.0 with the one-cell snap, the frames holding a build from 270 of 1,858 to 607 of 1,878, the first
 cascade's shifts from 12 to 79 and the second's part builds from 56 to 257; walking, the field's
@@ -23106,7 +23105,7 @@ read through `VK_KHR_pipeline_executable_properties` in a scratch build, give th
 the build through the field and the build with the device's rays alike: 96 for the 2,012,984 bytes
 of SPIR-V of the one kernel, the 822,592 seen and the 414,192 plain and 128 for the 792,844 seeded,
 and 96 for 1,618,624, 651,260 and 337,736 and 128 for 647,192 with the rays. At 64 threads a group
-on the RTX 4070, whose processors hold 65,536 registers each, 96 registers a thread keep 20 warps on
+on the development GPU, whose processors hold 65,536 registers each, 96 registers a thread keep 20 warps on
 a processor and 128 keep 16, a fifth fewer, and the seeds pass, a march a thread, runs 11 to 12
 percent slower, the seen trace's pass at 96 in its own kernel keeping its time. The order of the
 passes is the one kernel's, 0 to 3, 4, 10, 11, 9 and 5 to 8, and with the seed passes run in a
@@ -23123,7 +23122,7 @@ the macOS jobs need, and the scratch builds are gone from the trees. The review'
 carried as it stands.
 
 181. Item 330's readings at the module's pin `589a4bc`, the baseline for the next pin. The 64 held
-cases of the item's six causes were read twice on the RTX 4070 in a copy outside git at `ef2c4ae3`
+cases of the item's six causes were read twice on the development GPU in a copy outside git at `ef2c4ae3`
 with their holds taken off, 99 cases of 36 tests in all with the rows the tests run unheld, 90 of
 them alike in both runs and the rest given as both figures. Over the grid's bound: the rooms' view 2
 at Low, Medium and High reads 0.2160, 0.2160 and 0.2111 against 0.082, 0.082 and 0.064; view 3 at
@@ -23171,7 +23170,7 @@ engine's hosts size the finest's merged light by `SplitStoreShape.FinestMergedLi
 the module's stride `MergedSlots`, and the fog loops the finest's `splitMergedWays` and reads them
 by the module's `splitLightAt`, so the move changes the engine only in the comment of
 `GpuSplitStore.Merged`. The store's six buffers grow by 8,388,608 bytes, from 549,493,540 to
-557,882,148. On Sponza on the RTX 4070 with no validation layer, the mean of two runs at each, the
+557,882,148. On Sponza on the development GPU with no validation layer, the mean of two runs at each, the
 frame at the door takes 27.13 ms against 58.01 ms at the pin, the split's trace 9.99 against 32.22
 ms and its seeds 4.54 against 14.56 ms, its gather, merge and light within 0.12 ms of the pin's; at
 view 1 the frame takes 32.73 against 65.88 ms and at the gallery 36.30 against 66.75 ms. The sheet
@@ -23182,8 +23181,8 @@ bottom 0.53, 0.67 and 0.72 against 0.51, 0.65 and 0.69, the top's right third re
 pin's second run; and the gallery at 0.98 with its near wall at 1.06 against 0.98 and 1.07. The move
 over the pin is off by 0.004, 0.015 and 0.012 at the lit blocks' median and by 0.011, 0.048 and
 0.045 at their tenth part furthest off, where the pin's second run over its first is off by 0.001,
-0.005 and 0.007 and by 0.004, 0.028 and 0.024. The 64 held cases were read twice at the move on the
-RTX 4070 in a copy outside git at `ef2c4ae3` with their holds taken off, 91 of the 99 cases alike in
+0.005 and 0.007 and by 0.004, 0.028 and 0.024. The 64 held cases were read twice at the move on the development
+GPU in a copy outside git at `ef2c4ae3` with their holds taken off, 91 of the 99 cases alike in
 both runs and the rest given as both figures, each against reply 181's baseline. Over the grid's
 bound: the rooms' view 2 at Low, Medium and High reads 0.2260, 0.2260 and 0.2197 against 0.2160,
 0.2160 and 0.2111; view 3 at High 0.1738 against 0.1655; view 4 0.1664, 0.1664 and 0.1615 against
@@ -23217,7 +23216,7 @@ rooms' views over the grid's bound widen by 0.004 to 0.014 and the floor's sky f
 these moves' causes are not read here. Six cases met twice are lifted: the threshold at Medium and
 the mirror room's three places, met at the pin and in both runs at the move, the world moved by a
 whole step at High and the lamp carried away at High, met in both runs at the move, the lamp's hold
-moved from its theory to its Low row, which stays held. The six pass on the RTX 4070 in the main
+moved from its theory to its Low row, which stays held. The six pass on the development GPU in the main
 tree, 11 passing of the four tests' 12 rows with the lamp's Low row skipped, and 58 held cases stay.
 The world moved by a whole step at High, held on every device until this move, ran on lavapipe for
 the first time in the suite's first run there and lost it after 20 m 37 s, the build's 10 minutes
@@ -23226,7 +23225,7 @@ its theory takes the skip of a device that draws the split on its CPU (`SplitAtW
 split's other long tests do, and its Low row, held there, is skipped with it. The global
 illumination page gives Sponza's figures at the move, the split's passes 23.1 to 26.8 ms of a frame
 of 27.1 to 36.3 ms, their trace 9.3 to 10.4 ms and the store 558 MB, where it gave 61.8 to 69.8,
-64.4 to 74.0, 33.3 to 37.7 and 549. The suite on the RTX 4070 on the main tree passes 2,481, fails 0
+64.4 to 74.0, 33.3 to 37.7 and 549. The suite on the development GPU on the main tree passes 2,481, fails 0
 and skips 70 in 26 m 45 s with 4,030 MB at most, run before the world step's skip, which a device
 that draws on its GPU does not take, and on the desk's lavapipe of Mesa 26.3.1 in the Linux job's
 form, four threads on four processors and a cold shader cache, it passes 2,329, fails 0 and skips
@@ -23235,7 +23234,7 @@ and 159 with 86 the split's. The norms' 17 tests pass on the main tree. The revi
 carried as it stands, with verdict 152 settled.
 
 183. Verdict 156's mend, the lamp carried away at High held again on a device that marches the
-split's rays through the scene field. Reply 182 lifted its hold after two readings on the RTX 4070,
+split's rays through the scene field. Reply 182 lifted its hold after two readings on the development GPU,
 which traces the split's rays from its shaders, and the macOS device, which traces none, reads the
 light left at its fifth frame 2.86 against the bound of 2.72. On the desk's lavapipe of Mesa 26.3.1
 on four processors, in a copy outside git at `555638b2` with the module at `0364ff3` and the skip of
@@ -23245,7 +23244,7 @@ against the bound of 2.72, 1.58 at its thirteenth. The theory's High row takes `
 with the store's bounce lag as its cause, keyed as the cascades' ends, the board, the sheets' room
 and the world step hold theirs, so it runs where the device traces the split's rays and is held
 where they march the field, and its Low row stays held on every device. In that copy with the mend,
-the High row passes on the RTX 4070 in 5 s with the Low row skipped, and on lavapipe the theory is
+the High row passes on the development GPU in 5 s with the Low row skipped, and on lavapipe the theory is
 skipped whole where the split is drawn on the CPU. No suite ran on the mend, which changes one row's
 attribute, and the pin to the module's `2c46a72` that follows carries both suites. The norms' 17
 tests pass on the main tree. The review's working copy is carried as it stands, with item 332's Done
@@ -23271,15 +23270,15 @@ the pins than between two runs at `0364ff3`: `2c46a72`'s light over `0364ff3`'s 
 reference at both, view 1 1.03 and the gallery 0.98. The frame with no validation layer takes 33.03
 ms at view 1 against 31.95, 28.32 at the door against 28.28 and 34.42 at the gallery against 34.62,
 each the mean of two runs, the split's passes within 0.1 ms of each other and the store 557,882,148
-bytes at both. The held cases' theories, read twice on the RTX 4070 with their holds taken off in a
+bytes at both. The held cases' theories, read twice on the development GPU with their holds taken off in a
 copy outside git as at item 332, give each of their 99 cases the outcome it gave at `0364ff3`, 71
 failing, 26 passing and 2 not run, so no hold is met and none is lifted. Moved by more than half a
 percent: the floor and wall across the field's edge at High 0.0635 in both runs to 0.0607 in both
 against 0.015, and at Low 0.0851 and 0.0840 to 0.0742 and 0.0983 against 0.01; the cascade end's
 fade at Low 0.1455 and 0.1691 to 0.3081 and 0.2160 and the floor's sky fade at Low 0.2260 and 0.1242
 to 0.2100 and 0.1635, against 0.06; the canopy's and the leaves' light within 0.0011 of none at
-both, where the tests ask 0.11 and more. The field's 63 tests pass on the RTX 4070 with no
-validation error. The suite on the RTX 4070 on the main tree with the mend passes 2,481, fails 0 and
+both, where the tests ask 0.11 and more. The field's 63 tests pass on the development GPU with no
+validation error. The suite on the development GPU on the main tree with the mend passes 2,481, fails 0 and
 skips 70 in 19 m 10 s with 2,707 MB at most, the counts and the 18 lines of objects a device leaves
 at its end that item 332's move read, and on the desk's lavapipe of Mesa 26.3.1 in the Linux job's
 form, four threads on four processors and a cold shader cache, run on the pin before the mend, whose
@@ -23289,8 +23288,8 @@ split's, in 17 m 7 s with 2,409 MB at most, the counts item 332's move read. The
 working copy is carried as it stands, with the mend's note under verdict 156 and verdict 152 and
 replies 178 to 181 in the archive.
 
-185. Item 330's held cases read for their causes on the desk, at the module's `2c46a72` on the RTX
-4070 with their holds taken off in a scratch copy outside git, by region against references traced
+185. Item 330's held cases read for their causes on the desk, at the module's `2c46a72` on the development
+GPU with their holds taken off in a scratch copy outside git, by region against references traced
 in place, a cause a reply and no code. The first is the store's slow settling of the light past the
 first bounce, which holds the rows of views 2, 4, 6, 7 and 8 of
 `Each_Room_Reads_Within_Its_Measured_Difference_From_Its_Reference`, the grazing floor and the room
@@ -23373,7 +23372,7 @@ line in that cell's gather and do not settle which probe lends it.
 189. The fifth is at High across the store's and the field's ends.
 `The_Floors_Light_Fades_Across_Each_Cascades_End_Rather_Than_Stepping` and
 `The_Floors_Reflection_Of_The_Sky_Fades_Across_The_Fields_End_Rather_Than_Stepping`, held at High on
-devices without the device's rays, pass on the RTX 4070 at 0.028 to 0.043 against their 0.06, their
+devices without the device's rays, pass on the development GPU at 0.028 to 0.043 against their 0.06, their
 largest steps lying from 53.8 to 62.4 units out, within the store's outer band, where a point's
 light fades from three quarters of the store's reach of 63.5 units along an axis to its whole into
 the light from beyond the probes, which Low and High both read past it; on a device without rays
@@ -23411,7 +23410,7 @@ cause. With `gi.split_agree on` in a scratch copy with the holds taken off, whic
 light go once its frames lie far enough past it, the ten read within about 3 percent of their
 readings with it off, the closed room at High apart, 0.0052 to 0.0030 against its 0.002, and none is
 lifted, since the fresh rays' hits read the store's old light and so agree with it. The world moved
-by a whole step, held at Low on devices without the device's rays, passes on the RTX 4070, and its
+by a whole step, held at Low on devices without the device's rays, passes on the development GPU, and its
 theory is skipped on lavapipe for the window's size, so no device on the desk reads it failing. The
 norms' 17 tests pass on the main tree. The review's working copy is carried as it stands, with item
 332, verdict 156 and replies 182 to 184 moved to the archive and the devlog regenerated.
@@ -23434,15 +23433,15 @@ run does and the door and the gallery by about as much; the door's left wall rea
 reference against 0.67, 0.69 in the second run, view 1 1.03 and the gallery 0.98 at both. The frame
 with no validation layer takes 31.73 ms at view 1 against 31.70, 26.72 at the door against 27.07 and
 33.09 at the gallery against 33.05, each the mean of two runs, the split's passes within 0.03 ms of
-each other and the store 557,882,148 bytes at both. The held cases' theories, read twice on the RTX
-4070 with their holds taken off in a copy outside git as at item 332, give each of their 99 cases
+each other and the store 557,882,148 bytes at both. The held cases' theories, read twice on the development
+GPU with their holds taken off in a copy outside git as at item 332, give each of their 99 cases
 the outcome it gave at `2c46a72`, 71 failing, 26 passing and 2 not run, so no hold is met and none
 is lifted. Moved by more than half a percent: the floor and wall across the field's edge at High
 0.0607 in both runs to 0.0635 in both against 0.015, the figure `0364ff3` gave, and at Low 0.0742
 and 0.0983 to 0.0971 and 0.0753 against 0.01; the cascade end's fade at Low 0.3081 and 0.2160 to
 0.1390 and 0.2325 and the floor's sky fade at Low 0.2100 and 0.1635 to 0.1965 and 0.1736, against
 0.06; the canopy's and the leaves' light within 0.0011 of none at both, where the tests ask 0.11 and
-more. The field's 63 tests pass on the RTX 4070 with no validation error. The suite on the RTX 4070
+more. The field's 63 tests pass on the development GPU with no validation error. The suite on the development GPU
 on the main tree passes 2,481, fails 0 and skips 70 in 19 m 37 s with 2,680 MB at most, the counts
 and the 18 lines of objects a device leaves at its end that `2c46a72`'s pin read, and on the desk's
 lavapipe of Mesa 26.3.1 in the Linux job's form, four threads on four processors and a cold shader
@@ -23451,7 +23450,7 @@ most, the counts `2c46a72`'s pin read; the idle frame's allocation test of verdi
 both. The sheet is `2026-12-04-pin-leaving-crossing.webp`. The norms' 17 tests pass on the main
 tree. The review's working copy is carried as it stands, with verdict 157.
 
-193. The corner's lender of reply 188, read at `4902be5` in a scratch copy on the RTX 4070 at 800 by
+193. The corner's lender of reply 188, read at `4902be5` in a scratch copy on the development GPU at 800 by
 450 at High in the ninth room after the settling frames and 90 more, each pixel of the floor and of
 the wall within five units along the corner placed by its eye's ray and kept by its distance from
 the corner in bins of an 80th of a unit, with the gather, its causes and a reference of 16,384
@@ -23499,7 +23498,7 @@ step from one pixel to the next falls on whichever such texel the line crosses. 
 pass on the main tree. The review's working copy is carried as it stands, with item 333 and its Done
 line.
 
-195. The gather's window by the faces at a corner of item 334, read at a0be7581 on the RTX 4070. The
+195. The gather's window by the faces at a corner of item 334, read at a0be7581 on the development GPU. The
 split's gather writes its point's normal beside the share of the sky (`surfaceSkies`, its green,
 blue and alpha each axis halved and raised by a half), and the model pass takes the normal of the
 fragment's face from its plane's ways across the pixel, turned toward the eye. A first form took a
@@ -23542,7 +23541,7 @@ as the rooms' wall's foot does. The sheet sets after over the first run before, 
 the first. The frame's time with no validation layer, the mean of two runs, at view 1 32.50 ms
 before and 32.75 ms after, at the door 27.98 and 27.75 ms and at the gallery 33.48 and 33.30 ms, the
 split's passes within 0.09 ms of each other. The sheet is
-`.github/assets/readings/2026-12-05-gather-window-faces.webp`. The suite on the RTX 4070 on the main
+`.github/assets/readings/2026-12-05-gather-window-faces.webp`. The suite on the development GPU on the main
 tree passes 2,482, fails 0 and skips 69 in 21 m 57 s with 3,446 MB at most, the corner the one case
 past the pin's 2,481 and 70, with the 18 lines of objects a device leaves at its end that the pin
 read. A first run's one process went past test.py's 4,096 MB at 5 m 34 s, the tests it left passing
@@ -23559,7 +23558,7 @@ norms' 17 tests pass on the main tree. The review's working copy is carried as i
 regenerated.
 196. The suite's peak in one process, the 4,158 MB that ended reply 195's first run at 5 m 34 s,
 read with a scratch script taking the largest process's memory every half second beside each test's
-times in the results, in two runs of the suite on the main tree at 1d4e288a on the RTX 4070, one
+times in the results, in two runs of the suite on the main tree at 1d4e288a on the development GPU, one
 with its compiled shaders and the driver's pipelines in empty folders of its own and its bound
 raised to 8,192 MB, one with the caches the suites use. No namespace holds it alone. The process
 reaches 2,110 MB in the cold run and 2,353 MB in the warm one within its first 15 seconds, when
@@ -23604,7 +23603,7 @@ does and the gallery by a little more, the door's left wall reading 0.67 of its 
 0.66, 0.67 in the second run, view 1 1.03 and the gallery 0.98 at both. The frame with no validation
 layer takes 33.25 ms at view 1 against 31.99, 27.81 at the door against 26.54 and 33.36 at the
 gallery against 32.12, each the mean of two runs, about 1.25 ms more at each view, the merge 0.41 ms
-and the gather 0.65 ms of it. The held cases' theories, read twice on the RTX 4070 with their holds
+and the gather 0.65 ms of it. The held cases' theories, read twice on the development GPU with their holds
 taken off in a copy outside git as at item 332, give 71 of their 99 cases failing at `e453486`, 26
 passing and 2 not run, and one case moves, the world move's Low case, passing at `4902be5` in both
 runs and failing at `e453486` in both at 1.7874 against its bound of 1.5. Four cases read apart from
@@ -23624,13 +23623,13 @@ under a new reason of `SplitHolds`, `WanderingLight`, by a skip in its data as `
 lamp carried away at Low, its bound unchanged, and the dump's sight went to the module's session.
 The skip takes the place of the case's `HeldWithoutRays` hold under `OverTheGrid`, so when the
 wandering light's hold is lifted the `OverTheGrid` hold returns to the case unless its cause is
-closed by then. The field's 63 tests pass on the RTX 4070 with no validation error. The suite on the
-RTX 4070 on the main tree before the hold passes 2,481, fails 1, the world move's Low case this
+closed by then. The field's 63 tests pass on the development GPU with no validation error. The suite on the development
+GPU on the main tree before the hold passes 2,481, fails 1, the world move's Low case this
 change holds, and skips 69 in 19 m 20 s with 3,287 MB at most, with the 18 lines of objects a device
 leaves at its end, and on the desk's lavapipe of Mesa 26.3.1 in the Linux job's form, four threads
 on four processors and a cold shader cache, it passes 2,329, fails 0 and skips 158, 89 of them the
 split's, in 15 m 52 s with 2,633 MB at most. With the hold the world move's tests pass at High and
-skip at Low on the RTX 4070, and the norms' 17 tests pass on the main tree. The sheet is
+skip at Low on the development GPU, and the norms' 17 tests pass on the main tree. The sheet is
 `2026-12-05-pin-place-sight.webp`. The review's working copy is carried as it stands.
 
 198. The pin to the module's `e716ed5`, its item 52, where the gather asks for every finest probe it
@@ -23660,7 +23659,7 @@ and 1.50 ms more, the merge 1.51, 1.13 and 1.58 ms more and the gather 0.85, 0.3
 after two runs at each under another session's tests read 1.2 to 6.4 ms higher on their means and
 were set aside. Against `a334e925`'s figures of 33.25, 27.81 and 33.36 ms that is 0.53, 0.93 and
 1.79 ms more, `e453486` reading 0.14, 0.14 and 0.29 ms more in this reading than in that one. The
-held cases' theories, read twice on the RTX 4070 with their holds taken off in a copy outside git as
+held cases' theories, read twice on the development GPU with their holds taken off in a copy outside git as
 at item 332, give 70 of their 99 cases failing at `e716ed5`, 27 passing and 2 not run, against 71,
 26 and 2 at `e453486`, and one case moves, the world move's Low case, failing at `e453486` in both
 runs at 1.7874 against its bound of 1.5 and passing at `e716ed5` in both, the High case passing at
@@ -23707,8 +23706,8 @@ at (97,25) moves from the capture before to the next by 0.24 percent, 0.09422 to
 falls by 4.85 percent at `e453486` and by 6.13 percent at `f6878cc`. The dump's two runs at
 `e716ed5` with their pool counts went beside the earlier ones at
 `~/.cache/3dengine-tools/work/3dengine-scratch882b/3dengine-dump52` for the module, the still High
-run the held pin's note asked to keep among them. The field's 63 tests pass on the RTX 4070 with no
-validation error. The suite on the RTX 4070 on the main tree passes 2,481, fails 0 and skips 70, the
+run the held pin's note asked to keep among them. The field's 63 tests pass on the development GPU with no
+validation error. The suite on the development GPU on the main tree passes 2,481, fails 0 and skips 70, the
 world move's Low case among the skips under its hold, in 27 m 20 s with 4,331 MB at most, its one
 process ending at its memory bound after 8 m 11 s with 1,899 passed and the namespaces left run in
 processes of their own, with the 18 lines of objects a device leaves at its end, and on the desk's
@@ -23758,8 +23757,8 @@ store holds 642,113,604 bytes raised against the pin's 566,270,756, 612.37 MB ag
 75,842,848 bytes more, 32,804 for each of the 2,312 probes added. With this change the world move's
 Low case is off its `WanderingLight` hold, the reason taken out of `SplitHolds` with it, and its
 `OverTheGrid` hold is back on it as reply 198 says, so it runs where the split traces its rays and
-is held where they march the field. On the RTX 4070 the world move's tests pass at High and at Low
-in two runs, and the field's 63 tests pass with no validation error. The suite on the RTX 4070 on
+is held where they march the field. On the development GPU the world move's tests pass at High and at Low
+in two runs, and the field's 63 tests pass with no validation error. The suite on the development GPU on
 the main tree passes 2,482, fails 0 and skips 69, the world move's Low case among the passes, in 20
 m 34 s with 3,071 MB at most, with the 18 lines of objects a device leaves at its end, and on the
 desk's lavapipe of Mesa 26.3.1 in the Linux job's form, four threads on four processors and a cold
@@ -23781,7 +23780,7 @@ bound. The fog reads the own light's first part, which holds every finest probe'
 the cut falls at cascade 2 or above, and the table's passes run over `TableSlots` at eight slots an
 entry of the finest pool with no change. The store holds ten buffers of 785,090,824 bytes in all at
 16,384 slots as the module gives, against the pin's six of 566,270,756, each part within 2^27 bytes
-as the store's test reads it, and the store's tests pass on the RTX 4070 under validation, 21
+as the store's test reads it, and the store's tests pass on the development GPU under validation, 21
 passing and 5 skipped. Each cascade's asks, read after each frame over 330 frames from the field's
 wait on at Sponza's three views and over the world move's 69 frames at High in a scratch tree
 outside git that copies the store's uints back, show no cascade refusing at any read, the pools of
@@ -23822,7 +23821,7 @@ pools' and the seeds' fall comes with the table at eight slots an entry, the cha
 beside the cut, the runs taken under another session's load of 4 to 8. The global illumination
 document's times read 27.2 to 30.0 ms of a frame of 30.7 to 41.4 ms for the split's passes at its
 three views, each the lowest and the highest block of the four runs, 9.1 to 10.2 ms of that their
-trace, and 785 MB for the store. On the RTX 4070 the suite on the main tree passes 2,482, fails 0
+trace, and 785 MB for the store. On the development GPU the suite on the main tree passes 2,482, fails 0
 and skips 69 in 21 m 17 s with 3,299 MB at most, with the 18 lines of objects a device leaves at its
 end, where a first run beside the lavapipe suite ended its one process at the memory limit of 4,096
 MB after 4 m 5 s holding 4,231 MB past 1,863 passes, and its parts run again passed the rest with
@@ -23835,11 +23834,11 @@ with item 335 and reply 199 moved into REVIEW-ARCHIVE.md.
 
 201. Item 330's held readings read again at `a74a59ba`, the module's item 53 the first of its items
 to close since the list was written. Every case the item holds ran with its skip lifted in a scratch
-tree outside git, twice on the RTX 4070 at `a74a59ba` and twice at `e716ed5` before it, and the
+tree outside git, twice on the development GPU at `a74a59ba` and twice at `e716ed5` before it, and the
 cases held where the split marches the field alone ran on the desk's lavapipe of Mesa 26.3.1 in the
 Linux job's form through copies of their own. Each reading stands below with its bound, the figures
 item 330 lists, the pin's first and the seam's second where it gives both, and the two runs at each
-commit on the RTX 4070, one figure where they agree to the fourth place.
+commit on the development GPU, one figure where they agree to the fourth place.
 
 | Reading | Bound | Item 330 | `e716ed5` | `a74a59ba` |
 |---|---|---|---|---|
@@ -23888,23 +23887,23 @@ The pools item 53 sizes by the views' asks leave every reading where `e716ed5` r
 field's edge. The store's pace and its bounce lag read alike at both commits to the fourth place, so
 no refusal of the smaller pools accounts for those holds in these scenes, and the rooms, the gloss
 room, the pillar and the grazing floor read alike as well. The distant light at High meets its three
-bounds on the RTX 4070 in both runs, the floor stepping by 0.0016 at most from one pixel to the next
+bounds on the development GPU in both runs, the floor stepping by 0.0016 at most from one pixel to the next
 against 0.01, the wall by 0.0064 against 0.015 and the wall past the field reading 1.0216 of its
 light inside against 1 within 0.04, and so in three runs more of a copy of the case that writes its
 figures, where at `e716ed5` its wall stepped by 0.0660 and 0.0690. On lavapipe its floor steps by
 0.0244, 0.0246 and 0.0244 in three runs, so the commit lifts the case where the device traces rays
 and holds it where the split marches the field (`HeldWithoutRays`), as the two fades beside it are
-held, and Low stays skipped, its floor stepping by 0.1278 and 0.0244 on the RTX 4070 and by 0.0244,
+held, and Low stays skipped, its floor stepping by 0.1278 and 0.0244 on the development GPU and by 0.0244,
 0.0239 and 0.0244 on lavapipe. Of the cases held on lavapipe alone, the cascade end's fade at High
 reads 0.0731 there against 0.06, the sky fade at High 0.1138 and the board at High 0.1681 against
-0.00184, and the lamp carried away at High and the world moved by a whole step at Low pass on the
-RTX 4070 and are held on lavapipe for the time their frames take there, so each stays held as it is.
+0.00184, and the lamp carried away at High and the world moved by a whole step at Low pass on the development
+GPU and are held on lavapipe for the time their frames take there, so each stays held as it is.
 Every other reading stays held with the figures of the table, the cascade end's fade at Low the
 nearest its bound at 0.0741 against 0.06. The rooms read further from their bounds than item 330's
 figures in every view it lists but views 3 and 8 at High, the change lying in the commits between
 the seam and `e716ed5`, which item 53 does not move.
 
-With the lift on the main tree the suite on the RTX 4070 passes 2,483, fails 0 and skips 69 in 23 m
+With the lift on the main tree the suite on the development GPU passes 2,483, fails 0 and skips 69 in 23 m
 34 s with 3,361 MB at most, one passing more than reply 200's run, with the 18 lines of objects a
 device leaves at its end. On the desk's lavapipe of Mesa 26.3.1 in the Linux job's form, four
 threads on four processors and a cold shader cache, it passes 2,329, fails 0 and skips 159, one more
@@ -23919,7 +23918,7 @@ takes whether it reads the seam, and the fog's air reads the finest probes towar
 off, as the module's own read of the finest probes does, so the engine's one call of it changes in
 the commit that moves the pointer. The split's kernels with and without the device's rays and the
 fog's compile with slangc with no message, the build holds no warning, and the store's tests pass on
-the RTX 4070 under validation, 21 passing and 5 skipped. Sponza's three views were captured at High
+the development GPU under validation, 21 passing and 5 skipped. Sponza's three views were captured at High
 and at Low, at `a74a59ba` and at `fe9b68d` in turn, two runs at each, each view the mean of three
 frames 8 apart after 300 past the field's wait, Low taken in scratch trees outside git whose Sponza
 starts at Low where the run asks. Each figure below is a view's light against its path-traced
@@ -23965,9 +23964,9 @@ run at `a74a59ba` and 18 in a run at `fe9b68d`. At Low the far doorway at view 1
 0.6560 against 0.9869 to 0.9874 at High, and view 1's faces looking down z 1.2741 to 1.2762. It is
 named here and not mended, since it stands alike on either side of the pointer. Item 330's held
 cases read at `fe9b68d` go in the reply of the commit that lifts the pillar's step, which passes in
-both runs there on the RTX 4070.
+both runs there on the development GPU.
 
-With the pointer on the main tree the suite on the RTX 4070 passes 2,483, fails 0 and skips 69 in 23
+With the pointer on the main tree the suite on the development GPU passes 2,483, fails 0 and skips 69 in 23
 m 18 s with 3,939 MB at most, with the 18 lines of objects a device leaves at its end. On the desk's
 lavapipe of Mesa 26.3.1 in the Linux job's form, four threads on four processors and a cold shader
 cache, it passes 2,329, fails 0 and skips 159, 89 of them the split's, in 25 m 8 s with 2,807 MB at
@@ -23976,11 +23975,11 @@ review's working copy is carried as it stands, with nothing in it changed since 
 
 203. Item 330's held readings read again at `fe9b68d`, the module's item 51, whose merge reads a
 probe's share across both halves of its ways at their seam. Every case the item holds ran with its
-skip lifted in the scratch tree outside git that reply 202's figures came from, twice on the RTX
-4070 at `fe9b68d`, beside the two runs at `a74a59ba` of reply 201, and the cases held where the
+skip lifted in the scratch tree outside git that reply 202's figures came from, twice on the development
+GPU at `fe9b68d`, beside the two runs at `a74a59ba` of reply 201, and the cases held where the
 split marches the field alone ran on the desk's lavapipe of Mesa 26.3.1 in the Linux job's form
 through copies of their own, three times. Each reading stands below with its bound and the two runs
-at each commit on the RTX 4070, one figure where they agree to the fourth place.
+at each commit on the development GPU, one figure where they agree to the fourth place.
 
 | Reading | Bound | `a74a59ba` | `fe9b68d` |
 |---|---|---|---|
@@ -24019,13 +24018,13 @@ at each commit on the RTX 4070, one figure where they agree to the fourth place.
 | Scene off an origin, High | 4 | 71 | 72 |
 | Scene off an origin, Low | 4 | 53 | 53 |
 
-The pillar's step passes on the RTX 4070 in both runs at `fe9b68d`, and a copy of the case that
+The pillar's step passes on the development GPU in both runs at `fe9b68d`, and a copy of the case that
 writes its line reads 0.0580 in three runs there, against 0.1367 at `a74a59ba` and at `e716ed5`. Its
 steepest tenth of a block lies where it lay at `a74a59ba`, between x 9.1 and 9.2 at the lamp's side,
 and the line falls from 0.0084 at x 9 to 0.0034 at x 11.5 on the red wall, a face looking down z as
 the faces that moved in Sponza's views are. On the desk's lavapipe the copy reads 0.0632 in three
-runs, under the bound as well, but takes 7 m 16 s to 14 m 52 s alone, and in the suite beside the
-RTX 4070's the case ran past the time the build gives a test and its process was ended, the case
+runs, under the bound as well, but takes 7 m 16 s to 14 m 52 s alone, and in the suite beside the development
+GPU's the case ran past the time the build gives a test and its process was ended, the case
 passing in 7 m 59 s when the rest of its part ran again. So the commit lifts the hold and gives the
 case the skip `SplitAtWindowSize` sets, of a test whose frames draw the split at a window's size on
 a device that draws on its CPU, and the case runs on every device that draws on its GPU. Verdict
@@ -24048,11 +24047,11 @@ and 0.1138 against 0.06 and the board at High 0.1681 against 0.00184 in each, an
 at High steps on its floor by 0.0244, 0.0496 and 0.0244, so its hold where the device traces no rays
 stands.
 
-With the pillar lifted and the pack tests in `E3D` the suite on the RTX 4070 passes 2,484, fails 0
+With the pillar lifted and the pack tests in `E3D` the suite on the development GPU passes 2,484, fails 0
 and skips 68 in 22 m 20 s with 2,979 MB at most. On the desk's lavapipe in the Linux job's form, run
 beside it, it passes 2,330, fails 0 and skips 158 in 41 m 9 s with 2,847 MB at most, the pillar's
 case the one lost to the time a test is given. With the case's skip on such a device the build gives
-no warning, and the case alone skips on lavapipe and passes on the RTX 4070. The norms' and the
+no warning, and the case alone skips on lavapipe and passes on the development GPU. The norms' and the
 document links' 21 tests pass. The review's working copy is carried as it stands, with item 338,
 item 339, the evening's order and verdict 159 in it.
 
@@ -24118,7 +24117,7 @@ scattering and what follows it, and item 7 for a wait.
    all along; the page shows the last of a repeated line since `88673244`. Verdicts 40 and 44 are
    carried out there, the leak test following four apps through every plugin's making, a failing
    frame written where the job uploads it with each surface's means, and four references drawn again
-   after a drift of up to 2.16% on the RTX 4070 itself; the runs since read the references green and
+   after a drift of up to 2.16% on the development GPU itself; the runs since read the references green and
    the leak test red. The examples job runs when Windows and macOS are both green in one run, which
    they are since `817f7fd4`. When every job is green it is reported, since 5.2 is due (Decision
    19). With the batch that next touches `build/test.py`, it takes from BevyCSharp's `1f68fde8` the
@@ -25031,7 +25030,7 @@ scattering and what follows it, and item 7 for a wait.
 
 250. **The illumination's cost in the voxel game, read by pass, and the largest cut that holds the
     readings.** From the game's item 166 on 2026-11-10 and Decision 94, the cost recorded and cut
-    after. At the game's spawn at 1280 by 720 on the RTX 4070 laptop GPU the frame takes 13.3 ms at
+    after. At the game's spawn at 1280 by 720 on the development GPU laptop GPU the frame takes 13.3 ms at
     High, the illumination's pass 8.4 of them and the lit scene's 3.5, and 2.6 with the illumination
     off, so the illumination is two thirds of the frame, and item 140's read of 2026-11-03 put it at
     8.05 ms at 1080p. One read by pass in a scene of the engine's own that draws as the game does,
@@ -26992,18 +26991,18 @@ from the reference by more than 24 levels in a channel, against the bound of 2 p
 Mesa 25.2.8 of the runner's image, read in a container of it with the job's four cores and threads,
 and Mesa 26.2.4 on this machine draw the frame alike to the pixel, so the Linux and the Windows
 jobs' lavapipe are read as one, and macOS's device is not read here. Against the reference as it
-stood, the RTX 4070's frame was 0.60 percent apart with the roughness unwidened and 1.37 widened,
+stood, the development GPU's frame was 0.60 percent apart with the roughness unwidened and 1.37 widened,
 and lavapipe's 1.52 and 2.29, the runners' 2.3.
 
-What parts by device. The widening changes 373 pixels of the RTX 4070's frame and the same 373 of
+What parts by device. The widening changes 373 pixels of the development GPU's frame and the same 373 of
 lavapipe's, so the normal's derivative at an edge draws alike on both. The two devices' frames lie
 388 pixels apart widened and 395 unwidened, 323 of them within a pixel of an edge and all but 4
 darker on lavapipe, along the floor's reflection of the wall's foot and down the wall's sides, the
-same with the widening or without it. The reference was recorded before the widening, nearer the
-RTX 4070's frame, and lavapipe's own 1.52 percent with the widening's 0.91 passed the bound.
+same with the widening or without it. The reference was recorded before the widening, nearer the development
+GPU's frame, and lavapipe's own 1.52 percent with the widening's 0.91 passed the bound.
 
 The mend. The reference is recorded again from the frame on the desktop's card with the roughness
-widened, the bound unchanged. The RTX 4070 stands 0 pixels apart from it and lavapipe, Mesa 25.2.8
+widened, the bound unchanged. The development GPU stands 0 pixels apart from it and lavapipe, Mesa 25.2.8
 and 26.2.4 alike, 388 of them (0.95 percent) against the 819 the bound allows. The reference
 frames' tests pass on both devices, 30 of 30.
 
@@ -27175,7 +27174,7 @@ The module lacks five things, which the step did not work round.
 
 Item 288, the scene field's pool in a frame of the streamed land.
 
-The reading is `StreamedLandProbe.Flight` on the RTX 4070 under the exclusive lock, the engine's
+The reading is `StreamedLandProbe.Flight` on the development GPU under the exclusive lock, the engine's
 streamed land at the entry's settings over 900 frames, every stage inside `cpu.scene_field` and
 `cpu.global_illumination` in ms, from a tree whose marks stay out of the repository. A step here is
 a frame that puts meshes in the pool again with none new, frames 133 and 200, and a coming a frame
@@ -28102,7 +28101,7 @@ and 5.51 through the rays, view 1's shade 1.24, 1.16 and 1.11, and the gallery's
 1.11 and 0.85 through the field, its light from cascade 0 alone 0.125 at 8 whole and the default and
 0.300 at 12 whole. The step as cascade 0 moves its box reads a median of 1.6%, 1.5% and 1.1% through
 the field, the turn's swing 4.3%, 4.4% and 4.2%, and the 12 light tests pass at each. At High at 800
-by 450 on an RTX 4070 the cascades' passes take 4.76, 6.78 and 11.51 ms in Sponza and 5.61, 7.90 and
+by 450 on the development GPU the cascades' passes take 4.76, 6.78 and 11.51 ms in Sponza and 5.61, 7.90 and
 13.80 in the Bistro, the probes 29.3 MB at 8 whole and 99.0 MB at the other two, and with
 `gi.shell_parts 4` the default's passes take 6.11 and 7.03. The new test stands a cascade of 8
 probes a side in a grid of 12 and reads its rays' light as a grid of 8 does and its frame 1.7e-8
@@ -28200,7 +28199,7 @@ EPYC 7763. There
 before and half 2 now, took 5 m 54 s against 3 m 28 s, 1.70 times as long, which puts the slats test
 at 9 m 25 s against the bound of 10. Its log has its first frame at 3.7 s and the pipeline cache
 written at 101 s, which follows frames that made no pipeline, and no line after, the test writing
-none a frame. No Windows device is at hand here. On the RTX 4070 the test took 16.5 s with
+none a frame. No Windows device is at hand here. On the development GPU the test took 16.5 s with
 `gi.under` and 18.5 s without it, and on lavapipe with four threads on four processors 202 s with it
 and 212 s without, the run without it first in each and warming the process, and at 120 frames a
 place 103 s with it and 101 s without. Its figures do not move with it, the second cascade's light

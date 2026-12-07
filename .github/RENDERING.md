@@ -337,8 +337,8 @@ whose file says opaque blends it, as raylib's tint fades a model.
 An opaque material's batches are kept apart from the others, and their pipelines set the fragment
 stage's specialization constant 0, `solidMaterial`, which folds `alphaTested`'s discard away. A
 stage that can discard lets a device turn its early depth test off, as lavapipe and the tiling
-GPUs do, so a fragment behind a wall would be lit before the test threw it away. The development
-machine's RTX 4070 tests depth early under a discard and defers only the write, so the fold saves
+GPUs do, so a fragment behind a wall would be lit before the test threw it away. The development GPU
+tests depth early under a discard and defers only the write, so the fold saves
 nothing there. In the voxel game's closed room on a flat world, the land outside behind the walls
 cost the model pass 0.34 to 0.42 ms at eight columns against two before and after, with the glow
 lights' march per fragment on or off. That cost is the vertex and raster work of 289 columns of
@@ -366,13 +366,13 @@ columns took 8.23 MB of indices where 16.47 and the frame's mesh uploads 0.028 t
 streamed where 0.026 to 0.032 (`./e3d command memory.buffers`, `./e3d command profile`). A mesh
 uploaded from its positions alone whose every position is a whole multiple of one power of two
 within 32,767 of it, as the sections' sixteenths of a block are, gives the GPU three 16-bit integers
-of that power a vertex where three floats, R16G16B16_SSCALED on the RTX 4070, or four where a device
-reads no three as a vertex's. The power is folded into the three columns of each instance's matrix
-that turn a position, and into those of the frame before that the motion pass reads, so the vertex
-stage works out the floats it did, bit for bit, and no shader changes. The sections at 12 columns
-took 40.0 MB of vertices where 55.0 and the frame's mesh uploads 0.065 to 0.081 ms while they
-streamed where 0.043 to 0.044, for the passes that find the grid and pack it, and the pictures at
-the spawn and in the village differed from the floats' as two runs of the floats differ from each
+of that power a vertex where three floats, R16G16B16_SSCALED on the development GPU, or four where a
+device reads no three as a vertex's. The power is folded into the three columns of each instance's
+matrix that turn a position, and into those of the frame before that the motion pass reads, so the
+vertex stage works out the floats it did, bit for bit, and no shader changes. The sections at 12
+columns took 40.0 MB of vertices where 55.0 and the frame's mesh uploads 0.065 to 0.081 ms while
+they streamed where 0.043 to 0.044, for the passes that find the grid and pack it, and the pictures
+at the spawn and in the village differed from the floats' as two runs of the floats differ from each
 other (`./e3d command memory.buffers`, `./e3d command profile`, `./e3d shot`). Models come
 from Assimp, which supplies the mesh data, the material factors and the texture paths in one pass,
 and textures are decoded by StbImageSharp with mipmaps generated on the GPU. A KTX2 file of BC1, BC5
@@ -386,8 +386,8 @@ reads back the frame it is uploaded in, the first level for BC7, whose alpha may
 between, and one of 64 texels a side for BC1, whose alpha is clear or solid, and BC5, which has
 none. The buffer it is read through is in memory the CPU caches, as every buffer the CPU only reads
 is where the device has such memory, since reading the write combined memory a device offers first
-took 34 ms for 4 MB on an RTX 4070, and Sponza's 72 textures upload in about 70 ms where the first
-level of each read that way took 2.4 s.
+took 34 ms for 4 MB on the development GPU, and Sponza's 72 textures upload in about 70 ms where the
+first level of each read that way took 2.4 s.
 
 Where the device has Vulkan 1.4's host image copy, which 1.4 leaves optional, a texture the CPU
 writes is copied into its image by the CPU, with no staging buffer and, for a KTX2 file's levels, no
@@ -395,8 +395,8 @@ command. The choice is made when the device is made, for each format whose image
 as fast with the usage the copy takes (`VkHostImageCopyDevicePerformanceQuery`), and the device's
 line names the formats. A texture of four bytes a pixel has its first level copied so and its
 smaller levels blitted on the GPU after it, and a rectangle written into one the frames may be
-sampling goes through the queue as before. Sponza's 72 textures were ready on the RTX 4070 in 39 to
-71 ms where through staging buffers 88 to 154, and on lavapipe in 43 to 44 where 86 to 87, the
+sampling goes through the queue as before. Sponza's 72 textures were ready on the development GPU in
+39 to 71 ms where through staging buffers 88 to 154, and on lavapipe in 43 to 44 where 86 to 87, the
 staging buffers' 128 MB of host-visible blocks at most, 64 MB of them kept after, taken by none, and
 on lavapipe, whose device memory is the CPU's, the texels went into the image's own memory with no
 second copy. The atrium at 1920 by 1080 at High draws its scene pass in 15.78 ms where 16.03 to
@@ -666,7 +666,7 @@ the specular term is multiplied by pi to match. Fresnel's base, one less the dot
 half vector, is held to 0 to 1, since with a point light at the camera's own point, as a game's held
 light is, the half vector is the view's and their dot rounds a hair over 1, and lavapipe takes a
 power as exp2 of a logarithm, so the fifth power of a base a hair under 0 was no number and a room
-lit so read 12,617 of 57,600 pixels black in specks where the RTX 4070 read none
+lit so read 12,617 of 57,600 pixels black in specks where the development GPU read none
 (`PointLightAtEyeTests`).
 
 The pass lights in linear space. Frames and render targets stay UNORM and hold sRGB-encoded bytes,
@@ -763,8 +763,8 @@ about its corner, a Gaussian of 0.8 of a pixel giving 0.168, and the moon's midd
 luminance with its disc its half degree across (`DaySkyNightTests`). The sky's draw carried no
 storage buffer at first, so the model pass bound its stand-in of 16 bytes in the stars' place, and
 with no robust access the cells' ends read past it ran loops long enough to lose the device on the
-RTX 4070 and drew no star on lavapipe, which reads zero there. Each read is still held within the
-stars, as a guard.
+development GPU and drew no star on lavapipe, which reads zero there. Each read is still held within
+the stars, as a guard.
 
 scenes_sponza's metered night reads black but for the moon. On the 26th day at 2:00 the moon stands
 79 degrees up, its phase angle 21 degrees, and its light is 0.167 lux as the module gives it
@@ -1098,8 +1098,8 @@ High and 0.09 at the grove, and the scene pass's judgment of thin walls in the f
 0.45 to 0.74 in the grove. A quarter a frame, global illumination takes 0.4 to 0.47 ms less there,
 3.96 ms against 4.43 at the grove at Low and 7.44 to 7.51 against 7.85 to 7.89 at High, and the
 cave's picture with the far cascade on reads a mean of 0.0010 and 0.0001 of 255 at Low and High as
-before, where 2.18 and 0.42 without it (`./e3d command profile` over 300 frames on a quiet RTX 4070
-on the power-saving profile, `GlobalIlluminationTests`).
+before, where 2.18 and 0.42 without it (`./e3d command profile` over 300 frames on the idle
+development GPU on the power-saving profile, `GlobalIlluminationTests`).
 
 The screen's probes stand in the counted cascades alone, the light beyond a ray that ends past them
 still read from the far cascade's probes, and a surface past the counted cascades takes the far
@@ -1277,9 +1277,9 @@ up to eight parts its triangles are cut into where each cut takes a third of the
 keys made of their middles' bits, where LINQ's sort took 1.3 ms to cut a section of the voxel game.
 A mesh past what the room left for a box each of the meshes beyond it is the box around all of it,
 so a crowd past 256 boxes is figures near the eye and boxes beyond. Three dancing robots in
-`shaders_cornell_box` are 147 boxes in 540 bricks, stamped and painted in 0.06 ms of the RTX 4070
-(0.05 unpainted) and placed in 0.45 ms of the CPU in the Release build, as their meshes' 57 boxes
-were. A still mesh whose vertices' colors are written in place (`UpdateMeshBuffer` at 3,
+`shaders_cornell_box` are 147 boxes in 540 bricks, stamped and painted in 0.06 ms of the development
+GPU (0.05 unpainted) and placed in 0.45 ms of the CPU in the Release build, as their meshes' 57
+boxes were. A still mesh whose vertices' colors are written in place (`UpdateMeshBuffer` at 3,
 `MeshStore.TakeRecolored`) is pooled again with them, and in each built cascade not built again that
 frame the paint pass runs over its triangles alone against the words the cascade's last build kept,
 a megabyte a cascade, writing the colors the passes read directly, so a relit section's indirect
@@ -1537,9 +1537,9 @@ changed the history is pulled to it, and where it holds still the history lies i
 keeps its calm. A block's side lit only by a wall's indirect light comes within a tenth of its new
 light in the frame a lamp is brought in, where it took seven frames without the hold. With the
 camera sliding a hundredth of a unit a frame through a Cornell box, global illumination adds −0.03
-levels a frame to the picture's change and 0.03 without the history, at `Low` on the RTX 4070, where
-the slide alone changes 0.48, and on lavapipe −0.03 and 0.02 (`GlobalIlluminationTests`), the hold
-costing nothing that can be read in Wick's first doorway. From the count of frames kept on
+levels a frame to the picture's change and 0.03 without the history, at `Low` on the development
+GPU, where the slide alone changes 0.48, and on lavapipe −0.03 and 0.02 (`GlobalIlluminationTests`),
+the hold costing nothing that can be read in Wick's first doorway. From the count of frames kept on
 2026-10-30 (`2ad96a80`) until 2026-11-03, `gi.history off` left that count unset, so the
 probes took whatever the GPU held there and a room's screen probes gave 0.150 where 0.187 with the
 frames kept, and Sponza's lookup at 8:00 read 27% darker than the mean of its own frames. The
@@ -1646,10 +1646,10 @@ the grazing floor's from 0.093 to 0.116 of its light to 0.041 to 0.047, and furt
 room's and the window's, the thin room's from 0.044 to 0.058 to 0.090 to 0.107, every surface of it
 8 to 10% over alike, the gain past the first bounce its probes hold, which its rough surfaces'
 reflection of no indirect light hid (`BounceRoomsTests`). In Sponza's nave at 1920 by 1080 at
-`High`, four runs alternating with the engine before it on a quiet RTX 4070 with the powersave
-profile, the scene pass took 0.46 to 0.72 ms more of 11.7 to 11.9, and global illumination 0.06 to
-0.13 more of 3.0, the gather's lobe, where with another program holding a third of the GPU they read
-0.28 to 0.97 and 0.36 to 0.44 more (`./e3d command profile`).
+`High`, four runs alternating with the engine before it on the idle development GPU with the
+powersave profile, the scene pass took 0.46 to 0.72 ms more of 11.7 to 11.9, and global illumination
+0.06 to 0.13 more of 3.0, the gather's lobe, where with another program holding a third of the GPU
+they read 0.28 to 0.97 and 0.36 to 0.44 more (`./e3d command profile`).
 
 The share of the light from all around that a surface reflects by its specular lobe, by which the
 probes' light along the mirror way, the environment, the probes' share of the sky and an ambient
@@ -1765,13 +1765,13 @@ all equally emissive, which it shows as their emission over one less the walls' 
 2%, and to a lone slab under a lamp, which the frame and the reference read alike to a hundredth of
 a percent, and to a floor under a black slab a unit thick letting half through, which takes 0.3358
 of the open floor's light where the slab's depth along each way gives 0.3360. The Cornell box at 800
-by 450 takes 1.0 s on the RTX 4070 for 1,024 paths a pixel. `shaders_bounce_rooms` holds the cases
-global illumination finds hardest, a room each forty units apart with a camera fixed on it. They are
-the Cornell box, a room of walls thinner than the field's cell with a lamp outside it, a corridor
-lit from its open end, the sun through a window, white blocks beside red walls one, three and six
-units off, a small bright strip in a dark room, a floor seen at a grazing angle, and a room whose
-lamp a key carries and whose wall another moves. `build/bounce-rooms.sh` captures each view, traces
-its reference at `High` and compares each quality's frame with it.
+by 450 takes 1.0 s on the development GPU for 1,024 paths a pixel. `shaders_bounce_rooms` holds the
+cases global illumination finds hardest, a room each forty units apart with a camera fixed on it.
+They are the Cornell box, a room of walls thinner than the field's cell with a lamp outside it, a
+corridor lit from its open end, the sun through a window, white blocks beside red walls one, three
+and six units off, a small bright strip in a dark room, a floor seen at a grazing angle, and a room
+whose lamp a key carries and whose wall another moves. `build/bounce-rooms.sh` captures each view,
+traces its reference at `High` and compares each quality's frame with it.
 
 **The probes' rays lighting what they meet by its gloss, read on 2026-11-08.** The field keeps each
 face's roughness and metallic share beside its way in the faces images, four bytes a cell where one,
@@ -1970,9 +1970,9 @@ it giving nothing and those below passing its light on where their rays meet not
 `gi_merge.slang`). `BounceViewTests` draws each view at `Low` and leaves each part out.
 
 **Global illumination, measured before its fixes.** Each room of `shaders_bounce_rooms` at 800 by
-450 on the RTX 4070, as `build/bounce-rooms.sh <folder> 1024 "Low Medium High" "1 2 all"` measures
-it, each quality's frame over every region against a reference of every bounce, and High's against
-references of one bounce and of two (`gi.reference <png> <samples> <bounces>`).
+450 on the development GPU, as `build/bounce-rooms.sh <folder> 1024 "Low Medium High" "1 2 all"`
+measures it, each quality's frame over every region against a reference of every bounce, and High's
+against references of one bounce and of two (`gi.reference <png> <samples> <bounces>`).
 
 | Room | `Low` | `Medium` | `High` | `High` against one bounce | against two |
 |---|---|---|---|---|---|
@@ -2256,9 +2256,9 @@ patch beside the lamp stood for a sixteenth of the sphere. They trace 64 in thei
 The rooms that fall a few points were read brighter by the same coarse rays, a lit patch standing for
 a sixteenth of the sphere, and the summed error holds, 245 → 247 at `Low`. Global illumination costs
 0.003 ms more at `Low` and 0.007 at `Medium`, 0.42 and 0.56 ms. As `GlobalIlluminationTests` reads
-the look on the RTX 4070 at `Low`, with the camera sliding global illumination adds 0.95 levels a
-frame to the picture's change, where it added 1.23 after the sixth, and 3.48 without the history,
-and an emissive panel's room
+the look on the development GPU at `Low`, with the camera sliding global illumination adds 0.95
+levels a frame to the picture's change, where it added 1.23 after the sixth, and 3.48 without the
+history, and an emissive panel's room
 falls from 211 levels to 24.3 18 frames after the panel goes dark, 5.3 at 24 and 0.9 at 30.
 
 The eighth takes away the step where the screen's probes ended, at the edge of the field's first
@@ -2547,12 +2547,12 @@ lamp's light in a channel, where the marches hold it to 2.5 under its bound of 8
 D closes the measurement of global illumination. `BounceRoomsTests` draws `shaders_bounce_rooms`'
 eight views at 160 by 90 at each quality and holds each view's difference from its reference, its
 pixels' differences in linear light summed over the reference's light, both averaged to 80 by 45,
-within 15% over what it read on the RTX 4070, the references path-traced with 4096 paths a pixel and
-checked in under `References/bounce`, 352 KB, the test skipped where the GPU traces no rays.
-The views read, at `Low`, `Medium` and `High`, the Cornell box 0.170, 0.153 and 0.166 of its light,
-the thin room 0.091, 0.084 and 0.087, the corridor 0.260, 0.259 and 0.256, the window's 0.299, 0.271
-and 0.286, the red walls 0.019, 0.024 and 0.019, the strip's 0.511, 0.492 and 0.479, the grazing
-floor 0.103, 0.108 and 0.124, and the carried lamp's 0.123, 0.118 and 0.122. In
+within 15% over what it read on the development GPU, the references path-traced with 4096 paths a
+pixel and checked in under `References/bounce`, 352 KB, the test skipped where the GPU traces no
+rays. The views read, at `Low`, `Medium` and `High`, the Cornell box 0.170, 0.153 and 0.166 of its
+light, the thin room 0.091, 0.084 and 0.087, the corridor 0.260, 0.259 and 0.256, the window's
+0.299, 0.271 and 0.286, the red walls 0.019, 0.024 and 0.019, the strip's 0.511, 0.492 and 0.479,
+the grazing floor 0.103, 0.108 and 0.124, and the carried lamp's 0.123, 0.118 and 0.122. In
 `shaders_cornell_box` at 800 by 450 global illumination costs 0.37, 0.49 and 0.69 ms of the GPU,
 `High` with the field at four cascades, and its world and screen probes take 1.45, 3.87 and 8.06 MB,
 with each probe's own light, share and place and its rays' sums now counted by `gi.state`
@@ -2669,19 +2669,19 @@ reference, and the GPU time of global illumination and of the model pass the sam
 (`GlowPillarTests`). The cost is a penumbra that follows the probes' points more behind a wall one
 cell thick, whose depth under its top is read from the field's distance there, a turn of five pixels
 moving the floor's light behind it by 5.4% where 2.2% (`GlowPenumbraTests`). Read at each step by a
-loop inside the march's own, or the march left by a break inside a wall, it lost the RTX 4070's
-device in a closed room with a lamp inside seen from outside, an MMU fault through the constant
-cache (Xid 31) for which the validation layer's GPU-assisted checks found no read out of range, and
-a test holds the room (`GlowLightsTests`). The screen's probes march to the middle of each light in
-reach first, and to the halves of each face of each light that gives the probe's surface an eighth
-or more of the light it sees by those marches, halved across the axis that rises most from the
-surface, or the longer where neither rises more, and keep a byte of each such light and the fainter
-ones' light by their middles' marches summed. Taken of the lights' light unhidden, a block hidden
-behind a wall raised the sum and sent a lamp the floor sees whole to the fainter ones at every
-probe, and at Low the floor beside the lamp read 0.0599 with the block lit and 0.0619 without,
-where its reference reads 0.0645, and taken of the light seen it reads 0.0620 with the block lit
-(`GlowTierTests`). Under a row of three emissive blocks touching under a ceiling, one light,
-with a block
+loop inside the march's own, or the march left by a break inside a wall, it lost the device on the
+development GPU in a closed room with a lamp inside seen from outside, an MMU fault through the
+constant cache (Xid 31) for which the validation layer's GPU-assisted checks found no read out of
+range, and a test holds the room (`GlowLightsTests`). The screen's probes march to the middle of
+each light in reach first, and to the halves of each face of each light that gives the probe's
+surface an eighth or more of the light it sees by those marches, halved across the axis that rises
+most from the surface, or the longer where neither rises more, and keep a byte of each such light
+and the fainter ones' light by their middles' marches summed. Taken of the lights' light unhidden, a
+block hidden behind a wall raised the sum and sent a lamp the floor sees whole to the fainter ones
+at every probe, and at Low the floor beside the lamp read 0.0599 with the block lit and 0.0619
+without, where its reference reads 0.0645, and taken of the light seen it reads 0.0620 with the
+block lit (`GlowTierTests`). Under a row of three emissive blocks touching under a ceiling, one
+light, with a block
 floating under its middle, the face halved along its short side was marched at two points on its
 middle line, both behind the block from the floor under the whole row, and a march passing inside
 the block's side read as deep as the block is tall, so the floor three blocks under the block read
@@ -2822,20 +2822,20 @@ on a white floor in a dark room with a low wall beside it and four more stacked,
 0.045 where it read 0.200, 0.193 and 0.171 (`BounceRoomsTests`). Taken from texels of half the
 window's size, which at the rooms' 160 by 90 are two pixels wide beside a strip six hundredths of a
 block thick, the strip's read 0.275, 0.267 and 0.290 and the ninth 0.060, 0.055 and 0.050, where at
-1280 by 720 they read 0.163 and 0.020 against 0.162 and 0.018 with each pixel's own. On an RTX 4070
-the Cornell box's panel costs global illumination 0.21 to 0.26 ms and the model pass 0.04 to 0.05 at
-800 by 450, and a dark room of emissive blocks at 1280 by 720 at `High` costs them 0.33 and 0.02 ms
-for one block, 0.97 and 0.11 for sixteen and 2.63 and 0.14 for sixty-four, where the probes' marks
-read at each pixel cost 0.28 and 0.04, 0.85 and 0.22, and 2.35 and 0.30 in the same session, and
-before that 0.26 and 0.03, 0.70 and 0.14, and 1.78 and 0.30, where marching to each face of every
-light, and from each pixel at an edge, cost sixty-four 5.3 and 2.3, and a room of sixteen eleven
-blocks square, its lamps two and a half apart, 0.68 and 0.25, where the lights of a sixteenth of the
-light read at each pixel cost them 0.89 and 0.47; in the voxel game's own room, its lamps two apart
-and the eye a block over the floor, the model pass's share was 0.30 ms, 0.40 with the glow lights'
-code as `0f5cdbcf` compiled it, the same with the land around it drawn to two columns as to eight,
-and the room's global illumination and model pass take 1.89 to 1.96 and 0.47 to 0.56 ms whole, where
-with the marks read at each pixel they took 1.72 to 1.74 and 0.74 to 0.90 (`./e3d command profile`'s
-`global_illumination` and `hdr_scene`, against `gi.glow off`).
+1280 by 720 they read 0.163 and 0.020 against 0.162 and 0.018 with each pixel's own. On the
+development GPU the Cornell box's panel costs global illumination 0.21 to 0.26 ms and the model pass
+0.04 to 0.05 at 800 by 450, and a dark room of emissive blocks at 1280 by 720 at `High` costs them
+0.33 and 0.02 ms for one block, 0.97 and 0.11 for sixteen and 2.63 and 0.14 for sixty-four, where
+the probes' marks read at each pixel cost 0.28 and 0.04, 0.85 and 0.22, and 2.35 and 0.30 in the
+same session, and before that 0.26 and 0.03, 0.70 and 0.14, and 1.78 and 0.30, where marching to
+each face of every light, and from each pixel at an edge, cost sixty-four 5.3 and 2.3, and a room of
+sixteen eleven blocks square, its lamps two and a half apart, 0.68 and 0.25, where the lights of a
+sixteenth of the light read at each pixel cost them 0.89 and 0.47; in the voxel game's own room, its
+lamps two apart and the eye a block over the floor, the model pass's share was 0.30 ms, 0.40 with
+the glow lights' code as `0f5cdbcf` compiled it, the same with the land around it drawn to two
+columns as to eight, and the room's global illumination and model pass take 1.89 to 1.96 and 0.47 to
+0.56 ms whole, where with the marks read at each pixel they took 1.72 to 1.74 and 0.74 to 0.90
+(`./e3d command profile`'s `global_illumination` and `hdr_scene`, against `gi.glow off`).
 
 Across a lamp's penumbra behind a wall half its height, a turn of one to eight pixels at 640 by 360
 moves the floor's light along it by 0.36 to 0.89% of it on average, where a pixel that marches
@@ -3411,7 +3411,7 @@ at each. With the screen's probes' history left out the door view settled within
 stepped at none past its twentieth, and with the screen's probes left out the world's probes alone
 stepped at four frames. The builds of a cut, the eye having moved each cascade past a shift, hold no
 changed box and begin no cycle again, and built whole in the cut's frame, Sponza's 4.1 million
-triangles took 132 to 308 ms of the GPU on the RTX 4070, so the field is still built over frames.
+triangles took 132 to 308 ms of the development GPU, so the field is still built over frames.
 The light shown now eases from the whole cycle before the last to the last across the cycle after
 it, the merge's light with its share of the sky and the screen's filter's stand-in, each keeping
 the cycle it eases from in an image of four half floats a texel (`gi_merge.slang`,
@@ -3532,7 +3532,7 @@ seventy-second. Each frame now takes every cascade and
 the triangle budget at its most raise while a cascade the eye went past by its whole box waits for
 its build (`SceneFieldPlan.Builds.cs`), and the door reads 2.6 in the cut's frame and its settled
 light from the fourth on, with no rise. Sponza's slowest frame in the 40 after a cut takes 25 to 40
-ms where 15 to 18, the field's build up to 22 ms of the GPU on the RTX 4070 on powersave-bazzite,
+ms where 15 to 18, the field's build up to 22 ms of the development GPU on powersave-bazzite,
 for the frames the build lasts; a walk's shifts keep the budget (`SceneFieldTests`). A far cascade
 moved by a snap keeps the budget too, so its probes' own light after the move stands as 245 left it.
 
@@ -3957,12 +3957,12 @@ room four take 0.05 to 0.26 ms more at their three sizes, the voxel game's grove
 by 1080, and the slab's underside at `Low` reads 0.0156 where the reference reads 0.0170
 (`gi.reference` at 256 paths a pixel, `gi.compare`, `./e3d command profile`).
 
-**Each quality's budget, read and set on 2026-11-03.** On the RTX 4070 with the frame rate unlimited
-under the powersave profile, the cascades, the screen's probes and their gather take under 2 ms at
-`Low`, 3 at `Medium` and 4 at `High` at 1920 by 1080, and at 3840 by 2160 at most half again as
-much, the screen's probes held near 1080p's count past it. Without the glow lights Sponza's atrium
-at noon takes 1.56, 2.85 and 3.83 ms at 1920 by 1080 and 1.57, 2.94 and 4.04 at 3840 by 2160, and
-the bounce rooms' Cornell box and room four 0.78 to 2.22 and at most 1.07 times that at 3840 by
+**Each quality's budget, read and set on 2026-11-03.** On the development GPU with the frame rate
+unlimited under the powersave profile, the cascades, the screen's probes and their gather take under
+2 ms at `Low`, 3 at `Medium` and 4 at `High` at 1920 by 1080, and at 3840 by 2160 at most half again
+as much, the screen's probes held near 1080p's count past it. Without the glow lights Sponza's
+atrium at noon takes 1.56, 2.85 and 3.83 ms at 1920 by 1080 and 1.57, 2.94 and 4.04 at 3840 by 2160,
+and the bounce rooms' Cornell box and room four 0.78 to 2.22 and at most 1.07 times that at 3840 by
 2160. The glow lights' pass has a line of its own, 0.3 to 0.4 ms at 1920 by 1080 whatever their
 count, Sponza's 23 lights 0.29 to 0.42 and the Cornell box's emitters 0.38. It worked out each texel
 of the window's depth at half its size and took 1.07 to 1.37 ms at 3840 by 2160, global illumination
@@ -4195,13 +4195,13 @@ marches alone reading the plane (`.github/assets/readings/2026-10-31-item-131-wa
 **What the light looks like, read on 2026-10-18.** The examples that draw global illumination,
 `shaders_cornell_box`, `shaders_bounce_rooms` in the room its capture shows, the lamp carried, and
 in the thin walls' room and the emissive block's, `shaders_reflections`, and `games/Ore` where its
-capture stands, by night and by day, were captured at the frames their captures take on the RTX 4070
-and on lavapipe (Mesa 26.2.2), and each frame at `High` was measured against a path-traced reference
-of 512 paths a pixel (`gi.reference`, `gi.compare`), whole and with each part of global illumination
-left out in turn (the `gi.` settings). Lavapipe draws each fault below as the GPU does, so each comes from
-the method and none from the device. Each picture is linear light drawn through the reference's
-curve, clamped and encoded as sRGB, the frame first and the reference last, from the frame's light
-that `gi.compare` writes beside its difference.
+capture stands, by night and by day, were captured at the frames their captures take on the
+development GPU and on lavapipe (Mesa 26.2.2), and each frame at `High` was measured against a
+path-traced reference of 512 paths a pixel (`gi.reference`, `gi.compare`), whole and with each part
+of global illumination left out in turn (the `gi.` settings). Lavapipe draws each fault below as the
+GPU does, so each comes from the method and none from the device. Each picture is linear light drawn
+through the reference's curve, clamped and encoded as sRGB, the frame first and the reference last,
+from the frame's light that `gi.compare` writes beside its difference.
 
 - **a. The ore's light on the ground beside it in Ore.** By night the ground before the ore block at
   the right lies in uneven patches with dark holes, where the reference's light falls off smoothly
@@ -5103,7 +5103,7 @@ before. The targets are made the first frame the window shows a scene and again 
 size changes, and those they replace are destroyed four frames later, as are all of them the first
 frame it shows none.
 
-On the laptop's RTX 4070 with the frame rate unlimited, `./e3d command profile` gives the GPU's time
+On the development GPU with the frame rate unlimited, `./e3d command profile` gives the GPU's time
 for each node, the median of seven readings of a second each, before the window's scene took this
 path whatever the effects and after.
 
@@ -5183,8 +5183,8 @@ reference's edges without it and 19.0% with it, and the picture keeps 62% of the
 drawn without it shows, as a box filter over the pixel does. A jump of the camera by 2 m in the nave
 reads 10.5% brighter on the walls in its first frame against 4.8% without it and settles in five
 frames against three, the history holding what was lit as seen from 2 m off until the blend lets it
-go. It costs 0.24 ms at 1920 by 1080 on the RTX 4070 under the powersave profile, `gpu.hdr_scene` of
-`./e3d command profile` in the Cornell box reading 1.89 against 1.65.
+go. It costs 0.24 ms at 1920 by 1080 on the development GPU under the powersave profile,
+`gpu.hdr_scene` of `./e3d command profile` in the Cornell box reading 1.89 against 1.65.
 
 `SetVolumetricFog` fills the air in front of the window's camera with fog (`VolumetricFogRenderer`),
 a volume of half-float cells, one for each tile of sixteen pixels of the window by 64 slices of the
@@ -5208,10 +5208,11 @@ mean free path of 400 units at the ground thinning by e every 7.24 up, the scale
 maximum height of 50, and a phase of 0.5, until item 186 took it out, the fog lighting the air of
 the dark rooms that the light reaching them leaves dark and showing the sun as an even haze rather
 than shafts. In its lookup at 15:00 the fog takes 0.26 to 0.27 ms of
-the RTX 4070 at 1920 by 1080 under the powersave profile, `gpu.fog` of `./e3d command profile`, and
-`gpu.hdr_scene`, whose decode reads it, holds within its noise. `VolumetricFogTests` reads that a
-block 80 units off loses 38 levels of its gray to 0.02 of fog where one 4 off loses 3, and that fog
-thinning above its height leaves the top of a wall clearer than its foot.
+the development GPU at 1920 by 1080 under the powersave profile, `gpu.fog` of
+`./e3d command profile`, and `gpu.hdr_scene`, whose decode reads it, holds within its noise.
+`VolumetricFogTests` reads that a block 80 units off loses 38 levels of its gray to 0.02 of fog
+where one 4 off loses 3, and that fog thinning above its height leaves the top of a wall clearer
+than its foot.
 
 Bevy's eight curves are worked out as `bevy_core_pipeline` 0.19.1's `tonemapping_shared.wgsl` works
 them out, its matrices written as dot products, so a picture tonemapped here is the one Bevy draws.
@@ -5225,7 +5226,7 @@ are kept by the image they read and the table. `TonemapTests` draws SHARED.md's 
 pixels from a 4096th to 256 in eight colors, through each and holds it to a model of each curve and
 table on the CPU and to BevyCSharp's picture of it, copied from BevyCSharp's commit 64ec311 under
 `References/tonemapping`, within two levels of 255 for a curve and four for a table, every one
-within one level of both on the RTX 4070.
+within one level of both on the development GPU.
 
 `SetTonemapLookup` reads a table from a KTX2 file through the same reader and chooses
 `Tonemap.Lookup`. `build/unity-lut.py` writes such a file from the strip of squares an HDRP table is
@@ -5532,7 +5533,7 @@ dotnet build -c Release 3DEngine.Examples
 ./e3d stop
 ```
 
-Taken on 2026-10-04 on an Intel Core i9-14900HX with an NVIDIA GeForce RTX 4070 Laptop GPU (driver
+Taken on 2026-10-04 on the development CPU and the development GPU (driver
 615.71.09, Linux 7.2), Release build, offscreen at 800 by 450 with 4 samples a pixel, at the count
 each search ended on. Times are milliseconds a frame.
 
@@ -5715,8 +5716,8 @@ The largest costs as they were measured, in order, each with what changed:
    720, standing at the spawn facing north at hour 10 with eight columns drawn around the player,
    the frame took 25.5 ms, the GPU 14.2 ms for the shadows, 4.9 for the scene and 4.8 for the
    occlusion's depth, over 9,181 calls, 1,836 in each of the camera's pass, the depth and the three
-   cascades, averaged over 600 frames after `profile.reset` by `./e3d command profile` on an RTX
-   4070 Laptop GPU, the Debug build.
+   cascades, averaged over 600 frames after `profile.reset` by `./e3d command profile` on the
+   development GPU, the Debug build.
    **Changed.** `GpuMeshes` keeps the box around each mesh's positions, unknown for a skin the GPU
    poses, and a batch of plain draws is in blocks of 64 as a group is, each around its draws' boxes
    placed by their world matrices (Arvo), so a section of blocks keeps a box as tight as its own. A
@@ -5767,8 +5768,8 @@ at 1280 by 720, and 0.008 where 0.011 in `models_animation_gpu_skinning`, the fr
 they were. So did the field's pool of the corners it builds from, written on the CPU and copied in
 from the first corner added, and a build of Sponza's field took what it took, 144 to 149 ms a frame
 where 141 to 148 under `field.rebuild`, so its reads of the pool are not what a build of it costs.
-The device's memory types are written to the log as it starts, each with its heap, and on the RTX
-4070 Laptop GPU a buffer the CPU writes takes type 2, in the computer's memory, where type 4 lies on
+The device's memory types are written to the log as it starts, each with its heap, and on the
+development GPU a buffer the CPU writes takes type 2, in the computer's memory, where type 4 lies on
 the device and is seen by the CPU too. The buffers the CPU writes each frame stay in type 2, since
 `models_stress` at 20,000 entities at 1280 by 720 drew its scene 1 to 8% slower and its shadows 1
 to 11% slower with them in type 4, and the CPU wrote them 2 to 5% slower, in three rounds taken in

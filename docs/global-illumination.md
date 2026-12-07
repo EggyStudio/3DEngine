@@ -157,7 +157,7 @@ least, the meshes within a cascade nearest the eye first, a mesh at least. A bui
 over the frames after, its cascade holding what it was last built with until the build ends and the
 meshes not yet built in left out meanwhile, or held as boxes where they moved before they settled,
 so hundreds of sections of a world streamed in at once, on a teleport or a first load, are built
-over several frames rather than stalling one. On an RTX 4070 Laptop GPU, 500 sections of 1,024
+over several frames rather than stalling one. On the development GPU, 500 sections of 1,024
 triangles arriving at once took the field 41.8 ms in one frame with no budget, and 2.5 to 6.5 ms at
 most a frame over 27 frames at the default. `games/Ore` splats 18,824 triangles a build, within the
 default, so its builds go as before. A scene of fewer triangles builds as many cascades a frame as
@@ -177,7 +177,7 @@ atrium's sunlit floor 29, 39 and 54 of 255 where 160, 143 and 123 once built. Le
 its own from the first frames, and the sky's light reaches the floor in shade through what is not
 yet built meanwhile. `scenes_sponza` keeps the default budgets, which build its triangles over
 frames, where a budget of four million had each cascade a walk along its atrium carried on splat up
-to 4 million triangles in one frame, 0.14 to 0.17 s of the GPU on an RTX 4070.
+to 4 million triangles in one frame, 0.14 to 0.17 s of the development GPU.
 
 `farCascade` adds a far cascade past the others, which `cascades` leaves out of its count, 64 cells
 a side as each is, its cells as wide as reaching that many units ahead of the camera takes. It is
@@ -221,14 +221,14 @@ brightest in its reach.
 With `gi.march off`, where the split's rays meet the window's meshes, at `High` on a GPU that traces
 rays, a ray that meets an emitter carried as a glow light takes that emitter's own light, as it
 takes any surface's, and the probes carry it to the surfaces about it, so no pixel marches to the
-glow lights and a hit takes none of them by their faces. In Bistro at 1920 by 1080 on the RTX 4070
-that takes global illumination's passes from 362 ms to 228. A probe meets an emitter no wider than
-twice the finest probes' spacing along few of its rays, so the surfaces about such an emitter read
-apart from their reference and flicker as the rays move frame to frame, and `gi.march` stays on
-until the module samples so small an emitter by more rays at a hit. Where the rays march the field
-they meet a small emitter through cells that hold its faces and its glow more coarsely than its
-meshes, and take less of its light than the glow lights give, so there each pixel marches to the
-glow lights either way.
+glow lights and a hit takes none of them by their faces. In Bistro at 1920 by 1080 on the
+development GPU that takes global illumination's passes from 362 ms to 228. A probe meets an emitter
+no wider than twice the finest probes' spacing along few of its rays, so the surfaces about such an
+emitter read apart from their reference and flicker as the rays move frame to frame, and `gi.march`
+stays on until the module samples so small an emitter by more rays at a hit. Where the rays march
+the field they meet a small emitter through cells that hold its faces and its glow more coarsely
+than its meshes, and take less of its light than the glow lights give, so there each pixel marches
+to the glow lights either way.
 
 Where a hit takes the glow lights by their faces, a split ray that meets a surface takes the light
 of every glow light in its reach there, about thirty at a hit in Ore's lit caves, of which the
@@ -291,7 +291,7 @@ which `./e3d command gi.rays off` turns off and `gi.rays on` back on.
 
 ### Intel's Sponza at 1920 by 1080 at `High` with `gi.rays on`
 
-On an RTX 4070 Laptop GPU, with the module at `040c942`, no validation layer and `gi.passes on`,
+On the development GPU, with the module at `040c942`, no validation layer and `gi.passes on`,
 each pass takes the GPU time below in milliseconds at Sponza's first view, the door's and the
 gallery's, the mean of four runs of three readings of `./e3d command profile` each with the GPU held
 by no other job, and after it half the four runs' spread where that is 0.05 ms or more. The split's

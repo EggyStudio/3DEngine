@@ -1,6 +1,6 @@
 A mesh that came and has not moved stands in for nothing in the scene's field until it is built,
 where it was stamped as its box meanwhile. Read on the engine's tree against `4df9309c` in Debug,
-the voxel game in Release, on an RTX 4070 Laptop GPU with driver 615.78.08 under tuned's
+the voxel game in Release, on the development GPU with driver 615.78.08 under tuned's
 `powersave-bazzite`, each before and after with the one file changed.
 
 Intel's Sponza in `scenes_sponza` at the atrium view at noon at 800 by 450, the field at its default

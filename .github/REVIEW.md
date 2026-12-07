@@ -177,7 +177,7 @@ reverted as the screen probes' limit at shapes about a tile wide, its patches in
     at ~/.cache/claude-reviewer/audits-2026-11-14/driver-cost-panel.md and sent at 19:28, leaves the
     CPU's own state, `80fe61d2` itself with the override handing the driver `a0af50a3`'s calls and
     arguments but for the low bits of the pushed view; so that build read with the override, every
-    timing pinned to the P-cores' threads 0 to 15 of the i9-14900HX, both builds with
+    timing pinned to the P-cores' threads 0 to 15 of the development CPU, both builds with
     DOTNET_EnableAVX=0 for the wide registers left dirty at the driver's entry, and the draw loop's
     compiled code compared, five runs each by turns on builds without counters. Two rounds read by
     22:24 in the game's room at Low, capped at 100 and pinned to the P-cores, cpu.hdr_scene 0.420
@@ -257,7 +257,7 @@ reverted as the screen probes' limit at shapes about a tile wide, its patches in
     chosen on figures; the voxel game's reading of the switch as it stands today is the first of
     them. Its tests hold the two forms within a bound of each other in the rooms and run the
     device's form where the device has it, the field's on the runners. The first reading, the voxel
-    game's at High on an RTX 4070 Laptop of 8 GB, recorded at 13:08 on 2026-11-14, three sessions
+    game's at High on the development GPU, recorded at 13:08 on 2026-11-14, three sessions
     under the exclusive lock, the sheet 12-37-gi-field-against-device-rays.png in the game's dump.
     The switch as it stands traces every world probe's ray through the meshes after marching it
     through the field for its reach, so it reads the field against the field and the device's rays,
@@ -721,6 +721,19 @@ changes.
     they are this item's first cut, read apart as the ray's march or device ray and the hit's light,
     with the quality and the device rays' setting in the table's heading.
 
+340. **The development machine's parts out of every file and the newest sheet (Decision 128).**
+    Written on 2026-12-07. Every file outside the review's own that names the development GPU or
+    CPU by its model gives it by role instead, the measurement kept: the guides under `docs/` (the
+    global illumination, shaders and compute, shipping a game, window and frame, and compared with
+    raylib ones), RENDERING.md, BUILDING.md, TODO.md, ASKS.md, the readings' `captions.md` and their
+    notes, `raylib-shapes.txt`, and the tests' strings, `DebugOverlayTests.cs`'s CPU and GPU lines
+    and `SplitStoreTests.cs`'s adapter, which want a vendor and a name and not this machine's.
+    `git grep -nE '4070|14900|GeForce'` reads empty after it but for DEVLOG.md, which the review
+    regenerates. The sheet `2026-12-07-pin-level-layers.webp` is remade from its kept captures under
+    the same name with a footer naming no device, and whatever writes the sheets' footers takes the
+    device's role from then on. One commit carrying the review's swept files, reported before it is
+    made so DEVLOG.md goes in it regenerated. Before item 31's pin.
+
 ## Verdicts
 
 Verdicts up to 157 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
@@ -814,6 +827,15 @@ Decisions 1 to 117 stand in REVIEW-ARCHIVE.md under Decisions; the last eight fo
     into the engine, so no split stage is made on such a device and it has no probe light, no grid
     fallback kept after the removal, and the Linux job's image moves to a Mesa 26.3 lavapipe where
     one exists, its GI tests skipping until then.
+
+128. **No file and no picture names the development machine's parts.** The direction of 2026-12-07
+    widens Decision 32 to the documents under `.github` and to the sheets, as N 4.7's nothing
+    personal asks of what is published with the source. A figure gives its device by role, the
+    development GPU or the development CPU, and a memory size or a thread count only where the
+    reading is about it; a CI runner, lavapipe, a vendor's driver and a published paper's device
+    keep their names. The review's own files are swept, the commit check fails a commit that names
+    a part, and item 340 carries the rest. The sheet of `62cb4aef` is remade; the older sheets keep
+    the device in their footers, since remaking them means running their readings again.
 
 ## Replies
 
@@ -941,7 +963,7 @@ the probe's own, where the probe's rays reach the way straight along z away from
 the way straight toward it. Its share toward the probe above is taken at the probe's own height and
 the gap to it marched with no rise along z, and no call of the engine's changes with it. The split's
 ten kernels and the fog's compile with slangc with no message, the build holds no warning, and the
-store's tests pass on the RTX 4070 under validation, 21 passing and 5 skipped. Sponza's three views
+store's tests pass on the development GPU under validation, 21 passing and 5 skipped. Sponza's three views
 were captured at High and at Low under validation with no error in any of the eight runs, at
 `fe9b68d` and at `040c942` in turn on `85b0e8c1`, two runs at each, each view the mean of three
 frames 8 apart after 300 past the field's wait, Low taken in scratch trees outside git whose Sponza
@@ -985,11 +1007,11 @@ to 45.57 at both commits, and the far doorway at view 1 0.6547 to 0.6592, which 
 makes nor mends.
 
 Item 330's held readings were read again at `040c942`. Every case the item holds ran with its skip
-lifted in the two trees the figures above came from, twice on the RTX 4070 at each commit in turn,
+lifted in the two trees the figures above came from, twice on the development GPU at each commit in turn,
 and the cases held where the split marches the field alone ran on the desk's lavapipe of Mesa 26.3.1
 in the Linux job's form through copies of their own, three times at each commit beside the runs on
-the RTX 4070. Each reading stands below with its bound and the two runs at each commit on the RTX
-4070, one figure where they agree to the fourth place.
+the development GPU. Each reading stands below with its bound and the two runs at each commit on the development
+GPU, one figure where they agree to the fourth place.
 
 | Reading | Bound | `fe9b68d` | `040c942` |
 |---|---|---|---|
@@ -1069,7 +1091,7 @@ its frame 80.3 and 86.3 ms against 82.9 to 83.3 and 88.0 to 88.5, which gives th
 those two views. So the batches read back to back measure the change, and the table beside reply
 205's holds the drift between the two days' runs as well.
 
-With the pointer on the main tree the suite on the RTX 4070 passes 2,483, fails 1 and skips 68 in 25
+With the pointer on the main tree the suite on the development GPU passes 2,483, fails 1 and skips 68 in 25
 m 31 s with 3,548 MB at most, with the 18 lines of objects a device leaves at its end. On the desk's
 lavapipe of Mesa 26.3.1 in the Linux job's form, run beside it, it passes 2,328, fails 1 and skips
 159, 90 of them the split's, in 26 m 44 s with 3,044 MB at most. The one that fails on each is the

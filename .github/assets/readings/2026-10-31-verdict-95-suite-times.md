@@ -1,6 +1,6 @@
 The suite's time on Linux between `2ad96a80` and `b16f26b5`, read from the two pushes' runs and from
 the classes of the scene field and global illumination run at each commit on lavapipe with the
-validation layer, on this machine's Intel i9-14900HX under tuned's `powersave-bazzite`.
+validation layer, on the development CPU under tuned's `powersave-bazzite`.
 
 The run of `2ad96a80` ran the suite whole in 34 m 4 s, and shuffled in 32 m 24 s. That of
 `b16f26b5` was at its last tests when its whole run met the limit of 40 minutes, 2,090 ended and 20

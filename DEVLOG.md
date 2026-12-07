@@ -6,6 +6,46 @@ under `.github/assets/readings` as WebP files named by their day, each on the da
 the notes written beside them as Markdown files named the same way. A line under Done names the item
 of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
+## 2026-12-07
+
+![](.github/assets/readings/2026-12-07-pin-level-layers.webp)
+scenes_sponza at view 1, the door and the gallery, at High in the upper three rows and at Low in the
+lower three, offscreen at 800 by 450, each the mean of three frames with 8 waited between them lit
+by the RadianceCascades module's split cascades, at its fe9b68d on 85b0e8c1 and at its 040c942,
+where the merge reads a probe above in another layer level with the probe where the probe's rays
+reach the straight way along z away from that layer alone, the views read against their path-traced
+references, beside 040c942's light over fe9b68d's and a second run at fe9b68d over its first in red
+and blue.
+
+## 2026-12-06
+
+![](.github/assets/readings/2026-12-06-pin-pools-cut.webp)
+scenes_sponza at view 1, the door and the gallery with the surfaces' reflections on, offscreen at
+800 by 450, each the mean of three frames with 8 waited between them lit by the RadianceCascades
+module's split cascades, at the pin to its e716ed5 on 1614ea75 and at its 2028895, where each pool
+above the finest is sized by the views' asks, the table holds eight slots for each of the finest
+pool's entries and the store's own light, each half of its sums and the coarse cascades' merged
+light are each bound in two parts cut at one cascade, the views read against their path-traced
+references, beside 2028895's light over the pin's and a second run at the pin over its first in red
+and blue, with the frame's time at each view under the rows.
+
+![](.github/assets/readings/2026-12-06-pin-seam-halves.webp)
+scenes_sponza at view 1, the door and the gallery with the surfaces' reflections on, at High in the
+upper three rows and at Low in the lower three, offscreen at 800 by 450, each the mean of three
+frames with 8 waited between them lit by the RadianceCascades module's split cascades, at the pin to
+its 2028895 on a74a59ba and at its fe9b68d, where the merge reads a probe's share toward a probe
+above across both halves of its ways at their seam, the views read against their path-traced
+references, beside fe9b68d's light over the pin's and a second run at the pin over its first in red
+and blue.
+
+![](.github/assets/readings/2026-12-06-traces-without-glow.webp)
+scenes_sponza at view 1, the door and the gallery, at High in the upper three rows and at Low in the
+lower three, offscreen at 800 by 450, each the mean of three frames with 8 waited between them lit
+by the RadianceCascades module's split cascades at its fe9b68d on 81566904, before and after the
+split's two traces are built without the glow lights' closed form for a frame where no pixel marches
+to one, the views read against their path-traced references, beside the light after over before and
+a second run before over its first in red and blue.
+
 ## 2026-12-05
 
 ![](.github/assets/readings/2026-12-05-gather-window-faces.webp)
@@ -41,6 +81,10 @@ its test reads it and the views read against their path-traced references, besid
 over e453486's and a second run at e453486 over its first in red and blue, with the frame's time at
 each view under the rows.
 
+Done that day
+
+- Item 335 at `a334e925`. The light cascade 2's refused takes cost at High.
+
 ## 2026-12-04
 
 ![](.github/assets/readings/2026-12-04-edge-hit-from-behind.webp)
@@ -58,10 +102,10 @@ floor by five lamps with a hidden one and the far block lit, each at Low, Medium
 of its path-traced reference, offscreen at 1 sample with no ambient light on the desk's GPU, with
 each pixel marching to the glow lights as gi.march on draws and with the split's rays taking the
 carried emitters' own light at their hits as gi.march off draws, Low and Medium carried in a scratch
-build where the split's rays march the scene field, and Bistro at 1920 by 1080 on the RTX 4070 with
-global illumination's passes in the profile marched to, carried and with the glow lights off, each
-the mean of three runs, on white under its title with the two drawings' legend shared and each chart
-titled.
+build where the split's rays march the scene field, and Bistro at 1920 by 1080 on the development
+GPU with global illumination's passes in the profile marched to, carried and with the glow lights
+off, each the mean of three runs, on white under its title with the two drawings' legend shared and
+each chart titled.
 
 ![](.github/assets/readings/2026-12-04-item-332-pin-move.webp)
 scenes_sponza at view 1, the door and the gallery with the surfaces' reflections on, offscreen at
@@ -557,10 +601,10 @@ shares; by the lamp in the wall the room's surfaces read 1.049 of the reference'
 lighter, and by the open lamps 1.027 and 1.031 before and after, unchanged.
 
 ![](.github/assets/readings/2026-11-17-item-291-bistro.webp)
-scenes_bistro at High on the RTX 4070 at 800 by 450 with the circular occluders on, its five street
-views at 13:42 and at 22:00 metered as it opens and at 22:00 held at ISO 3200, 1/15 s and f/1.4, the
-pack's emission read in candelas a square meter and the 2 lux its lamps give lighting the street at
-night.
+scenes_bistro at High on the development GPU at 800 by 450 with the circular occluders on, its five
+street views at 13:42 and at 22:00 metered as it opens and at 22:00 held at ISO 3200, 1/15 s and
+f/1.4, the pack's emission read in candelas a square meter and the 2 lux its lamps give lighting the
+street at night.
 
 ![](.github/assets/readings/2026-11-17-item-291-sponza-occlusion.webp)
 scenes_sponza's atrium, gallery, arcades and lion's end at noon at High under ISO 200, 1/25 s and
@@ -1137,7 +1181,7 @@ the same.
 Intel's Sponza in `scenes_sponza` in physical units at the values of the scene its last three
 views are matched against, a sun of 97,050 lux at 5,633 K, a clear sky of 20,000 lux on a level
 floor and a camera at ISO 200, 1/200 s and f/16, EV 14.64, under AgX's curve, at 15:00 at High on
-an RTX 4070 Laptop GPU under tuned's `powersave-bazzite`, each view at its picture's shape.
+the development GPU under tuned's `powersave-bazzite`, each view at its picture's shape.
 
 | The first floor's gallery | The main door under the vault | Up from the atrium's floor |
 |---|---|---|
@@ -1300,7 +1344,7 @@ The scenes_sponza example draws Intel's Sponza from five named views at an hour 
 BC5 normal map takes its z from its x and y. (`75b61056`)
 
 Double-sided faces held by their planes in the scene field, read on the engine's tree against
-`2ad96a80` on an RTX 4070 Laptop GPU under tuned's `powersave-bazzite`, in item 89's wheat room,
+`2ad96a80` on the development GPU under tuned's `powersave-bazzite`, in item 89's wheat room,
 eight by eight blocks of four double-sided walls a block tall half a unit apart under the game's sun
 at ten, at High at 800 by 450 against path-traced references of 256 paths a pixel, and in a closed
 room of double-sided sheets six units across under a sky of one blue.
@@ -1368,7 +1412,7 @@ costing nothing the frames show.
 
 One descriptor set a frame for the draws through a program's shader that share a look, read on the
 engine's tree against `00c6809a` built in Release and put into the voxel game at `8a1e308` on
-5.2.333, on an RTX 4070 Laptop GPU under tuned's `powersave-bazzite`, at the game's open view,
+5.2.333, on the development GPU under tuned's `powersave-bazzite`, at the game's open view,
 flying at 90 over seed 1's spawn at noon looking east, 1280 by 720 offscreen with the frames
 unlimited, a profile over 600 frames, before and after by turns, two rounds. Another session's test
 suite ran on the GPU through these readings.
@@ -1399,7 +1443,7 @@ The land's pictures before and after lay 0.004 to 0.010 of 255 apart on the mean
 their pixels by more than 8 levels, where the mobs and the leaves moved.
 
 The path-traced reference crossing what lets light through, read on the engine's tree against
-`10295556` on an RTX 4070 Laptop GPU under tuned's `powersave-bazzite`, in the canopy of leaf blocks
+`10295556` on the development GPU under tuned's `powersave-bazzite`, in the canopy of leaf blocks
 `GlobalIlluminationTests` reads and in the voxel game's cherry grove, each against the reference
 before this item, which held every surface solid.
 
@@ -1447,7 +1491,7 @@ lights the floor in front over either reference. The reference took 1.9 s where 
 made among it.
 
 The coarse cascades inside a space narrower than their spacing, read on the engine's tree against
-`19658e55` on an RTX 4070 Laptop GPU under tuned's `powersave-bazzite`, in `shaders_bounce_rooms` at
+`19658e55` on the development GPU under tuned's `powersave-bazzite`, in `shaders_bounce_rooms` at
 800 by 450 against path-traced references of 1,024 paths a pixel, in item 89's wheat room, and in
 the voxel game's rain forest at seed 1 against references of 256 paths a pixel crossing its leaves.
 
@@ -1505,7 +1549,7 @@ met nothing lit the closed room of the cascade edge tests through the cascades n
 first frames at 0.060 in linear light, over twice what its floor settles at, so it brings none.
 
 The scene field's work as the voxel game's eye crosses a section, read on the engine's tree against
-`fdde73b2` built in Release and put into the game at `8a1e308` on 5.2.333, on an RTX 4070 Laptop GPU
+`fdde73b2` built in Release and put into the game at `8a1e308` on 5.2.333, on the development GPU
 under tuned's `powersave-bazzite`. The eye flew at 90 over seed 1's spawn at noon looking east, at
 1280 by 720 offscreen with the frames unlimited, and stepped a section east and back twenty times,
 30 frames apart, over land loaded, two rounds of each build by turns.
@@ -1564,7 +1608,7 @@ shadow maps alone, the new test's, read 0.0001 inside as under a roof drawn, whe
 left out of the field 0.058, the open ground's whole.
 
 The driver's compiled pipelines kept between runs, read on the engine's tree against `df856af8`
-built in Release and put into the voxel game at `8a1e308` on 5.2.333, on an RTX 4070 Laptop GPU
+built in Release and put into the voxel game at `8a1e308` on 5.2.333, on the development GPU
 with driver 615.78.08 under tuned's `powersave-bazzite`, offscreen at 1280 by 720 over seed 1's
 spawn at noon. Each run named a folder of its own made empty as the driver's shader cache
 (`__GL_SHADER_DISK_CACHE_PATH`), loaded the land looking west, then turned east to the water 64
@@ -1588,8 +1632,8 @@ sight, 3.59 s, which the runs before held as well; a second run took 1.05 s.
 
 The textures of Intel's Sponza as BevyCSharp's pack holds them, 72 KTX2 files of 1,024 texels a
 side and 11 levels, 25 of BC7 in sRGB, 23 of BC5 and 24 of BC1, their zstd undone by
-`build/make-scene-pack.py`, read on the engine's tree against `14b258c7` in Debug on an RTX 4070
-Laptop GPU with driver 615.78.08 under tuned's `powersave-bazzite`, offscreen in
+`build/make-scene-pack.py`, read on the engine's tree against `14b258c7` in Debug on the development
+GPU with driver 615.78.08 under tuned's `powersave-bazzite`, offscreen in
 `shapes_basic_shapes` through `./e3d eval`.
 
 Their levels take 83.9 MB on the GPU, where the same textures' pixels with their levels would take
@@ -1620,7 +1664,7 @@ first level of 4 MB took about 34 ms, and through the same memory cached about 5
 the images took 52 to 63 ms of the frame in each.
 
 Intel's Sponza in `scenes_sponza`, driven by `build/drive-sponza.sh` through its five named views at
-noon and at 16:00, at 800 by 450 at High on an RTX 4070 Laptop GPU with driver 615.78.08 under
+noon and at 16:00, at 800 by 450 at High on the development GPU with driver 615.78.08 under
 tuned's `powersave-bazzite`, each view held 90 frames before its capture. The pack is the one
 `scenes/intel-sponza.json` names, unpacked from a copy made here by `build/make-scene-pack.py` with
 the manifest's SHA-256, since the release it names holds no asset yet.
@@ -1649,7 +1693,7 @@ On lavapipe a frame of it took 40 s, so the pack run drives it on the macOS runn
 
 A mesh that came and has not moved stands in for nothing in the scene's field until it is built,
 where it was stamped as its box meanwhile. Read on the engine's tree against `4df9309c` in Debug,
-the voxel game in Release, on an RTX 4070 Laptop GPU with driver 615.78.08 under tuned's
+the voxel game in Release, on the development GPU with driver 615.78.08 under tuned's
 `powersave-bazzite`, each before and after with the one file changed.
 
 Intel's Sponza in `scenes_sponza` at the atrium view at noon at 800 by 450, the field at its default
@@ -1679,7 +1723,7 @@ teleport 25 to 37 of its meshes were stamped where 203 to 256 were, into 290 to 
 9,227 to 11,945, and the frame read its settled light 20 frames after it where 40.
 
 Intel's Sponza in `scenes_sponza` from its sixth, seventh and eighth views, each placed by eye where
-a picture of the scene drawn in Unity's HDRP was taken, at 15:00 at High on an RTX 4070 Laptop GPU
+a picture of the scene drawn in Unity's HDRP was taken, at 15:00 at High on the development GPU
 with driver 615.78.08 under tuned's `powersave-bazzite`, with AgX's curve and an exposure of 3,
 which puts the day sky's noon sun, 1.08 in its units, where a camera at 14.6 EV puts a sun of 97,050
 lux, each drawn at its picture's shape.
@@ -1701,7 +1745,7 @@ it, as the scene the pictures come from holds one.
 
 The suite's time on Linux between `2ad96a80` and `b16f26b5`, read from the two pushes' runs and from
 the classes of the scene field and global illumination run at each commit on lavapipe with the
-validation layer, on this machine's Intel i9-14900HX under tuned's `powersave-bazzite`.
+validation layer, on the development CPU under tuned's `powersave-bazzite`.
 
 The run of `2ad96a80` ran the suite whole in 34 m 4 s, and shuffled in 32 m 24 s. That of
 `b16f26b5` was at its last tests when its whole run met the limit of 40 minutes, 2,090 ended and 20
@@ -1789,7 +1833,7 @@ its light, both gone.
 
 The model passes' recording of the voxel game's sections, read on the engine at `1703c54e` built in
 Release and put into the game at `fc0937a`, Debug on 5.2.326, at the game's open view, flying at 90
-over seed 1's spawn at noon looking east, 1280 by 720 offscreen on the RTX 4070 Laptop GPU under
+over seed 1's spawn at noon looking east, 1280 by 720 offscreen on the development GPU under
 tuned's `powersave-bazzite`, a profile over 600 frames, two rounds. A scratch copy timed each part
 of the recording, which reads the passes 2 to 30% over the plain build. Another session's program
 held the GPU through some readings, which the frame shows and the passes' CPU times do not.
@@ -1840,7 +1884,7 @@ culling and the walks then half of it, after which a multi-draw is read for what
 
 The screen's probes with their rays moving on to the next of sixteen places in their texels each
 frame and each probe keeping sixteen frames of its light before the window's filter, read on the
-engine's tree against `e96a6bb8` on an RTX 4070 Laptop GPU under tuned's `powersave-bazzite`, the
+engine's tree against `e96a6bb8` on the development GPU under tuned's `powersave-bazzite`, the
 bounce rooms offscreen at High at 800 by 450 and their distances at 160 by 90 as BounceRoomsTests
 reads them, and the voxel game's plank room at night with a hanging lantern and two torches at 960
 by 540. Spots are counted as the voxel game's entry counts them, the luminance less a Gaussian blur
@@ -1961,10 +2005,11 @@ The grove's 0.53-degree readings with no way out in the shadow's core were 7.70 
 and 8.17 to 8.26 at High, and the rooms' were taken before it.
 
 The plane a program sets for its glossy surfaces to mirror the scene in (`SetReflectionPlane`),
-read on the engine's tree against `7af16fcd`, on an RTX 4070 under tuned's `powersave-bazzite`.
-The picture's water mirrors the bank through a copy of the voxel game whose water shader lays
-`mirrored` over the sky its fresnel term shows, which the game's own shader does not yet do; the
-game's river at seed 1 has its top at 48.875, a source block's eighth under the block's top.
+read on the engine's tree against `7af16fcd`, on the development GPU under tuned's
+`powersave-bazzite`. The picture's water mirrors the bank through a copy of the voxel game whose
+water shader lays `mirrored` over the sky its fresnel term shows, which the game's own shader does
+not yet do; the game's river at seed 1 has its top at 48.875, a source block's eighth under the
+block's top.
 
 The `mirror` node in `./e3d command profile`, the frames unlimited, other programs holding part of
 the GPU through some readings, those of a global illumination time off its own kept out, in ms:
@@ -1996,9 +2041,9 @@ floor falls, reads 57 with the plane and -3 without it, and 0 and -3 to the cube
 
 A ray crossing a canopy's leaves shaded twice at most, the first leaf it crosses for every one and
 the surface it stops at once, read on the engine's tree against `78946b22` in a copy of the voxel
-game at its commit `48e5bea`, the leaves letting 0.5 through a unit and the plants 0.71, on an
-RTX 4070 under tuned's `powersave-bazzite`, the frames unlimited, other programs holding part of
-the GPU through some readings, those of a scene pass off its own kept out.
+game at its commit `48e5bea`, the leaves letting 0.5 through a unit and the plants 0.71, on the
+development GPU under tuned's `powersave-bazzite`, the frames unlimited, other programs holding part
+of the GPU through some readings, those of a scene pass off its own kept out.
 
 Global illumination at seed 1's cherry grove, item 125's view, at 1920 by 1080, in ms, against the
 rays stopping at the leaves as at solid ones (`./e3d command gi.toggle through off`):
@@ -2032,10 +2077,10 @@ trees. A floor under a canopy of leaf blocks twenty a side and two deep, lit by 
 the same share of the sky's light to four places either way, 0.30 at High two and a half units
 under it, 0.17 at Low, and 0.23 at High five and a half under it.
 
-The screen's probes on thin two-sided walls, read on the engine's tree against `7ff7bbdd` on an RTX
-4070 under tuned's `powersave-bazzite`, in item 89's room built as the voxel game's wheat field,
-eight by eight blocks of four walls a block tall half a unit apart under the game's sun at ten in
-the morning, at High against path-traced references of 256 paths a pixel.
+The screen's probes on thin two-sided walls, read on the engine's tree against `7ff7bbdd` on the
+development GPU under tuned's `powersave-bazzite`, in item 89's room built as the voxel game's wheat
+field, eight by eight blocks of four walls a block tall half a unit apart under the game's sun at
+ten in the morning, at High against path-traced references of 256 paths a pixel.
 
 The walls against the reference by kind, those facing the eye and the sun and those seen from their
 backs, weighted by pixels, close and from further off:
@@ -2064,7 +2109,7 @@ The test's two walls over a red emissive slab, one seen from its front and one f
 normal as given, and 1.560 and 1.515 along the normal turned to the eye.
 
 A thin two-sided wall's shadow read along its normal turned to the light's side (`litSide` in
-`lights.slang`), read on the engine's tree against `0a4ad922` on an RTX 4070 under tuned's
+`lights.slang`), read on the engine's tree against `0a4ad922` on the development GPU under tuned's
 `powersave-bazzite`, in a room built as the voxel game's wheat field, eight by eight blocks of four
 walls a block tall on farmland, one wall of each pair facing away from the sun, under the game's sun
 at ten in the morning, toward 0.479, 0.830, 0.287, at High at 800 by 450 against a path-traced

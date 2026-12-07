@@ -1,5 +1,5 @@
 The driver's compiled pipelines kept between runs, read on the engine's tree against `df856af8`
-built in Release and put into the voxel game at `8a1e308` on 5.2.333, on an RTX 4070 Laptop GPU
+built in Release and put into the voxel game at `8a1e308` on 5.2.333, on the development GPU
 with driver 615.78.08 under tuned's `powersave-bazzite`, offscreen at 1280 by 720 over seed 1's
 spawn at noon. Each run named a folder of its own made empty as the driver's shader cache
 (`__GL_SHADER_DISK_CACHE_PATH`), loaded the land looking west, then turned east to the water 64

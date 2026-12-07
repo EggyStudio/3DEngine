@@ -1,6 +1,6 @@
 The model passes' recording of the voxel game's sections, read on the engine at `1703c54e` built in
 Release and put into the game at `fc0937a`, Debug on 5.2.326, at the game's open view, flying at 90
-over seed 1's spawn at noon looking east, 1280 by 720 offscreen on the RTX 4070 Laptop GPU under
+over seed 1's spawn at noon looking east, 1280 by 720 offscreen on the development GPU under
 tuned's `powersave-bazzite`, a profile over 600 frames, two rounds. A scratch copy timed each part
 of the recording, which reads the passes 2 to 30% over the plain build. Another session's program
 held the GPU through some readings, which the frame shows and the passes' CPU times do not.
