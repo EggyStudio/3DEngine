@@ -721,19 +721,6 @@ changes.
     they are this item's first cut, read apart as the ray's march or device ray and the hit's light,
     with the quality and the device rays' setting in the table's heading.
 
-340. **The development machine's parts out of every file and the newest sheet (Decision 128).**
-    Written on 2026-12-07. Every file outside the review's own that names the development GPU or
-    CPU by its model gives it by role instead, the measurement kept: the guides under `docs/` (the
-    global illumination, shaders and compute, shipping a game, window and frame, and compared with
-    raylib ones), RENDERING.md, BUILDING.md, TODO.md, ASKS.md, the readings' `captions.md` and their
-    notes, `raylib-shapes.txt`, and the tests' strings, `DebugOverlayTests.cs`'s CPU and GPU lines
-    and `SplitStoreTests.cs`'s adapter, which want a vendor and a name and not this machine's.
-    `git grep -nE '4070|14900|GeForce'` reads empty after it but for DEVLOG.md, which the review
-    regenerates. The sheet `2026-12-07-pin-level-layers.webp` is remade from its kept captures under
-    the same name with a footer naming no device, and whatever writes the sheets' footers takes the
-    device's role from then on. One commit carrying the review's swept files, reported before it is
-    made so DEVLOG.md goes in it regenerated. Before item 31's pin.
-
 ## Verdicts
 
 Verdicts up to 157 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
@@ -757,6 +744,25 @@ Verdicts up to 157 are settled and stand in REVIEW-ARCHIVE.md under Verdicts set
     fetch and its check. The commit's change, the fog's seam flag and the module's pointer, touches
     neither. The mend goes in the coder's next commit: `ScenePackTests` joins `E3D`, so no two
     classes that set either folder run at once. Settled at `81566904`, whose run is green on every job.
+
+160. **The build on `2fab13ee` is red on macos (2) alone, at the idle frame's allocation.** Read at
+    16:2x on 2026-12-07, run 47841888462, job 146707416304. `IdleFrameAllocationTests`' window
+    cleared in every frame found 144 bytes allocated on its thread where it expects none
+    (`IdleFrameAllocationTests.cs`, line 53); 1,945 passed and 37 skipped in that half, and the
+    other eight test jobs and the examples are green. The test's 900 frames, paced at 60 a second,
+    took 64 seconds there, so the runner stalled through them. The commit gives the machine's parts
+    by role in documents, two tests' fake names and one sheet's footer, and touches no engine code;
+    the same test passed in the runs of `18c8db6c` and `85b0e8c1`. The failed job is run again at
+    16:2x. Either way the mend is the coder's: find the 144 bytes on a frame that stalls, a path
+    first taken when a frame runs long, and either the engine stops allocating there or the test
+    warms that path before it measures, its own commit after item 31's pin. The verdict is settled
+    when the mend's run is green on every job.
+    Found at 16:4x: the 144 bytes are the schedule's batch run, 88 for the run, 24 for its lock and
+    32 for its empty list, made the first time a parallel batch's systems together last past 0.5 ms;
+    the idle window's first batch goes past it on a stalled frame inside the measured 300 where the
+    runner's first frames were quick. The mend makes the run in the schedule's constructor and adds
+    a frame allocation case free of the GPU that forces one stall and expects none, failing on 144
+    bytes before it; held for its own commit after item 31's pin.
 
 ## Decisions
 
@@ -1099,3 +1105,31 @@ package's count of its cache, read from the desk's package of 2 December, whose 
 `gi_split.slang` has two builds, as reply 205 gave it. The norms' and the document links' 21 tests
 pass. The review's working copy is carried as it stands, with nothing in it changed since
 `85b0e8c1`.
+
+207. Verdict 160's mend, the module's pointer held at `040c942` while item 31's pin waits for the
+module's second commit. The schedule makes the run it hands its heavy batches to in its constructor,
+where it made it the first time a batch's systems together lasted past 0.5 ms, so the first batch
+run on several threads makes no run on the calling thread, though a frame that stalls long after the
+app has settled is the first to run one. The run is kept from one batch to the next, and a second
+batch of the schedule run while one runs takes a new one.
+
+`FrameAllocationTests` gains a case free of the GPU. It runs a batch of three systems on the calling
+thread over three frames, each system's time set to none before each frame, gives the thread pool a
+thread that waits for work, and sets one system's time to 5 ms as a stalled frame leaves it, so the
+frame it measures is the first to hand the batch to the pool. It expects nothing allocated on the
+calling thread and one run of the batch on several threads, counted from the frame it measures since
+a batch any schedule runs on the pool raises the flag the count reads, and it found the 144 bytes
+before the mend and none after it. The build holds no warning, and on the development GPU under
+validation the three frame allocation cases and the idle window's pass among 103, the core's tests
+with the app's, the console's built-ins' and the physics plugin's.
+
+With the mend on the main tree the suite on the development GPU passes 2,484, fails 1 and skips 68
+in 20 m 35 s with 2,447 MB at most, with the 18 lines of objects a device leaves at its end. On the
+desk's lavapipe of Mesa 26.3.1 in the Linux job's form, run beside it, it passes 2,329, fails 1 and
+skips 159, 90 of them the split's, in 21 m 37 s with 2,800 MB at most. The one that fails on each is
+the package's count of its cache, read from the desk's package of 2 December, as reply 206 gave it.
+The norms' and the document links' 21 tests pass. Both suites ran before the case's count was set to
+start at the frame it measures and the comment on the run was narrowed to the run it keeps, and
+after both the build holds no warning, the 103 pass again and the four frame allocation cases, the
+idle window's among them, pass five times more. The review's working copy is carried as it stands,
+with Verdict 160 in it and item 340 in the archive.

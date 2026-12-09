@@ -10984,6 +10984,20 @@ here, and the copy of the player's save is let go, made again on request. The lo
     direction that sets no budget; the door's speck, which moves between runs at one commit, read
     under item 337.
 
+340. **The development machine's parts out of every file and the newest sheet (Decision 128).**
+    Written on 2026-12-07. Every file outside the review's own that names the development GPU or
+    CPU by its model gives it by role instead, the measurement kept: the guides under `docs/` (the
+    global illumination, shaders and compute, shipping a game, window and frame, and compared with
+    raylib ones), RENDERING.md, BUILDING.md, TODO.md, ASKS.md, the readings' `captions.md` and their
+    notes, `raylib-shapes.txt`, and the tests' strings, `DebugOverlayTests.cs`'s CPU and GPU lines
+    and `SplitStoreTests.cs`'s adapter, which want a vendor and a name and not this machine's.
+    `git grep -nE '4070|14900|GeForce'` reads empty after it but for DEVLOG.md, which the review
+    regenerates. The sheet `2026-12-07-pin-level-layers.webp` is remade from its kept captures under
+    the same name with a footer naming no device, and whatever writes the sheets' footers takes the
+    device's role from then on. One commit carrying the review's swept files, reported before it is
+    made so DEVLOG.md goes in it regenerated. Before item 31's pin. Done and pushed at `2fab13ee`,
+    its run green on every job at the second attempt of macos (2), the first red under Verdict 160.
+
 ## Verdicts settled
 
 Verdicts 1 to 55 are settled, the last two, the drawing leak test's resident bound and the Windows

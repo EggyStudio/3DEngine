@@ -62,6 +62,7 @@ public sealed partial class Schedule
     /// </summary>
     public Schedule()
     {
+        _idleRun = new BatchRun(this);
         foreach (var stage in StageOrder.AllInOrder())
         {
             _systemsByStage[stage] = [];

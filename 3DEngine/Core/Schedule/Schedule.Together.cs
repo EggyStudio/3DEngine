@@ -2,9 +2,10 @@ namespace Engine;
 
 public sealed partial class Schedule
 {
-    // The run the schedule hands its heavy batches to, kept from one batch to the next, so a batch
-    // run on several threads makes nothing on the calling thread once one has run. A second run at
-    // the same time, as a system of the batch running a schedule of its own makes, takes a new one.
+    // The run the schedule hands its heavy batches to, made with the schedule and kept from one
+    // batch to the next, so a batch handed to it makes no run on the calling thread, the first
+    // included. A batch can first be heavy on a frame that stalls, long after the app has settled.
+    // A second batch of the schedule run while one runs takes a new one.
     private BatchRun? _idleRun;
 
     // Runs a batch on the calling thread and on the thread pool's threads together, each thread

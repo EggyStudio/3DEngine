@@ -109,4 +109,60 @@ public class FrameAllocationTests
             LogConfig.PerFrameLogging = logged;
         }
     }
+
+    [Fact]
+    public void A_Batch_First_Run_On_Several_Threads_By_A_Stall_Allocates_Nothing_On_The_Calling_Thread()
+    {
+        var logged = LogConfig.PerFrameLogging;
+        LogConfig.PerFrameLogging = false;
+        try
+        {
+            var app = new App();
+            var together = 0;
+            var batch = new[]
+            {
+                new SystemDescriptor(_ =>
+                {
+                    if (Schedule.RunningInParallel) together++;
+                }, "Slow").Read<First>(),
+                new SystemDescriptor(_ => { }, "Writes.Second").Write<Second>(),
+                new SystemDescriptor(_ => { }, "Writes.Third").Write<Third>(),
+            };
+            foreach (var desc in batch) app.AddSystem(Stage.Update, desc);
+            // The batch runs on the calling thread while the app settles, its times set to none
+            // before each frame, since a first run that compiles a system can take longer than a
+            // batch on the calling thread may.
+            for (int i = 0; i < 3; i++)
+            {
+                foreach (var desc in batch) desc.LastMilliseconds = 0;
+                app.BeginFrame();
+                app.EndFrame();
+            }
+            // The pool is given a thread that waits for work, since queueing to a pool with none
+            // makes a thread on the thread that queues.
+            using (var started = new ManualResetEventSlim())
+            {
+                ThreadPool.QueueUserWorkItem(_ => started.Set());
+                started.Wait();
+            }
+
+            // A stall, as a busy machine makes in any frame, sets one system as having taken
+            // longer than a batch on the calling thread may, so the frame measured is the first to
+            // hand the batch to the thread pool. The count of runs on several threads starts at
+            // that frame, since a batch any schedule runs on the pool raises the flag it reads.
+            batch[0].LastMilliseconds = 5;
+            together = 0;
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            app.BeginFrame();
+            app.EndFrame();
+            var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+            allocated.Should().Be(0, "the schedule makes the run it hands a batch to when it is made");
+            together.Should().Be(1, "the frame measured runs the batch on several threads");
+        }
+        finally
+        {
+            LogConfig.PerFrameLogging = logged;
+        }
+    }
 }
