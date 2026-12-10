@@ -139,6 +139,11 @@ internal sealed partial class ModelRenderer : IDisposable
         // A group's blocks in the call's block list, or none for draws.
         public int BlockStart;
         public int BlockCount;
+        // Whether it is one draw in a block whose mesh has parts (GpuMeshes.Entry.Parts), which
+        // each pass draws as the runs it sees, and that draw's world matrix against the frame's
+        // origin, by which a pass takes its planes into the mesh's space to test the runs' boxes.
+        public bool InParts;
+        public Matrix4x4 World;
     }
 
     private readonly ReadOnlyMemory<byte> _vertexSpv;

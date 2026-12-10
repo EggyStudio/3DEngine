@@ -6,7 +6,8 @@ namespace Engine.Tests.Rendering.Models;
 /// <summary>
 /// The test the model and shadow passes leave a block of instances out by, the four side planes
 /// of a view, which keeps what a view shows and leaves out what lies wholly to a side of it, and
-/// for a light's pass its near and far planes, past which the GPU clips what is drawn anyway.
+/// for a light's pass its near and far planes, past which the GPU clips what is drawn anyway, and
+/// for a mesh drawn in parts its box in its own space and the runs of its triangles.
 /// </summary>
 [Trait("Category", "Unit")]
 public class ViewCullingTests
@@ -34,6 +35,44 @@ public class ViewCullingTests
     {
         // At 10 units the view's right edge is about 10 * tan(30) * 16 / 9, a little over 10.2.
         ModelRenderer.Seen(Camera, new Vector3(9, -1, -11), new Vector3(12, 1, -9)).Should().BeTrue();
+    }
+
+    [Fact]
+    public void A_Box_Lies_Inside_Across_Or_Outside_A_View()
+    {
+        ModelRenderer.SideOf(Camera, new Vector3(-1, -1, -11), new Vector3(1, 1, -9)).Should().Be(ModelRenderer.BoxSide.Inside);
+        ModelRenderer.SideOf(Camera, new Vector3(9, -1, -11), new Vector3(12, 1, -9)).Should().Be(ModelRenderer.BoxSide.Across, "the view's right edge crosses it");
+        ModelRenderer.SideOf(Camera, new Vector3(-1, -1, 9), new Vector3(1, 1, 11)).Should().Be(ModelRenderer.BoxSide.Outside, "it is behind the camera");
+        ModelRenderer.SideOf(Camera, new Vector3(-1, -1, -500), new Vector3(1, 1, -490)).Should().Be(ModelRenderer.BoxSide.Inside, "a camera's pass leaves near and far to the depth test");
+    }
+
+    [Fact]
+    public void A_Box_In_A_Meshs_Space_Lies_Inside_Across_Or_Outside_The_View_Where_The_Meshs_Matrix_Places_It()
+    {
+        ModelRenderer.BoxSide Side(Matrix4x4 world, Vector3 min, Vector3 max) => ModelRenderer.SideOf(Camera, world, min, max);
+        var turned = Matrix4x4.CreateRotationY(MathF.PI);
+
+        Side(Matrix4x4.Identity, new Vector3(-1, -1, -11), new Vector3(1, 1, -9)).Should().Be(ModelRenderer.BoxSide.Inside);
+        Side(Matrix4x4.Identity, new Vector3(9, -1, -11), new Vector3(12, 1, -9)).Should().Be(ModelRenderer.BoxSide.Across, "the view's right edge crosses it");
+        Side(Matrix4x4.Identity, new Vector3(-1, -1, 9), new Vector3(1, 1, 11)).Should().Be(ModelRenderer.BoxSide.Outside, "it is behind the camera");
+        Side(turned, new Vector3(-1, -1, 9), new Vector3(1, 1, 11)).Should().Be(ModelRenderer.BoxSide.Inside, "half a turn places it before the camera");
+        Side(turned, new Vector3(-12, -1, 9), new Vector3(-9, 1, 11)).Should().Be(ModelRenderer.BoxSide.Across, "half a turn places it across the right edge");
+        Side(turned, new Vector3(-1, -1, -11), new Vector3(1, 1, -9)).Should().Be(ModelRenderer.BoxSide.Outside, "half a turn places it behind the camera");
+    }
+
+    [Fact]
+    public void A_Box_In_A_Meshs_Space_Is_Found_Against_A_Lights_Near_And_Far_Planes()
+    {
+        // A sun straight down whose box reaches from 50 units above the origin to 50 below it.
+        var light = Matrix4x4.CreateLookAt(Vector3.Zero, -Vector3.UnitY, -Vector3.UnitZ) *
+                    Matrix4x4.CreateOrthographicOffCenter(-10, 10, -10, 10, -50, 50);
+        var (above, low) = (Matrix4x4.CreateTranslation(0, 60, 0), Matrix4x4.CreateTranslation(0, -49.8f, 0));
+
+        ModelRenderer.SideOf(light, Matrix4x4.Identity, -Half, Half, light: true).Should().Be(ModelRenderer.BoxSide.Inside);
+        ModelRenderer.SideOf(light, low, -Half, Half, light: true).Should().Be(ModelRenderer.BoxSide.Across, "the far plane crosses it");
+        ModelRenderer.SideOf(light, above, -Half, Half, light: true).Should().Be(ModelRenderer.BoxSide.Outside, "it lies before the near plane, which the GPU clips it by");
+        ModelRenderer.SideOf(light, above, -Half, Half, light: true, clipsNear: false).Should().Be(ModelRenderer.BoxSide.Inside,
+            "a shadow map that clamps depth draws a caster before its near plane onto it");
     }
 
     [Fact]
@@ -75,5 +114,36 @@ public class ViewCullingTests
         ByClampingLight(new Vector3(0, 400, 0)).Should().BeTrue();
         ByClampingLight(new Vector3(0, -60, 0)).Should().BeFalse("past the far plane it still shadows nothing the box holds");
         ByClampingLight(new Vector3(30, 60, 0)).Should().BeFalse("beside the box it is left out as before");
+    }
+
+    [Fact]
+    public void A_Mesh_Is_In_Runs_Of_A_Parts_Triangles_Each_In_The_Box_Around_The_Positions_It_Reads_And_In_Groups_Of_Runs()
+    {
+        // Nine runs and a half of a part's triangles, the triangle t at t along x, its corners
+        // rising in y and sinking in z.
+        var (run, size) = ((uint)GpuMeshes.PartTriangles * 3, GpuMeshes.PartTriangles);
+        var triangles = size * 19 / 2;
+        var vertices = new ModelVertex[triangles * 3];
+        var indices = new uint[triangles * 3];
+        for (int i = 0; i < indices.Length; i++)
+        {
+            vertices[i] = new ModelVertex(new Vector3(i / 3, i % 3, -(i % 3)), Vector3.UnitY, Vector2.Zero);
+            indices[i] = (uint)i;
+        }
+
+        var (runs, groups) = GpuMeshes.PartsOf(vertices, indices)!;
+        runs.Select(p => p.FirstIndex).Should().Equal(Enumerable.Range(0, 10).Select(p => (uint)p * run));
+        runs.Select(p => p.IndexCount).Should().Equal([.. Enumerable.Repeat(run, 9), run / 2]);
+        runs[1].Min.Should().Be(new Vector3(size, 0, -2));
+        runs[1].Max.Should().Be(new Vector3(2 * size - 1, 2, 0));
+        runs[9].Max.X.Should().Be(triangles - 1, "the last run holds the rest");
+        GpuMeshes.RunsInGroup.Should().Be(8);
+        groups.Select(p => p.FirstIndex).Should().Equal(0, 8 * run);
+        groups.Select(p => p.IndexCount).Should().Equal(8 * run, run + run / 2);
+        groups[0].Max.Should().Be(new Vector3(8 * size - 1, 2, 0));
+        groups[1].Min.Should().Be(new Vector3(8 * size, 0, -2), "a group's box is the box around its runs'");
+        GpuMeshes.PartsOf(vertices, indices[..(int)run]).Should().BeNull("a mesh of one run is drawn whole");
+        indices[5] = (uint)vertices.Length;
+        GpuMeshes.PartsOf(vertices, indices).Should().BeNull("a mesh with an index past its vertices is drawn whole, as the device reads it");
     }
 }

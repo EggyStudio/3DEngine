@@ -5744,6 +5744,28 @@ The largest costs as they were measured, in order, each with what changed:
    2,001, the frame from 42.3 and 42.5 ms to 26.4 and 29.7, the shadows from 18.8 to 2.8 and 2.9 ms
    and the scene from 11.1 to 5.6, two readings each, and no pixel moved by more than one level in
    255.
+9. **A mesh was drawn whole wherever a view saw any of it.** Item 8 left out the blocks a view's
+   planes leave out, and drew a block they cross to its last triangle. Sponza (`scenes_sponza`) is
+   405 meshes, each over part of the building, and at 1920 by 1080 at `High` at its first view the
+   camera's passes drew 2,652,748 of its 3,746,852 triangles a frame and cascade 0 972,031.
+   **Changed.** `GpuMeshes` keeps a mesh no skin poses in runs of 1,024 of its triangles in the
+   order its indices hold them, each with the box around the positions it reads, and the runs in
+   groups of eight, each around its runs' boxes. A batch of one such draw whose box is known is
+   tested by its block's box first, drawn whole where the view holds the block and left out where
+   the block lies outside. Where the view's edge crosses the block, the view's planes are placed in
+   the mesh's space by its world matrix, those the mesh's box lies wholly inside are left out, a
+   group inside the rest is drawn whole, and a group they cross is drawn as the runs they keep, runs
+   that follow each other in the indices taken as one call. A run is left out only where every
+   triangle of it lies past a plane the pass clips by, so the picture is the one drawn whole. Read
+   on the Release build at the first view, the door and the gallery, the mean of three runs before
+   and two after taken in turn, the camera's triangles went from 2,652,748, 288,919 and 2,653,210 to
+   2,317,709, 224,412 and 2,339,515, cascade 0's from 972,031, 436,066 and 882,885 to 430,889,
+   146,950 and 385,900, and cascade 1's from 2,522,051, 1,583,866 and 2,438,775 to 2,305,875,
+   1,154,650 and 2,150,838. The GPU took 1.83, 1.37 and 1.78 ms for the shadows where 1.85, 1.43 and
+   1.87 and 0.72, 0.10 and 0.73 for the window's depth where 0.79, 0.11 and 0.80, and the frame took
+   89.36, 80.41 and 84.53 ms where 89.47, 80.50 and 84.65. At the first view the parts' draws took
+   2.4 and 4.0 ms of the CPU a frame in the two runs, over 1,007 meshes in seven passes, 218 of them
+   crossed, with 3,136 runs tested.
 
 **Meshes in the device's own memory, read on 2026-11-01.** Intel's Sponza (`scenes_sponza`), 3.75
 million triangles over 2 million vertices in 405 meshes, took 35.3 ms of the GPU for its shadows at

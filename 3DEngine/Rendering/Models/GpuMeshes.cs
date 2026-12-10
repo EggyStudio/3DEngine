@@ -66,12 +66,42 @@ internal sealed class GpuMeshes : IDisposable
         internal (Vector3 Min, Vector3 Max)? Box { get; init; }
 
         /// <summary>
+        /// Its indices in runs of <see cref="PartTriangles"/> triangles, the last holding the rest,
+        /// each with the box around the positions it reads, and in groups of
+        /// <see cref="RunsInGroup"/> runs, so a pass drawing the mesh once draws the runs it sees
+        /// alone, or null for a mesh of one run or with no box.
+        /// </summary>
+        internal MeshParts? Parts { get; init; }
+
+        /// <summary>
         /// The buffer a shader writes the vertex count into, the most vertices drawn, the first vertex
         /// and the count's byte in the buffer, for a mesh over shader buffers, drawn without indices
         /// by an indirect draw, or null for any other. Its buffers are the program's, freed by it.
         /// </summary>
         internal (IBuffer Count, uint Capacity, uint First, uint CountOffset)? Counted { get; init; }
     }
+
+    /// <summary>
+    /// A run of a mesh's indices, the first of them and how many, and the box around the positions
+    /// they read.
+    /// </summary>
+    public readonly record struct MeshPart(uint FirstIndex, uint IndexCount, Vector3 Min, Vector3 Max);
+
+    /// <summary>
+    /// A mesh's runs of indices and the groups they are taken in, each group the indices of its
+    /// runs and the box around theirs.
+    /// </summary>
+    internal sealed record MeshParts(MeshPart[] Runs, MeshPart[] Groups);
+
+    /// <summary>
+    /// The triangles in each of a mesh's parts but the last (<see cref="Entry.Parts"/>).
+    /// </summary>
+    internal const int PartTriangles = 1024;
+
+    /// <summary>
+    /// The runs in each group of a mesh's runs but the last (<see cref="MeshParts.Groups"/>).
+    /// </summary>
+    internal const int RunsInGroup = 8;
 
     private readonly Dictionary<int, Entry> _entries = [];
     // The meshes holding a ring, each given back once its writes stop.
@@ -126,6 +156,7 @@ internal sealed class GpuMeshes : IDisposable
                         entry = entry with
                         {
                             Vertices = ring[slot], Ring = ring, Slot = slot, Box = entry.Skin is null ? BoxOf(upload.Vertices) : null,
+                            Parts = entry.Skin is null ? PartsOf(upload.Vertices, upload.Indices) : null,
                             PositionFormat = positionFormat, Quantum = quantum, Written = _frame, RingVertices = upload.Vertices,
                         };
                     }
@@ -166,7 +197,8 @@ internal sealed class GpuMeshes : IDisposable
                 }
                 _entries[upload.Id] = new Entry(Buffer(gfx, bytes, BufferUsage.Vertex), indices, (uint)upload.Indices.Length)
                     {
-                        Colors = colors, Texcoords2 = texcoords2, Custom = own, Box = BoxOf(upload.Vertices), PositionsOnly = upload.PositionsOnly, IndexType = indexType,
+                        Colors = colors, Texcoords2 = texcoords2, Custom = own, Box = BoxOf(upload.Vertices), Parts = PartsOf(upload.Vertices, upload.Indices),
+                        PositionsOnly = upload.PositionsOnly, IndexType = indexType,
                         PositionFormat = positionFormat, Quantum = quantum,
                     };
             }
@@ -270,6 +302,39 @@ internal sealed class GpuMeshes : IDisposable
             max = Vector3.Max(max, vertex.Position);
         }
         return (min, max);
+    }
+
+    // A mesh's indices in runs of PartTriangles triangles, each with the box around the positions
+    // it reads, and the runs in groups of RunsInGroup, or null for a mesh of one run. An index
+    // past the vertices leaves the mesh without parts, drawn whole as the device reads it.
+    internal static MeshParts? PartsOf(ModelVertex[] vertices, uint[] indices)
+    {
+        const int run = PartTriangles * 3;
+        if (indices.Length <= run) return null;
+        var runs = new MeshPart[(indices.Length + run - 1) / run];
+        for (int p = 0; p < runs.Length; p++)
+        {
+            var (first, end) = (p * run, Math.Min(indices.Length, (p + 1) * run));
+            var (min, max) = (new Vector3(float.MaxValue), new Vector3(float.MinValue));
+            for (int i = first; i < end; i++)
+            {
+                if (indices[i] >= (uint)vertices.Length) return null;
+                var at = vertices[indices[i]].Position;
+                min = Vector3.Min(min, at);
+                max = Vector3.Max(max, at);
+            }
+            runs[p] = new MeshPart((uint)first, (uint)(end - first), min, max);
+        }
+        var groups = new MeshPart[(runs.Length + RunsInGroup - 1) / RunsInGroup];
+        for (int g = 0; g < groups.Length; g++)
+        {
+            var (from, end) = (g * RunsInGroup, Math.Min(runs.Length, (g + 1) * RunsInGroup));
+            var group = runs[from];
+            for (int i = from + 1; i < end; i++)
+                group = group with { IndexCount = group.IndexCount + runs[i].IndexCount, Min = Vector3.Min(group.Min, runs[i].Min), Max = Vector3.Max(group.Max, runs[i].Max) };
+            groups[g] = group;
+        }
+        return new MeshParts(runs, groups);
     }
 
     // The zero second texture coordinates for vertices up to that many, made larger where a mesh

@@ -77,6 +77,24 @@ internal sealed partial class ModelRenderer
     internal static bool Seen(in Matrix4x4 viewProjection, Vector3 min, Vector3 max, bool light = false, bool clipsNear = true) =>
         new Frustum(viewProjection, viewProjection, light, clipsNear).Sees(min, max);
 
+    // Where a box lies against the planes a pass leaves a mesh drawn in parts out by.
+    internal enum BoxSide { Outside, Across, Inside }
+
+    /// <summary>
+    /// Where a box in a mesh's space, the mesh placed by <paramref name="world"/>, lies against the
+    /// planes <see cref="Seen"/> tests by, as a pass finds it for a mesh drawn in parts.
+    /// </summary>
+    internal static BoxSide SideOf(in Matrix4x4 viewProjection, in Matrix4x4 world, Vector3 min, Vector3 max, bool light = false,
+        bool clipsNear = true) =>
+        new Frustum(viewProjection, viewProjection, light, clipsNear).Place(world, min, max);
+
+    /// <summary>
+    /// Where a box in the frame's space lies against the planes <see cref="Seen"/> tests by, as a
+    /// pass first finds it for the block of a mesh drawn in parts.
+    /// </summary>
+    internal static BoxSide SideOf(in Matrix4x4 viewProjection, Vector3 min, Vector3 max, bool light = false, bool clipsNear = true) =>
+        new Frustum(viewProjection, viewProjection, light, clipsNear).Side(min, max);
+
     // The planes a pass leaves blocks out by, made once for each view-projection it draws through.
     // A camera's pass uses the four sides alone, so its depth convention never leaves out what it
     // draws. A light's pass (depth) also leaves out a block past its far plane, Vulkan keeping
@@ -95,6 +113,11 @@ internal sealed partial class ModelRenderer
         private readonly Vector4 _left, _right, _bottom, _top, _near, _far;
         private readonly bool _depth, _clipsNear;
         private readonly Matrix4x4 _from;
+        // The planes Sees tests by, four floats each, and those a mesh drawn in parts crosses,
+        // taken into its space by Place.
+        private readonly float[] _planes;
+        private readonly float[] _placed = new float[24];
+        private int _placedCount;
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         public Frustum(in Matrix4x4 viewProjection, in Matrix4x4 from, bool depth, bool clipsNear = true)
@@ -103,6 +126,10 @@ internal sealed partial class ModelRenderer
             _near = new Vector4(viewProjection.M13, viewProjection.M23, viewProjection.M33, viewProjection.M43);
             _far = new Vector4(viewProjection.M14, viewProjection.M24, viewProjection.M34, viewProjection.M44) - _near;
             (_depth, _clipsNear, _from) = (depth, clipsNear, from);
+            Span<Vector4> planes = [_left, _right, _bottom, _top, _far, _near];
+            _planes = new float[(!depth ? 4 : clipsNear ? 6 : 5) * 4];
+            for (int p = 0; p < _planes.Length / 4; p++)
+                (_planes[4 * p], _planes[4 * p + 1], _planes[4 * p + 2], _planes[4 * p + 3]) = (planes[p].X, planes[p].Y, planes[p].Z, planes[p].W);
         }
 
         // Whether it was made for a view as the batches carry it.
@@ -111,6 +138,70 @@ internal sealed partial class ModelRenderer
         public bool Sees(Vector3 min, Vector3 max) =>
             !(Outside(_left, min, max) || Outside(_right, min, max) || Outside(_bottom, min, max) || Outside(_top, min, max)
               || _depth && (_clipsNear && Outside(_near, min, max) || Outside(_far, min, max)));
+
+        // Where a box in the frame's space lies against the planes Sees tests it by.
+        public BoxSide Side(Vector3 min, Vector3 max) => SideBy(_planes, _planes.Length / 4, min, max);
+
+        // Where a group of a mesh's runs lies against the planes Place last kept, in the mesh's
+        // space.
+        public BoxSide SidePlaced(in GpuMeshes.MeshPart group) => SideBy(_placed, _placedCount, group.Min, group.Max);
+
+        // Where a box lies against the first count planes of four floats each, by its corners
+        // furthest along and against each plane's normal.
+        private static BoxSide SideBy(float[] planes, int count, Vector3 min, Vector3 max)
+        {
+            var side = BoxSide.Inside;
+            for (int at = 0; at < 4 * count; at += 4)
+            {
+                float x = planes[at], y = planes[at + 1], z = planes[at + 2], w = planes[at + 3];
+                if (x * (x >= 0 ? max.X : min.X) + y * (y >= 0 ? max.Y : min.Y) + z * (z >= 0 ? max.Z : min.Z) + w < 0)
+                    return BoxSide.Outside;
+                if (x * (x >= 0 ? min.X : max.X) + y * (y >= 0 ? min.Y : max.Y) + z * (z >= 0 ? min.Z : max.Z) + w < 0)
+                    side = BoxSide.Across;
+            }
+            return side;
+        }
+
+        // Takes the planes Sees tests by into the space of a mesh placed by a world matrix, each
+        // plane's floats against the matrix's rows, since the matrix takes row vectors, and answers
+        // where the mesh's box lies against them, by its corners furthest along and against each
+        // plane's normal. It keeps the planes the box crosses, so a group's box and a run's are
+        // tested by those alone (SidePlaced, SeesPlaced).
+        public BoxSide Place(in Matrix4x4 world, Vector3 min, Vector3 max)
+        {
+            _placedCount = 0;
+            var (planes, placed) = (_planes, _placed);
+            for (int at = 0; at < planes.Length; at += 4)
+            {
+                float a = planes[at], b = planes[at + 1], c = planes[at + 2], d = planes[at + 3];
+                float x = world.M11 * a + world.M12 * b + world.M13 * c + world.M14 * d;
+                float y = world.M21 * a + world.M22 * b + world.M23 * c + world.M24 * d;
+                float z = world.M31 * a + world.M32 * b + world.M33 * c + world.M34 * d;
+                float w = world.M41 * a + world.M42 * b + world.M43 * c + world.M44 * d;
+                if (x * (x >= 0 ? max.X : min.X) + y * (y >= 0 ? max.Y : min.Y) + z * (z >= 0 ? max.Z : min.Z) + w < 0)
+                    return BoxSide.Outside;
+                if (x * (x >= 0 ? min.X : max.X) + y * (y >= 0 ? min.Y : max.Y) + z * (z >= 0 ? min.Z : max.Z) + w >= 0)
+                    continue;
+                var to = 4 * _placedCount++;
+                (placed[to], placed[to + 1], placed[to + 2], placed[to + 3]) = (x, y, z, w);
+            }
+            return _placedCount == 0 ? BoxSide.Inside : BoxSide.Across;
+        }
+
+        // Whether the view may see a run's box in the mesh's space, by the planes Place last kept,
+        // since a run lies inside the mesh's box and so inside every plane the box lies inside.
+        public bool SeesPlaced(in GpuMeshes.MeshPart run)
+        {
+            var (min, max) = (run.Min, run.Max);
+            var planes = _placed;
+            for (int at = 0; at < 4 * _placedCount; at += 4)
+            {
+                float x = planes[at], y = planes[at + 1], z = planes[at + 2];
+                if (x * (x >= 0 ? max.X : min.X) + y * (y >= 0 ? max.Y : min.Y) + z * (z >= 0 ? max.Z : min.Z) + planes[at + 3] < 0)
+                    return false;
+            }
+            return true;
+        }
 
         // Whether the pass draws any of a batch, a batch with no blocks always, so a batch it draws
         // none of is passed over before its buffers are bound.
@@ -125,7 +216,8 @@ internal sealed partial class ModelRenderer
 
     // Draws a batch, the blocks a view sees as runs of calls and a batch with none as one, and
     // answers how many calls it made. A mesh over shader buffers is drawn by its count, without
-    // indices (DrawCounted).
+    // indices (DrawCounted). A batch of one draw in parts is drawn as the runs of the parts the
+    // view sees, in the order of its indices.
     private static int DrawSeen(TrackedRenderPass pass, in Batch batch, Block[] blocks, Frustum frustum)
     {
         var (counted, indexCount) = (batch.Mesh.Counted, batch.Mesh.IndexCount);
@@ -140,6 +232,7 @@ internal sealed partial class ModelRenderer
             Draw(batch.Count, batch.First);
             return 1;
         }
+        if (batch.InParts) return DrawParts(pass, batch, blocks, frustum);
 
         int calls = 0;
         uint runFirst = 0, runCount = 0;
@@ -165,6 +258,72 @@ internal sealed partial class ModelRenderer
             Draw(runCount, runFirst);
             calls++;
         }
+        return calls;
+    }
+
+    // Draws the runs of a batch of one draw a view sees, those next to each other in its indices
+    // as one call, and answers how many calls it made. The block's box is tested first, as a
+    // block of any batch is, a block the view holds wholly drawn whole in one call. A block the
+    // view's edge crosses has the mesh's own box tested in its space (Frustum.Place), then each
+    // group of runs by the planes the mesh's box crosses, a group inside them taken whole and
+    // one they cross taken as the runs whose boxes they keep.
+    private static int DrawParts(TrackedRenderPass pass, in Batch batch, Block[] blocks, Frustum frustum)
+    {
+        ref var block = ref blocks[batch.BlockStart];
+        var side = frustum.Side(block.Min, block.Max);
+        if (side == BoxSide.Across)
+        {
+            var (min, max) = batch.Mesh.Box.GetValueOrDefault();
+            side = frustum.Place(batch.World, min, max);
+        }
+        if (side == BoxSide.Outside) return 0;
+        block.Drawn = true;
+        if (side == BoxSide.Inside)
+        {
+            pass.DrawIndexed(batch.Mesh.IndexCount, 1, 0, 0, batch.First);
+            return 1;
+        }
+        var (runs, groups) = batch.Mesh.Parts!;
+        int calls = 0;
+        uint runFirst = 0, runCount = 0;
+        for (int g = 0; g < groups.Length; g++)
+        {
+            ref readonly var group = ref groups[g];
+            var groupSide = frustum.SidePlaced(group);
+            if (groupSide == BoxSide.Inside)
+                calls += Join(pass, batch.First, ref runFirst, ref runCount, group.FirstIndex, group.IndexCount);
+            if (groupSide != BoxSide.Across) continue;
+            var end = Math.Min(runs.Length, (g + 1) * GpuMeshes.RunsInGroup);
+            for (int i = g * GpuMeshes.RunsInGroup; i < end; i++)
+            {
+                ref readonly var run = ref runs[i];
+                if (frustum.SeesPlaced(run)) calls += Join(pass, batch.First, ref runFirst, ref runCount, run.FirstIndex, run.IndexCount);
+            }
+        }
+        if (runCount > 0)
+        {
+            pass.DrawIndexed(runCount, 1, runFirst, 0, batch.First);
+            calls++;
+        }
+        return calls;
+    }
+
+    // Adds a run of indices to the one held, which it continues, or draws the held one and holds
+    // it in its place, and answers the calls it made.
+    private static int Join(TrackedRenderPass pass, uint instance, ref uint runFirst, ref uint runCount, uint first, uint count)
+    {
+        if (runCount > 0 && runFirst + runCount == first)
+        {
+            runCount += count;
+            return 0;
+        }
+        var calls = 0;
+        if (runCount > 0)
+        {
+            pass.DrawIndexed(runCount, 1, runFirst, 0, instance);
+            calls = 1;
+        }
+        (runFirst, runCount) = (first, count);
         return calls;
     }
 }

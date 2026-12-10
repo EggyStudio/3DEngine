@@ -88,7 +88,9 @@ internal sealed partial class ModelRenderer
     // in bytes. A group's batch is its instances, copied as they are. A batch of draws is in
     // blocks of BlockSize, each block around its draws' boxes, so every pass leaves out the draws
     // it cannot see, unless the batch's shader is the program's own, which may move its vertices
-    // past the mesh's box, or the mesh's box is not known, as a skin the GPU poses is not.
+    // past the mesh's box, or the mesh's box is not known, as a skin the GPU poses is not. A batch
+    // in a block of one draw whose mesh has parts keeps the draw's world matrix, so every pass
+    // leaves out the runs of the mesh's triangles it cannot see.
     private (IBuffer Ring, ulong Offset) WriteInstances(IGraphicsDevice gfx, ReadOnlySpan<ModelDraw> draws, InstanceOf<Instance> instanceOf,
         IReadOnlyList<InstanceGroup> groups)
     {
@@ -116,6 +118,7 @@ internal sealed partial class ModelRenderer
             batch.BlockCount = box is null ? 0 : (int)((batch.Count + BlockSize - 1) / BlockSize);
             _drawBlocks.Add(box is { } around ? (_blockCount, first, around.Min, around.Max) : (-1, 0, default, default));
             _blockCount += batch.BlockCount;
+            batch.InParts = box is not null && batch.Count == 1 && batch.Mesh.Parts is not null;
             _batches[b] = batch;
             _filled.Add(first);
             first += batch.Count;
@@ -130,6 +133,7 @@ internal sealed partial class ModelRenderer
         }
 
         var instances = Ring(gfx, _instanceRing!, (int)offset);
+        var batches = CollectionsMarshal.AsSpan(_batches);
         for (int i = 0; i < _drawBatch.Count; i++)
         {
             var b = _drawBatch[i];
@@ -137,7 +141,10 @@ internal sealed partial class ModelRenderer
             var slot = _filled[b]++;
             instances[(int)slot] = Placed(Folded(instanceOf(in draws[i]), _batches[b].Mesh.Quantum));
             var (block, from, min, max) = _drawBlocks[b];
-            if (block >= 0) Enclose(ref _blocks[block + (int)((slot - from) / BlockSize)], _origin.Against(draws[i].World), min, max);
+            if (block < 0) continue;
+            var world = _origin.Against(draws[i].World);
+            Enclose(ref _blocks[block + (int)((slot - from) / BlockSize)], world, min, max);
+            if (batches[b].InParts) batches[b].World = world;
         }
         _copies.Clear();
         _copyBlocks.Clear();
