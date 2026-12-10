@@ -37,9 +37,19 @@ fi
 # assemblies built above as they are.
 dotnet pack 3DEngine/3DEngine.csproj -c Release -o build/package -p:Version="$version" -p:ReleaseNotesFile="$notes"
 # The version the packed assemblies carry, the one the engine names its cache folders by, read from
-# the core area's assembly in the package, which every other area builds on.
+# the core area's assembly in the package, which every other area builds on. The package is read
+# through Python's zipfile, since a runner's bash may have no unzip, by python3 where that runs and
+# else by python, the one name Windows gives it.
 package="build/package/3DEngine.$version.nupkg"
-carried="$(unzip -p "$package" 'lib/*/3DEngine.Core.dll' | grep -aoE "$(printf '%s' "$version" | sed 's/[.]/[.]/g')(\+[0-9a-f]+)?" | head -1 || true)"
+python=python3
+"$python" -c '' 2>/dev/null || python=python
+carried="$("$python" -I -c '
+import fnmatch, sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as package:
+    for name in package.namelist():
+        if fnmatch.fnmatchcase(name, "lib/*/3DEngine.Core.dll"):
+            sys.stdout.buffer.write(package.read(name))
+' "$package" | grep -aoE "$(printf '%s' "$version" | sed 's/[.]/[.]/g')(\+[0-9a-f]+)?" | head -1 || true)"
 if [ "${carried%%+*}" != "$version" ]; then
   echo "the packed 3DEngine.Core.dll does not carry the version $version, so the package's caches would share another version's folders" >&2
   exit 1
