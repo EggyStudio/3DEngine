@@ -114,7 +114,10 @@ public sealed class WorldMoveTests : IDisposable
         var at = new Vector3(8192, 0, -4096);
         var lamp = CreatePointLight(at + new Vector3(3, 3, 2), new Color(255, 200, 150), 6, range: 10, castsShadows: true);
         var scene = new Scene(at);
-        for (int frame = 0; frame < SceneFieldPlan.SettleFrames + 60; frame++) scene.Frame();
+
+        // The light settles from the field's build before the first capture, so the pair of
+        // captures reads the move alone.
+        for (int frame = 0; frame < SceneFieldPlan.SettleFrames + 360; frame++) scene.Frame();
         var plan = Plan();
         var still = plan.StillCount;
         var probe = GetApp().World.Resource<Engine.Renderer>().RenderWorld.Get<ReflectionProbes>().ByEntity.Values.Single();

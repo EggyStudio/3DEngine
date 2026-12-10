@@ -183,16 +183,42 @@ public sealed partial class GlobalIlluminationTests
     public void A_Lamp_Carried_Away_Takes_Its_Indirect_Light_With_It(GlobalIllumination quality)
     {
         // A room split by an inner wall, its lamp carried from one side to the other at frame 0,
-        // each frame after against the frame 90 on, the light left where the lamp was, the picture
-        // brighter than it settles, under half of it 4 frames on.
+        // each frame after against a twin of the room with the lamp on the second side from its
+        // first frame, at the same count of frames. The light left where the lamp was, the picture
+        // brighter than its twin, is under half of it 4 frames on.
+        var twin = CarriedLampFrames(quality, carried: false);
+        var carried = CarriedLampFrames(quality, carried: true);
+        var left = carried.Zip(twin, (path, at) =>
+        {
+            var (image, still) = (LoadImage(path), LoadImage(at));
+            double sum = 0;
+            for (int y = 0; y < image.Height; y++)
+                for (int x = 0; x < image.Width; x++)
+                {
+                    var (p, q) = (GetImageColor(image, x, y), GetImageColor(still, x, y));
+                    sum += Math.Max(p.R - q.R, 0) + Math.Max(p.G - q.G, 0) + Math.Max(p.B - q.B, 0);
+                }
+            return sum / (image.Width * image.Height * 3);
+        }).ToList();
+        left[0].Should().BeGreaterThan(1, "the lamp's light is left behind the frame it is carried");
+        left[4].Should().BeLessThan(left[0] * 0.5,
+            $"and goes, the light left reading {string.Join(", ", left.Take(13).Select(level => $"{level:0.00}"))} frame by frame and {left[13]:0.00} at frame 90");
+    }
+
+    // The room of the lamp carried away drawn from before its field settles to frame 90, its lamp
+    // on the first side until frame 0 where it is carried and on the second from the first frame
+    // where it is not, the frames 0 to 12 and 90 saved, in that order.
+    private List<string> CarriedLampFrames(GlobalIllumination quality, bool carried)
+    {
         Open();
         SetGlobalIllumination(quality);
-        var lamp = CreatePointLight(new Vector3(-1.5f, 2.2f, -0.5f), new Color(255, 230, 200), 8, range: 10, castsShadows: true);
+        var second = new Vector3(1.6f, 2.2f, -0.5f);
+        var lamp = CreatePointLight(carried ? new Vector3(-1.5f, 2.2f, -0.5f) : second, new Color(255, 230, 200), 8, range: 10, castsShadows: true);
         var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         var shots = new List<string>();
         for (int frame = -SceneFieldPlan.SettleFrames - 40; frame <= 90; frame++)
         {
-            if (frame == 0) SetLightPosition(lamp, new Vector3(1.6f, 2.2f, -0.5f));
+            if (frame == 0 && carried) SetLightPosition(lamp, second);
             BeginDrawing();
             ClearBackground(Color.Black);
             BeginMode3D(new Camera3D(new Vector3(0, 1.7f, 4.2f), new Vector3(0, 1.1f, -1), Vector3.UnitY, 65));
@@ -213,23 +239,7 @@ public sealed partial class GlobalIlluminationTests
         UnloadModel(slab);
         CloseWindow();
         UseApp(null);
-
-        var settled = LoadImage(shots[^1]);
-        var left = shots.Take(13).Select(path =>
-        {
-            var image = LoadImage(path);
-            double sum = 0;
-            for (int y = 0; y < image.Height; y++)
-                for (int x = 0; x < image.Width; x++)
-                {
-                    var (p, q) = (GetImageColor(image, x, y), GetImageColor(settled, x, y));
-                    sum += Math.Max(p.R - q.R, 0) + Math.Max(p.G - q.G, 0) + Math.Max(p.B - q.B, 0);
-                }
-            return sum / (image.Width * image.Height * 3);
-        }).ToList();
-        left[0].Should().BeGreaterThan(1, "the lamp's light is left behind the frame it is carried");
-        left[4].Should().BeLessThan(left[0] * 0.5,
-            $"and goes, the light left reading {string.Join(", ", left.Select(level => $"{level:0.00}"))} frame by frame");
+        return shots;
     }
 
     [NeedsSplitTraceFact(SplitAtWindowSize = true, Skip = SplitHolds.BounceLag)]

@@ -26026,6 +26026,40 @@ scattering and what follows it, and item 7 for a wait.
     `render.scale`, shaped by the aspect, and the scale is a stored setting of its own and no
     helper. Parked under Decision 125 on 2026-11-26.
 
+264. **The engine draws against the eye, and can be told the world moved.** Its done parts and the
+    game's read of part 7, as they stood in the item until 2026-12-10:
+    Done and on main, parts 1 to 4, `3405714a`, `a0af50a3`, `80fe61d2`, the mend for a program's
+    shader `54792d7e`, the shadows `ed3cd9ca`, the tests' bounds `bca57e93` and the frame before
+    `68e7085f`. Done and pushed at 09:59 on 2026-11-14, part 9's second commit `0567d8f4`, the rest
+    of the independent read's findings, a write-only span for mapped memory and each view pushed
+    once a pass; at 05:01 the cost's mend `010671f7` with the read's first finding; at 03:25 part
+    9's first commit `5b6696b2`, findings 2, 4, 7, 8 and 13. Done and pushed at 00:44 on 2026-11-14
+    under Verdict 121's mend `d102cd72`, part 5, the points from the depth, `6cfda4dd`, and part 6,
+    the rays from the screen on the CPU, `3768c988`. What was decided on the way. A model shader's
+    world stays the world's point, a property over the place and the origin, and lights'
+    point-taking functions take world points beside their Placed twins; the instance's rows are
+    places and a shader that reads a translation as a world point adds the push's origin, which the
+    game's bits.slang does at its pin; a camera keeps its fields, no eye and way to look, a program
+    far out keeping its numbers small by moving its world, which the guide says; a test that
+    compares two pictures holds a count of pixels past a small level and a loose largest, read on
+    the development GPU, Mesa 26.2.4 and the runner's Mesa 25.2.8. Done and pushed at 21:20 on
+    2026-11-14, part 8, `96358279`, green at 22:52, the field far out reading as at the origin and
+    alike from run to run, the splat's rows against the cascade's corner, the tie broken by the
+    mesh's own bits, the way ahead and far cascade from the camera's eye and far distance and the
+    fog room's ball. Done and pushed at 13:06 on 2026-11-14, part 7, MoveWorld, `c6bac6dc`, read by
+    the game on 6.2.60-local.264.10 at 13:43 with its origin's step written against the call, the
+    step's frame 35 to 44 ms at Low, a flight's own level, where 228 to 242, and 61 to 74 at High
+    where the cap of 250, the light unchanged after it, the device's rays staying on through three
+    steps, about 25 ms of the field's and the illumination's CPU left in the step's frame at High.
+    Traced by the engine's coder and reported at 18:39 on the game's 264.10 build at High, two
+    flights across the step at 8,192 and two across none, the step frame's illumination call takes
+    13.0 and 8.3 ms, its ray recording 8.8 and 5.9 of that, the device rays' scene making its
+    buffers again larger 6.4 and 3.6, and the glow lights' joining grid 3.1 and 1.2. The same buffer
+    making recurs through the flights, 29 and 24 calls against 6 and 9 in the flights across none,
+    so that part is item 272's growth of the ray scene with the land met, the step only meeting it,
+    and the field's 10.6 to 15.8 ms is part 8's Move, 4.0 ms for 3,000 still meshes and 12.8 for
+    6,000 in the coder's probe.
+
 ## Head records
 
 Before the head of 2026-11-26. Before it `3de3befe`, the five light tests that would pass five

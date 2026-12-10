@@ -1,5 +1,6 @@
 using System.Numerics;
 using FluentAssertions;
+using Xunit.Abstractions;
 using static Engine.E3D;
 
 namespace Engine.Tests.Rendering;
@@ -12,7 +13,7 @@ namespace Engine.Tests.Rendering;
 /// </summary>
 [Collection("E3D")]
 [Trait("Category", "Render")]
-public sealed class GlowPenumbraTests : IDisposable
+public sealed class GlowPenumbraTests(ITestOutputHelper output) : IDisposable
 {
     public void Dispose()
     {
@@ -49,23 +50,43 @@ public sealed class GlowPenumbraTests : IDisposable
         // The lamp placed after two rounds without it shows in the frame it is placed in, the
         // line's light within 4% of where it settles and its penumbra straying from where it
         // settles by under 0.12, and by under 0.015 a round on. The floor behind the wall takes the
-        // lamp's light in the frame the wall goes, its line within 0.01 of where it settles.
+        // lamp's light in the frame the wall goes, its line within 0.01 of a twin's drawn with no
+        // wall from its first frame, at the same count of frames, and within 0.0105 where the
+        // device traces rays, the split's rays then meeting the meshes with a grain of their own.
+        double[] open;
+        using (var twin = new Scene { Wall = false })
+        {
+            Placing(twin);
+            open = twin.Read();
+        }
+        CloseWindow();
+        UseApp(null);
+
         using var scene = new Scene();
-        scene.Lamp = false;
-        scene.Frames(2 * Round);
-        scene.Lamp = true;
-        var placed = scene.Read();
-        scene.Frames(Round - 1);
-        var round = scene.Read();
-        var settled = scene.Line(0, Round, out _);
+        var (placed, round, settled) = Placing(scene);
         (placed.Sum() / settled.Sum()).Should().BeApproximately(1, 0.04, "the lamp's light shows in the frame it is placed in");
         Strays(placed, settled).Should().BeLessThan(0.12, "the penumbra in that frame is one point of a round");
         Strays(round, settled).Should().BeLessThan(0.015, "the penumbra settles within a round");
 
         scene.Wall = false;
         var opened = scene.Read();
-        var open = scene.Line(0, Round, out _);
-        Strays(opened, open).Should().BeLessThan(0.01, "the floor behind the wall takes the lamp's light in the frame the wall goes");
+        var strays = Strays(opened, open);
+        output.WriteLine($"the opened line strays {strays:0.000000} from the twin's");
+        strays.Should().BeLessThan(Probes.RayQuery.Value ? 0.0105 : 0.01,
+            $"the floor behind the wall takes the lamp's light in the frame the wall goes, its line straying {strays:0.000000} from the twin's");
+
+        // The lamp placed after two rounds without it, and the line read in the frame it is placed
+        // in, a round on, and over the round after that.
+        static (double[] Placed, double[] Round, double[] Settled) Placing(Scene scene)
+        {
+            scene.Lamp = false;
+            scene.Frames(2 * Round);
+            scene.Lamp = true;
+            var placed = scene.Read();
+            scene.Frames(Round - 1);
+            var round = scene.Read();
+            return (placed, round, scene.Line(0, Round, out _));
+        }
     }
 
     [NeedsVulkanFact(SplitAtWindowSize = true)]
