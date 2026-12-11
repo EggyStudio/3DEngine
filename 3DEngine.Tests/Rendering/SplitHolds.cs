@@ -27,6 +27,11 @@ internal static class SplitHolds
         + "lies within the store's repeat, so a scene placed off a whole repeat reads apart from the same scene at the origin in "
         + "the frames this test reads until the store follows a change at one pace across its repeat.";
 
+    // The split store's light far from the world's origin differs from its light at the origin.
+    internal const string FarStore = "Past a million units from the world's origin the split store's light differs from the "
+        + "same light at the origin by more than this test allows, so a room placed there reads apart from the room at the "
+        + "origin until the store's light reads far from the origin as at it.";
+
     // An open fault of the module, its horizon ways. The finest probes' light merged along a way
     // about a point's face reads under the light there.
     internal const string HorizonWays = "An open fault of the module, the horizon ways. A point takes the finest probes' light "

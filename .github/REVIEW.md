@@ -542,30 +542,6 @@ changes.
     costs nothing otherwise. Its tests capture an example's frame offscreen and read the calls'
     count, their order and a call's data back. Sized and ordered when the cascades stand.
 
-328. **The field's cascades hold still about a fixed point as the eye steps.** Found by the module's
-    readings of 2026-11-30 and 2026-12-01 on the corridor walk at an engine's configuration. The
-    field's cascades are placed about the eye, so as the eye crosses a cascade's edge the cell a
-    place lies in goes from one size to the next and a ray's march through it meets a surface at a
-    different distance; between two eyes a quarter unit apart about a thousand ways of each of the
-    two finest cascades changed their sight by over a tenth with the field alone changed, most of
-    them gaps whose cell went from 0.25 to 0.5. The whole walk stepped 0.042 at worst against its
-    bound of 0.012 with the field live and 0.007 with the field held at the first eye's placement,
-    and the split layout's own step stayed under its bound with the field held still, so the step
-    left past the rays' noise is the engine's. The change is in the engine, after items 327 and 322:
-    the field's cascades take their places on a world grid of their own cell, each moving by whole
-    cells as the eye leaves its reach, so a fixed place keeps its cell until the eye is a cascade's
-    reach away, and a march reads the finest cascade whose cell holds the place as it does. Read on
-    the corridor walk with the field live against held, the worst step and the 99th part, the ways
-    whose sight changes between two eyes a quarter unit apart counted by cascade, the field's build
-    and march times before and after, and the host's three views at the pin unchanged.
-
-    Closed on 2026-12-04 at 04:40 on its readings with no change. At the pin the corridor walk's
-    step reads 0.0109 at worst and 0.0037 at the 99th part, under the test's 0.012 and 0.008, since
-    the module's eight-probe merge; the field snapped by one cell reads 0.0111 and 0.0036, moves
-    nothing, doubles the field's CPU time on Sponza (1.38 to 2.21 ms a frame mean, 25.8 to 49.0
-    worst) and fails the doorway's jamb, so the eight-cell snap stays and the ask of the module for
-    a one-cell snap is withdrawn. The figures in the coder's reply.
-
 329. **The fog's air lit from the store's own probes.** Written on 2026-12-02 from item 327's fog
     seam, whose air away from faces scatters the sun's light alone and reads a quarter of the pin's
     in the lit room. When the module's item 39 lands, the fog asks the store for probes at its cells
@@ -672,6 +648,15 @@ changes.
     they are this item's first cut, read apart as the ray's march or device ray and the hit's light,
     with the quality and the device rays' setting in the table's heading.
 
+    Read on 2026-12-10, 15:19 to 16:00, four rounds of the module at `ec9ca86`, `ab0245f` and
+    `93d391e` in turn at `16475ddb`, the frame at view 1, the door and the gallery: 94.34, 83.99,
+    88.78 ms; 92.52, 82.41, 87.12 (runs 2 to 4, the first reading a store not yet settled); 84.20,
+    76.37, 81.05. The first cut finds each probe about a hit once, the trace -2.55, -1.83, -1.93;
+    the second takes each merged way's cosine once for eight probes, the gather -8.26, -6.21, -6.40.
+    Together the split's passes fall 10.36, 7.69 and 7.83 ms, the merge, light, ask and the engine's
+    passes within 0.1 ms, the store 787,974,708 bytes in all three. The trace at 41.5, 40.0 and
+    36.8 ms and the gather at 22.6, 18.2 and 21.0 stay the largest passes.
+
 341. **A switched lamp's light leaves the split store within a few frames.** Written on 2026-12-10
     from Decision 129's readings at the module's `ec9ca86`. The lamp case's left at frame 90 reads
     5.48 of 13.62 with rays and 4.83 of 13.30 without, falling about 4% a frame over the first
@@ -694,22 +679,54 @@ changes.
     the two restarts, and the figures go to the module as its ask, with the slower settle after the
     field's build that Decision 129's last clause records.
 
+    Read again on 2026-12-10 at `ec9ca86` against twins settled longer: base's left at frame 90 is
+    3.916 with rays against a twin settled 300 frames longer and 3.003 against 900 longer (11.093 and
+    10.093 at frame 0, 7.533 and 6.710 at frame 4, 4.824 and 3.878 at frame 30), and 3.449 and 2.693
+    without rays, all far over 0.5. Base's twin still settles at 900 extra frames, its frame-90 mean
+    203.34, 205.41 and 206.54 at none, 300 and 900 extra and rising about 0.1 over the 90 frames,
+    against 209.33 and 209.41 carried. Variant A, no order weighting under the restart's mark, leaves
+    0.304 and 0.123 at frame 90 with rays and 0.218 and 0.126 without, its twin holding no light at
+    208.06 and 208.33. B, A with a let-go frame bringing no light, and C, B's drop under `ec9ca86`'s
+    rule, fail the held first frame, lacking 82.8 at frame 0. The case's twin is not given a longer
+    settle; the bounded form of A goes to the module as its ask under its item 31 (the mark's bit
+    cleared after a fixed count of frames, the first frame held, the tail cleared), taken after the
+    module's cut 4 and before its next cut, and the case pins to that commit with its figures before
+    and after on both paths.
+
 ## Verdicts
 
-Verdicts up to 160 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
+Verdicts up to 161 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
 
-161. **The build on `60670b56` is red on windows (1) alone, at the package's version check.** Read
-    at 09:1x on 2026-12-10, run 48495962704, job 148978198406. The half's tests passed, 228 with 19
-    skipped; the step that builds a game from the package stopped in `build/pack.sh` at line 42,
-    `unzip: command not found`, so the check of the version the packed `3DEngine.Core.dll` carries
-    read nothing and failed. The runner's image moved from 20261129.326.1 in the green run of
-    `6335b293` to 20261207.335.1, which has no `unzip` on its bash; `pack.sh` has not changed since
-    2026-11-22, the commit touches no build script, and the other eight test jobs and the examples
-    are green. Only half 1 packs on Windows, so a rerun reads the same. The mend, its own commit
-    before the pin: the check reads the package through Python's `zipfile`, by `python3` where the
-    runner has it and `python` where it has not, as the Windows test step calls it, since Python is
-    on all three images and no install step is needed; `fetch-slang.sh`'s `unzip` runs on Linux and
-    macOS alone and stays. Red run 26 of the tally.
+162. **The pin on `16475ddb` is red on macos (1) alone, at the mirror room far from the origin.**
+    Read on 2026-12-10, run 48559581377, job 149197971788. `A_Room_With_A_Mirror_A_Probe_And_Soft_
+    Shadows_Far_From_The_Worlds_Origin_Reads_As_At_It` fails at its two farthest places, 63 pixels
+    past 1 at (1140736, 285696) and 53 at (1142784, 286720) against 16; its four nearer places pass,
+    as do the half's GlobalIlluminationTests 1 and SceneFieldTests. The same half passed all 31 of
+    the class at `ffb2d71a` the same morning, and the commit changes no engine source: the one change
+    the case reads is the module's pointer, `040c942` to `ec9ca86`, whose let-go takes each of the
+    two frames after a change alone. The case moves its lamp at SettleFrames + 2 and reads the frame
+    two after, so it reads those frames' light alone where it read them weighed into 256 rays, and
+    past a million the points a ray leaves from and meets round otherwise than at the origin. Both
+    far places and only they, so no flake. The mend before the next pin: the engine reads the two far
+    places on the development GPU at `16475ddb` as a difference map, to say whether the pixels past 1
+    lie at the sun's shadow edges or across the lit floor and wall. Across the light it is the
+    module's to mend, its let-go frames reading far out as at the origin as its held frames do; the
+    bound is not widened before the map. The run's ten other jobs ended green, windows (1) and the
+    examples last. Red run 27 of the tally.
+
+    The map, read the same day on the development GPU at `16475ddb` with the module at `ec9ca86` and
+    at `040c942` and the case's own 160 by 90 levels: all six places pass at both commits there, the
+    two far places 16 and 15 pixels past 1 at `ec9ca86` against 4 and 3 at `040c942`. At `ec9ca86`
+    four and three of them lie at box and shadow edges and twelve and twelve are flat, on the lit
+    floor in one cluster where the back wall meets the floor left of the left box; `040c942` shows
+    no such cluster. The same frames with the lamp held read 63 and 59 past 1 at `ec9ca86` and 77
+    and 77 at `040c942`, the flat ones in the same corner and wider, so the store's kept light reads
+    otherwise past a million than at the origin at both commits, and the let-go carries part of it
+    into the frame the case reads, where the whole relight before carried none. macos's 63 and 53
+    lie near the held frames' figures. 73728 reads six at edges at both commits and none flat. The
+    fault is the store's far from the origin and goes to the module as its item 59; until that
+    closes the engine holds the case's two places past a million, as it held its half-repeat places
+    for the module's item 38, and the bound is not widened. The places up to 73728 stay in the case.
 
 ## Decisions
 
@@ -890,230 +907,7 @@ Decisions 1 to 117 stand in REVIEW-ARCHIVE.md under Decisions; the last eight fo
 
 ## Replies
 
-The replies up to 205 stand in REVIEW-ARCHIVE.md under Replies archived.
-
-206. The submodule's pointer moved in `62cb4aef` to the module's `040c942`, its item 57, whose merge
-reads a probe above in another layer of cells level with the probe along a way that holds no ray of
-the probe's own, where the probe's rays reach the way straight along z away from that layer and none
-the way straight toward it. Its share toward the probe above is taken at the probe's own height and
-the gap to it marched with no rise along z, and no call of the engine's changes with it. The split's
-ten kernels and the fog's compile with slangc with no message, the build holds no warning, and the
-store's tests pass on the development GPU under validation, 21 passing and 5 skipped. Sponza's three views
-were captured at High and at Low under validation with no error in any of the eight runs, at
-`fe9b68d` and at `040c942` in turn on `85b0e8c1`, two runs at each, each view the mean of three
-frames 8 apart after 300 past the field's wait, Low taken in scratch trees outside git whose Sponza
-starts at Low where the run asks. Each figure below is a view's light against its path-traced
-reference in the two runs at each commit, and the sheet `2026-12-07-pin-level-layers.webp` of the
-pointer's commit shows them.
-
-| Reading | `fe9b68d` at High | `040c942` at High | `fe9b68d` at Low | `040c942` at Low |
-|---|---|---|---|---|
-| View 1 | 1.0314, 1.0313 | 1.0313, 1.0313 | 1.0643, 1.0644 | 1.0642, 1.0642 |
-| View 1's shade | 1.1489, 1.1487 | 1.1485, 1.1484 | 1.2769, 1.2770 | 1.2763, 1.2763 |
-| The far doorway | 0.9872, 0.9874 | 0.9878, 0.9883 | 0.6547, 0.6560 | 0.6592, 0.6576 |
-| The door | 0.9028, 0.9019 | 0.9064, 0.9037 | 1.0678, 1.0647 | 1.0640, 1.0790 |
-| The door's left wall | 0.7329, 0.7326 | 0.7695, 0.7820 | 1.1893, 1.1904 | 1.2171, 1.2282 |
-| Its top left third | 0.74, 0.74 | 0.80, 0.80 | 0.97, 0.98 | 1.02, 1.03 |
-| Its top right third | 1.16, 1.05 | 1.08, 1.10 | 26.62, 26.02 | 25.82, 26.31 |
-| Its bottom right third | 0.78, 0.77 | 0.79, 0.81 | 45.57, 42.94 | 43.04, 43.86 |
-| The gallery | 0.9787, 0.9799 | 0.9777, 0.9780 | 1.0587, 1.0586 | 1.0552, 1.0591 |
-| Its near wall | 1.0539, 1.0619 | 1.0614, 1.0618 | 1.0287, 1.0199 | 1.0227, 1.0232 |
-
-The door's left wall moves past a second run at both qualities, and view 1 and the gallery a little
-past one. By block of 10 pixels `040c942`'s light over `fe9b68d`'s in the same turn is off at the
-door by 0.0088 and 0.0130 at the median of the lit blocks and by 0.0392 and 0.0606 at their tenth
-part furthest off at High, where a second run over the first is off by 0.0049 and 0.0207 at
-`fe9b68d` and by 0.0060 and 0.0359 at `040c942`, and at Low by 0.0095 and 0.0088 and by 0.0412 and
-0.0434 against 0.0072 and 0.0322 and 0.0088 and 0.0273. The wall is lit more at both qualities, at
-High 0.7695 and 0.7820 of its reference against 0.7329 and 0.7326, toward it, the most at its top
-left third, and at Low 1.2171 and 1.2282 against 1.1893 and 1.1904, away from it. View 1 is off by
-0.0009 and 0.0010 at the median and by 0.0106 and 0.0107 at the tenth part at High against a second
-run's 0.0003 and 0.0013 and 0.0004 and 0.0018, and at Low by 0.0012 and 0.0011 and by 0.0069 and
-0.0075 against 0.0006 and 0.0022 and 0.0005 and 0.0020, so it moves a little past a second run while
-its light against the reference holds to the fourth place at 1.0313 at High and 1.0642 at Low. The
-gallery is off by 0.0077 and 0.0034 at the median at High against 0.0041 and 0.0032, past a second
-run in the first turn alone, whose first run at `fe9b68d` reads the near wall at 1.0539 where the
-other three read 1.0614 to 1.0619.
-
-The door's top right third at High reads 1.05 to 1.16 in the four runs, ten pixels holding 0.047 to
-0.053 of its light in each of their twelve frames, so the speck of item 337 shows in none of them.
-At Low the wall's top right third reads 25.82 to 26.62 of its reference and its bottom right 42.94
-to 45.57 at both commits, and the far doorway at view 1 0.6547 to 0.6592, which the change neither
-makes nor mends.
-
-Item 330's held readings were read again at `040c942`. Every case the item holds ran with its skip
-lifted in the two trees the figures above came from, twice on the development GPU at each commit in turn,
-and the cases held where the split marches the field alone ran on the desk's lavapipe of Mesa 26.3.1
-in the Linux job's form through copies of their own, three times at each commit beside the runs on
-the development GPU. Each reading stands below with its bound and the two runs at each commit on the development
-GPU, one figure where they agree to the fourth place.
-
-| Reading | Bound | `fe9b68d` | `040c942` |
-|---|---|---|---|
-| Rooms' view 1 at High | 0.092 | 0.1155 | 0.1150 |
-| View 1 at Low and Medium | 0.093 | 0.1220 | 0.1213 |
-| View 2 at High | 0.064 | 0.2206 | 0.2200 |
-| View 2 at Low and Medium | 0.082 | 0.2258 | 0.2254 |
-| View 3 at High | 0.164 | 0.1725 | 0.1734 |
-| View 3 at Low and Medium | 0.295 | 0.2973 | 0.2971 |
-| View 4 at High | 0.091 | 0.1600 | 0.1596 |
-| View 4 at Low, Medium | 0.100, 0.101 | 0.1658 | 0.1658 |
-| View 6 at High | 0.215 | 0.3596 | 0.3595 |
-| View 6 at Low and Medium | 0.225 | 0.3644 | 0.3640 |
-| View 7 at High | 0.051 | 0.2392 | 0.2383 |
-| View 7 at Low, Medium | 0.052, 0.055 | 0.2411 | 0.2407 |
-| View 8 at High | 0.060 | 0.2032 | 0.2021 |
-| View 8 at Low and Medium | 0.067 | 0.2026 | 0.2023 |
-| Grazing floor at Low | 0.13 | 0.2412 | 0.2407 |
-| Gloss room's rise | 1.01 | 1.1823 | 1.1816 |
-| Distant light at Low, floor | 0.01 | 0.0244 | 0.0244 |
-| Floor's sky fade at Low | 0.06 | 0.1127 | 0.1127 |
-| Cascade end's fade at Low | 0.06 | 0.0738, 0.0740 | 0.0740, 0.0741 |
-| Slab whose colors are written in place | 0.06 | 0.1108 | 0.1108 |
-| Slabs, seven cases | over 0.9 | -0.0039 to 0.0069 | -0.0039 to 0.0069 |
-| Canopy, three cases | 0.11 to 0.28 | -0.0023 to 0.0037 | -0.0022 to 0.0020 |
-| Leaves | 0.33 | -0.0003, 0.0000 | -0.0008, -0.0004 |
-| Wall foot | 1.1 | 1.5854 | 1.5872 |
-| Board at Medium | 0.00184 | 0.1688 | 0.1687 |
-| Panel's two frames | 2 | never under 1 | never under 1 |
-| Panel's room dark, High, Low | 1 | 137.53, 73.78 | 137.53, 73.78 |
-| Render texture's dark room | 20 | 123.04 | 123.05 |
-| Lamp carried away at Low | 2.71 | 2.8402 | 2.8369 |
-| Lamp brought in, frames | 2 | 3 | 3 |
-| Closed room at Low | 0.002 | 0.0310, 0.0311 | 0.0311 |
-| Closed room at High | 0.002 | 0.0051 | 0.0051 |
-| Reflections, six cases | 20 to 60 | 0 | 0 |
-| Cornell box's pixels apart, percent | 5 | 45.4 | 45.7 |
-| Glossy surfaces' pixels apart, percent | 2 | 22.2 | 22.2 |
-| Room far out, three places | 0.1 | 0.1989 to 0.3939 | 0.1989 to 0.3939 |
-| Camera turning, three places | 0.1 | 0.8294 to 0.8875 | 0.8375 to 0.9081 |
-| Fog, three places | 0.1 | 1.7344 to 4.1333 | 1.7198 to 4.1714 |
-| Scene off an origin, High | 4 | 72 | 72 |
-| Scene off an origin, Low | 4 | 53 | 58 |
-
-No held case passes at `040c942`. The rooms read up to 0.0011 less at each view but view 3 at High,
-which reads 0.0009 more, and view 3 at Low and Medium stays the nearest of them to its bound at
-0.2971 against 0.295. The grazing floor, the gloss room and the wall foot move by 0.0018 at most,
-the board and the dark rooms by under 0.006, their figures 0.17 to 137.5, and the lamp carried away
-at Low reads 0.0033 less against its bound of 2.71. The camera turning far out reads 0.008 to 0.021
-more at its three places and the fog 0.015 less to 0.038 more, both far past their bound of 0.1 at
-either commit, and the scene off an origin at Low counts 58 pixels apart in both runs against 53,
-its bound 4. The six reflection cases find none of the color they look for at either commit.
-
-On lavapipe the cases held where the split marches the field read alike at both commits, the cascade
-end's fade at High 0.0731 in five runs and 0.0730 in one against 0.06, the floor's sky fade at High
-0.1137, 0.1138 and 0.1140 at `fe9b68d` and 0.1137, 0.1137 and 0.1136 at `040c942` against 0.06, and
-the board at High 0.1680 in each against 0.00184. The distant light's floor steps at High by 0.0241
-to 0.0245 in five runs and by 0.0648 in one at `040c942`, and at Low by 0.0245 and 0.0246 in five
-and by 0.0648 in one at `fe9b68d`, against 0.01, so its holds stand.
-
-The batches were four rounds of the timing run at 1920 by 1080 at High with no validation layer and
-the GPU lock held alone, each round the tree at `fe9b68d` and the tree at `040c942` one after
-another. The merge takes 6.50, 7.44 and 8.51 ms at the first view, the door and the gallery against
-5.72, 6.54 and 7.39, 0.79, 0.90 and 1.11 ms more, and 0.72 to 1.22 ms more in each round, as the
-probes above read level lend where they lent none at `fe9b68d` and the merge marches each one's gap.
-The trace and the seeds read within 0.07 ms of each other, the gather 0.07 to 0.22 ms more and the
-store's other passes 0.06 ms more at most, and the engine's own passes within 0.08 ms. The frame
-takes 90.06, 83.04 and 87.80 ms against 89.22, 81.90 and 86.56, 0.85, 1.14 and 1.24 ms more.
-
-The document's table is the tree at `040c942`, its four runs taken in rounds after the batches, each
-round the tree as built, then with its seen points' hits lit by nothing and then with its seeds'
-hits lit by nothing, one after another. Its merge reads 6.54, 7.38 and 8.46 ms against 5.80, 6.74
-and 7.58 in reply 205's table, its trace 43.65, 42.24 and 39.40 against 44.15, 43.84 and 40.75, and
-its frame 90.4, 82.4 and 87.7 ms against 90.5, 84.4 and 89.0. The first round read the door and the
-gallery 3 to 4 percent faster in the trace, the gather and the merge than the three rounds after it,
-its frame 80.3 and 86.3 ms against 82.9 to 83.3 and 88.0 to 88.5, which gives the table's spread at
-those two views. So the batches read back to back measure the change, and the table beside reply
-205's holds the drift between the two days' runs as well.
-
-With the pointer on the main tree the suite on the development GPU passes 2,483, fails 1 and skips 68 in 25
-m 31 s with 3,548 MB at most, with the 18 lines of objects a device leaves at its end. On the desk's
-lavapipe of Mesa 26.3.1 in the Linux job's form, run beside it, it passes 2,328, fails 1 and skips
-159, 90 of them the split's, in 26 m 44 s with 3,044 MB at most. The one that fails on each is the
-package's count of its cache, read from the desk's package of 2 December, whose older
-`gi_split.slang` has two builds, as reply 205 gave it. The norms' and the document links' 21 tests
-pass. The review's working copy is carried as it stands, with nothing in it changed since
-`85b0e8c1`.
-
-207. Verdict 160's mend, the module's pointer held at `040c942` while item 31's pin waits for the
-module's second commit. The schedule makes the run it hands its heavy batches to in its constructor,
-where it made it the first time a batch's systems together lasted past 0.5 ms, so the first batch
-run on several threads makes no run on the calling thread, though a frame that stalls long after the
-app has settled is the first to run one. The run is kept from one batch to the next, and a second
-batch of the schedule run while one runs takes a new one.
-
-`FrameAllocationTests` gains a case free of the GPU. It runs a batch of three systems on the calling
-thread over three frames, each system's time set to none before each frame, gives the thread pool a
-thread that waits for work, and sets one system's time to 5 ms as a stalled frame leaves it, so the
-frame it measures is the first to hand the batch to the pool. It expects nothing allocated on the
-calling thread and one run of the batch on several threads, counted from the frame it measures since
-a batch any schedule runs on the pool raises the flag the count reads, and it found the 144 bytes
-before the mend and none after it. The build holds no warning, and on the development GPU under
-validation the three frame allocation cases and the idle window's pass among 103, the core's tests
-with the app's, the console's built-ins' and the physics plugin's.
-
-With the mend on the main tree the suite on the development GPU passes 2,484, fails 1 and skips 68
-in 20 m 35 s with 2,447 MB at most, with the 18 lines of objects a device leaves at its end. On the
-desk's lavapipe of Mesa 26.3.1 in the Linux job's form, run beside it, it passes 2,329, fails 1 and
-skips 159, 90 of them the split's, in 21 m 37 s with 2,800 MB at most. The one that fails on each is
-the package's count of its cache, read from the desk's package of 2 December, as reply 206 gave it.
-The norms' and the document links' 21 tests pass. Both suites ran before the case's count was set to
-start at the frame it measures and the comment on the run was narrowed to the run it keeps, and
-after both the build holds no warning, the 103 pass again and the four frame allocation cases, the
-idle window's among them, pass five times more. The review's working copy is carried as it stands,
-with Verdict 160 in it and item 340 in the archive.
-
-208. Item 339's runs, the window's depth and the shadows in one commit as Decision 131 gives them.
-`GpuMeshes` keeps a mesh no skin poses in runs of 1,024 of its triangles, each with the box around
-the positions it reads, and the runs in groups of eight around their boxes. A batch of one draw
-whose box is known is tested first by its block's box in the frame's space, drawn whole in one call
-where the view holds the block and left out where the block lies outside. Where the view's edge
-crosses the block, the planes are placed in the mesh's space (`Frustum.Place`), those the mesh's box
-lies inside are left out, a group inside the rest is drawn whole, and a group they cross is drawn as
-the runs they keep, runs next to each other in the indices taken as one call. A run is left out only
-where all of it lies past a plane the pass clips by, so the picture is the one drawn whole and the
-cut moves none of the look's readings.
-
-The third set, read on the Debug build in the clear window with a cull that placed every mesh's
-planes in its own space, read the frame at 90.32, 81.12 and 85.48 ms against the base's 90.82, 80.42
-and 85.00 at the first view, the door and the gallery, slower at the door and the gallery. Its first
-view tested 5,537 runs a frame over 1,007 meshes in the seven passes, and the parts' draws took 9.2
-ms of the CPU. The cull was changed to sort the block's box first, place the planes only for a block
-the edge crosses and test the runs in groups of eight. The fourth set, on the Release build, one
-base run left out and then base, runs, base, runs and base, reads the frame at 89.36, 80.41 and
-84.53 ms against 89.47, 80.50 and 84.65, no view slower. Its first view tests 3,136 runs a frame,
-and the parts' draws take 2.4 and 4.0 ms of the CPU in the two runs, the placing 0.14 and 0.23 of
-that. Every block the edge crossed stayed crossed in the mesh's space.
-
-The GPU's shadows take 1.83, 1.37 and 1.78 ms where 1.85, 1.43 and 1.87, and the window's depth
-0.72, 0.10 and 0.73 where 0.79, 0.11 and 0.80. The triangles a frame before and after are below, the
-window's depth and the normals' pass within 0.3% of the camera's, and the fill draws all 3,746,852
-in every view.
-
-| Pass | First view | Door | Gallery |
-|---|---|---|---|
-| Camera | 2,652,748 to 2,317,709 | 288,919 to 224,412 | 2,653,210 to 2,339,515 |
-| Cascade 0 | 972,031 to 430,889 | 436,066 to 146,950 | 882,885 to 385,900 |
-| Cascade 1 | 2,522,051 to 2,305,875 | 1,583,866 to 1,154,650 | 2,438,775 to 2,150,838 |
-| Cascade 2 | 3,746,852 to 3,746,852 | 3,438,866 to 3,247,226 | 3,746,852 to 3,746,852 |
-
-`MeshPartsTests` draws a floor of three groups of runs, one before the camera, one 40 units off and
-one half each, turned half a turn, once and then with a copy far down the sun's way that leaves it
-drawn whole. It reads two calls for the camera and for cascade 0 where one, and the two pictures
-equal in every pixel. It takes 2 s on the desk's lavapipe of Mesa 26.3.1 under validation and 1 s on
-the noble image's Mesa 25.2.8. `ViewCullingTests` gains a box's three sides in the frame's space and
-in a mesh's space placed by a matrix, against a light's near and far planes too, and the groups of
-runs.
-
-On the main tree with the runs and the held twin patch in it, the suite on the development GPU
-passes 2,488, fails 2 and skips 68 in 18 m 52 s with 2,549 MB at most, and on the desk's lavapipe in
-the Linux job's form it passes 2,334, fails 1 and skips 159 in 18 m 25 s. The package's count of its
-cache fails on both, as reply 206 gave it. The lamp case fails on the GPU at High with the twin
-patch at `040c942`, its fourteen readings from 18.64 at the first frame to 12.27 at frame 90 the
-ones read for Decision 129 on 2026-12-09 before the runs existed, so the runs leave it where it was.
-The patch stays out of this commit. The norms' and the document links' 21 tests pass. The rendering
-document's list of what a frame costs gains the runs as its ninth entry. The review's working copy
-is carried as it stands, with Decisions 129 to 131 in it and Verdict 160 in the archive.
+The replies up to 208 stand in REVIEW-ARCHIVE.md under Replies archived.
 
 209. The submodule's pointer moved from the module's `040c942` to its `ec9ca86`, item 31's second
 commit, with `31e8cbe`, `3e844aa` and `a61debf` under it. Given the boxes a change lights, a way of
@@ -1218,3 +1012,67 @@ package's count. The norms' and the document links' 21 tests pass with the pin's
 review's working copy is carried as it stands, with Decision 129's corrected lamp clause and its
 clause on the world move, item 341 with its first read and Verdict 161 in it, and item 264's done
 parts in the archive.
+
+210. The submodule's pointer moved from the module's `ec9ca86` to its `93d391e`, item 58's second
+cut, with its ladder `29c5c03` and its first cut `ab0245f` under it. The hit light finds each of the
+eight probes about a hit once for its read and its ask, the ask made in `splitHitLight` through its
+own last argument, and the gather takes each merged way's cosine once for the eight probes about a
+point and reads them by their weights alone from the same sums. The engine's binding passes its ask
+to `splitHitLight` where it called `askHitProbe` before the read, the one line `ab0245f` calls for,
+with the two comments naming `splitHitLight`. The build holds no warning, the split's ten kernels
+compile with slangc with no message among the 47 shaders, and the store's tests pass on the
+development GPU under validation, 21 with 5 not run. The store holds 787,974,708 bytes as at
+`ec9ca86`.
+
+Verdict 162's hold is in. The mirror room's case holds its places at (1140736, 285696) and (1142784,
+286720) under `SplitHolds.FarStore`, whose text gives the split store's light past a million units
+from the origin differing from its light at the origin by more than the case allows. Its bound stays
+at 16 and its four places up to 73728 run. The case's comment drops its sentence on whole repeats,
+wrong since its half repeat places ran, and names the hold. Read at the pin on the development GPU
+under validation in a scratch copy with all six places run, the room's levels at the origin and at
+the three far places, the lamp carried and held, equal those at `ec9ca86` in every pixel, so the map
+stands as Verdict 162 records it, 16 and 15 past 1 carried and 63 and 59 held.
+
+Item 339's readings for the module's next cut ran at `93d391e` on 2026-12-10 from 16:21 to 16:52 in
+the scratch copy that timed the cuts, its staged `rc_split.slang` patched and each variant compiled
+with slangc first with no message, two rounds of the tree as built and the four variants in turn
+under the GPU lock held alone, Sponza at 1080p at High with `gi.passes on` and no validation layer.
+Each figure is the two rounds' mean at view 1, the door and the gallery in ms, half the rounds'
+spread at most 0.24 ms in every pass below. (a) gives no light from `splitHitLight` before its
+finds, the hit's own light kept, (b) finds the eight probes and gives no light before any read or
+the ask, (c) has `splitProbeSight` see every probe whole, and (d) is (b) with the ask kept, so the
+store asks for the same probes.
+
+| Reading at `93d391e` | Trace | Gather |
+|---|---|---|
+| As built | 41.68, 39.98, 36.77 | 22.65, 18.26, 21.07 |
+| (a) no light before the finds | 8.60, 7.36, 6.85 | 22.52, 17.65, 20.22 |
+| (b) the finds alone | 8.96, 7.58, 7.35 | 22.50, 17.67, 20.24 |
+| (c) every probe seen whole | 38.63, 36.53, 34.91 | 21.66, 17.60, 20.02 |
+| (d) the finds and the ask | 10.09, 8.54, 8.35 | 22.78, 18.07, 20.69 |
+
+The reads, the tree as built less (d), take 31.59, 31.44 and 28.42 ms, 76 to 79% of the trace, each
+probe read by `splitShareToward`'s one float4 and by `splitProbeMeanLight`'s loop over the finest
+cascade's 32 ways, about 16 reads a probe for the ways facing n. The finds take 0.36, 0.21 and 0.50
+ms, (b) less (a), and the ask 1.13, 0.97 and 1.00, (d) less (b). (a) and (b) leave the hits' asks
+out, so their store holds other probes, its seeds at 0.01 against 3.05, 1.88 and 4.64 and its merge
+at 4.25 to 5.02 against 6.72 to 8.46, while (d) keeps the merge within 0.22 and the light within
+0.03 of the tree as built, so (d) reads the reads apart. (c) takes 0.99, 0.66 and 1.05 ms from the
+gather and, through `splitSeenCell`, 3.04, 3.45 and 1.86 from the trace, 1.22, 2.12 and 0.98 from
+the ask and 0.33 to 0.42 from the seeds, 5.58, 6.64 and 4.31 in all. The frame of (a), (b) and (d)
+moves up to 4.4 ms between rounds and is not read. The tree as built reads within 0.13 ms of item
+339's four runs at `93d391e`.
+
+On the main tree at `16475ddb` with the module at `93d391e`, its binding line and the hold, the
+suite on the development GPU passes 2,486, fails 2 and skips 70 in 22 m 15 s with 2,822 MB at most.
+The two are the lamp, red as Decision 129 records with left[4] 9.97 of 13.62 and 5.48 at frame 90 as
+at `ec9ca86`, and the package's count of its cache, as reply 206 gave it, and the two skips more
+than reply 209's 68 are the held places. The glow's opened line reads 0.010130 as at `ec9ca86` and
+passes with its bound of 0.0105. On the desk's lavapipe of Mesa 26.3.1 in the Linux job's form, run
+beside it, the suite passes 2,334, fails 1 and skips 159, 90 of them the split's, in 29 m 50 s with
+2,622 MB at most, the one that fails the package's count. The norms' and the document links' 21
+tests pass with the pin's files in. The global illumination document's table stays at `3e844aa` and
+is read again at the pin of the module's table of a hit's light. The review's working copy is
+carried as it stands, with Verdict 162 and its map, item 341 read against the settled twins, item
+339's timing at the three commits, Verdict 161 and reply 206 archived, and item 328 and replies 207
+and 208 in the archive.

@@ -316,22 +316,20 @@ struct WindowHits<let Lit : bool> : IRayHits
 {
     SplitFrame frame;
     SplitStore shape;
-    // Whether a lit hit asks for the probe it reads (askHitProbe), as the seen points' rays' hits
-    // do and a seeded probe's own rays' hits (traceSeedRays) do not.
+    // Whether a lit hit asks for the probe it reads (splitHitLight), as the seen points' rays'
+    // hits do and a seeded probe's own rays' hits (traceSeedRays) do not.
     bool asks;
 
     // The light a hit at the frame's place p on a face facing n of a paint and a gloss sends back
     // along way, its own (hitOwnLight) and what it reflects by reflectedShare of the light the
-    // store's probes give it (splitHitLight), the probe it reads that light from asked for the
-    // frame after where it asks (askHitProbe).
+    // store's probes give it (splitHitLight), which asks for the probe it reads that light from
+    // for the frame after where it asks.
     float3 litBy(float3 own, float3 p, float3 n, float3 paint, float2 gloss, float3 way)
     {
         StoreUints store = { uints };
         StoreLightParts kept = splitLightParts(lightOwn, lightOwnPast, lightMerged, lightCoarse, lightCoarsePast, push.cuts.x, push.pass.z, push.pass.w, push.cuts.y);
         float3 q = p + push.origin.xyz;
-        if (asks)
-            askHitProbe(store, frame, shape, q, n);
-        float3 taken = splitHitLight(store, kept, frame, shape, q, n);
+        float3 taken = splitHitLight(store, kept, frame, shape, q, n, asks);
         return own + reflectedShare(paint, gloss, dot(n, -way)) * taken / Pi * lights.counts.z;
     }
 
