@@ -27,7 +27,8 @@ public sealed partial class GlobalIlluminationTests
             "the passes are timed whole unless asked");
         settings.PassesTimed = true;
         Named(20).Should().Contain(["gi_glow_faces", "gi_split_clear", "gi_split_keep", "gi_split_ask", "gi_split_ask_cascades", "gi_split_trace",
-            "gi_split_seed_asks", "gi_split_seeds", "gi_split_light", "gi_split_merge", "gi_split_gather"],
+            "gi_split_seed_asks", "gi_split_seeds", "gi_split_light", "gi_split_merge", "gi_split_facings",
+            "gi_split_gather"],
             "each of the split cascades' passes is timed apart once asked");
         // A frame's times are read back once the frames in flight after it have finished, so those
         // recorded before the change are let pass.

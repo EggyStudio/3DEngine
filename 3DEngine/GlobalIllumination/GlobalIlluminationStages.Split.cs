@@ -159,6 +159,8 @@ internal sealed unsafe partial class GlobalIlluminationStages
         for (int c = shape.Cascades - 1; c >= 0; c--)
             Pass(6, c, shape.CascadeLights(c));
         MarkGlobalIllumination(commandBuffer, "gi_split_merge");
+        Pass(12, 0, shape.FacingLights);
+        MarkGlobalIllumination(commandBuffer, "gi_split_facings");
         Pass(7, 0, points);
         MarkGlobalIllumination(commandBuffer, "gi_split_gather");
         if (surface.Causes is not null)

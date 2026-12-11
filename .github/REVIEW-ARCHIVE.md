@@ -13715,6 +13715,41 @@ at `36cae0c2`.
     on all three images and no install step is needed; `fetch-slang.sh`'s `unzip` runs on Linux and
     macOS alone and stays. Red run 26 of the tally.
 
+162. **The pin on `16475ddb` is red on macos (1) alone, at the mirror room far from the origin.**
+    Read on 2026-12-10, run 48559581377, job 149197971788. `A_Room_With_A_Mirror_A_Probe_And_Soft_
+    Shadows_Far_From_The_Worlds_Origin_Reads_As_At_It` fails at its two farthest places, 63 pixels
+    past 1 at (1140736, 285696) and 53 at (1142784, 286720) against 16; its four nearer places pass,
+    as do the half's GlobalIlluminationTests 1 and SceneFieldTests. The same half passed all 31 of
+    the class at `ffb2d71a` the same morning, and the commit changes no engine source: the one change
+    the case reads is the module's pointer, `040c942` to `ec9ca86`, whose let-go takes each of the
+    two frames after a change alone. The case moves its lamp at SettleFrames + 2 and reads the frame
+    two after, so it reads those frames' light alone where it read them weighed into 256 rays, and
+    past a million the points a ray leaves from and meets round otherwise than at the origin. Both
+    far places and only they, so no flake. The mend before the next pin: the engine reads the two far
+    places on the development GPU at `16475ddb` as a difference map, to say whether the pixels past 1
+    lie at the sun's shadow edges or across the lit floor and wall. Across the light it is the
+    module's to mend, its let-go frames reading far out as at the origin as its held frames do; the
+    bound is not widened before the map. The run's ten other jobs ended green, windows (1) and the
+    examples last. Red run 27 of the tally.
+
+    The map, read the same day on the development GPU at `16475ddb` with the module at `ec9ca86` and
+    at `040c942` and the case's own 160 by 90 levels: all six places pass at both commits there, the
+    two far places 16 and 15 pixels past 1 at `ec9ca86` against 4 and 3 at `040c942`. At `ec9ca86`
+    four and three of them lie at box and shadow edges and twelve and twelve are flat, on the lit
+    floor in one cluster where the back wall meets the floor left of the left box; `040c942` shows
+    no such cluster. The same frames with the lamp held read 63 and 59 past 1 at `ec9ca86` and 77
+    and 77 at `040c942`, the flat ones in the same corner and wider, so the store's kept light reads
+    otherwise past a million than at the origin at both commits, and the let-go carries part of it
+    into the frame the case reads, where the whole relight before carried none. macos's 63 and 53
+    lie near the held frames' figures. 73728 reads six at edges at both commits and none flat. The
+    fault is the store's far from the origin and goes to the module as its item 59; until that
+    closes the engine holds the case's two places past a million, as it held its half-repeat places
+    for the module's item 38, and the bound is not widened. The places up to 73728 stay in the case.
+
+    Closed on 2026-12-11: the pin `116892e1` to the module's `93d391e` holds the two places past a
+    million under `SplitHolds.FarStore` with the bound at 16, and its run 48726031196 is green in
+    every job. The store's light far from the origin stays with the module as its item 59.
+
 ## Decisions
 
 1. **Commits stay local.** The owner pushes `main` by hand, and the working session commits and does

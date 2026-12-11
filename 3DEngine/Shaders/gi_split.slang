@@ -494,6 +494,8 @@ float splitSkyAlong(WindowHits<false> hits, StoreUints store, StoreLightParts ke
 // merges a cascade's light over its ways from the coarsest down, marching the field across the gap
 // to each probe above, 7 gathers onto the pixels from the finest probes with the sky's share along
 // each one's mirror way, and 8 reads each pixel's gather by its causes where gi.split_cause asks.
+// Pass 12 runs after 6 merges the finest cascade and keeps each finest probe's light facing each of
+// the facing normals over the finest pool's entries times those normals, which a ray's hit reads.
 // Passes 10 and 11 run after 4 over the table's slots, 10 counting the seeds the hits of the seen
 // points' rays asked for by their order and 11 taking an entry of the finest pool for each it has
 // room for, so the same seeds are taken in any order the threads run. Pass 9 runs after them and
@@ -547,6 +549,8 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     }
     else if (pass == 6u)
         mergeSplitCascade(hits, store, sums, kept, sky, at, shape, cascade, index);
+    else if (pass == 12u)
+        keepSplitFacings(store, kept, shape, index);
     else if (pass == 7u && pixel)
     {
         float sky = 1.0;

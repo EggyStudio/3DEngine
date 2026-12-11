@@ -96,7 +96,8 @@ internal sealed class GpuSplitStore : IDisposable
 
     /// <summary>
     /// The finest probes' light merged from the cascades above, a float4 along each of their merged
-    /// ways and past them a float4 for the mean of the four within each of their own ways
+    /// ways, past them a float4 for the mean of the four within each of their own ways and past
+    /// those a float4 for their light facing each of the facing normals
     /// (<see cref="SplitStoreShape.MergedSlots"/>), the third part of the light.
     /// </summary>
     public IBuffer Merged { get; }
