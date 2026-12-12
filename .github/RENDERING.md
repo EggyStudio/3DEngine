@@ -990,6 +990,35 @@ the cascades alone, falling to 0 across the last one's edge whether the fill rea
 not, so those contact shadows go on over the fill's coarse texels. A test holds a square's shadow
 on a wall at twice the shadow distance with the fill and none without it.
 
+The fill leaves out the casters no reader takes it from (`ModelRenderer.FillCut.cs`). A point reads
+the fill only where the last counted cascade does not hold it alone, past the square of 0.796 of its
+tile's half width or before or beyond its depth range, and each read moves the point a texel and a
+half of the map it reads off its surface. A reader past the square, moved for the fill, lies no
+further inside it than the difference of the two moves, and its taps reach two of the fill's texels
+further, or 25 under a sun with a width, so the square shrunk by both and by a sixteenth of each
+texel, for the rounding of the GPU's sums, holds no point the fill is read for. Where every surface
+any view of the frame may draw lies wholly past the whole square or within the cascade's depth
+range, the fill's pass tests each caster's box against the shrunk square's four planes as against
+its frustum's planes, and leaves out each instance, and each part of a mesh drawn in parts, that
+lies inside them. The whole square is held and not the shrunk one, since a surface between the two
+may read the fill with taps that reach into the cut. The surfaces are the boxes of every instance
+and part of the window's batches and each render target's, gathered once a frame before any view's
+cull, so the probes' faces and a mirrored view count without being listed, each grown by the field's
+widest cell, which `groundReachedPlaced` moves a point by, a texel and a half of the cascade and the
+reach a program's shader said with `SetShaderLightReach`, and a box that fails is tested again in
+its groups and runs. A batch with no box, one drawn by a program's shader that said no reach, and a
+lit particle draw the fill whole that frame, and a draw made for the shadows alone and the engine's
+sky, whose shader reads none of the light, are no surfaces. Through `Camera3D`'s far plane of 4,000
+units and the shadow distance of 150, the cut square reaches about 76 units either side of the last
+cascade's middle, and under a sun with a width the fill's margin of about 101 units is wider than
+the square, so the fill is drawn whole there at those settings. At Sponza's view 1, door and gallery
+at 1080p on the development GPU, the cut leaves out 49%, 2% and 31% of the fill's 3,746,852
+triangles, and the fill takes 0.21, 0.41 and 0.33 ms where it took 0.40, 0.41 and 0.44 ms, the
+door's square the smallest since its fill's texels are the widest. Five tests hold the frame pixel
+for pixel with the fill cut and drawn whole, a pole in the middle of the last cascade, the same
+under the engine's sky, a box past its far plane, a mesh drawn with a program's shader before and
+after it says a reach, and a steep face before the near plane under a sun with a width.
+
 **The sun's width, read on 2026-10-26.** `SetShadowSoftness` gives the sun a width across in
 degrees, carried in the lighting buffer as twice the tangent of half of it, the edge's spread per
 unit of a caster's height over a point, after the environment's light. Where it is set, each cascade

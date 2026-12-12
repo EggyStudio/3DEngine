@@ -111,11 +111,11 @@ internal sealed partial class ModelRenderer
     private const int Translucent = -2;
 
     private int AddBatch(GpuMeshes.Entry mesh, IDescriptorSet? set, int custom, (CullMode Cull, bool Points, bool Blend, bool Depth, bool Solid, bool Masked) faces, ShadowKind shadow, in Matrix4x4 viewProjection,
-        ScissorRect? scissor, Vector4 subsurface = default, float thickness = 0, ShaderProgram? program = null, bool keeps = false)
+        ScissorRect? scissor, Vector4 subsurface = default, float thickness = 0, ShaderProgram? program = null, bool keeps = false, float? reach = null)
     {
         _batches.Add(new Batch
         {
-            Mesh = mesh, Set = set, Custom = custom, Program = program, KeepsPositions = keeps, Group = -1, Cull = faces.Cull, Points = faces.Points, Blend = faces.Blend, Depth = faces.Depth, Solid = faces.Solid, Masked = faces.Masked, Shadow = shadow, ViewProjection = viewProjection,
+            Mesh = mesh, Set = set, Custom = custom, Program = program, KeepsPositions = keeps, LightReach = reach, Group = -1, Cull = faces.Cull, Points = faces.Points, Blend = faces.Blend, Depth = faces.Depth, Solid = faces.Solid, Masked = faces.Masked, Shadow = shadow, ViewProjection = viewProjection,
             Scissor = scissor, Subsurface = subsurface, Thickness = thickness,
             Count = custom >= 0 ? 1u : 0u,
         });

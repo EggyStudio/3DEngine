@@ -36,11 +36,21 @@ internal sealed class ShaderStore
     private readonly object _gate = new();
     private readonly Dictionary<int, ShaderProgram> _live = [];
     private readonly HashSet<int> _keepsPositions = [];
+    private readonly Dictionary<int, float> _lightReach = [];
     private readonly List<int> _removals = [];
     private int _next = 1;
     private long _lookups;
 
-    /// <summary>How many times a shader's program or whether it keeps its mesh's positions was looked up, each under the store's lock.</summary>
+    /// <summary>
+    /// The reach of a shader that reads none of the shadowed sun's light, as the engine's sky's,
+    /// whose draws are no receivers of the shadow's fill wherever they lie.
+    /// </summary>
+    internal const float ReadsNoLight = float.NegativeInfinity;
+
+    /// <summary>
+    /// How many times a shader's program, whether it keeps its mesh's positions and its light's
+    /// reach were looked up, each under the store's lock.
+    /// </summary>
     internal long Lookups
     {
         get { lock (_gate) return _lookups; }
@@ -93,13 +103,17 @@ internal sealed class ShaderStore
         }
     }
 
-    /// <summary>The program with id <paramref name="id"/>, or <c>null</c>, and whether its vertex stage keeps its mesh's positions, in one lookup.</summary>
-    public (ShaderProgram? Program, bool KeepsPositions) Lookup(int id)
+    /// <summary>
+    /// The program with id <paramref name="id"/>, or <c>null</c>, whether its vertex stage keeps
+    /// its mesh's positions, and how far from its surface it said it reads the shadowed sun's
+    /// light, or null where it said nothing, in one lookup.
+    /// </summary>
+    public (ShaderProgram? Program, bool KeepsPositions, float? LightReach) Lookup(int id)
     {
         lock (_gate)
         {
             _lookups++;
-            return (_live.GetValueOrDefault(id), _keepsPositions.Contains(id));
+            return (_live.GetValueOrDefault(id), _keepsPositions.Contains(id), _lightReach.TryGetValue(id, out var reach) ? reach : null);
         }
     }
 
@@ -114,6 +128,21 @@ internal sealed class ShaderStore
         }
     }
 
+    /// <summary>
+    /// Marks how far from its surface, in world units, a shader reads the shadowed sun's light,
+    /// <see cref="ReadsNoLight"/> where it reads none, or with null that it said nothing, so its
+    /// draws are no receivers the fill's cut can bound.
+    /// </summary>
+    public void SetLightReach(int id, float? reach)
+    {
+        lock (_gate)
+        {
+            if (!_live.ContainsKey(id)) return;
+            if (reach is { } said) _lightReach[id] = said;
+            else _lightReach.Remove(id);
+        }
+    }
+
     /// <summary>Unloads a shader.</summary>
     public bool Remove(int id)
     {
@@ -121,6 +150,7 @@ internal sealed class ShaderStore
         {
             if (!_live.Remove(id)) return false;
             _keepsPositions.Remove(id);
+            _lightReach.Remove(id);
             _removals.Add(id);
             return true;
         }

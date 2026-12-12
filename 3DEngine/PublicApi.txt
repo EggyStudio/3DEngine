@@ -942,6 +942,7 @@ static class Engine.E3D
   static void SetScreenshotFolder(string folder, Func<string, string?>? written = null)
   static void SetScreenshotKey(Key key)
   static void SetShaderKeepsPositions(Shader shader, bool keepsPositions)
+  static void SetShaderLightReach(Shader shader, float reach)
   static void SetShaderValue(Shader shader, int location, int value)
   static void SetShaderValue(Shader shader, int slot, Vector2 value)
   static void SetShaderValue(Shader shader, int slot, Vector3 value)

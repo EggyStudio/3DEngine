@@ -108,6 +108,11 @@ internal sealed partial class ModelRenderer
     // the CPU's wide registers between those calls, which the driver's code would then run after with
     // their upper halves in use. Its constructor is kept a call of its own, whose copies the
     // compiler's code ends by clearing those halves.
+    //
+    // A pass may also leave out what lies wholly inside a hole, a prism of four planes inside the
+    // view (FillHole), as the fill leaves out the casters no reader takes from it. A box inside
+    // every plane of the hole is outside the pass, one outside any of them is as the view finds it,
+    // and one across the hole's side is tested again in its groups and runs.
     private sealed class Frustum
     {
         private readonly Vector4 _left, _right, _bottom, _top, _near, _far;
@@ -118,14 +123,21 @@ internal sealed partial class ModelRenderer
         private readonly float[] _planes;
         private readonly float[] _placed = new float[24];
         private int _placedCount;
+        // The hole's four planes, four floats each, or null for a pass without one, and those of
+        // them a mesh drawn in parts crosses, taken into its space by Place, where its box lies
+        // partly inside the hole.
+        private readonly float[]? _hole;
+        private readonly float[] _placedHole = new float[16];
+        private int _placedHoleCount;
+        private bool _holeCrossed;
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        public Frustum(in Matrix4x4 viewProjection, in Matrix4x4 from, bool depth, bool clipsNear = true)
+        public Frustum(in Matrix4x4 viewProjection, in Matrix4x4 from, bool depth, bool clipsNear = true, float[]? hole = null)
         {
             (_left, _right, _bottom, _top) = Planes(viewProjection);
             _near = new Vector4(viewProjection.M13, viewProjection.M23, viewProjection.M33, viewProjection.M43);
             _far = new Vector4(viewProjection.M14, viewProjection.M24, viewProjection.M34, viewProjection.M44) - _near;
-            (_depth, _clipsNear, _from) = (depth, clipsNear, from);
+            (_depth, _clipsNear, _from, _hole) = (depth, clipsNear, from, hole);
             Span<Vector4> planes = [_left, _right, _bottom, _top, _far, _near];
             _planes = new float[(!depth ? 4 : clipsNear ? 6 : 5) * 4];
             for (int p = 0; p < _planes.Length / 4; p++)
@@ -137,14 +149,27 @@ internal sealed partial class ModelRenderer
 
         public bool Sees(Vector3 min, Vector3 max) =>
             !(Outside(_left, min, max) || Outside(_right, min, max) || Outside(_bottom, min, max) || Outside(_top, min, max)
-              || _depth && (_clipsNear && Outside(_near, min, max) || Outside(_far, min, max)));
+              || _depth && (_clipsNear && Outside(_near, min, max) || Outside(_far, min, max)))
+            && (_hole is null || SideBy(_hole, 4, min, max) != BoxSide.Inside);
 
         // Where a box in the frame's space lies against the planes Sees tests it by.
-        public BoxSide Side(Vector3 min, Vector3 max) => SideBy(_planes, _planes.Length / 4, min, max);
+        public BoxSide Side(Vector3 min, Vector3 max)
+        {
+            var side = SideBy(_planes, _planes.Length / 4, min, max);
+            return side == BoxSide.Outside || _hole is null ? side : Holed(side, SideBy(_hole, 4, min, max));
+        }
+
+        // Where a box lies, given where it lies against the view's planes and against the hole's.
+        private static BoxSide Holed(BoxSide side, BoxSide hole) =>
+            hole == BoxSide.Inside ? BoxSide.Outside : hole == BoxSide.Across ? BoxSide.Across : side;
 
         // Where a group of a mesh's runs lies against the planes Place last kept, in the mesh's
         // space.
-        public BoxSide SidePlaced(in GpuMeshes.MeshPart group) => SideBy(_placed, _placedCount, group.Min, group.Max);
+        public BoxSide SidePlaced(in GpuMeshes.MeshPart group)
+        {
+            var side = SideBy(_placed, _placedCount, group.Min, group.Max);
+            return side == BoxSide.Outside || !_holeCrossed ? side : Holed(side, SideBy(_placedHole, _placedHoleCount, group.Min, group.Max));
+        }
 
         // Where a box lies against the first count planes of four floats each, by its corners
         // furthest along and against each plane's normal.
@@ -166,10 +191,14 @@ internal sealed partial class ModelRenderer
         // plane's floats against the matrix's rows, since the matrix takes row vectors, and answers
         // where the mesh's box lies against them, by its corners furthest along and against each
         // plane's normal. It keeps the planes the box crosses, so a group's box and a run's are
-        // tested by those alone (SidePlaced, SeesPlaced).
+        // tested by those alone (SidePlaced, SeesPlaced). The hole's planes are taken in the same
+        // way, a box inside them all outside the pass, and those the box crosses kept where it lies
+        // partly inside the hole, since a group or a run lies inside every plane of the hole the
+        // box lies inside.
         public BoxSide Place(in Matrix4x4 world, Vector3 min, Vector3 max)
         {
             _placedCount = 0;
+            (_placedHoleCount, _holeCrossed) = (0, false);
             var (planes, placed) = (_planes, _placed);
             for (int at = 0; at < planes.Length; at += 4)
             {
@@ -185,11 +214,37 @@ internal sealed partial class ModelRenderer
                 var to = 4 * _placedCount++;
                 (placed[to], placed[to + 1], placed[to + 2], placed[to + 3]) = (x, y, z, w);
             }
-            return _placedCount == 0 ? BoxSide.Inside : BoxSide.Across;
+            if (_hole is { } hole)
+            {
+                var (kept, apart) = (_placedHole, false);
+                for (int at = 0; at < hole.Length && !apart; at += 4)
+                {
+                    var (x, y, z, w) = PlacedPlane(world, hole, at);
+                    apart = x * (x >= 0 ? max.X : min.X) + y * (y >= 0 ? max.Y : min.Y) + z * (z >= 0 ? max.Z : min.Z) + w < 0;
+                    if (apart || x * (x >= 0 ? min.X : max.X) + y * (y >= 0 ? min.Y : max.Y) + z * (z >= 0 ? min.Z : max.Z) + w >= 0)
+                        continue;
+                    var to = 4 * _placedHoleCount++;
+                    (kept[to], kept[to + 1], kept[to + 2], kept[to + 3]) = (x, y, z, w);
+                }
+                if (!apart && _placedHoleCount == 0) return BoxSide.Outside;
+                _holeCrossed = !apart;
+            }
+            return _placedCount == 0 && !_holeCrossed ? BoxSide.Inside : BoxSide.Across;
+        }
+
+        // A plane of four floats at `at` taken into the space of a mesh placed by a world matrix.
+        private static (float X, float Y, float Z, float W) PlacedPlane(in Matrix4x4 world, float[] planes, int at)
+        {
+            float a = planes[at], b = planes[at + 1], c = planes[at + 2], d = planes[at + 3];
+            return (world.M11 * a + world.M12 * b + world.M13 * c + world.M14 * d,
+                world.M21 * a + world.M22 * b + world.M23 * c + world.M24 * d,
+                world.M31 * a + world.M32 * b + world.M33 * c + world.M34 * d,
+                world.M41 * a + world.M42 * b + world.M43 * c + world.M44 * d);
         }
 
         // Whether the view may see a run's box in the mesh's space, by the planes Place last kept,
-        // since a run lies inside the mesh's box and so inside every plane the box lies inside.
+        // since a run lies inside the mesh's box and so inside every plane the box lies inside, and
+        // the run does not lie wholly inside the hole.
         public bool SeesPlaced(in GpuMeshes.MeshPart run)
         {
             var (min, max) = (run.Min, run.Max);
@@ -200,7 +255,7 @@ internal sealed partial class ModelRenderer
                 if (x * (x >= 0 ? max.X : min.X) + y * (y >= 0 ? max.Y : min.Y) + z * (z >= 0 ? max.Z : min.Z) + planes[at + 3] < 0)
                     return false;
             }
-            return true;
+            return !_holeCrossed || SideBy(_placedHole, _placedHoleCount, min, max) != BoxSide.Inside;
         }
 
         // Whether the pass draws any of a batch, a batch with no blocks always, so a batch it draws

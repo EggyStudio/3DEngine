@@ -55,15 +55,20 @@ internal sealed partial class ModelRenderer
         pass.EndRenderPass();
 
         // The fill past the cascades, in a map of its own at the tile's size, since the four tiles
-        // of the cascades' map are taken.
+        // of the cascades' map are taken, without the casters no surface reads it at where the
+        // frame's receivers allow it (FillHole).
+        FillCut = false;
         if (shadow.Fill is { } fill)
         {
+            if (CutsFill) GatherReceivers(renderWorld, device, draws, meshes, textures);
+            var hole = FillHole(shadow, renderWorld.TryGet<ShadowSettings>()?.Softness > 0);
+            FillCut = hole is not null;
             var filled = FillMapFor(device, shadow.TileSize);
             var fillPass = renderContext.BeginTrackedRenderPass(new RenderPassDescriptor(
                 filled.RenderPass, filled.Framebuffer, filled.Extent, LoadOp.Clear, StoreOp.Store, new ClearColor(0, 0, 0, 0)));
             fillPass.SetViewport(0, 0, shadow.TileSize, shadow.TileSize, 0, 1);
             fillPass.SetScissor(0, 0, (uint)shadow.TileSize, (uint)shadow.TileSize);
-            Count("fill cascade", DrawShadowBatches(fillPass, view, fill.ViewProjection));
+            Count("fill cascade", DrawShadowBatches(fillPass, view, fill.ViewProjection, hole));
             fillPass.EndRenderPass();
         }
 
@@ -293,15 +298,16 @@ internal sealed partial class ModelRenderer
     // them through lightViewProjection, answering how many calls they took. A solid shadow reads
     // the world matrix alone, and a masked one its color and cutoff too. The light's view and
     // projection takes a place against the frame's origin as fitted (FrameShadow.Origin), and is
-    // pushed and read as it is.
-    private int DrawShadowBatches(TrackedRenderPass pass, View view, in Matrix4x4 lightViewProjection)
+    // pushed and read as it is. A caster wholly inside the hole's planes, where one is given, is
+    // left out.
+    private int DrawShadowBatches(TrackedRenderPass pass, View view, in Matrix4x4 lightViewProjection, float[]? hole = null)
     {
         var calls = 0;
         var (ring, offset) = (view.Ring!, view.Offset);
         IPipeline? bound = null;
         // A caster before the light's near plane is drawn onto it where the device clamps depth.
         var clamp = _shadowMaking!.Value.Device.CanClampDepth;
-        var frustum = new Frustum(lightViewProjection, lightViewProjection, depth: true, clipsNear: !clamp);
+        var frustum = new Frustum(lightViewProjection, lightViewProjection, depth: true, clipsNear: !clamp, hole: hole);
         var push = Pushed(lightViewProjection);
         var batches = CollectionsMarshal.AsSpan(_shadowBatches);
         var ownShadows = CollectionsMarshal.AsSpan(_ownShadows);

@@ -123,6 +123,29 @@ public static partial class E3D
         Res<ShaderStore>().SetKeepsPositions(shader.Id, keepsPositions);
     }
 
+    /// <summary>
+    /// Says how far from its own surface, in world units, a model shader reads the light of the sun
+    /// that casts shadows, so the shadow's fill past its cascades can leave out the casters no
+    /// surface drawn with the shader reads.
+    /// </summary>
+    /// <remarks>
+    /// The fill, the coarse shadow past the cascades out to the camera's far plane, leaves out each
+    /// caster that lies in the part of the last cascade no surface reads the fill from, on a frame
+    /// whose every surface any view may draw lies where that holds. A mesh drawn with a shader of
+    /// the program's own may read the light anywhere, so a frame drawing one draws the fill whole,
+    /// unless the program says how far from the mesh's surface the shader reads the light and that
+    /// its vertex stage keeps the mesh's positions (<see cref="SetShaderKeepsPositions"/>). A
+    /// shader that reads the light at its own surface through the engine's <c>lit</c>, or reads
+    /// none of it, says 0. A negative reach, or one that is not finite, takes the word back. Said
+    /// too short, a caster left out of the fill casts no shadow where the shader reads the light
+    /// past it.
+    /// </remarks>
+    public static void SetShaderLightReach(Shader shader, float reach)
+    {
+        if (!shader.IsValid) return;
+        Res<ShaderStore>().SetLightReach(shader.Id, float.IsFinite(reach) && reach >= 0 ? reach : null);
+    }
+
     /// <summary>Frees a shader. Drawing with it afterward uses the engine's own.</summary>
     public static void UnloadShader(Shader shader)
     {

@@ -588,6 +588,7 @@ Shader LoadShader(string fileName);                      // Loads and compiles a
 Shader LoadShaderFromMemory(string code, string name = "shader.slang");  // Compiles Slang source held in memory as a shader
 bool IsShaderValid(Shader shader);                       // Whether shader is loaded
 void SetShaderKeepsPositions(Shader shader, bool keepsPositions);  // Says whether a model shader's vertex stage keeps its mesh's positions where the instance places them, so a mesh drawn with it is left out of each pass that cannot see the mesh's box
+void SetShaderLightReach(Shader shader, float reach);    // Says how far from its own surface, in world units, a model shader reads the light of the sun that casts shadows, so the shadow's fill past its cascades can leave out the casters no surface drawn with the shader reads
 void UnloadShader(Shader shader);                        // Frees a shader
 void BeginShaderMode(Shader shader);                     // Draws the following shapes, textures and text with shader until EndShaderMode
 void EndShaderMode();                                    // Returns to the engine's own shader

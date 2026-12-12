@@ -257,6 +257,9 @@ public static partial class E3D
         if (_skyShader.IsValid || _skyShaderFailed) return _skyShader;
         var path = Path.Combine(AppContext.BaseDirectory, "source", "shaders", "sky.slang");
         _skyShader = File.Exists(path) ? LoadShaderFromMemory(File.ReadAllText(path), "sky.slang") : default;
+        // The sky reads none of the sun's shadowed light, so its cube around the eye is no receiver
+        // of the shadow's fill.
+        if (_skyShader.IsValid) Res<ShaderStore>().SetLightReach(_skyShader.Id, ShaderStore.ReadsNoLight);
         if (!_skyShader.IsValid)
         {
             _skyShaderFailed = true;

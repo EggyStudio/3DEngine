@@ -109,9 +109,12 @@ internal sealed partial class ModelRenderer : IDisposable
         public IDescriptorSet? Set;
         public int Custom;
         // A batch of a shader of the program's own, its program as the store held it when the batch
-        // was gathered, and whether the program said its vertex stage keeps its mesh's positions.
+        // was gathered, whether the program said its vertex stage keeps its mesh's positions, and
+        // how far from its surface the program said it reads the shadowed sun's light, or null, or
+        // ShaderStore.ReadsNoLight for a shader that reads none of it.
         public ShaderProgram? Program;
         public bool KeepsPositions;
+        public float? LightReach;
         // The index of the draw list's group whose instances it draws, or -1 for draws.
         public int Group;
         public CullMode Cull;
@@ -273,7 +276,7 @@ internal sealed partial class ModelRenderer : IDisposable
 
     /// <summary>How many times the shadow map was drawn this frame, once for each shadow views did not share.</summary>
     internal int ShadowMapsDrawn { get; private set; }
-    private readonly List<(Kind Kind, IDescriptorSet? Set, ShaderProgram? Program, bool Keeps)> _classified = [];
+    private readonly List<(Kind Kind, IDescriptorSet? Set, ShaderProgram? Program, bool Keeps, float? Reach)> _classified = [];
 
     // This frame's sets by the draws' five texture ids, cleared each frame, since an id's view can
     // change between frames when its texture is reloaded.
@@ -541,9 +544,9 @@ internal sealed partial class ModelRenderer : IDisposable
     private void GatherFor(int target, IGraphicsDevice gfx, ModelDrawList draws, GpuMeshes meshes, GpuTextures textures, ShaderStore? store,
         bool shadowKinds) =>
         Gather(draws.Span, draws.Groups, meshes, (in ModelDraw draw) =>
-            draw.Target != target ? (Kind.Skip, null, null, false)
-            : draw.Shader != 0 && store?.Lookup(draw.Shader) is ({ } program, var keeps) ? (Kind.Alone, null, program, keeps)
-            : (Kind.Batched, MaterialSet(gfx, textures, draw), null, false), keepOrderOfTranslucent: true, cullBackFaces: true, shadowKinds);
+            draw.Target != target ? (Kind.Skip, null, null, false, null)
+            : draw.Shader != 0 && store?.Lookup(draw.Shader) is ({ } program, var keeps, var reach) ? (Kind.Alone, null, program, keeps, reach)
+            : (Kind.Batched, MaterialSet(gfx, textures, draw), null, false, null), keepOrderOfTranslucent: true, cullBackFaces: true, shadowKinds);
 
     // A view's batches and their instances, gathered and written on the first call of a frame.
     private View ViewBatches(int target, IGraphicsDevice gfx, ModelDrawList draws, GpuMeshes meshes, GpuTextures textures, ShaderStore? store,
@@ -584,9 +587,10 @@ internal sealed partial class ModelRenderer : IDisposable
     // that share its mesh and set.
     private enum Kind { Skip, Alone, Batched }
 
-    // A draw alone carries its shader's program and whether its vertex stage keeps the mesh's
-    // positions, looked up once as the draw is gathered.
-    private delegate (Kind Kind, IDescriptorSet? Set, ShaderProgram? Program, bool Keeps) Classify(in ModelDraw draw);
+    // A draw alone carries its shader's program, whether its vertex stage keeps the mesh's
+    // positions and the reach the program said it reads the sun's light at, looked up once as the
+    // draw is gathered.
+    private delegate (Kind Kind, IDescriptorSet? Set, ShaderProgram? Program, bool Keeps, float? Reach) Classify(in ModelDraw draw);
 
     // Sorts this call's draws into batches, in the order each batch first appears. With
     // keepOrderOfTranslucent, a draw whose color has alpha below 255 waits until the opaque
@@ -614,10 +618,10 @@ internal sealed partial class ModelRenderer : IDisposable
         for (int i = 0; i < draws.Length; i++)
         {
             ref readonly var draw = ref draws[i];
-            var (kind, set, program, keeps) = classify(in draw);
+            var (kind, set, program, keeps, reach) = classify(in draw);
             // A draw into the shadow maps alone that casts none is drawn nowhere.
             if (draw.ShadowOnly && ShadowOf(draw) == ShadowKind.None) kind = Kind.Skip;
-            _classified.Add((kind, set, program, keeps));
+            _classified.Add((kind, set, program, keeps, reach));
             // A mesh unloaded after its draw was recorded is skipped.
             if (kind == Kind.Skip || meshes.Get(draw.Mesh) is not { } mesh)
             {
@@ -638,7 +642,7 @@ internal sealed partial class ModelRenderer : IDisposable
                 continue;
             }
             _drawBatch.Add(kind == Kind.Alone
-                ? AddBatch(mesh, null, i, culled, shadow, draw.ViewProjection, draw.Scissor, program: program, keeps: keeps)
+                ? AddBatch(mesh, null, i, culled, shadow, draw.ViewProjection, draw.Scissor, program: program, keeps: keeps, reach: reach)
                 : Join(mesh, (draw.Mesh, set, culled, shadow, draw.ViewProjection, draw.Scissor, draw.Subsurface, ThicknessOf(in draw))));
         }
 
@@ -646,7 +650,7 @@ internal sealed partial class ModelRenderer : IDisposable
         {
             var group = groups[g];
             if (group.Count == 0) continue;
-            var (kind, set, _, _) = classify(in group.Template);
+            var (kind, set, _, _, _) = classify(in group.Template);
             if (kind != Kind.Batched || group.Template.ShadowOnly && ShadowOf(group.Template) == ShadowKind.None || meshes.Get(group.Template.Mesh) is not { } mesh) continue;
             var index = AddBatch(mesh, set, -1, FacesOf(in group.Template, cullBackFaces), ShadowOf(group.Template), group.Template.ViewProjection, group.Template.Scissor,
                 group.Template.Subsurface, ThicknessOf(in group.Template));
@@ -660,7 +664,7 @@ internal sealed partial class ModelRenderer : IDisposable
         {
             if (_drawBatch[i] != Translucent) continue;
             ref readonly var draw = ref draws[i];
-            var (kind, set, program, keeps) = _classified[i];
+            var (kind, set, program, keeps, reach) = _classified[i];
             var mesh = meshes.Get(draw.Mesh)!;
             var culled = FacesOf(in draw, cullBackFaces);
             var shadow = ShadowOf(draw);
@@ -671,7 +675,7 @@ internal sealed partial class ModelRenderer : IDisposable
                     Grow(_drawBatch[i - 1]);
                     _drawBatch[i] = _drawBatch[i - 1];
                 }
-                else _drawBatch[i] = AddBatch(mesh, null, i, culled, shadow, draw.ViewProjection, draw.Scissor, program: program, keeps: keeps);
+                else _drawBatch[i] = AddBatch(mesh, null, i, culled, shadow, draw.ViewProjection, draw.Scissor, program: program, keeps: keeps, reach: reach);
                 lastBatch = -1;
                 continue;
             }

@@ -300,6 +300,15 @@ unpacks a voxel chunk's normals from its stream does, is said so with
 cannot see the mesh's box, as a mesh drawn with the model pass's own shader is, so a chunk outside a
 shadow cascade's box is not drawn into it.
 
+The sun's shadow past its cascades, the fill, leaves out the casters that lie in the middle of the
+last cascade, which no surface the frame draws reads the fill at, unless a surface could read it
+there. A mesh drawn with a shader of the program's own may read the light anywhere, so the fill is
+drawn whole on a frame that draws one, unless the program says how far from the mesh's surface the
+shader reads the light with `SetShaderLightReach(shader, reach)`, 0 for a shader that reads it at
+its own surface through the engine's `lit` or reads none of it, and that its vertex stage keeps the
+positions. A reach said too short leaves a caster out of the fill that should shadow the place the
+shader reads. A negative reach takes the word back.
+
 ## A vertex stream of the program's own
 
 A mesh may carry one stream of the program's own beside its position, normal and texture

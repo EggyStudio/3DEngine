@@ -50,7 +50,7 @@ public class ShaderStoreTests
             while (!stop.IsCancellationRequested)
                 for (int w = 0; w < 2; w++)
                     for (int i = 0, known = Volatile.Read(ref told[w]); i < known; i++)
-                        if (store.Lookup(kept[w, i]) is not ({ }, true)) Interlocked.Increment(ref missed);
+                        if (store.Lookup(kept[w, i]) is not ({ }, true, _)) Interlocked.Increment(ref missed);
         });
         var removed = new List<int>[] { [], [] };
         var writers = Enumerable.Range(0, 2).Select(w => Task.Run(() =>

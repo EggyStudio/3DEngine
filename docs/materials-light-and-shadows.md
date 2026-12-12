@@ -453,7 +453,9 @@ drawing of the scene's depth at the shadow map's tile size. Its texels are meter
 it covers is a few pixels of the picture, so hills and towers far off cast their shadows and the
 ground beyond the distance is not lit whole from a line on. It is on by default, and the cascades'
 count leaves it out. `SetShadowFill(false)` saves its drawing in a program whose view ends near the
-shadow distance, indoors or in fog.
+shadow distance, indoors or in fog. The fill leaves out the casters in the middle of the last
+cascade, which no surface reads it at, on a frame where every surface any view draws lies within
+the last cascade's depth there, so a view the cascades hold costs the fill little.
 
 A render texture that draws models through a camera of its own, as each half of a split screen,
 has the sun's cascades fitted to its camera, and views whose cameras are near enough share one set

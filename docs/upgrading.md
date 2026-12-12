@@ -236,6 +236,10 @@ guide that shows it, as far as the surface had come before it began to change wi
   stage keeps its mesh's positions, so a mesh drawn with it is left out of each pass that cannot
   see the mesh's box, the camera's and each shadow cascade's among them, where it was drawn whole
   in every pass, as [Moving vertices](shaders-and-compute.md#moving-vertices) shows.
+- **A shader's reach of the sun's light.** `SetShaderLightReach` says how far from its surface a
+  model shader reads the shadowed sun's light, so the shadow's fill past the cascades leaves out
+  the casters in the middle of the last cascade on a frame that draws a mesh with the shader, where
+  it was drawn whole, as [Moving vertices](shaders-and-compute.md#moving-vertices) shows.
 - **A mesh global illumination leaves out.** `ModelMaterial.BouncesLight`, true by default,
   set false for a mesh that moves in most frames, as a game's animal, which casts its shadows and
   is lit as before while the scene's field and global illumination leave it out, as
