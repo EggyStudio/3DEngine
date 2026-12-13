@@ -25034,6 +25034,201 @@ package's compiled shaders. The module's CPU runs held the other cores throughou
 builds with warnings as errors with none, and the norms pass, 21 of 21. The review's working copy is
 carried as it stands, with the lines under 339 written since `7645bd59`.
 
+215. The pixels' glow lights keep the field's march, as the record under 339 decides, and nothing of
+their device rays is committed. `IGlowSight`, the rayed build of the model pass and its pack cost
+are dropped. A pixel takes each emitting face of a light halved across the axis that rises most from
+its surface and marches to the middle of each half, and the rayed forms traced one ray or eight
+toward each half in place of the march. Sponza at 1080p with its lamps on read the rows below at
+High with `gi.rays on` and no validation layer, one run each, the module's CPU runs holding the
+machine at a load of about 21.
+
+| `hdr_scene` with the lamps on, ms | View 1 | Door | Gallery |
+|---|---|---|---|
+| The field's march, as committed | 128.77 | 22.75 | 107.68 |
+| No march, each half taken as seen | 7.70 | 3.25 | 6.89 |
+| One device ray a half | 48.64 | 13.69 | 46.27 |
+| Eight device rays a half, a rook pattern over the half | 360.78 | 98.84 | 333.47 |
+
+On the development GPU under validation one ray a half fails two glow rooms. The light on the wall
+behind the pillar's edge rises by a steepest step of 0.3707 against the bound of 0.085, where the
+pillar's edge crosses the middle of the lamp's near half, and the wall 7.5 blocks east of the four
+joined lamps reads 0.6955 of its reference against 0.814 ± 0.05. Eight rays a half pass the four
+lamps and read the pillar's edge 0.0878, 0.003 past its bound. A ray costs about a third of a march
+of 64 steps, so a soft edge drawn by rays costs more than the march. The field's build reads its
+frames byte for byte in both forms at Low, Medium and High with the device's rays off, and the frame
+at High with them on differs, the pixels there taking the rays.
+
+The model pass's overdraw then read past 1.5 at every view. A scratch pipeline statistics query
+about the scene pass's model draws counted the fragments they shaded over the window's 2,073,600
+pixels with the lamps on under validation, 3.124 at view 1, 2.834 at the door and 3.277 at the
+gallery. The sky's cube is among the draws counted and shades a pixel once at most. `window_depth`
+draws at half the window's size and the shadow casters alone, so the cut was a depth draw at the
+head of the scene pass, as the record under 339 has it.
+
+Each opaque batch of the model pass's own shader that writes its depth had its depth drawn first,
+through a pipeline of the same vertex stage that writes no color, a solid batch with no fragment
+stage and a masked one through a new `model_depth.slang`, which cuts its alpha as `model.slang` does
+and takes it as the samples it covers alike. The batch was then colored with its depth tested equal
+and none written. Programs' own shaders, the sky, translucent draws, points and a masked batch whose
+mesh carries colors kept less or equal and their depth writes. The opaque batches' pipelines blend
+by alpha too, with an alpha of one, so the first build, which left out every batch that blends, drew
+no depth at all, and the readings below are of the build that takes the view's opaque batches. It
+drew 273, 37 and 274 depth calls at the three views with no validation error.
+
+The three views' images are equal to the bit with the draw and without it. Two runs of one tree
+differ in their frames by the history each frame keeps, so a scratch hook drew the scene pass twice
+more every 60th frame, without the draw and with it, copied each resolved color out and compared the
+two on the next frame. It compared them 56 times through the views with the lamps off and on and 30
+more through the timing views with the lamps on, and no pixel differed. A masked material's samples
+take its color unblended under alpha to coverage (`GraphicsDevice.Pipeline.cs`), so what lies behind
+a cut edge does not reach them. With the draw the overdraw read 1.542, 1.157 and 1.593, both rounds
+counted.
+
+Sponza was timed at 1080p on the development GPU at High with `gi.rays on` and no validation layer,
+the GPU held exclusive, two rounds of the tree before and the tree with the draw taken in turn with
+the lamps on and then off, three profiles at each view, each figure a mean and half its spread, the
+machine's load 6.5 to 10.5. The CPU's `hdr_scene` is the mean of the six profiles.
+
+| Sponza, 1080p, ms | View 1 | Door | Gallery |
+|---|---|---|---|
+| `hdr_scene`, lamps on, before | 120.35 ± 1.71 | 20.73 ± 0.11 | 103.18 ± 0.06 |
+| `hdr_scene`, lamps on, the depth draw | 99.00 ± 1.49 | 14.04 | 80.43 ± 0.05 |
+| Frame, lamps on, before | 217.9 ± 1.6 | 104.9 ± 0.2 | 199.3 ± 0.1 |
+| Frame, lamps on, the depth draw | 198.9 ± 1.8 | 97.9 ± 0.1 | 177.0 ± 0.1 |
+| `hdr_scene`, lamps off, before | 3.11 ± 0.02 | 1.80 | 2.84 ± 0.01 |
+| `hdr_scene`, lamps off, the depth draw | 2.64 ± 0.01 | 1.20 | 2.34 ± 0.05 |
+| Frame, lamps off, before | 64.8 ± 0.3 | 55.6 ± 0.3 | 65.9 ± 0.3 |
+| Frame, lamps off, the depth draw | 64.2 ± 0.7 | 54.5 ± 0.3 | 71.2 ± 0.6 |
+| The CPU's `hdr_scene`, lamps on, before and the depth draw | 3.07, 6.64 | 1.97, 2.26 | 7.74, 10.75 |
+| The CPU's `hdr_scene`, lamps off, before and the depth draw | 6.61, 8.84 | 2.63, 3.33 | 7.58, 12.30 |
+
+The frame at the gallery with the lamps off reads 71.2 ms against 65.9, longer than before in all
+six of its profiles, so under the record's terms the draw is dropped and nothing of it is committed.
+There the frame waits on the CPU, `render.fence` reading 0.03 ms and the GPU's passes summing to
+59.6 ms against 60.2, and the CPU's `hdr_scene` takes 12.30 ms against 7.58, the depth draw's 274
+calls each culled and recorded a second time in the examples' Debug build. View 1's frame with the
+lamps off reads 64.2 against 64.8, within its spread. The glow rooms, the field's frames and the
+suites were not run with the draw, since the frame held it out first. The change is kept as a patch
+in my scratch folder, and the main tree is at `21ae1185`. The norms and the document links pass, 21
+of 21, in the main tree with this reply. The review's working copy is carried as it stands, with the
+lines under 339 written since `21ae1185`.
+
+216. The scene pass's depth draw was taken once more with one cull, as the record under 339 decides,
+and is dropped again by the gallery's frame with the lamps off. The first round culled each batch
+whose depth is drawn first once, kept the calls the view sees of it in a list and drew its depth
+from them, and the second round colored those batches from the same calls. Every other batch was
+culled as it was. The cull handed its calls either to the pass, as the model renderer's other passes
+take them, or to the list, and the other passes drew as they did.
+
+Sponza was timed at 1080p on the development GPU as reply 215 has it, at High with `gi.rays on` and
+no validation layer, the GPU held exclusive, two rounds of the tree before and the tree with the
+draw taken in turn with the lamps on and then off, three profiles at each view, each figure a mean
+and half its spread, the machine's load 1.0 to 7.0. The processor's `hdr_scene` is the mean of the
+six profiles.
+
+| Sponza, 1080p, ms | View 1 | Door | Gallery |
+|---|---|---|---|
+| `hdr_scene`, lamps on, before | 124.74 ± 4.51 | 22.58 ± 1.92 | 108.33 ± 4.96 |
+| `hdr_scene`, lamps on, the depth draw | 95.38 ± 0.30 | 14.17 ± 0.14 | 81.00 ± 0.25 |
+| Frame, lamps on, before | 224.5 ± 5.2 | 106.8 ± 1.9 | 204.6 ± 5.3 |
+| Frame, lamps on, the depth draw | 195.9 | 98.3 ± 0.4 | 177.6 ± 0.3 |
+| `hdr_scene`, lamps off, before | 2.96 ± 0.05 | 1.63 ± 0.01 | 2.72 ± 0.02 |
+| `hdr_scene`, lamps off, the depth draw | 2.57 ± 0.06 | 1.10 ± 0.01 | 2.29 ± 0.01 |
+| Frame, lamps off, before | 62.2 ± 0.4 | 54.3 ± 0.3 | 66.5 ± 0.1 |
+| Frame, lamps off, the depth draw | 62.4 ± 0.1 | 54.2 ± 0.5 | 70.4 ± 0.5 |
+| The processor's `hdr_scene`, lamps on, before and the depth draw | 1.22, 2.55 | 0.75, 0.66 | 2.03, 3.68 |
+| The processor's `hdr_scene`, lamps off, before and the depth draw | 2.69, 5.09 | 1.61, 2.93 | 7.69, 11.40 |
+
+The GPU's `hdr_scene` is lower at every view with the lamps on and off, but the frame at the gallery
+with the lamps off reads 70.4 ms against 66.5, its six profiles 68.9 to 72.7 against 66.1 to 66.9,
+so under the record's terms the draw is dropped and nothing of it is committed. View 1's frame with
+the lamps off reads 62.4 against 62.2, within its spread. At the gallery the frame waits on the
+processor, `render.fence` reading 1.3 ms and the GPU's passes summing to 59.8 ms against 60.1, and
+the processor's `hdr_scene` rose by 3.7 ms where the two culls of reply 215 added 4.7. The one cull
+took about a millisecond off, and the rest is the depth round's recording, each batch's sets, vertex
+and index buffers and calls given a second time in the examples' Debug build. The vertex stage reads
+its push and its vertices alone, so a solid batch's depth draw reads neither set the round binds for
+it. The images, the glow rooms, the field's frames and the suites were not run with the draw, since
+the frame held it out first.
+
+The change is kept as a second patch in my scratch folder, and the main tree is at `ab3d1e6f`. The
+norms and the document links pass, 21 of 21, in the main tree with this reply. The review's working
+copy is carried as it stands, with the lines under 339 written since `ab3d1e6f` and reply 214 moved
+to REVIEW-ARCHIVE.md.
+
+217. The sun's device ray is cut by reading the sun before the loop over the lamps in
+`directReflected`, with a march of the field and a reflection of its own, where it was the loop's
+first turn with its ray inside the loop. A hit the sun does not reach reads none of its reflection,
+which the loop's turn added at nothing, so a hit's light is the same sum in the same order. Eight of
+the split's ten builds compile to other shaders, the other two and every other stage alike to the
+byte, the model pass's among them.
+
+Four forms were timed first in the tree at `39e1cc58` with its staged shaders edited, Sponza at
+1080p on the development GPU at High with `gi.rays on`, the lamps off and no validation layer, three
+rounds taken in turn with the GPU held exclusive. Against the trace as built, 21.68, 18.77 and 18.61
+ms at view 1, the door and the gallery, the ray left out took 1.03, none and 0.92 off. A ray that
+passes faces turned from it took nothing off, since every instance of the ray scene turns its faces'
+culling off. In a second set of rounds, against 21.55, 19.13 and 18.63 as built, the ray traced
+before the loop and read in its turn moved the trace by 0.21 ms at most, and the sun read before the
+loop took 0.72, 0.94 and 0.56 off. The loop's shape with the sun as its first turn cost the trace as
+much as the ray did, and at the door, where the ray left out took nothing off, the sun read before
+the loop took 0.94 off.
+
+The change was timed against the tree before in the same way, three rounds with the lamps off and
+two with them on after `./e3d command sponza.lamps on`, three profiles at each view, each figure a
+mean and half its runs' spread, the machine's load 7.5 to 13.8 as each run began.
+
+| Sponza, 1080p, ms | Lamps | View 1 | Door | Gallery |
+|---|---|---|---|---|
+| `gi_split_trace`, before | Off | 21.62 | 19.30 ± 0.17 | 19.11 ± 0.02 |
+| `gi_split_trace`, the sun before the loop | Off | 20.82 ± 0.02 | 18.18 ± 0.02 | 18.18 ± 0.01 |
+| The GPU's passes, before | Off | 62.56 | 54.75 | 60.45 |
+| The GPU's passes, the sun before the loop | Off | 61.82 | 53.69 | 59.50 |
+| Frame, before | Off | 64.9 ± 2.1 | 55.1 ± 0.5 | 65.8 ± 2.3 |
+| Frame, the sun before the loop | Off | 64.5 ± 2.1 | 54.3 ± 1.1 | 66.9 ± 0.4 |
+| `gi_split_trace`, before | On | 65.06 ± 0.08 | 48.60 ± 0.12 | 53.94 ± 0.08 |
+| `gi_split_trace`, the sun before the loop | On | 64.36 ± 0.30 | 48.33 ± 0.28 | 53.31 ± 0.21 |
+| `hdr_scene`, before | On | 134.36 ± 1.51 | 24.56 ± 0.05 | 110.25 ± 2.94 |
+| `hdr_scene`, the sun before the loop | On | 132.52 ± 0.71 | 22.56 ± 1.91 | 105.49 ± 0.94 |
+| Frame, before | On | 231.1 ± 0.1 | 108.5 ± 0.1 | 206.7 ± 2.8 |
+| Frame, the sun before the loop | On | 229.3 ± 0.4 | 106.1 ± 1.7 | 201.1 ± 0.7 |
+
+The trace falls 0.80, 1.12 and 0.93 ms with the lamps off and 0.70, 0.27 and 0.63 with them on, and
+the GPU's passes sum 0.73, 1.06 and 0.95 lower with the lamps off. The model pass compiles to the
+same shaders either way, so `hdr_scene` and the frames with the lamps on fall past the trace by
+their runs' spread. The gallery's frame with the lamps off waits on the processor, its runs 66.4 to
+67.3 ms with the change against 62.9 to 67.4 before.
+
+The field's frames at Low, Medium and High with the rays off read alike to the byte with the
+committed glow cut's in both trees. High with the rays differs from run to run, the tree before from
+the committed cut's own run by 4 millionths of its mean and the change from either by 3 to 5. The
+glow tests pass, 20 of 20, their printed figures alike in both trees. The corridor walk's step reads
+0.0038 at Low and 0.0035 at High in both, and item 330's 57 held cases, run as the 87 tests of their
+31 methods, read alike in two runs of each tree, outcome and first figure.
+
+Sponza's three views were captured at High under validation three times in each tree, in turn. With
+the lamps off view 1 reads 1.031 of its reference in all six runs, its shade 1.148 before and 1.149
+with the change, its doorway 0.991 to 0.993 before and 0.991 to 0.992 with it, and the gallery 0.976
+to 0.977 in both, its near wall 1.045 to 1.061 before and 1.048 to 1.056 with it. The door's thirds
+read 0.78, 0.81 to 0.82 and 0.95 to 1.92 along the top before and 0.79, 0.81 to 0.82 and 1.00 to
+1.03 with the change, and 0.61, 0.79 to 0.80 and 0.77 to 0.82 along the bottom before and 0.61, 0.79
+to 0.80 and 0.74 to 0.79 with it. Nine earlier captures under 339 read the bottom right third 0.75
+to 0.83. By block of 10 pixels the first run with the change sits off the first before by 0.0018,
+0.0079 and 0.0060 at the lit blocks' median with the lamps off and by 0.0012, 0.0015 and 0.0020 with
+them on, where the second run before sits off the first by 0.0022, 0.0063 and 0.0070 and by 0.0010,
+0.0010 and 0.0027, and every view's light reads 0.9996 to 1.0003 of before. No sheet is made, since
+the change moves no view past what a second run moves it.
+
+The suites under validation, the main tree with the change at `39e1cc58` and the module at
+`45d4b38`, read 2,491 passed, 2 failed and 70 skipped in 18 m 15 s on the development GPU and 2,339
+passed, 1 failed and 159 skipped in 27 m 0 s on lavapipe in the Linux job's form. The failures stand
+without the change, the count of the local package's compiled shaders and the lamp carried away at
+High, the module's item 31.
+
+The docs' section on the trace's hits' light gains the change with its table, the rows of the trace
+and the frame. The norms and the document links pass, 21 of 21, in the main tree with this reply.
+The review's working copy is carried as it stands, with the lines under 339 written since
+`39e1cc58`.
 
 ## Items closed, parked or shortened
 

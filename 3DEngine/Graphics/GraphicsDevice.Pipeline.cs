@@ -255,11 +255,12 @@ internal sealed unsafe partial class GraphicsDevice
         // as it is, so a shader of one output draws into a target of several without filling the
         // rest with what it never wrote. A device without independentBlend takes one state for
         // every attachment, and there the rest hold what the driver writes for an output never given.
+        // A pipeline that draws depth alone writes none.
         var colorCount = pass.ColorCount;
         var colorBlendAttachments = stackalloc VkPipelineColorBlendAttachmentState[Math.Max(1, colorCount)];
         for (int i = 0; i < colorCount; i++)
         {
-            var written = i == 0 || fs is null || i < fs.Outputs || !CanBlendEachAttachment;
+            var written = desc.WritesColor && (i == 0 || fs is null || i < fs.Outputs || !CanBlendEachAttachment);
             colorBlendAttachments[i] = new VkPipelineColorBlendAttachmentState
             {
                 colorWriteMask = written ? VkColorComponentFlags.R | VkColorComponentFlags.G | VkColorComponentFlags.B | VkColorComponentFlags.A : 0,

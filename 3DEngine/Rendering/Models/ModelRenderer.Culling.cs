@@ -269,27 +269,66 @@ internal sealed partial class ModelRenderer
         }
     }
 
+    // A call the cull of a batch makes, as the pass draws it. Where the batch's blocks are its
+    // instances it draws instances from FirstInstance, each the whole of its indices, and where it
+    // is drawn in parts its one instance's indices from FirstIndex. A mesh over shader buffers
+    // takes the instances alone (DrawCounted).
+    private readonly record struct SeenCall(uint IndexCount, uint Instances, uint FirstIndex, uint FirstInstance);
+
+    // Where the cull of a batch puts the calls it makes, the pass they are drawn into or a list
+    // the pass keeps to draw them from in more than one round.
+    private interface ISeenCalls
+    {
+        void Add(in Batch batch, in SeenCall call);
+    }
+
+    private readonly struct DrawnCalls(TrackedRenderPass pass) : ISeenCalls
+    {
+        public void Add(in Batch batch, in SeenCall call) => DrawCall(pass, batch, call);
+    }
+
+    private readonly struct KeptCalls(List<SeenCall> kept) : ISeenCalls
+    {
+        public void Add(in Batch batch, in SeenCall call) => kept.Add(call);
+    }
+
+    private static void DrawCall(TrackedRenderPass pass, in Batch batch, in SeenCall call)
+    {
+        if (batch.Mesh.Counted is { } held) pass.DrawCounted(held.Count, held.Capacity, call.Instances, call.FirstInstance, held.First, held.CountOffset);
+        else pass.DrawIndexed(call.IndexCount, call.Instances, call.FirstIndex, 0, call.FirstInstance);
+    }
+
+    // Draws the calls a cull of the batch kept, and answers how many there were.
+    private static int DrawKept(TrackedRenderPass pass, in Batch batch, ReadOnlySpan<SeenCall> calls)
+    {
+        foreach (ref readonly var call in calls)
+            DrawCall(pass, batch, call);
+        return calls.Length;
+    }
+
     // Draws a batch, the blocks a view sees as runs of calls and a batch with none as one, and
-    // answers how many calls it made. A mesh over shader buffers is drawn by its count, without
-    // indices (DrawCounted). A batch of one draw in parts is drawn as the runs of the parts the
-    // view sees, in the order of its indices.
+    // answers how many calls it made.
     private static int DrawSeen(TrackedRenderPass pass, in Batch batch, Block[] blocks, Frustum frustum)
     {
-        var (counted, indexCount) = (batch.Mesh.Counted, batch.Mesh.IndexCount);
-        void Draw(uint count, uint first)
-        {
-            if (counted is { } held) pass.DrawCounted(held.Count, held.Capacity, count, first, held.First, held.CountOffset);
-            else pass.DrawIndexed(indexCount, count, 0, 0, first);
-        }
+        var drawn = new DrawnCalls(pass);
+        return Seen(ref drawn, batch, blocks, frustum);
+    }
 
+    // Culls a batch, handing the calls for the blocks a view sees, as runs, and for a batch with
+    // none, as one, to calls, and answers how many it handed. A mesh over shader buffers is drawn
+    // by its count, without indices (DrawCounted). A batch of one draw in parts is drawn as the
+    // runs of the parts the view sees, in the order of its indices.
+    private static int Seen<TCalls>(ref TCalls calls, in Batch batch, Block[] blocks, Frustum frustum) where TCalls : struct, ISeenCalls
+    {
+        var indexCount = batch.Mesh.IndexCount;
         if (batch.BlockCount == 0)
         {
-            Draw(batch.Count, batch.First);
+            calls.Add(batch, new SeenCall(indexCount, batch.Count, 0, batch.First));
             return 1;
         }
-        if (batch.InParts) return DrawParts(pass, batch, blocks, frustum);
+        if (batch.InParts) return SeenParts(ref calls, batch, blocks, frustum);
 
-        int calls = 0;
+        int made = 0;
         uint runFirst = 0, runCount = 0;
         for (int i = batch.BlockStart; i < batch.BlockStart + batch.BlockCount; i++)
         {
@@ -303,26 +342,26 @@ internal sealed partial class ModelRenderer
             }
             if (runCount > 0)
             {
-                Draw(runCount, runFirst);
-                calls++;
+                calls.Add(batch, new SeenCall(indexCount, runCount, 0, runFirst));
+                made++;
             }
             (runFirst, runCount) = seen ? (block.First, block.Count) : (0u, 0u);
         }
         if (runCount > 0)
         {
-            Draw(runCount, runFirst);
-            calls++;
+            calls.Add(batch, new SeenCall(indexCount, runCount, 0, runFirst));
+            made++;
         }
-        return calls;
+        return made;
     }
 
-    // Draws the runs of a batch of one draw a view sees, those next to each other in its indices
-    // as one call, and answers how many calls it made. The block's box is tested first, as a
-    // block of any batch is, a block the view holds wholly drawn whole in one call. A block the
+    // Culls the runs of a batch of one draw a view sees, handing those next to each other in its
+    // indices to calls as one, and answers how many it handed. The block's box is tested first, as
+    // a block of any batch is, a block the view holds wholly drawn whole in one call. A block the
     // view's edge crosses has the mesh's own box tested in its space (Frustum.Place), then each
     // group of runs by the planes the mesh's box crosses, a group inside them taken whole and
     // one they cross taken as the runs whose boxes they keep.
-    private static int DrawParts(TrackedRenderPass pass, in Batch batch, Block[] blocks, Frustum frustum)
+    private static int SeenParts<TCalls>(ref TCalls calls, in Batch batch, Block[] blocks, Frustum frustum) where TCalls : struct, ISeenCalls
     {
         ref var block = ref blocks[batch.BlockStart];
         var side = frustum.Side(block.Min, block.Max);
@@ -335,50 +374,51 @@ internal sealed partial class ModelRenderer
         block.Drawn = true;
         if (side == BoxSide.Inside)
         {
-            pass.DrawIndexed(batch.Mesh.IndexCount, 1, 0, 0, batch.First);
+            calls.Add(batch, new SeenCall(batch.Mesh.IndexCount, 1, 0, batch.First));
             return 1;
         }
         var (runs, groups) = batch.Mesh.Parts!;
-        int calls = 0;
+        int made = 0;
         uint runFirst = 0, runCount = 0;
         for (int g = 0; g < groups.Length; g++)
         {
             ref readonly var group = ref groups[g];
             var groupSide = frustum.SidePlaced(group);
             if (groupSide == BoxSide.Inside)
-                calls += Join(pass, batch.First, ref runFirst, ref runCount, group.FirstIndex, group.IndexCount);
+                made += Join(ref calls, batch, ref runFirst, ref runCount, group.FirstIndex, group.IndexCount);
             if (groupSide != BoxSide.Across) continue;
             var end = Math.Min(runs.Length, (g + 1) * GpuMeshes.RunsInGroup);
             for (int i = g * GpuMeshes.RunsInGroup; i < end; i++)
             {
                 ref readonly var run = ref runs[i];
-                if (frustum.SeesPlaced(run)) calls += Join(pass, batch.First, ref runFirst, ref runCount, run.FirstIndex, run.IndexCount);
+                if (frustum.SeesPlaced(run)) made += Join(ref calls, batch, ref runFirst, ref runCount, run.FirstIndex, run.IndexCount);
             }
         }
         if (runCount > 0)
         {
-            pass.DrawIndexed(runCount, 1, runFirst, 0, batch.First);
-            calls++;
+            calls.Add(batch, new SeenCall(runCount, 1, runFirst, batch.First));
+            made++;
         }
-        return calls;
+        return made;
     }
 
-    // Adds a run of indices to the one held, which it continues, or draws the held one and holds
-    // it in its place, and answers the calls it made.
-    private static int Join(TrackedRenderPass pass, uint instance, ref uint runFirst, ref uint runCount, uint first, uint count)
+    // Adds a run of indices to the one held, which it continues, or hands the held one to calls
+    // and holds it in its place, and answers the calls it handed.
+    private static int Join<TCalls>(ref TCalls calls, in Batch batch, ref uint runFirst, ref uint runCount, uint first, uint count)
+        where TCalls : struct, ISeenCalls
     {
         if (runCount > 0 && runFirst + runCount == first)
         {
             runCount += count;
             return 0;
         }
-        var calls = 0;
+        var made = 0;
         if (runCount > 0)
         {
-            pass.DrawIndexed(runCount, 1, runFirst, 0, instance);
-            calls = 1;
+            calls.Add(batch, new SeenCall(runCount, 1, runFirst, batch.First));
+            made = 1;
         }
         (runFirst, runCount) = (first, count);
-        return calls;
+        return made;
     }
 }

@@ -55,6 +55,9 @@ internal enum CompareOp
 /// 2 says, so the model pass gives a masked material's sharpened alpha where it would otherwise cut
 /// the fragment out. In a pass of one sample it does nothing.
 /// </param>
+/// <param name="WritesColor">Whether the pipeline writes the pass's colors, which a pipeline that
+/// draws depth alone into a pass with colors does not, its fragment stage, where it has one, giving
+/// only the alpha the samples it covers are taken by.</param>
 internal readonly record struct GraphicsPipelineDesc(
     IRenderPass RenderPass,
     IShader VertexShader,
@@ -76,7 +79,8 @@ internal readonly record struct GraphicsPipelineDesc(
     bool Solid = false,
     bool DepthClamp = false,
     bool DrawsBacks = false,
-    bool AlphaToCoverage = false);
+    bool AlphaToCoverage = false,
+    bool WritesColor = true);
 
 /// <summary>Which faces a pipeline leaves out, by their winding, counterclockwise on the screen being the front.</summary>
 internal enum CullMode

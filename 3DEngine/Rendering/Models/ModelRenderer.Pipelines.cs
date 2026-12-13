@@ -38,23 +38,44 @@ internal sealed partial class ModelRenderer
     // not, through model_streams.slang for a mesh with streams, with the build given where it was
     // made and the whole where it was not, reading positions alone for a mesh uploaded so, with its
     // alpha test folded away for a material that cuts nothing out, and its alpha taken as the
-    // samples it covers for a material that cuts out below a cutoff.
+    // samples it covers for a material that cuts out below a cutoff. Where equal, the depth its
+    // depth draw wrote is tested for one equal to the fragment's and none written, so a pixel is
+    // colored by the surface the depth draw found nearest alone.
     private IPipeline? Pipeline(IGraphicsDevice gfx, IRenderPass renderPass, RenderWorld renderWorld, CullMode cull = CullMode.None, bool points = false,
         bool blend = true, Streams streams = Streams.None, bool depth = true, ModelBuild build = ModelBuild.Whole, VertexFormat? positions = null, bool solid = false,
-        bool masked = false)
+        bool masked = false, bool equal = false)
     {
         var (spvs, shaders) = streams == Streams.None ? (_fragmentSpvs, _fragmentShaders) : (_streamsFragmentSpvs, _streamsFragmentShaders);
         if (spvs[(int)build] is null) build = ModelBuild.Whole;
-        if (_pipelines.TryGetValue((renderPass, cull, points, blend, streams, depth, build, positions, solid, masked), out var kept)) return kept;
+        if (_pipelines.TryGetValue((renderPass, cull, points, blend, streams, depth, build, positions, solid, masked, equal), out var kept)) return kept;
 
-        _vertexShader ??= gfx.CreateShader(new ShaderDesc(ShaderStage.Vertex, _vertexSpv));
-        var vertex = streams == Streams.None
-            ? _vertexShader
-            : _streamsVertexShader ??= gfx.CreateShader(new ShaderDesc(ShaderStage.Vertex, _streamsVertexSpv));
+        var vertex = VertexShader(gfx, streams);
         var fragment = shaders[(int)build] ??= gfx.CreateShader(new ShaderDesc(ShaderStage.Fragment, spvs[(int)build]!));
-        var made = MakePipeline(gfx, renderPass, renderWorld, vertex, fragment, cull, points: points, blend: blend, streams: streams, depth: depth,
-            positions: positions, solid: solid, coverage: masked, waitingAs: (renderPass, cull, points, blend, streams, depth, build, positions, solid, masked));
-        if (made is not null) _pipelines[(renderPass, cull, points, blend, streams, depth, build, positions, solid, masked)] = made;
+        var made = MakePipeline(gfx, renderPass, renderWorld, vertex, fragment, cull, points: points, blend: blend, streams: streams, depth: depth && !equal,
+            positions: positions, solid: solid, coverage: masked, compare: equal ? CompareOp.Equal : CompareOp.LessOrEqual,
+            waitingAs: (renderPass, cull, points, blend, streams, depth, build, positions, solid, masked, equal));
+        if (made is not null) _pipelines[(renderPass, cull, points, blend, streams, depth, build, positions, solid, masked, equal)] = made;
+        return made;
+    }
+
+    // The model pass's own vertex stage, model_streams.slang's for a mesh with streams.
+    private IShader VertexShader(IGraphicsDevice gfx, Streams streams) => streams == Streams.None
+        ? _vertexShader ??= gfx.CreateShader(new ShaderDesc(ShaderStage.Vertex, _vertexSpv))
+        : _streamsVertexShader ??= gfx.CreateShader(new ShaderDesc(ShaderStage.Vertex, _streamsVertexSpv));
+
+    // The pipeline of the depth draw the window's scene pass draws before its colors, through the
+    // vertex stage the batch's color draw takes, so the two place each fragment at the same depth,
+    // leaving out the faces it leaves out, writing no color, with no fragment stage for a material
+    // that cuts nothing out and model_depth.slang's cut for a masked one, its alpha taken as the
+    // samples it covers as the color draw's is.
+    private IPipeline? DepthPipeline(IGraphicsDevice gfx, IRenderPass renderPass, RenderWorld renderWorld, CullMode cull, Streams streams,
+        VertexFormat? positions, bool solid, bool masked)
+    {
+        if (_depthPipelines.TryGetValue((renderPass, cull, streams, positions, solid, masked), out var kept)) return kept;
+        var fragment = solid ? null : _depthCutShader ??= gfx.CreateShader(new ShaderDesc(ShaderStage.Fragment, _depthCutSpv!));
+        var made = MakePipeline(gfx, renderPass, renderWorld, VertexShader(gfx, streams), fragment, cull, blend: false, streams: streams, positions: positions,
+            solid: solid, coverage: masked, writesColor: false, waitingAs: (renderPass, cull, streams, positions, solid, masked));
+        if (made is not null) _depthPipelines[(renderPass, cull, streams, positions, solid, masked)] = made;
         return made;
     }
 
@@ -389,7 +410,7 @@ internal sealed partial class ModelRenderer
         CullMode cull = CullMode.None, IDescriptorSetLayout? material = null, bool shadow = false, bool points = false,
         Streams streams = Streams.None, bool blend = true, bool depth = true, IReadOnlySet<int>? inputs = null, IReadOnlyList<ShaderInput>? named = null,
         string? shaderName = null, StreamFeed? feed = null, VertexFormat? positions = null, bool solid = false, bool clamp = false, object? waitingAs = null,
-        bool coverage = false)
+        bool coverage = false, CompareOp compare = CompareOp.LessOrEqual, bool writesColor = true)
     {
         // The shadow pass reads the instance's first five rows, to its emission. Both push the
         // view-projection they draw through.
@@ -429,9 +450,10 @@ internal sealed partial class ModelRenderer
             DescriptorSetLayouts: [material ?? MaterialLayout(gfx), LightsLayout(gfx)],
             DepthTestEnabled: true,
             DepthWriteEnabled: depth,
-            DepthCompareOp: CompareOp.LessOrEqual,
+            DepthCompareOp: compare,
             DepthClamp: clamp,
-            DrawsBacks: cull != CullMode.Back);
+            DrawsBacks: cull != CullMode.Back,
+            WritesColor: writesColor);
 
         if (renderWorld.TryGet<PipelineCache>() is not { } cache) return gfx.CreateGraphicsPipeline(desc);
         if (!_waitless || waitingAs is null) return cache.GetOrCreate(desc);
