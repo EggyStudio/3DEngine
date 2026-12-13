@@ -386,6 +386,32 @@ the device's rays toward the glow lights take the trace from 105.29, 78.59 and 8
 `hdr_scene`, where each pixel marches to the four brightest glow lights in its reach, takes 121.2,
 20.6 and 103.3.
 
+A hit reads the sun before the loop over the lamps, with a march of the field and a reflection of
+its own. Read as the loop's first turn, with its device ray inside the loop, the sun held the trace
+longer by about what its ray costs, as the table below gives. A hit the sun does not reach reads
+none of its reflection, which the loop's turn added at nothing, so a hit's light is the same sum in
+the same order. The field's frames read alike to the byte, and the views move no more than a second
+run moves them. The rows read as the first table, three runs with the lamps off and two with them
+on, the sun read either way in turn.
+
+| Sponza, ms | Lamps | First view | Door | Gallery |
+|---|---|---|---|---|
+| `gi_split_trace`, the sun the loop's first turn | Off | 21.62 | 19.30 ± 0.17 | 19.11 |
+| `gi_split_trace`, the sun before the loop | Off | 20.82 | 18.18 | 18.18 |
+| The GPU's passes, the sun the loop's first turn | Off | 62.6 | 54.7 | 60.4 |
+| The GPU's passes, the sun before the loop | Off | 61.8 | 53.7 | 59.5 |
+| The frame, the sun the loop's first turn | Off | 64.9 ± 2.1 | 55.1 ± 0.5 | 65.8 ± 2.3 |
+| The frame, the sun before the loop | Off | 64.5 ± 2.1 | 54.3 ± 1.1 | 66.9 ± 0.4 |
+| `gi_split_trace`, the sun the loop's first turn | On | 65.06 ± 0.08 | 48.60 ± 0.12 | 53.94 ± 0.08 |
+| `gi_split_trace`, the sun before the loop | On | 64.36 ± 0.30 | 48.33 ± 0.28 | 53.31 ± 0.21 |
+| The frame, the sun the loop's first turn | On | 231.1 ± 0.1 | 108.5 ± 0.1 | 206.7 ± 2.8 |
+| The frame, the sun before the loop | On | 229.3 ± 0.4 | 106.1 ± 1.7 | 201.1 ± 0.7 |
+
+The model pass compiles to the same shaders either way, so the frames with the lamps on fall past
+the trace by the spread of `hdr_scene`'s runs. The gallery's frame with the lamps off waits on the
+processor, its nine profiles 60.5 to 67.8 ms with the sun in the loop and 66.1 to 68.2 with it
+before.
+
 ## Reflections and the sky
 
 A glossy surface reflects the light from all around alone, the environment map's, or a reflection

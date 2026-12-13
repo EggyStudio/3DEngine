@@ -224,9 +224,9 @@ public float3 ggxReflected(float3 n, float3 v, float3 l, float3 f0, float roughn
 // own fitting does not hide it. Kept two cells clear at its start as well, as seesThrough keeps
 // both its ends, the march would begin a unit past its point in cells of half a unit and pass over
 // a wall that near the surface, so a lamp outside a closed room of walls 0.3 thick would light the
-// floor inside along the wall's foot. The sun and the lamps are read in one loop, the sun first,
-// with one march of the field and one reflection in it, since each place a ray's hit is lit holds a
-// copy of the whole.
+// floor inside along the wall's foot. The lamps are read in one loop with one march of the field
+// and one reflection in it, since each place a ray's hit is lit holds a copy of the whole. The sun
+// is read before the loop, with its own march and reflection, so the loop holds no device ray.
 public float3 directReflected<V : IVolume, Shadows : IHitShadows>(V field, SceneFieldInfo info, GiLights lights, float3 p, float3 n,
     float3 v, float3 diffuse, float3 f0, float roughness, float widen, Shadows shadows)
 {
@@ -234,57 +234,42 @@ public float3 directReflected<V : IVolume, Shadows : IHitShadows>(V field, Scene
     float cell = fieldCell(info, p);
     float3 from = p + n * (cell * 1.5);
     int count = min(int(lights.counts.x), 16);
-    [loop]
-    for (int i = lights.sunDirection.w > 0.5 ? -1 : 0; i < count; i++)
+    float3 sun = lights.sunDirection.xyz;
+    float facing = dot(n, sun);
+    if (lights.sunDirection.w > 0.5 && facing > 0.0)
     {
-        float3 l, color;
-        float result;
-        // The way of the light's march through the field and the distances it looks between, the
-        // farther below the nearer where the light is not marched.
-        float3 way = float3(0.0);
-        float near = 0.0, far = -1.0;
-        if (i < 0)
+        // The sun's share, from shadows or from the field's march toward it where they hold
+        // none of p. A hit the sun does not reach takes nothing of its reflection.
+        float mapped = shadows.sunReached(lights, p, n, cell);
+        if (mapped > 0.0 || (mapped < 0.0 && traceField(field, info, from, sun, cell, 1e5) < 0.0))
         {
-            l = lights.sunDirection.xyz;
-            color = lights.sunColor.rgb;
-            result = dot(n, l);
-            if (result <= 0.0)
-                continue;
-            float mapped = shadows.sunReached(lights, p, n, cell);
-            if (mapped >= 0.0)
-                result *= mapped;
-            else
-            {
-                way = l;
-                near = cell;
-                far = 1e5;
-            }
+            float result = mapped >= 0.0 ? facing * mapped : facing;
+            float3 fresnel;
+            float3 specular = ggxReflected(n, v, sun, f0, roughness, widen, fresnel);
+            sent += lights.sunColor.rgb * result * (diffuse * (1.0 - fresnel) + specular);
         }
-        else
+    }
+    [loop]
+    for (int i = 0; i < count; i++)
+    {
+        GiLight light = lights.lights[i];
+        float3 toLight = light.positionAndKind.xyz - p;
+        float distance2 = max(dot(toLight, toLight), 1e-4);
+        float3 l = toLight * rsqrt(distance2);
+        float3 color = light.colorAndShadow.rgb;
+        float result = max(dot(n, l), 0.0) / distance2;
+        float range = light.directionAndRange.w;
+        if (range > 0.0)
         {
-            GiLight light = lights.lights[i];
-            float3 toLight = light.positionAndKind.xyz - p;
-            float distance2 = max(dot(toLight, toLight), 1e-4);
-            l = toLight * rsqrt(distance2);
-            color = light.colorAndShadow.rgb;
-            result = max(dot(n, l), 0.0) / distance2;
-            float range = light.directionAndRange.w;
-            if (range > 0.0)
-            {
-                float edge = saturate(1.0 - pow(distance2 / (range * range), 2.0));
-                result *= edge * edge;
-            }
-            if (int(light.positionAndKind.w) == 2)
-                result *= smoothstep(light.cone.y, max(light.cone.x, light.cone.y + 1e-4), dot(-l, light.directionAndRange.xyz));
-            float3 along = light.positionAndKind.xyz - from;
-            float apart = length(along);
-            if (light.colorAndShadow.w >= 0.5 && result > 0.0 && apart > cell * 2.0)
-            {
-                way = along / apart;
-                far = apart - cell * 2.0;
-            }
+            float edge = saturate(1.0 - pow(distance2 / (range * range), 2.0));
+            result *= edge * edge;
         }
-        if (far >= near && traceField(field, info, from, way, near, far) >= 0.0)
+        if (int(light.positionAndKind.w) == 2)
+            result *= smoothstep(light.cone.y, max(light.cone.x, light.cone.y + 1e-4), dot(-l, light.directionAndRange.xyz));
+        float3 along = light.positionAndKind.xyz - from;
+        float apart = length(along);
+        if (light.colorAndShadow.w >= 0.5 && result > 0.0 && apart > cell * 2.0
+            && traceField(field, info, from, along / apart, 0.0, apart - cell * 2.0) >= 0.0)
             continue;
         float3 fresnel;
         float3 specular = ggxReflected(n, v, l, f0, roughness, widen, fresnel);

@@ -723,6 +723,10 @@ changes.
     off, no frame longer than before past its spread, the images equal to the bit, then the glow
     rooms, the field build, programs' own shaders writing depth and the suites on the device and
     lavapipe; then the sun's ray.
+    Read again the same day with one cull (reply 216): `hdr_scene` lower at every view with the
+    lamps on and off, the gallery's frame with the lamps off 70.4 ms against 66.5, the processor's
+    `hdr_scene` there 7.69 to 11.40 by recording each batch a second time. Dropped, its two patches
+    kept; it comes back only after the processor's recording at that view is cut. The sun's ray next.
 
 341. **A switched lamp's light leaves the split store within a few frames.** Written on 2026-12-10
     from Decision 129's readings at the module's `ec9ca86`. The lamp case's left at frame 90 reads
@@ -1066,3 +1070,77 @@ The change is kept as a second patch in my scratch folder, and the main tree is 
 norms and the document links pass, 21 of 21, in the main tree with this reply. The review's working
 copy is carried as it stands, with the lines under 339 written since `ab3d1e6f` and reply 214 moved
 to REVIEW-ARCHIVE.md.
+
+217. The sun's device ray is cut by reading the sun before the loop over the lamps in
+`directReflected`, with a march of the field and a reflection of its own, where it was the loop's
+first turn with its ray inside the loop. A hit the sun does not reach reads none of its reflection,
+which the loop's turn added at nothing, so a hit's light is the same sum in the same order. Eight of
+the split's ten builds compile to other shaders, the other two and every other stage alike to the
+byte, the model pass's among them.
+
+Four forms were timed first in the tree at `39e1cc58` with its staged shaders edited, Sponza at
+1080p on the development GPU at High with `gi.rays on`, the lamps off and no validation layer, three
+rounds taken in turn with the GPU held exclusive. Against the trace as built, 21.68, 18.77 and 18.61
+ms at view 1, the door and the gallery, the ray left out took 1.03, none and 0.92 off. A ray that
+passes faces turned from it took nothing off, since every instance of the ray scene turns its faces'
+culling off. In a second set of rounds, against 21.55, 19.13 and 18.63 as built, the ray traced
+before the loop and read in its turn moved the trace by 0.21 ms at most, and the sun read before the
+loop took 0.72, 0.94 and 0.56 off. The loop's shape with the sun as its first turn cost the trace as
+much as the ray did, and at the door, where the ray left out took nothing off, the sun read before
+the loop took 0.94 off.
+
+The change was timed against the tree before in the same way, three rounds with the lamps off and
+two with them on after `./e3d command sponza.lamps on`, three profiles at each view, each figure a
+mean and half its runs' spread, the machine's load 7.5 to 13.8 as each run began.
+
+| Sponza, 1080p, ms | Lamps | View 1 | Door | Gallery |
+|---|---|---|---|---|
+| `gi_split_trace`, before | Off | 21.62 | 19.30 ± 0.17 | 19.11 ± 0.02 |
+| `gi_split_trace`, the sun before the loop | Off | 20.82 ± 0.02 | 18.18 ± 0.02 | 18.18 ± 0.01 |
+| The GPU's passes, before | Off | 62.56 | 54.75 | 60.45 |
+| The GPU's passes, the sun before the loop | Off | 61.82 | 53.69 | 59.50 |
+| Frame, before | Off | 64.9 ± 2.1 | 55.1 ± 0.5 | 65.8 ± 2.3 |
+| Frame, the sun before the loop | Off | 64.5 ± 2.1 | 54.3 ± 1.1 | 66.9 ± 0.4 |
+| `gi_split_trace`, before | On | 65.06 ± 0.08 | 48.60 ± 0.12 | 53.94 ± 0.08 |
+| `gi_split_trace`, the sun before the loop | On | 64.36 ± 0.30 | 48.33 ± 0.28 | 53.31 ± 0.21 |
+| `hdr_scene`, before | On | 134.36 ± 1.51 | 24.56 ± 0.05 | 110.25 ± 2.94 |
+| `hdr_scene`, the sun before the loop | On | 132.52 ± 0.71 | 22.56 ± 1.91 | 105.49 ± 0.94 |
+| Frame, before | On | 231.1 ± 0.1 | 108.5 ± 0.1 | 206.7 ± 2.8 |
+| Frame, the sun before the loop | On | 229.3 ± 0.4 | 106.1 ± 1.7 | 201.1 ± 0.7 |
+
+The trace falls 0.80, 1.12 and 0.93 ms with the lamps off and 0.70, 0.27 and 0.63 with them on, and
+the GPU's passes sum 0.73, 1.06 and 0.95 lower with the lamps off. The model pass compiles to the
+same shaders either way, so `hdr_scene` and the frames with the lamps on fall past the trace by
+their runs' spread. The gallery's frame with the lamps off waits on the processor, its runs 66.4 to
+67.3 ms with the change against 62.9 to 67.4 before.
+
+The field's frames at Low, Medium and High with the rays off read alike to the byte with the
+committed glow cut's in both trees. High with the rays differs from run to run, the tree before from
+the committed cut's own run by 4 millionths of its mean and the change from either by 3 to 5. The
+glow tests pass, 20 of 20, their printed figures alike in both trees. The corridor walk's step reads
+0.0038 at Low and 0.0035 at High in both, and item 330's 57 held cases, run as the 87 tests of their
+31 methods, read alike in two runs of each tree, outcome and first figure.
+
+Sponza's three views were captured at High under validation three times in each tree, in turn. With
+the lamps off view 1 reads 1.031 of its reference in all six runs, its shade 1.148 before and 1.149
+with the change, its doorway 0.991 to 0.993 before and 0.991 to 0.992 with it, and the gallery 0.976
+to 0.977 in both, its near wall 1.045 to 1.061 before and 1.048 to 1.056 with it. The door's thirds
+read 0.78, 0.81 to 0.82 and 0.95 to 1.92 along the top before and 0.79, 0.81 to 0.82 and 1.00 to
+1.03 with the change, and 0.61, 0.79 to 0.80 and 0.77 to 0.82 along the bottom before and 0.61, 0.79
+to 0.80 and 0.74 to 0.79 with it. Nine earlier captures under 339 read the bottom right third 0.75
+to 0.83. By block of 10 pixels the first run with the change sits off the first before by 0.0018,
+0.0079 and 0.0060 at the lit blocks' median with the lamps off and by 0.0012, 0.0015 and 0.0020 with
+them on, where the second run before sits off the first by 0.0022, 0.0063 and 0.0070 and by 0.0010,
+0.0010 and 0.0027, and every view's light reads 0.9996 to 1.0003 of before. No sheet is made, since
+the change moves no view past what a second run moves it.
+
+The suites under validation, the main tree with the change at `39e1cc58` and the module at
+`45d4b38`, read 2,491 passed, 2 failed and 70 skipped in 18 m 15 s on the development GPU and 2,339
+passed, 1 failed and 159 skipped in 27 m 0 s on lavapipe in the Linux job's form. The failures stand
+without the change, the count of the local package's compiled shaders and the lamp carried away at
+High, the module's item 31.
+
+The docs' section on the trace's hits' light gains the change with its table, the rows of the trace
+and the frame. The norms and the document links pass, 21 of 21, in the main tree with this reply.
+The review's working copy is carried as it stands, with the lines under 339 written since
+`39e1cc58`.
