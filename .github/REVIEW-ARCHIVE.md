@@ -24767,6 +24767,131 @@ MB at most, the one that fails the package's count. The norms' and the document 
 with the pin's files in. The review's working copy is carried as it stands, with Verdict 162
 archived.
 
+212. The carried lamp's let go was counted on 2026-12-11 at the table's tree, the module's code at
+`45d4b38` with the host's pass, at High on the development GPU with rays on under validation, with
+no validation error. A scratch reader read back each standing probe's ways after frames -2 to 90 of
+the twin and of the carried run, each way's counts word and kept light, beside the surface's
+gathered light and the image. Nothing was built on it, and the reader and the store's copy flag it
+needed left the tree after the read.
+
+The store holds 585,408 standing ways, and cascades 3 to 5 hold no light in either run, the room
+closed on every side. A way counts as reached when its light at frame 90 differs from its light at
+frame -1 by more than the 99th percentile of the twin's own difference between those frames in its
+cascade. 30,372 ways are reached, 14,389 losing light and 15,983 gaining it, the losing ones 1,123,
+5,830 and 7,436 in cascades 0 to 2. All 30,372 are let go on the move's frame, among 257,822 let go
+there, and none is let go at frames 1 to 4, where no change box is given and the change's mark keeps
+a marked way from being let go by the read. The losing ways all hold the mark from frame 0 to frame
+30 and all but 7 at frame 90, and 12,350 of them held it before the move. The reach box and the mark
+miss no way.
+
+| Frame | The losing ways' share left | The store's excess over the twin, c0, c1, c2 | The surface's left | The image's left |
+|---|---|---|---|---|
+| 0 | 0.607 | 1, 1, 1 | 1 | 1 |
+| 1 | 0.460 | 0.898, 0.903, 0.880 | 0.789 | 0.875 |
+| 2 | 0.366 | 0.775, 0.793, 0.771 | 0.681 | 0.793 |
+| 3 | 0.303 | 0.739, 0.718, 0.703 | 0.612 | 0.733 |
+| 4 | 0.259 | 0.754, 0.681, 0.653 | 0.570 | 0.691 |
+| 8 | 0.147 | 0.559, 0.538, 0.492 | 0.462 | 0.584 |
+| 12 | 0.100 | 0.418, 0.430, 0.427 | 0.423 | 0.540 |
+| 30 | 0.040 | 0.305, 0.318, 0.342 | 0.401 | 0.494 |
+| 90 | | 0.245, 0.261, 0.297 | 0.368 | 0.421 |
+
+The losing ways' share left is the sum over them of their light's distance from their light at frame
+90 over the same sum at frame -1, read against the carried run's own frame 90, and it reads 0.259 at
+frame 4, near the 0.23 the module's lamp reads by itself. Frame 90 is not settled, so the store's
+excess is read against the twin at the same frame over the 97,870 ways holding light in both runs at
+every frame from 0 to 90, each figure over frame 0's. The twin's own excess over the carried run on
+those ways falls to 0.011, 0.012 and 0.004 of its frame 0 by frame 90, so what is left is one sided.
+The ways that gain light after frame 0 hold 0.64 to 0.66 of the whole excess at frame 90. The
+surface's left and the image's are the carried run's positive excess over the twin's, each over
+frame 0's, the image's 12.96 at frame 0 as reply 211 gave it.
+
+My reading is that the store's let go ways hold the old light, so no filter after the store is
+needed to tell the gap, the surface's gather following the store and the image following the gather.
+At frame 90, 36,417 ways stand over the twin by more than a hundredth of its light, 2,414, 13,919
+and 20,084 in cascades 0 to 2, all of them let go on the move's frame and all but 18 still marked,
+and they hold 99.8% of the store's excess there. Their rays kept read 20, 40 and 56 at the quartiles
+after 90 frames, under a ray a frame. A way let go takes the light of each of its first six frames
+alone and weighs its frames from the last of those alike until 256 rays, so at that count its mean
+still weighs the frames soon after the move, whose hits' bounce reads the probes' light held from
+before it. That last step is read from the shader's comments and not measured. The counts went to
+the module as the reading for its item 31's levers, each read against the twin at frames 4, 8, 30
+and 90 by cascade with its sign.
+
+213. The fill is cut as Decision 131 has it, in the host's model passes alone. Once a frame the
+boxes of every instance and part of the window's batches and each render target's are gathered
+before any view's cull, each grown by the field's widest cell, a texel and a half of cascade 2 and
+the reach its shader said, and placed in cascade 2's space. Where each lies wholly past the square
+where cascade 2 holds a point alone, or within its depth range, the fill's pass tests the casters'
+boxes against four planes more, the sides of that square shrunk by two of the fill's texels, or 25
+with Softness above 0, by a texel and a half of the difference of the two maps' texels and by a
+sixteenth of each texel for the GPU's rounding, and leaves out each instance and each run of a mesh
+in parts inside them.
+
+Three points part from the decision's text. The receivers are held to the whole square and not to
+the shrunk part, since a receiver between the two that passes a depth plane reads the fill with taps
+that reach into the cut. A program's shader needs both `SetShaderKeepsPositions` and the new
+`SetShaderLightReach` before its draws count as bounded, since a batch whose shader keeps no
+positions has no box to give, and a lit particle draws the fill whole, the frame holding no box of
+it. The boxes are the blocks' boxes of 64 instances and the parts' groups and runs, with no descent
+to a single instance inside a block. `SetShaderLightReach` is new in the public listing, the
+cheatsheet, `shaders-and-compute.md`, `upgrading.md` and `materials-light-and-shadows.md`, with no
+deprecation path.
+
+Through `Camera3D`'s far plane of 4,000 units and the shadow distance of 150 the fill's texel is 3.8
+units and cascade 2's 0.11, and the cut square reaches about 76 units either side of cascade 2's
+middle. With Softness above 0 the margin of about 101 units is wider than the square, so the fill is
+drawn whole at those settings, and the test of a sun with a width sets the shadow distance to 600.
+Five tests hold the frame pixel for pixel against the fill drawn whole, a pole in the middle of
+cascade 2 left out, the same scene under the engine's sky, a box past its far plane, a mesh drawn
+with a program's shader before and after it says a reach, and a steep face before the near plane
+under a sun with a width.
+
+The first timing at Sponza read the fill whole at all three views, its triangles and calls those of
+the pin. `DrawSkybox` draws its cube a hundred units around the eye with the engine's sky shader, a
+program's shader that said no reach, so every frame with a sky drew the fill whole. The sky reads
+none of the sun's light, so the store marks the engine's sky shader as reading none and its draws
+are no receivers. The mark is the engine's alone, and a program's shader that reads none of the
+light says a reach of 0, its box still held as a receiver.
+
+Sponza was timed at 1080p on the development GPU with global illumination at High and its passes
+timed apart, at view 1, the door and the gallery, two launches of each tree taken in turn, three
+profiles at each view with the fill and three with it off, the fill's time the shadows' with it less
+the shadows' without, each figure a mean and half its spread. The pin's tree reads the pin's
+figures, 430,889 triangles in cascade 0 and 3,746,852 in the fill. The tree with the cut, launched
+first on a cache of the driver's pipelines of its own, read the probes' trace about a millisecond
+slower than the pin's at every view, with the cut on or off from its first frame, and read the pin's
+trace on a copy of the pin's cache, so the driver's code for the trace moved and not the cut, and
+the table's two trees ran on one cache. The cut leaves out 49% of the fill's triangles at view 1,
+31% at the gallery and 2% at the door, where the fill's texel is 6.2 units against 5.0 and its
+margin of 21.9 units leaves a square of 0.156 of the tile's half width against 0.239. The fill's
+time falls by 0.19 ms at view 1 and 0.11 ms at the gallery and holds at the door. In one launch with
+the cut switched off and on in turn, the shadows moved by 0.16 ms at view 1, 0.10 ms at the gallery
+and nothing at the door, and the probes' trace by under 0.03 ms. Sponza's frames with the cut and
+with the fill drawn whole differ by no more than two frames with the cut differ by, 5 levels in 255
+at most at view 1 and under two pixels past 3% of the range at the door and the gallery, the global
+illumination's own noise.
+
+| Sponza, 1080p | View 1 | Door | Gallery |
+|---|---|---|---|
+| Fill's triangles, pin | 3,746,852 | 3,746,852 | 3,746,852 |
+| Fill's triangles, cut | 1,920,332 | 3,678,602 | 2,594,449 |
+| Fill's calls, pin and cut | 383, 298 | 383, 384 | 383, 375 |
+| Fill, ms, pin | 0.401 ± 0.009 | 0.406 ± 0.017 | 0.440 ± 0.022 |
+| Fill, ms, cut | 0.213 ± 0.001 | 0.406 ± 0.003 | 0.330 ± 0.001 |
+| Shadows, ms, pin | 1.847 ± 0.012 | 1.371 ± 0.018 | 1.813 ± 0.021 |
+| Shadows, ms, cut | 1.643 ± 0.002 | 1.375 ± 0.007 | 1.696 ± 0.001 |
+| Frame, ms, pin | 61.32 ± 0.13 | 53.23 ± 0.02 | 59.50 ± 0.01 |
+| Frame, ms, cut | 60.99 ± 0.11 | 53.24 ± 0.06 | 59.38 ± 0.08 |
+
+The suite on the development GPU under validation, the main tree with the change at `81b5b7ea` and
+the module at `45d4b38`, reads 2,491 passed, 2 failed and 70 skipped in 16 m 26 s, the five tests of
+the cut among those passed. The two failures stand without the change, the count of the package's
+compiled shaders, 2 builds of `gi_split.slang` in the local package of 2026-12-02 against the 4 the
+source has, and the lamp carried away at High, the module's item 31. The norms pass, 21 of 21. The
+review's working copy is carried as it stands, with no change of its own since `81b5b7ea`, and with
+replies 209 to 211 moved to REVIEW-ARCHIVE.md under Replies archived, their numbers kept.
+
 ## Items closed, parked or shortened
 
 Items closed without a mend, recorded or parked, and the standing items' texts as they stood before
