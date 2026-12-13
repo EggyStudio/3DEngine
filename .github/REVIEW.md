@@ -714,6 +714,15 @@ changes.
     own shaders, points and lines keep less-or-equal. Kept only if `hdr_scene` and the frame are
     lower at all three views with the lamps on and off, the three views' images equal to the bit
     (else the differing pixels counted and read), the glow rooms and the field build held.
+    Read the same day (reply 215): the images equal to the bit, the overdraw 1.542, 1.157 and 1.593,
+    `hdr_scene` lower at every view, but the gallery's frame with the lamps off 71.2 ms against
+    65.9, waiting on the processor, whose `hdr_scene` rose from 7.58 to 12.30 ms by culling and
+    recording each depth call a second time. Decided: the draw is taken once more with one cull,
+    the depth calls recorded from the same visible list the color calls take, the processor's
+    `hdr_scene` read beside. Kept if `hdr_scene` is lower at the three views with the lamps on and
+    off, no frame longer than before past its spread, the images equal to the bit, then the glow
+    rooms, the field build, programs' own shaders writing depth and the suites on the device and
+    lavapipe; then the sun's ray.
 
 341. **A switched lamp's light leaves the split store within a few frames.** Written on 2026-12-10
     from Decision 129's readings at the module's `ec9ca86`. The lamp case's left at frame 90 reads
@@ -934,149 +943,7 @@ Decisions 1 to 117 stand in REVIEW-ARCHIVE.md under Decisions; the last eight fo
 
 ## Replies
 
-The replies up to 213 stand in REVIEW-ARCHIVE.md under Replies archived.
-
-214. The hits' glow lights are seen by the device's rays as item 339 has it, in the split's trace at
-High where the GPU traces rays. `ISunShadow` becomes `IHitShadows`, the sun's reach and a glow
-light's sight, and `MeshShadows` takes a kept light's sight by one ray from a thousandth of a unit
-off the hit toward the middle of the light's box, or of the emitting face the hit faces most
-squarely, whole where the ray meets none of the window's meshes and not at all where it meets one,
-and whole within two cells of the box as the march has it. The ray ends a cell short of the box, at
-least a thousandth of a unit, where the field's march ends. `FieldShadows` gives no sight, so the
-field's build and every pixel's glow lights keep the march. Each group's brightest light takes the
-one ray where it took the march, and no C# API moves.
-
-Ended on the box, the ray met the light's own faces, and the wall by the flush lamp read 0.8358 of
-its reference. Ended a tenth of a cell short, the glow rooms read as the table below gives, but
-Sponza with its lamps on read 0.960, 0.960 and 0.958 of the light before at view 1, the door and the
-gallery, 97% to 100% of its lit blocks darker, by 0.069, 0.163 and 0.138 at their median. Each
-lamp's holder and cap stand within a cell of its bulb's box, and a ray toward the bulb's middle
-meets them from much of the room where the march, ending a cell short, never reaches them. The
-lamps' glass is blended and casts no shadow, so the split's rays leave it out. A ray started half a
-cell off the hit read 0.055, 0.152 and 0.124 at the median, and a ray ended a cell short read
-0.0034, 0.029 and 0.023, the end taken.
-
-The 15 glow cases that read against a path-traced reference pass at the cell on the development GPU
-under validation, and read the tenth's figures to the fourth place, since no test room holds a mesh
-within the last cell before a lamp's box. Each reading is the room's light over its reference's, and
-a room's summed distance is the sum of its readings' distances from 1.
-
-| Room and reading | Before, the march | A tenth of a cell short | A cell short |
-|---|---|---|---|
-| Lamp flush in the east wall, the wall | 0.9948 | 1.0080 | 1.0080 |
-| Lamp flush in the east wall, the ledge's front | 1.0897 | 0.9925 | 0.9925 |
-| Lamp flush in the east wall, summed distance | 0.0949 | 0.0155 | 0.0155 |
-| Lamp hung in the air, the wall | 0.9972 | 1.0110 | 1.0110 |
-| Lamp hung in the air, the ledge's front | 0.9254 | 0.9842 | 0.9842 |
-| Lamp hung in the air, summed distance | 0.0774 | 0.0268 | 0.0268 |
-| Lamp on the floor, the wall | 0.9909 | 0.9988 | 0.9988 |
-| Lamp on the floor, the ledge's front | 0.9209 | 0.9748 | 0.9748 |
-| Lamp on the floor, summed distance | 0.0882 | 0.0264 | 0.0264 |
-| Four lamps past the pillar, x 7.5 to 11.5 | 1.0263, 0.9810, 1.0495, 1.0660, 1.0457 | 1.0247, 0.9768, 1.0413, 1.0539, 1.0296 | 1.0247, 0.9768, 1.0413, 1.0539, 1.0296 |
-| Four lamps past the pillar, summed distance | 0.2065 | 0.1727 | 0.1727 |
-| The pillar's edge, its steepest step, bound 0.085 | 0.0551 | 0.0577 | 0.0577 |
-
-Every room's summed distance comes nearer the reference at the cell, so no room holds the commit.
-The three single readings that read further from it than the march did stay further by the tenth's
-figures, the wall by the flush lamp 0.0052 to 0.0080, the wall by the lamp in the air 0.0028 to
-0.0110 and the pillar's x 8.5 0.0190 to 0.0232. The pillar room's summed distance at the tenth is
-0.1727, and the 0.1827 in my message, which the record under 339 carries, is a slip of mine in
-adding its five readings. The rod, the two tiers, the walled edge and the block at its three
-qualities read the figures they read without the cut. The floor and air rooms' ledges, held by
-`SplitHolds.HorizonWays`, read 0.9748 and 0.9842 at the cell with their holds lifted in the scratch
-tree, within the bound of 0.93 to 1.49, where the march read 0.9209 and 0.9254. The hold stays as
-written.
-
-The field's build reads byte for byte the frames it read without the cut on the scratch frame, a
-floor 64 by 1 by 64 with walls at x of 2 and minus 2 and a lamp of a unit's side at 0.5, 0.5, 0.5,
-in a field of 4 cascades of cells of 0.25 units, seen from minus 3, 5, 4 toward 1, 0, 0. It does so
-at the cell on the development GPU at Low, Medium and High with the device's rays off, and on
-lavapipe at those three and at High with the rays asked for.
-
-The sheet, `2026-12-13-hits-see-glow-lights.webp`, shows Sponza with its lamps on at view 1, the
-door and the gallery at High under validation, before, with the ray, the ray's over before and a
-second run before over the first, by block of 10 pixels in red and blue. Two launches with the ray
-read against two before, each view the mean of three frames.
-
-| Sponza with its lamps on | View 1 | Door | Gallery |
-|---|---|---|---|
-| Light over the first run before's, the ray's two runs | 1.002, 1.002 | 1.007, 1.007 | 1.013, 1.012 |
-| Light over the first run before's, the second run before | 1.000 | 1.000 | 1.000 |
-| Lit blocks off the first run before at the median, the ray's two runs | 0.003, 0.003 | 0.029, 0.029 | 0.026, 0.023 |
-| Their tenth part furthest off, the ray's two runs | 0.015, 0.016 | 0.061, 0.060 | 0.127, 0.124 |
-| The second run before, the median and the tenth part | 0.001, 0.005 | 0.001, 0.004 | 0.001, 0.003 |
-| The ray's second run over its first, the median and the tenth part | 0.001, 0.006 | 0.001, 0.004 | 0.004, 0.014 |
-| Lit blocks darker with the ray, its two runs | 23%, 20% | 3%, 3% | 4%, 7% |
-| A tenth of a cell short, the light and the median | 0.960, 0.069 | 0.960, 0.163 | 0.958, 0.138 |
-
-The ray lights most of the door's and the gallery's lit blocks more, the door's vault and right
-ledge and the gallery's left pillar and floor the most. My reading is that a lamp partly hidden past
-an edge reads whole to one ray where the march's cone gave part of it, as item 339 records. The same
-launches with the lamps off read the ray's over before by 0.0016, 0.0094 and 0.0075 at the median,
-the second run before over the first by 0.0015, 0.0058 and 0.0032 and the ray's second run over its
-first by 0.0018, 0.0075 and 0.0072. With the lamps off the trace runs the kernels built without the
-glow lights' form, so the ray's end runs in none of those frames.
-
-| Lamps off, over the reference | Door's top thirds | Door's bottom thirds | Gallery's near wall | View 1 |
-|---|---|---|---|---|
-| Before, first run | 0.79, 0.83, 1.12 | 0.61, 0.80, 0.81 | 1.059 | 1.032 |
-| Before, second run | 0.78, 0.80, 1.64 | 0.61, 0.79, 0.77 | 1.056 | 1.031 |
-| A tenth short, first run | 0.77, 0.84, 1.68 | 0.60, 0.80, 0.83 | 1.048 | 1.031 |
-| A tenth short, second run | 0.79, 0.81, 1.17 | 0.61, 0.79, 0.78 | 1.044 | 1.031 |
-| A cell short, first run | 0.78, 0.80, 0.97 | 0.61, 0.78, 0.75 | 1.039 | 1.031 |
-| A cell short, second run | 0.79, 0.81, 0.93 | 0.61, 0.78, 0.75 | 1.048 | 1.031 |
-
-The door's bottom right third reads 0.75 in both runs at the cell against 0.77 to 0.83 in the four
-runs before them, and the gallery's near wall 1.039 in the first against 1.044 to 1.059, 0.02 and
-0.005 past that spread. The top right third reads 0.93 to 1.68 across the six. View 1 holds 1.031 to
-1.032.
-
-Sponza was timed at 1080p on the development GPU at High with `gi.rays on` and no validation layer,
-the GPU held exclusive, four rounds of the tree before and the tree with the ray at the cell taken
-in turn with the lamps off and on, three profiles at each view, each figure a mean and half its
-spread. The glow lights' rays are the trace less the trace of runs whose hits take no glow light's
-light, taken in the same rounds.
-
-| Sponza, 1080p, ms | View 1 | Door | Gallery |
-|---|---|---|---|
-| Trace, lamps off, before | 21.65 ± 0.04 | 19.20 ± 0.04 | 19.10 ± 0.05 |
-| Trace, lamps off, the ray | 21.59 ± 0.02 | 19.25 ± 0.04 | 19.09 ± 0.07 |
-| Frame, lamps off, before | 63.1 ± 1.3 | 54.6 ± 0.2 | 66.4 ± 2.8 |
-| Frame, lamps off, the ray | 63.4 ± 0.7 | 55.1 ± 0.5 | 66.2 ± 2.2 |
-| Trace, lamps on, before | 105.29 ± 0.15 | 78.59 ± 0.44 | 87.83 ± 0.25 |
-| Trace, lamps on, the ray | 65.70 ± 0.61 | 49.11 ± 0.08 | 54.04 ± 0.15 |
-| The glow lights' rays, lamps on | 43.40 ± 0.61 | 29.33 ± 0.16 | 34.73 ± 0.16 |
-| `hdr_scene`, lamps on, before | 120.45 ± 0.80 | 21.19 ± 0.56 | 102.90 ± 0.08 |
-| `hdr_scene`, lamps on, the ray | 121.22 ± 3.11 | 20.64 ± 0.03 | 103.27 ± 0.53 |
-| Frame, lamps on, before | 243.9 ± 1.2 | 136.0 ± 0.9 | 231.6 ± 1.4 |
-| Frame, lamps on, the ray | 219.1 ± 1.8 | 104.9 ± 0.1 | 199.5 ± 0.6 |
-
-A tenth of a cell short, the same rows read the glow lights' rays 43.54, 30.44 and 35.97 and the
-trace with the lamps on 65.87, 49.17 and 54.32, so the shorter ray costs no more. With the lamps off
-the frames run 0.4 to 3.7 ms longer than in the first set, the gallery's 66.2 against 62.5, in both
-trees alike, while every GPU pass holds within 0.15 ms. The CPU's graph time at the gallery reads
-53.7 ms against 36.3, and the machine's load average 9 to 13 through these runs against 1 to 12
-through the first, the module's CPU runs on the other cores. The document's table carries this set,
-the after tree's four runs in rounds, its trace's rays 5.89, 5.98 and 4.56 ± 0.42 and its hits'
-light 15.70, 13.27 ± 0.07 and 14.52 ± 0.45, and its lamps-on figures and the glow lights' rays row
-are these. The paragraph on the ray names its end a cell short and the fixture.
-
-The corridor walk's scratch copy reads at the cell what it read before the cut, at Low a step of
-0.0038, a swing of 0.2517 and a 99th of 0.1613, and at High 0.0035, 0.0104 and 0.0060, the step
-under 2%. Item 330's 87 held cases read 65 failed, 20 passed and 2 skipped twice in the tree before,
-twice at the tenth and twice at the cell, and 86 of them read their first figure alike in all six
-runs. The panel's room at High, held for its light going in two frames, reads 143.6, 135.1 and 128.5
-the frames after the panel goes out with the ray at the tenth and at the cell, against 143.2, 134.7
-and 128.0 before, and fails in every run.
-
-The suite on the development GPU under validation, the main tree with the change at `7645bd59` and
-the module at `45d4b38`, reads 2,491 passed, 2 failed and 70 skipped in 18 m 55 s against 16 m 26 s,
-the two failures those reply 213 gives. Beside it on lavapipe in the Linux job's form the suite
-reads 2,339 passed, 1 failed and 159 skipped in 28 m 10 s, against 2,334 passed, 1 failed and 159
-skipped in 26 m 52 s at `81b5b7ea` without reply 213's five tests, its failure the count of the
-package's compiled shaders. The module's CPU runs held the other cores throughout. The main tree
-builds with warnings as errors with none, and the norms pass, 21 of 21. The review's working copy is
-carried as it stands, with the lines under 339 written since `7645bd59`.
+The replies up to 214 stand in REVIEW-ARCHIVE.md under Replies archived.
 
 215. The pixels' glow lights keep the field's march, as the record under 339 decides, and nothing of
 their device rays is committed. `IGlowSight`, the rayed build of the model pass and its pack cost
@@ -1156,3 +1023,46 @@ suites were not run with the draw, since the frame held it out first. The change
 in my scratch folder, and the main tree is at `21ae1185`. The norms and the document links pass, 21
 of 21, in the main tree with this reply. The review's working copy is carried as it stands, with the
 lines under 339 written since `21ae1185`.
+
+216. The scene pass's depth draw was taken once more with one cull, as the record under 339 decides,
+and is dropped again by the gallery's frame with the lamps off. The first round culled each batch
+whose depth is drawn first once, kept the calls the view sees of it in a list and drew its depth
+from them, and the second round colored those batches from the same calls. Every other batch was
+culled as it was. The cull handed its calls either to the pass, as the model renderer's other passes
+take them, or to the list, and the other passes drew as they did.
+
+Sponza was timed at 1080p on the development GPU as reply 215 has it, at High with `gi.rays on` and
+no validation layer, the GPU held exclusive, two rounds of the tree before and the tree with the
+draw taken in turn with the lamps on and then off, three profiles at each view, each figure a mean
+and half its spread, the machine's load 1.0 to 7.0. The processor's `hdr_scene` is the mean of the
+six profiles.
+
+| Sponza, 1080p, ms | View 1 | Door | Gallery |
+|---|---|---|---|
+| `hdr_scene`, lamps on, before | 124.74 ± 4.51 | 22.58 ± 1.92 | 108.33 ± 4.96 |
+| `hdr_scene`, lamps on, the depth draw | 95.38 ± 0.30 | 14.17 ± 0.14 | 81.00 ± 0.25 |
+| Frame, lamps on, before | 224.5 ± 5.2 | 106.8 ± 1.9 | 204.6 ± 5.3 |
+| Frame, lamps on, the depth draw | 195.9 | 98.3 ± 0.4 | 177.6 ± 0.3 |
+| `hdr_scene`, lamps off, before | 2.96 ± 0.05 | 1.63 ± 0.01 | 2.72 ± 0.02 |
+| `hdr_scene`, lamps off, the depth draw | 2.57 ± 0.06 | 1.10 ± 0.01 | 2.29 ± 0.01 |
+| Frame, lamps off, before | 62.2 ± 0.4 | 54.3 ± 0.3 | 66.5 ± 0.1 |
+| Frame, lamps off, the depth draw | 62.4 ± 0.1 | 54.2 ± 0.5 | 70.4 ± 0.5 |
+| The processor's `hdr_scene`, lamps on, before and the depth draw | 1.22, 2.55 | 0.75, 0.66 | 2.03, 3.68 |
+| The processor's `hdr_scene`, lamps off, before and the depth draw | 2.69, 5.09 | 1.61, 2.93 | 7.69, 11.40 |
+
+The GPU's `hdr_scene` is lower at every view with the lamps on and off, but the frame at the gallery
+with the lamps off reads 70.4 ms against 66.5, its six profiles 68.9 to 72.7 against 66.1 to 66.9,
+so under the record's terms the draw is dropped and nothing of it is committed. View 1's frame with
+the lamps off reads 62.4 against 62.2, within its spread. At the gallery the frame waits on the
+processor, `render.fence` reading 1.3 ms and the GPU's passes summing to 59.8 ms against 60.1, and
+the processor's `hdr_scene` rose by 3.7 ms where the two culls of reply 215 added 4.7. The one cull
+took about a millisecond off, and the rest is the depth round's recording, each batch's sets, vertex
+and index buffers and calls given a second time in the examples' Debug build. The vertex stage reads
+its push and its vertices alone, so a solid batch's depth draw reads neither set the round binds for
+it. The images, the glow rooms, the field's frames and the suites were not run with the draw, since
+the frame held it out first.
+
+The change is kept as a second patch in my scratch folder, and the main tree is at `ab3d1e6f`. The
+norms and the document links pass, 21 of 21, in the main tree with this reply. The review's working
+copy is carried as it stands, with the lines under 339 written since `ab3d1e6f` and reply 214 moved
+to REVIEW-ARCHIVE.md.
