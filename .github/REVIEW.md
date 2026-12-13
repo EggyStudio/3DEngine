@@ -696,6 +696,24 @@ changes.
     march, the ledges held, the views 1.002 to 1.013 of before, the field's build byte-equal. Next
     `hdr_scene`'s pixel glow lights, through the same shadows interface where it fits, then the
     sun's ray.
+    Read on 2026-12-13, Sponza at 1080p with the lamps on, `hdr_scene` at the three views:
+    the march 128.8, 22.8 and 107.7 ms; one device ray a half 48.6, 13.7 and 46.3, failing the
+    pillar's edge (steepest 0.371, bound 0.085) and the four joined lamps (0.695 against 0.814 ±
+    0.05); eight rays a half 360.8, 98.8 and 333.5, the pillar missed by 0.003. Decided: pixels
+    keep the march, the rayed model build and its interface dropped, the figures in reply 215. No
+    bound is widened for a cut, and a sight turned over frames is history this item does not
+    take. Next, the model pass's overdraw read with the lamps on at the three views (pixels shaded
+    against pixels shown); if it reaches 1.5 at a view, the model pass tests its depth equal to the
+    window's own depth so a pixel marches its glow lights once, with the views read against before
+    and the glow rooms held; then the sun's ray.
+    The overdraw read the same day, fragment invocations of the scene pass's model draws over the
+    window's pixels with the lamps on: 3.124, 2.834 and 3.277 at view 1, door and gallery.
+    `window_depth` is half size and shadow casters only, so the cut is a depth-only draw of the
+    window's opaque and masked models at the head of the scene pass through the same vertex stage,
+    the color draws then testing equal without writing depth; blended draws, the sky, programs'
+    own shaders, points and lines keep less-or-equal. Kept only if `hdr_scene` and the frame are
+    lower at all three views with the lamps on and off, the three views' images equal to the bit
+    (else the differing pixels counted and read), the glow rooms and the field build held.
 
 341. **A switched lamp's light leaves the split store within a few frames.** Written on 2026-12-10
     from Decision 129's readings at the module's `ec9ca86`. The lamp case's left at frame 90 reads
@@ -1059,3 +1077,82 @@ skipped in 26 m 52 s at `81b5b7ea` without reply 213's five tests, its failure t
 package's compiled shaders. The module's CPU runs held the other cores throughout. The main tree
 builds with warnings as errors with none, and the norms pass, 21 of 21. The review's working copy is
 carried as it stands, with the lines under 339 written since `7645bd59`.
+
+215. The pixels' glow lights keep the field's march, as the record under 339 decides, and nothing of
+their device rays is committed. `IGlowSight`, the rayed build of the model pass and its pack cost
+are dropped. A pixel takes each emitting face of a light halved across the axis that rises most from
+its surface and marches to the middle of each half, and the rayed forms traced one ray or eight
+toward each half in place of the march. Sponza at 1080p with its lamps on read the rows below at
+High with `gi.rays on` and no validation layer, one run each, the module's CPU runs holding the
+machine at a load of about 21.
+
+| `hdr_scene` with the lamps on, ms | View 1 | Door | Gallery |
+|---|---|---|---|
+| The field's march, as committed | 128.77 | 22.75 | 107.68 |
+| No march, each half taken as seen | 7.70 | 3.25 | 6.89 |
+| One device ray a half | 48.64 | 13.69 | 46.27 |
+| Eight device rays a half, a rook pattern over the half | 360.78 | 98.84 | 333.47 |
+
+On the development GPU under validation one ray a half fails two glow rooms. The light on the wall
+behind the pillar's edge rises by a steepest step of 0.3707 against the bound of 0.085, where the
+pillar's edge crosses the middle of the lamp's near half, and the wall 7.5 blocks east of the four
+joined lamps reads 0.6955 of its reference against 0.814 ± 0.05. Eight rays a half pass the four
+lamps and read the pillar's edge 0.0878, 0.003 past its bound. A ray costs about a third of a march
+of 64 steps, so a soft edge drawn by rays costs more than the march. The field's build reads its
+frames byte for byte in both forms at Low, Medium and High with the device's rays off, and the frame
+at High with them on differs, the pixels there taking the rays.
+
+The model pass's overdraw then read past 1.5 at every view. A scratch pipeline statistics query
+about the scene pass's model draws counted the fragments they shaded over the window's 2,073,600
+pixels with the lamps on under validation, 3.124 at view 1, 2.834 at the door and 3.277 at the
+gallery. The sky's cube is among the draws counted and shades a pixel once at most. `window_depth`
+draws at half the window's size and the shadow casters alone, so the cut was a depth draw at the
+head of the scene pass, as the record under 339 has it.
+
+Each opaque batch of the model pass's own shader that writes its depth had its depth drawn first,
+through a pipeline of the same vertex stage that writes no color, a solid batch with no fragment
+stage and a masked one through a new `model_depth.slang`, which cuts its alpha as `model.slang` does
+and takes it as the samples it covers alike. The batch was then colored with its depth tested equal
+and none written. Programs' own shaders, the sky, translucent draws, points and a masked batch whose
+mesh carries colors kept less or equal and their depth writes. The opaque batches' pipelines blend
+by alpha too, with an alpha of one, so the first build, which left out every batch that blends, drew
+no depth at all, and the readings below are of the build that takes the view's opaque batches. It
+drew 273, 37 and 274 depth calls at the three views with no validation error.
+
+The three views' images are equal to the bit with the draw and without it. Two runs of one tree
+differ in their frames by the history each frame keeps, so a scratch hook drew the scene pass twice
+more every 60th frame, without the draw and with it, copied each resolved color out and compared the
+two on the next frame. It compared them 56 times through the views with the lamps off and on and 30
+more through the timing views with the lamps on, and no pixel differed. A masked material's samples
+take its color unblended under alpha to coverage (`GraphicsDevice.Pipeline.cs`), so what lies behind
+a cut edge does not reach them. With the draw the overdraw read 1.542, 1.157 and 1.593, both rounds
+counted.
+
+Sponza was timed at 1080p on the development GPU at High with `gi.rays on` and no validation layer,
+the GPU held exclusive, two rounds of the tree before and the tree with the draw taken in turn with
+the lamps on and then off, three profiles at each view, each figure a mean and half its spread, the
+machine's load 6.5 to 10.5. The CPU's `hdr_scene` is the mean of the six profiles.
+
+| Sponza, 1080p, ms | View 1 | Door | Gallery |
+|---|---|---|---|
+| `hdr_scene`, lamps on, before | 120.35 ± 1.71 | 20.73 ± 0.11 | 103.18 ± 0.06 |
+| `hdr_scene`, lamps on, the depth draw | 99.00 ± 1.49 | 14.04 | 80.43 ± 0.05 |
+| Frame, lamps on, before | 217.9 ± 1.6 | 104.9 ± 0.2 | 199.3 ± 0.1 |
+| Frame, lamps on, the depth draw | 198.9 ± 1.8 | 97.9 ± 0.1 | 177.0 ± 0.1 |
+| `hdr_scene`, lamps off, before | 3.11 ± 0.02 | 1.80 | 2.84 ± 0.01 |
+| `hdr_scene`, lamps off, the depth draw | 2.64 ± 0.01 | 1.20 | 2.34 ± 0.05 |
+| Frame, lamps off, before | 64.8 ± 0.3 | 55.6 ± 0.3 | 65.9 ± 0.3 |
+| Frame, lamps off, the depth draw | 64.2 ± 0.7 | 54.5 ± 0.3 | 71.2 ± 0.6 |
+| The CPU's `hdr_scene`, lamps on, before and the depth draw | 3.07, 6.64 | 1.97, 2.26 | 7.74, 10.75 |
+| The CPU's `hdr_scene`, lamps off, before and the depth draw | 6.61, 8.84 | 2.63, 3.33 | 7.58, 12.30 |
+
+The frame at the gallery with the lamps off reads 71.2 ms against 65.9, longer than before in all
+six of its profiles, so under the record's terms the draw is dropped and nothing of it is committed.
+There the frame waits on the CPU, `render.fence` reading 0.03 ms and the GPU's passes summing to
+59.6 ms against 60.2, and the CPU's `hdr_scene` takes 12.30 ms against 7.58, the depth draw's 274
+calls each culled and recorded a second time in the examples' Debug build. View 1's frame with the
+lamps off reads 64.2 against 64.8, within its spread. The glow rooms, the field's frames and the
+suites were not run with the draw, since the frame held it out first. The change is kept as a patch
+in my scratch folder, and the main tree is at `21ae1185`. The norms and the document links pass, 21
+of 21, in the main tree with this reply. The review's working copy is carried as it stands, with the
+lines under 339 written since `21ae1185`.
