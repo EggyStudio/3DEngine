@@ -206,12 +206,13 @@ a unit apart whatever the field's cell, each of the six cascades twice the spaci
 before, in a store of 16,384 slots, as `gi.state` says. A ray that meets a surface brings back the
 light that surface sends on. That is the sun's light where the field lets it through, or at `High`
 where the meshes' own triangles do, and the lamps', each that casts shadows only where the field
-lets it through too, with the glow lights', its emission and the light the store's probes give it,
-times its color, so each frame adds a bounce and a room fills with light as it would. A ray that
-meets nothing brings back the window's sky, the environment map's light or the ambient light's
-color, so a room is lit by the sky through its windows and dark where no light gets in. Each pixel
-gathers the probes about its point by the normal the model pass shades it with, each weighed by the
-share its own rays let through toward the point, as `gi.split_cause` reads it.
+lets it through too, with the glow lights' where the field or at `High` the meshes let them through,
+its emission and the light the store's probes give it, times its color, so each frame adds a bounce
+and a room fills with light as it would. A ray that meets nothing brings back the window's sky, the
+environment map's light or the ambient light's color, so a room is lit by the sky through its
+windows and dark where no light gets in. Each pixel gathers the probes about its point by the normal
+the model pass shades it with, each weighed by the share its own rays let through toward the point,
+as `gi.split_cause` reads it.
 
 A render texture that draws models through a camera of its own, as each half of a split screen, has
 its pixels gathered over its own depth, as a reflection probe's faces have. Where the glow lights
@@ -237,6 +238,15 @@ before it is taken as one point at its box's middle, by the faces' own formula w
 every face and each face's slant toward the hit taken from the face, and the rest by their own
 forms, so the many faint lights cost one point each where their faces were up to three.
 `gi.points off` takes every light by its own form, and `gi.state` says which.
+
+At `High` on a GPU that traces rays, a hit sees each glow light by one ray toward the middle of the
+light's box, or of the face of it the hit faces most squarely, whole where the ray meets none of the
+window's meshes and not at all where it meets one. The ray ends a cell short of the box, where the
+field's march ends, since the light's own faces lie on the box and the fixture that holds a light,
+as a lamp's holder and cap about its bulb, stands within the last cell before it, where a ray toward
+the light's middle meets it from much of the room. Elsewhere the hit marches the field toward the
+light and weighs it by how much of a cone as wide as the light passes, so a light half hidden past
+an edge gives the hit part of its light there, where the ray gives it all or none.
 
 Where no pixel marches to a glow light, in a frame that has none or with `gi.march off`, the split's
 two traces are the kernels built without the glow lights' form, whose code gives a hit none of their
@@ -295,13 +305,14 @@ On the development GPU, with the module at `45d4b38`, no validation layer and `g
 pass takes the GPU time below in milliseconds at Sponza's first view, the door's and the gallery's,
 the mean of four runs of three readings of `./e3d command profile` each with the GPU held by no
 other job, and after it half the four runs' spread where that is 0.05 ms or more. The split's passes
-take 50.4 to 56.6 ms of a frame of 54.2 to 62.6 ms, their trace 18.8 to 21.7 ms of that, and the
-engine's own passes 3.8 to 6.2 ms, the GPU's passes summing to the frame within 2.5 ms at each view,
-and the split store holds 807 MB of the GPU's memory.
+take 50.7 to 56.4 ms of a frame of 55.1 to 66.2 ms, their trace 19.1 to 21.6 ms of that, and the
+engine's own passes 3.8 to 6.2 ms, the GPU's passes summing to the frame within 0.8 ms at view 1 and
+the door and 5.9 ms short of it at the gallery, and the split store holds 807 MB of the GPU's
+memory.
 
-The trace and the seeds are each read as two numbers, their rays as the pass in runs whose hits are
-lit by nothing, taken in turn with these, and their hits' light as the rest of the pass, round by
-round.
+The trace is read as two numbers, its rays as the pass in runs whose hits are lit by nothing, taken
+in turn with these, and its hits' light as the rest of the pass, round by round. A hit lit by
+nothing asks for no seeds, so the seeds are read whole.
 
 The last column sets the rows beside the six stages of Table 2 of "Split Radiance Cascades:
 Real-Time Global Illumination via Sparse Radiance Probes" (arXiv 2607.20384v2), a single frame of
@@ -312,25 +323,24 @@ of its stages.
 
 | Pass | What it runs | First view | Door | Gallery | Table 2's stage, ms |
 |---|---|---|---|---|---|
-| `gi_split_trace`, its rays | The seen points' rays, marched through the field or traced by the GPU where the field misses them, read with their hits lit by nothing | 5.84 ± 0.13 | 5.80 ± 0.12 | 4.43 ± 0.42 | Generate rays 0.4, Trace rays 1.3 |
-| `gi_split_trace`, its hits' light | Each hit lit by the sun, the lamps and the probes about it, the rest of the pass | 15.88 ± 0.39 | 13.12 ± 0.58 | 14.33 ± 0.54 | Within Trace rays, its shadow rays left out |
-| `gi_split_gather` | Each pixel's light gathered from the finest probes, with the sky's share along its mirror way | 22.31 ± 0.06 | 17.83 ± 0.08 | 20.41 ± 0.14 | Shade pixels 2.5 |
-| `gi_split_merge` | Each cascade's light merged into the one below, the coarsest first | 6.58 | 7.25 ± 0.07 | 8.22 | Merge 1.0 |
+| `gi_split_trace`, its rays | The seen points' rays, marched through the field or traced by the GPU where the field misses them, read with their hits lit by nothing | 5.89 | 5.98 | 4.56 ± 0.42 | Generate rays 0.4, Trace rays 1.3 |
+| `gi_split_trace`, its hits' light | Each hit lit by the sun, the lamps and the probes about it, the rest of the pass | 15.70 | 13.27 ± 0.07 | 14.52 ± 0.45 | Within Trace rays, its shadow rays left out |
+| `gi_split_gather` | Each pixel's light gathered from the finest probes, with the sky's share along its mirror way | 22.28 | 17.83 | 20.36 | Shade pixels 2.5 |
+| `gi_split_merge` | Each cascade's light merged into the one below, the coarsest first | 6.57 | 7.27 | 8.23 | Merge 1.0 |
 | `gi_split_facings` | Each finest probe's light facing 72 normals, kept from its merged light for the hits to read | 0.85 | 0.85 | 0.86 |  |
-| `gi_split_seeds`, its rays | The rays of the finest probes the hits seeded, read with their hits lit by nothing | 0.40 | 0.22 | 0.62 |  |
-| `gi_split_seeds`, its hits' light | Their hits lit as the points' are, the rest of the pass | 0.83 | 0.46 | 1.25 |  |
-| `gi_split_light` | Each way's light kept from the sums the trace adds its rays' light to | 2.22 | 2.32 | 2.54 | Deposit 2.2, its adds made in the trace |
-| `gi_split_clear`, `gi_split_keep`, `gi_split_ask`, `gi_split_ask_cascades` | The store's table emptied, its probes kept, each seen point's ask for its finest probe, and each cascade's probes asked for from the one below | 1.52 | 2.44 | 1.29 | Initialize probes 1.2 |
-| `gi_split_seed_asks` | The seeds the hits asked for, counted and taken | 0.20 | 0.07 | 0.18 |  |
-| `hdr_scene` | The window's meshes drawn into the HDR target, each pixel lit with its gathered light | 2.97 | 1.63 | 2.73 |  |
-| `shadows` | The lights' shadow maps | 1.86 | 1.40 | 1.79 |  |
-| `window_depth` | The window's own depth, for its ambient occlusion and the sun's contact shadows | 0.71 | 0.10 | 0.72 |  |
+| `gi_split_seeds` | The rays of the finest probes the hits seeded, their hits lit as the points' are | 1.22 | 0.69 | 1.88 |  |
+| `gi_split_light` | Each way's light kept from the sums the trace adds its rays' light to | 2.21 | 2.32 | 2.54 | Deposit 2.2, its adds made in the trace |
+| `gi_split_clear`, `gi_split_keep`, `gi_split_ask`, `gi_split_ask_cascades` | The store's table emptied, its probes kept, each seen point's ask for its finest probe, and each cascade's probes asked for from the one below | 1.51 | 2.44 | 1.29 | Initialize probes 1.2 |
+| `gi_split_seed_asks` | The seeds the hits asked for, counted and taken | 0.20 | 0.07 | 0.17 |  |
+| `hdr_scene` | The window's meshes drawn into the HDR target, each pixel lit with its gathered light | 3.15 ± 0.11 | 1.70 ± 0.08 | 2.74 |  |
+| `shadows` | The lights' shadow maps | 1.66 | 1.40 | 1.68 |  |
+| `window_depth` | The window's own depth, for its ambient occlusion and the sun's contact shadows | 0.72 | 0.10 | 0.72 |  |
 | `ambient_occlusion` | The window's ambient occlusion | 0.37 | 0.35 | 0.39 |  |
 | `bloom`, `main_pass` | The bloom's spread and the window's pass that tonemaps the HDR target | 0.26 | 0.26 | 0.26 |  |
 | `scene_field`, `gi_glow_faces` | The field's builds and the glow lights' faces | 0.01 | 0.01 | 0.01 |  |
-| The split's passes |  | 56.6 ± 0.3 | 50.4 ± 0.6 | 54.1 ± 0.4 | 8.6 in all |
-| The engine's own passes |  | 6.2 ± 0.1 | 3.8 ± 0.1 | 5.9 ± 0.1 |  |
-| The frame |  | 62.6 ± 0.4 | 54.2 ± 0.8 | 62.4 ± 2.4 |  |
+| The split's passes |  | 56.4 | 50.7 ± 0.1 | 54.4 | 8.6 in all |
+| The engine's own passes |  | 6.2 ± 0.1 | 3.8 ± 0.1 | 5.8 |  |
+| The frame |  | 63.4 ± 0.7 | 55.1 ± 0.5 | 66.2 ± 2.2 |  |
 
 Each emissive surface carried as a light costs a little more, its light taken at each split ray's
 hit in its reach and at each pixel's.
@@ -343,6 +353,38 @@ own commands, so the frame does not wait for the GPU. A world whose land streams
 corners it will hold while it loads with `ReserveRayCorners`, rounded up the same way, so 20 million
 reserve room for 33.5 million, 768 MiB, and no frame of its play makes the buffer again. A mesh the
 rays have not met for 60 frames gives its corners back for the next that fits in them.
+
+### The trace's hits' light in Sponza
+
+The trace's hits' light is read apart by leaving one part of a hit's light out at a time, each row
+the trace less the trace without that part, read as the table above in four runs taken in turn with
+runs as built. The parts overlap, so they sum to more than the hits' light, and the ask for the next
+frame's probes reads more than its own cost, since fewer probes stand without it. The rows with the
+lamps off were read before a hit saw the glow lights by the device's rays, which leaves the trace
+with the lamps off within 0.06 ms of what it was at each view. The rows with the lamps on read the
+scene after `./e3d command sponza.lamps on`, which lights the galleries' and the vestibule's lamps,
+23 emitters carried as glow lights.
+
+| Part of a hit's light | Lamps | First view | Door | Gallery |
+|---|---|---|---|---|
+| All of it, the trace past its rays | Off | 15.73 | 13.18 | 14.39 |
+| The light of the store's probes about the hit, and its ask for them | Off | 13.62 | 12.13 | 13.19 |
+| Each probe's share toward the hit | Off | 6.61 | 5.69 | 6.02 |
+| Each probe's light facing the hit, four loads from its facing block | Off | 5.60 | 4.87 | 4.91 |
+| The ask for the next frame's probes | Off | 4.44 | 3.00 | 3.94 |
+| The hit's own light, the sun's, the lamps' and its glow | Off | 5.14 | 4.15 | 4.51 |
+| The sun's and the lamps' light | Off | 4.14 | 3.79 | 4.32 |
+| The sun's device ray | Off | 0.97 | 0.36 | 0.73 |
+| The glow lights' light, each seen by marching the field | On | 83.34 | 58.98 | 68.69 |
+| Their marches through the field, each light taken unhidden in their place | On | 50.42 | 37.03 | 42.24 |
+| The glow lights' light, each seen by one device ray | On | 43.40 | 29.33 | 34.73 |
+
+A hit whose sun and lamps give their diffuse light alone, with no GGX reflection, takes the trace
+2.10, 2.46 and 1.88 ms longer at the three views, a cost of the kernel's shape. With the lamps on,
+the device's rays toward the glow lights take the trace from 105.29, 78.59 and 87.83 ms to 65.70,
+49.11 and 54.04, and the frame from 243.9, 136.0 and 231.6 ms to 219.1, 104.9 and 199.5, of which
+`hdr_scene`, where each pixel marches to the four brightest glow lights in its reach, takes 121.2,
+20.6 and 103.3.
 
 ## Reflections and the sky
 

@@ -65,17 +65,23 @@ public struct GiLights
     public GlowLight glows[MostGlowLights];
 };
 
-// How much of the sun reaches a surface, from 0 to 1, or -1 where it is to be found through the
-// scene's distance field.
-public interface ISunShadow
+// How much of the sun and of a glow light a ray's hit at p facing n takes, from 0 to 1, or -1 where
+// it is to be found through the scene's distance field.
+public interface IHitShadows
 {
-    float reached(GiLights lights, float3 p, float3 n, float cell);
+    float sunReached(GiLights lights, float3 p, float3 n, float cell);
+    float glowSeen(GlowLight light, float3 p, float3 n, float cell);
 }
 
-// The sun found through the field alone.
-public struct FieldSun : ISunShadow
+// The shadows found through the field alone.
+public struct FieldShadows : IHitShadows
 {
-    public float reached(GiLights lights, float3 p, float3 n, float cell)
+    public float sunReached(GiLights lights, float3 p, float3 n, float cell)
+    {
+        return -1.0;
+    }
+
+    public float glowSeen(GlowLight light, float3 p, float3 n, float cell)
     {
         return -1.0;
     }
@@ -211,18 +217,18 @@ public float3 ggxReflected(float3 n, float3 v, float3 l, float3 f0, float roughn
 
 // The light the sun and the lights send back from p on a face facing n toward v, each light's
 // diffuse share past its Fresnel and its GGX reflection, as the reference lights a glossy face,
-// falling off as the model pass has it. The sun is found through sun where it holds p and through
-// the field elsewhere, and a lamp that casts shadows through the field, so a lamp the field hides
-// lights none of a glossy hit either. A lamp's march goes toward the lamp from a cell and a half
-// off the surface, looking from its first step and stopping two cells short of the lamp so its own
-// fitting does not hide it. Kept two cells clear at its start as well, as seesThrough keeps both
-// its ends, the march would begin a unit past its point in cells of half a unit and pass over a
-// wall that near the surface, so a lamp outside a closed room of walls 0.3 thick would light the
+// falling off as the model pass has it. The sun is found through shadows where they hold p and
+// through the field elsewhere, and a lamp that casts shadows through the field, so a lamp the field
+// hides lights none of a glossy hit either. A lamp's march goes toward the lamp from a cell and a
+// half off the surface, looking from its first step and stopping two cells short of the lamp so its
+// own fitting does not hide it. Kept two cells clear at its start as well, as seesThrough keeps
+// both its ends, the march would begin a unit past its point in cells of half a unit and pass over
+// a wall that near the surface, so a lamp outside a closed room of walls 0.3 thick would light the
 // floor inside along the wall's foot. The sun and the lamps are read in one loop, the sun first,
-// with one march of the field and one reflection in it, since each place a ray's hit is lit holds
-// a copy of the whole.
-public float3 directReflected<V : IVolume, Sun : ISunShadow>(V field, SceneFieldInfo info, GiLights lights, float3 p, float3 n, float3 v,
-    float3 diffuse, float3 f0, float roughness, float widen, Sun sun)
+// with one march of the field and one reflection in it, since each place a ray's hit is lit holds a
+// copy of the whole.
+public float3 directReflected<V : IVolume, Shadows : IHitShadows>(V field, SceneFieldInfo info, GiLights lights, float3 p, float3 n,
+    float3 v, float3 diffuse, float3 f0, float roughness, float widen, Shadows shadows)
 {
     float3 sent = float3(0.0);
     float cell = fieldCell(info, p);
@@ -244,7 +250,7 @@ public float3 directReflected<V : IVolume, Sun : ISunShadow>(V field, SceneField
             result = dot(n, l);
             if (result <= 0.0)
                 continue;
-            float mapped = sun.reached(lights, p, n, cell);
+            float mapped = shadows.sunReached(lights, p, n, cell);
             if (mapped >= 0.0)
                 result *= mapped;
             else
@@ -320,7 +326,7 @@ public float luminance(float3 c)
 // step on the floor.
 public float3 glowLightsAt<V : IVolume>(V field, SceneFieldInfo info, GiLights lights, float3 p, float3 n, int marches, bool halves)
 {
-    return glowLightsFrom<V, false>(field, info, lights, p, n, marches, halves, float3(0.0));
+    return glowLightsFrom<V, false, FieldShadows>(field, info, lights, p, n, marches, halves, float3(0.0), FieldShadows());
 }
 
 // The same at a probe's ray's hit, the ray along `way`, a light the ray passed through right before
@@ -334,20 +340,22 @@ public float3 glowLightsAt<V : IVolume>(V field, SceneFieldInfo info, GiLights l
 // than eight of its box's half diagonals takes each face it lights the hit from as one point
 // (glowLightFaces), where the pieces are up to twelve, since every probe's ray takes every light
 // at its hit. Its rough form is the model pass's scale for a share, not a value, so a hit does not
-// take it. A hit marches to a light's middle alone, as a probe's ray's hit reads it, and takes no
-// halves.
-public float3 glowLightsAt<V : IVolume>(V field, SceneFieldInfo info, GiLights lights, float3 p, float3 n, int marches, float3 way)
+// take it. A hit finds how much it sees of a light's middle alone, through shadows where they give
+// it and otherwise by one march, as a probe's ray's hit reads it, and takes no halves.
+public float3 glowLightsAt<V : IVolume, Shadows : IHitShadows>(V field, SceneFieldInfo info, GiLights lights, float3 p, float3 n, int marches,
+    float3 way, Shadows shadows)
 {
-    return glowLightsFrom<V, true>(field, info, lights, p, n, marches, false, way);
+    return glowLightsFrom<V, true, Shadows>(field, info, lights, p, n, marches, false, way, shadows);
 }
 
 // The glow lights' light at p for glowLightsAt, at a probe's ray's hit where Hit says, the far
-// ones by one point a face and each kept one marched to its middle. Hit is a parameter of the
+// ones by one point a face and how much of each kept one p sees found through shadows or by a
+// march to its middle. Hit is a parameter of the
 // function's type rather than a value, so the marches to a face's halves are compiled only into a
 // pixel's form and a hit's points and faces only into a hit's, since each place a ray's hit is lit
 // holds a copy of the hit's form.
-float3 glowLightsFrom<V : IVolume, let Hit : bool>(V field, SceneFieldInfo info, GiLights lights, float3 p, float3 n, int marches, bool halves,
-    float3 way)
+float3 glowLightsFrom<V : IVolume, let Hit : bool, Shadows : IHitShadows>(V field, SceneFieldInfo info, GiLights lights, float3 p, float3 n,
+    int marches, bool halves, float3 way, Shadows shadows)
 {
     // A point past every light's reach takes none of their light, found before the loop over them,
     // which would otherwise run at each pixel of a far surface.
@@ -440,7 +448,10 @@ float3 glowLightsFrom<V : IVolume, let Hit : bool>(V field, SceneFieldInfo info,
         if ((k & 3) < most && which[k] >= 0)
         {
             GlowLight light = lights.glows[clamp(which[k], 0, MostGlowLights - 1)];
-            sum += kept[k] * (!Hit && halves ? glowLightShown(field, info, light, p, n, cell) : glowLightSeen(field, info, light, p, n, cell));
+            float seen = Hit ? shadows.glowSeen(light, p, n, cell) : -1.0;
+            if (seen < 0.0)
+                seen = !Hit && halves ? glowLightShown(field, info, light, p, n, cell) : glowLightSeen(field, info, light, p, n, cell);
+            sum += kept[k] * seen;
         }
     return sum;
 }

@@ -384,7 +384,7 @@ struct WindowHits<let Lit : bool> : IRayHits
             if (Lit && !own)
             {
                 float3 p = origin + way * ray.t;
-                float3 own = hitOwnLight(sceneField, fieldInfo, fieldAlbedo, fieldGlow, lights, p, n, color, gloss, way, MeshSun(),
+                float3 own = hitOwnLight(sceneField, fieldInfo, fieldAlbedo, fieldGlow, lights, p, n, color, gloss, way, MeshShadows(),
                     float4(glow, 0.0));
                 ray.light = litBy(own, p, n, color, gloss, way);
             }
@@ -419,7 +419,7 @@ struct WindowHits<let Lit : bool> : IRayHits
                     return ray;
                 float2 gloss;
                 float3 paint = surfaceFacing(fieldFaces, fieldAlbedo, fieldInfo, p, n, gloss);
-                float3 own = hitOwnLight(sceneField, fieldInfo, fieldAlbedo, fieldGlow, lights, p, n, paint, gloss, way, FieldSun());
+                float3 own = hitOwnLight(sceneField, fieldInfo, fieldAlbedo, fieldGlow, lights, p, n, paint, gloss, way, FieldShadows());
                 ray.light = litBy(own, p, n, paint, gloss, way);
             }
         }

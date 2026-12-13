@@ -529,7 +529,7 @@ float glowMarch<V : IVolume>(V field, SceneFieldInfo info, GlowLight light, floa
 // lamp set into a wall, whose box's middle lies behind the wall's face, is marched to through the
 // face it shows and not through the wall beside it. The box's middle where `from` lies before no
 // emitting face.
-float3 glowLightAimed(GlowLight light, float3 from)
+public float3 glowLightAimed(GlowLight light, float3 from)
 {
     float3 middle = light.middleAndReach.xyz;
     uint faces = glowFaces(light);

@@ -191,22 +191,47 @@ public float meshPassing(uint copy)
     return min(asfloat(raySurfaces[copy].corners.w), 1.0);
 }
 
-// The sun found through the device's rays, a ray from the point a thousandth of a unit off its
-// face toward the sun reaching it where it meets none of the window's meshes, so a face that lies
-// closer under another than a cell of the field takes that face's shadow.
-public struct MeshSun : ISunShadow
+// 1 where a ray from `from` along `way` meets none of the window's solid meshes within `end`, and 0
+// where it meets one.
+public float meshReached(float3 from, float3 way, float end)
 {
-    public float reached(GiLights lights, float3 p, float3 n, float cell)
+    RayQuery<RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH> query;
+    RayDesc ray;
+    ray.Origin = from;
+    ray.Direction = way;
+    ray.TMin = 0.0;
+    ray.TMax = end;
+    query.TraceRayInline(rayScene, RAY_FLAG_NONE, SolidMask, ray);
+    query.Proceed();
+    return query.CommittedStatus() == COMMITTED_TRIANGLE_HIT ? 0.0 : 1.0;
+}
+
+// The shadows found through the device's rays, each a ray from the point a thousandth of a unit off
+// its face. The sun reaches the point where its ray toward the sun meets none of the window's
+// meshes, so a face that lies closer under another than a cell of the field takes that face's
+// shadow. A glow light is seen whole where its ray toward the middle of the light's box, or of the
+// emitting face the point faces most squarely (glowLightAimed), meets none of the meshes before the
+// box, and not at all where it meets one. The ray ends a cell short of the box, at least a
+// thousandth of a unit, where the field's march ends, since the light's own faces lie on the box
+// and the fixture that holds a light, as a lamp's holder and cap about its bulb, stands within the
+// last cell before it, where a ray aimed at the light's middle meets it from much of the room. A
+// point within two cells of the box sees it whole, as the field's march has it. The field's march
+// weighs the light by how much of a cone as wide as the light passes what stands between, in up to
+// 64 steps of the field, where the ray is one query of the meshes.
+public struct MeshShadows : IHitShadows
+{
+    public float sunReached(GiLights lights, float3 p, float3 n, float cell)
     {
-        RayQuery<RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH> query;
-        RayDesc ray;
-        ray.Origin = p + n * 1e-3;
-        ray.Direction = lights.sunDirection.xyz;
-        ray.TMin = 0.0;
-        ray.TMax = 1e5;
-        query.TraceRayInline(rayScene, RAY_FLAG_NONE, SolidMask, ray);
-        query.Proceed();
-        return query.CommittedStatus() == COMMITTED_TRIANGLE_HIT ? 0.0 : 1.0;
+        return meshReached(p + n * 1e-3, lights.sunDirection.xyz, 1e5);
+    }
+
+    public float glowSeen(GlowLight light, float3 p, float3 n, float cell)
+    {
+        float3 from = p + n * 1e-3;
+        float3 toward = glowLightAimed(light, from) - from;
+        float3 way = toward / max(length(toward), 1e-6);
+        float entry = glowLightEntry(light, from, way);
+        return entry <= cell * 2.0 ? 1.0 : meshReached(from, way, entry - max(cell, 1e-3));
     }
 }
 #endif

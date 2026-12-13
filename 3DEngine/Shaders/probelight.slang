@@ -43,19 +43,19 @@ public float3 glossShare(float3 f0, float roughness, float nv)
 // gi_split.slang). Built with NO_GLOW_LIGHTS, for a frame whose hits take no glow light in closed
 // form, the hit takes none of their light, which the glow lights' form gives such a frame too. The
 // form held in a kernel slows every hit of it, though none of its code runs.
-public float3 hitOwnLight<V : IVolume, Sun : ISunShadow>(V field, SceneFieldInfo info, V albedo, V glow, GiLights lights, float3 p, float3 n,
-    float3 paint, float2 gloss, float3 way, Sun sun, float4 own = float4(0.0, 0.0, 0.0, -1.0), float widen = 0.0)
+public float3 hitOwnLight<V : IVolume, Shadows : IHitShadows>(V field, SceneFieldInfo info, V albedo, V glow, GiLights lights, float3 p, float3 n,
+    float3 paint, float2 gloss, float3 way, Shadows shadows, float4 own = float4(0.0, 0.0, 0.0, -1.0), float widen = 0.0)
 {
     float3 v = -way;
     float3 f0 = lerp(float3(0.04), paint, gloss.y);
     float3 diffuse = paint * (1.0 - gloss.y);
-    float3 direct = directReflected(field, info, lights, p, n, v, diffuse, f0, gloss.x, widen, sun);
+    float3 direct = directReflected(field, info, lights, p, n, v, diffuse, f0, gloss.x, widen, shadows);
     if (lights.glowHigh.w > 0.5)
         return direct + (own.w >= 0.0 ? own.rgb : surfaceGlow(glow, albedo, info, p));
 #if defined(NO_GLOW_LIGHTS)
     float3 glowLit = float3(0.0);
 #else
-    float3 glowLit = glowLightsAt(field, info, lights, p, n, 1, way);
+    float3 glowLit = glowLightsAt(field, info, lights, p, n, 1, way, shadows);
 #endif
     return direct + reflectedShare(paint, gloss, dot(n, v)) * glowLit / Pi + surfaceGlowUncarried(glow, albedo, info, p);
 }
