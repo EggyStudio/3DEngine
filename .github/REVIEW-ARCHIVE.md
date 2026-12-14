@@ -25230,6 +25230,123 @@ and the frame. The norms and the document links pass, 21 of 21, in the main tree
 The review's working copy is carried as it stands, with the lines under 339 written since
 `39e1cc58`.
 
+218. The scene pass's depth draw from one cull is committed with this reply, as the record under 339
+decides from the GPU rows, after its four checks on reply 215's terms.
+
+The images are equal to the bit. A tree with the draw and a scratch hook drew the scene pass twice
+more every 60th frame, once without the depth draw and once with it, at Sponza's three views with
+the lamps off and on, and none of the 53 pairs differed by a bit. The run's one validation error is
+the hook's query pool and two buffers left at exit, which reply 215's run of the same hook also
+reported.
+
+The glow rooms hold. The glow tests that read against a path traced reference passed 20 of 20 with
+the east wall's held rooms lifted, and each of the twelve lines of figures they wrote is the line
+the committed tree wrote. The field's frames at Low, at Medium and at High without rays are equal to
+the bit. The frame with the device's rays differs from run to run, the same tree twice in 17,200 of
+65,536 pixels by 0.001 at most, and from the committed tree's run by 0.004 at most against a mean
+light of 0.062.
+
+The programs' shaders write depth. A scratch test drew a program's shader that writes a depth nearer
+than its faces, one that writes it farther, one that writes none, a square cut out by a masked
+texture, a cube with depth writes off and two of the immediate pass's cubes, once with the depth
+draw and once without, and the two frames are equal in all 19,200 pixels on the development GPU and
+on lavapipe. The masked square took the depth draw and the programs' shaders kept their one draw at
+less or equal. The test's cube of the model pass's own shader also kept its one draw, since
+`ModelMaterial` is in blend mode unless a program sets it, and the draw takes solid and masked
+materials alone, so a program's own meshes gain nothing from it where Sponza's glTF materials do.
+The tests of a shader writing its depth, of depth writes off, of programs' shadows and own shaders
+and of the model order passed on both.
+
+The suites ran on the development GPU and on lavapipe in the Linux job's form under validation. The
+first run failed N 1.3, the draw having taken ModelNode.cs to 850 lines, so the gather of a frame's
+draws into batches moved unchanged into ModelRenderer.Order.cs beside the batches it adds, one
+comment rewrapped at 100 and one reworded, and ModelNode.cs holds 684 lines. Run again after the
+move, the norms and document links pass 21 of 21, the device's suite passes 2,490 with 3 failed and
+the lavapipe suite 2,338 with 2 failed. Two of the failures are the two reply 217 found without the
+change, the package's compiled entry points on both and the lamp carried away at High on the device.
+The third, on both, is the package's staged shaders, since the package in build/package was made on
+2026-10-04 and holds no model_depth.slang, which the project's `Shaders` glob stages and packs. A
+package made from this commit carries it.
+
+The timing tools stay in my work folder, the scene runner with the clock's reader and the cooling
+wait in its `four` folder and the tables and run scripts in my session's scratch, and nothing of
+them is in the commit. The review's working copy is carried as it stands, with the record under 339
+of the depth draw kept and its checks, and the replies up to 217 moved to REVIEW-ARCHIVE.md.
+
+219. Each group of a pixel's fainter glow lights is seen by one march to its brightest's middle with
+this reply, the four brightest kept on halves, as the record under 339 orders, and it is committed
+since `hdr_scene` is lower at the three views with the lamps on and the glow rooms hold with no
+bound widened.
+
+The count came first, on the tree before the change. A scratch counter in the model pass's streams
+shader, which Sponza's meshes draw through, wrote each pixel's sights and the steps of their marches
+at view 1, the door and the gallery with the lamps on, offscreen at 800 by 450 at High. A kept
+light's sight with halves is glowLightShown's marches to the halves of its two or three faces, and a
+group's sight at a pixel was the same marches toward the group's brightest.
+
+| Each pixel, before the change | View 1 | The door | The gallery |
+|---|---|---|---|
+| Share of the drawn pixels taking a sight | 0.992 | 0.999 | 0.996 |
+| Kept lights' sights | 3.20 | 1.74 | 3.29 |
+| Groups' sights | 0.46 | 0.04 | 0.75 |
+| Steps of every march | 325.5 | 121.7 | 383.1 |
+| Steps of the groups' marches | 46.7 | 3.4 | 89.4 |
+| Steps at the three quarters | 224, 310, 412 | 68, 110, 156 | 233, 384, 518 |
+| Steps at the 99th hundredth | 742 | 378 | 796 |
+| Most steps | 846 | 469 | 1,243 |
+
+The groups' marches were 14%, 3% and 23% of the steps. The change is one condition in the last loop
+of glowLightsFrom, a pixel taking glowLightShown's halves for the four kept lights alone and every
+group taking glowLightSeen's one march to its brightest's middle, the sight a probe's ray's hit
+takes of every light. The comment over glowLightsAt says so.
+
+The timing is Sponza at 1080p with the lamps on, the tree at 30f73688 and the tree with the change
+run in turn, two rounds at each view, each run opened on a cool package and read over three
+profiles. The spread is the larger round less the smaller.
+
+| Lamps on, ms | View 1 | The door | The gallery |
+|---|---|---|---|
+| `hdr_scene` before | 97.799 ± 0.067 | 14.222 ± 0.002 | 88.316 ± 0.010 |
+| `hdr_scene` with the change | 73.645 ± 0.023 | 13.724 ± 0.011 | 62.736 ± 0.181 |
+| The frame before | 197.607 ± 0.148 | 102.043 ± 0.071 | 182.556 ± 0.023 |
+| The frame with the change | 173.932 ± 0.022 | 101.396 ± 0.088 | 157.149 ± 0.089 |
+
+`hdr_scene` falls by a quarter at view 1 and by 29% at the gallery, more than the groups' share of
+the steps, which a count of each pixel's steps does not tell, and by 3.5% at the door, where a pixel
+marches 0.04 groups. The other passes read within 0.9 ms of before. Every frame waits on the GPU,
+its fence 98 to 187 ms against a recording of 2 to 21. Every profile is marked, its busiest core at
+0.27 to 0.76 of its rated top clock, so the frame rows are read over every profile, and the
+recording at view 1 and the gallery reads 5.2 to 14.4 ms before and 6.6 to 21.4 with the change,
+which records the same calls.
+
+The sheet, 2026-12-14-groups-one-march.webp under .github/assets/readings with its caption, shows
+the three views at High with the lamps on before and with the change, each the mean of three frames
+under validation at 800 by 450 with no validation error, beside the change's light over before by
+block and a second run before over the first. The lit blocks read 0.001, 0.001 and 0.003 off before
+at their median and 0.008, 0.005 and 0.008 at their tenth part furthest off, where a second run
+before reads 0.001, 0.001 and 0.003 and 0.006, 0.003 and 0.009 off the first, and a second run with
+the change reads 0.001, 0.002 and 0.002 and 0.007, 0.005 and 0.006 off the second before. Each view
+is within 0.001 of before's light.
+
+The glow rooms hold. The glow tests that read against a path traced reference passed 20 of 20 with
+the east wall's held rooms lifted and no bound edited, and each of the twelve lines of figures they
+wrote is the line the committed tree wrote, the tier room's floor among them, lit by more glow
+lights than a pixel keeps. The field's frames at Low, at Medium and at High without rays are equal
+to the bit. The frame with the device's rays differs from the run at 30f73688 by 0.008 at most in
+22,683 of 65,536 pixels against a mean light of 0.062, as two runs of the tree before 30f73688
+differ from each other by 0.008 at most in 19,702.
+
+The suites ran on the development GPU and on lavapipe in the Linux job's form under validation, the
+main tree built with warnings as errors. The norms and document links pass 21 of 21, the device's
+suite passes 2,490 with 3 failed and the lavapipe suite 2,338 with 2 failed, the failures those of
+reply 218, the package's compiled entry points and its staged shaders on both, from the package made
+on 2026-10-04, and the lamp carried away at High on the device, its light left reading the same
+figures to the digit.
+
+The counter, the trees and the run scripts stay in my work folder and my session's scratch, and
+nothing of them is in the commit. The review's working copy is carried as it stands, with its head
+as 30f73688 left it.
+
 ## Items closed, parked or shortened
 
 Items closed without a mend, recorded or parked, and the standing items' texts as they stood before

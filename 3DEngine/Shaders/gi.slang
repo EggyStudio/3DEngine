@@ -427,6 +427,13 @@ float3 glowLightsFrom<V : IVolume, let Hit : bool, Shadows : IHitShadows>(V fiel
     }
     if (cell <= 0.0)
         return unhidden;
+    // The marched lights' light before shadow, the pixel's glow light by which glowLightShown
+    // weighs a half of a kept light's face.
+    float marched = 0.0;
+    [unroll]
+    for (int k = 0; k < 8; k++)
+        if ((k & 3) < most && which[k] >= 0)
+            marched += luminance(kept[k]);
     float3 sum = float3(0.0);
     [loop]
     for (int k = 0; k < 8; k++)
@@ -435,7 +442,8 @@ float3 glowLightsFrom<V : IVolume, let Hit : bool, Shadows : IHitShadows>(V fiel
             GlowLight light = lights.glows[clamp(which[k], 0, MostGlowLights - 1)];
             float seen = Hit ? shadows.glowSeen(light, p, n, cell) : -1.0;
             if (seen < 0.0)
-                seen = !Hit && halves && k < 4 ? glowLightShown(field, info, light, p, n, cell) : glowLightSeen(field, info, light, p, n, cell);
+                seen = !Hit && halves && k < 4 ? glowLightShown(field, info, light, p, n, cell, luminance(kept[k]) / max(marched, 1e-20))
+                    : glowLightSeen(field, info, light, p, n, cell);
             sum += kept[k] * seen;
         }
     return sum;

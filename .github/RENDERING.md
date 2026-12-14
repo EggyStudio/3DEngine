@@ -2761,7 +2761,11 @@ weighed by how near it is, how alike its normal is and how near its distance fro
 pixel's plane's there. A pixel whose like texels no probe holds, as a sliver of floor between two
 lamps, marches to the middles of the four brightest, one on a light's own surface takes no other's,
 and a view with no screen probes marches from each pixel to the faces' halves of the four brightest,
-as the probes do. A probe's ray's hit marches to the middles of the two brightest, so the walls a
+as the probes do, but for a half that gives the pixel under a 200th of the glow light it takes
+before shadow, for which the halves of the light that are marched stand (`glowLightShown`). At
+Sponza's three views with the lamps on such halves were 17 to 30% of a pixel's and took 20 to 36% of
+its steps, and leaving them moved each view's light at High by less than a second run of the tree
+before moves it. A probe's ray's hit marches to the middles of the two brightest, so the walls a
 lamp lights reflect its light on. A light gives nothing to a point within half a cell of its box
 whose normal leads out of it, the light's own surface, since a hit lies anywhere within a fraction
 of a cell of a face and the field's normal tilts near its edges, so part of the face rose above the

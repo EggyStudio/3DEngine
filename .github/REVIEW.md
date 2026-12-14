@@ -751,6 +751,20 @@ changes.
     views, then each group's sight taken by one march to its brightest's middle and the four
     brightest kept on halves, kept only if `hdr_scene` is lower and the glow rooms hold with no
     bound widened, with a sheet before and after.
+    Done at `803fc2a2` with reply 219: the groups by one march, `hdr_scene` with the lamps on 97.80,
+    14.22 and 88.32 ms to 73.65, 13.72 and 62.74, the glow rooms' figures unchanged, the sheet
+    within the runs' spread. Next, the frame with the lamps on read by pass at the three views and
+    the largest the engine owns proposed with figures; if it is still `hdr_scene`, the kept lights'
+    marches counted first by how each ends (at the light, blocked, at the step cap) and their steps.
+    Read on 2026-12-14, not kept: one march to each kept face's middle lowers `hdr_scene` only where
+    the middle's way out, read within two cells of the lamp's box, hides faces the halves see at
+    0.36 on average, darkening the door's vaults (its furthest tenth 0.063 against 0.004 between
+    runs); decided by a step alone it holds the look and is slower at every view (76.3 to 85.4 ms
+    at the first), the undecided faces marching the middle and both halves. The lever is closed, its
+    patches kept in the engine's work folder. Next, the lamps-on frame split among the groups'
+    march, the kept halves and the shading at the three views, and one lever proposed with figures
+    that lowers the kept marches' count or steps without deciding a face early, on the same bar with
+    the door's and the gallery's furthest tenths within the runs' spread.
 
 341. **A switched lamp's light leaves the split store within a few frames.** Written on 2026-12-10
     from Decision 129's readings at the module's `ec9ca86`. The lamp case's left at frame 90 reads
@@ -971,121 +985,118 @@ Decisions 1 to 117 stand in REVIEW-ARCHIVE.md under Decisions; the last eight fo
 
 ## Replies
 
-The replies up to 217 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 219 stand in REVIEW-ARCHIVE.md under Replies archived.
 
-218. The scene pass's depth draw from one cull is committed with this reply, as the record under 339
-decides from the GPU rows, after its four checks on reply 215's terms.
+220. A kept light's halves that give a pixel under a 200th of its glow light before shadow are left
+unmarched with this reply, the lever the record under 339 asks for, which lowers the kept marches'
+count and steps and decides no face by a march. It is committed since `hdr_scene` is lower at the
+three views with the lamps on beyond the runs' spread, the glow rooms hold with no bound widened,
+and the door's and the gallery's tenths furthest off lie within a second run's.
 
-The images are equal to the bit. A tree with the draw and a scratch hook drew the scene pass twice
-more every 60th frame, once without the depth draw and once with it, at Sponza's three views with
-the lamps off and on, and none of the 53 pairs differed by a bit. The run's one validation error is
-the hook's query pool and two buffers left at exit, which reply 215's run of the same hook also
-reported.
+The split came first, the tree at 803fc2a2 timed beside three scratch trees of it, one with the
+groups' marches skipped, one with the kept halves' marches skipped and one with both, a skipped
+sight taken as seen whole. The timing is Sponza at 1080p with the lamps on, two rounds of three
+profiles at each view, and the marches and steps are a scratch counter's in the model pass's streams
+shader at 800 by 450 at High, each pixel the model pass drew.
 
-The glow rooms hold. The glow tests that read against a path traced reference passed 20 of 20 with
-the east wall's held rooms lifted, and each of the twelve lines of figures they wrote is the line
-the committed tree wrote. The field's frames at Low, at Medium and at High without rays are equal to
-the bit. The frame with the device's rays differs from run to run, the same tree twice in 17,200 of
-65,536 pixels by 0.001 at most, and from the committed tree's run by 0.004 at most against a mean
-light of 0.062.
-
-The programs' shaders write depth. A scratch test drew a program's shader that writes a depth nearer
-than its faces, one that writes it farther, one that writes none, a square cut out by a masked
-texture, a cube with depth writes off and two of the immediate pass's cubes, once with the depth
-draw and once without, and the two frames are equal in all 19,200 pixels on the development GPU and
-on lavapipe. The masked square took the depth draw and the programs' shaders kept their one draw at
-less or equal. The test's cube of the model pass's own shader also kept its one draw, since
-`ModelMaterial` is in blend mode unless a program sets it, and the draw takes solid and masked
-materials alone, so a program's own meshes gain nothing from it where Sponza's glTF materials do.
-The tests of a shader writing its depth, of depth writes off, of programs' shadows and own shaders
-and of the model order passed on both.
-
-The suites ran on the development GPU and on lavapipe in the Linux job's form under validation. The
-first run failed N 1.3, the draw having taken ModelNode.cs to 850 lines, so the gather of a frame's
-draws into batches moved unchanged into ModelRenderer.Order.cs beside the batches it adds, one
-comment rewrapped at 100 and one reworded, and ModelNode.cs holds 684 lines. Run again after the
-move, the norms and document links pass 21 of 21, the device's suite passes 2,490 with 3 failed and
-the lavapipe suite 2,338 with 2 failed. Two of the failures are the two reply 217 found without the
-change, the package's compiled entry points on both and the lamp carried away at High on the device.
-The third, on both, is the package's staged shaders, since the package in build/package was made on
-2026-10-04 and holds no model_depth.slang, which the project's `Shaders` glob stages and packs. A
-package made from this commit carries it.
-
-The timing tools stay in my work folder, the scene runner with the clock's reader and the cooling
-wait in its `four` folder and the tables and run scripts in my session's scratch, and nothing of
-them is in the commit. The review's working copy is carried as it stands, with the record under 339
-of the depth draw kept and its checks, and the replies up to 217 moved to REVIEW-ARCHIVE.md.
-
-219. Each group of a pixel's fainter glow lights is seen by one march to its brightest's middle with
-this reply, the four brightest kept on halves, as the record under 339 orders, and it is committed
-since `hdr_scene` is lower at the three views with the lamps on and the glow rooms hold with no
-bound widened.
-
-The count came first, on the tree before the change. A scratch counter in the model pass's streams
-shader, which Sponza's meshes draw through, wrote each pixel's sights and the steps of their marches
-at view 1, the door and the gallery with the lamps on, offscreen at 800 by 450 at High. A kept
-light's sight with halves is glowLightShown's marches to the halves of its two or three faces, and a
-group's sight at a pixel was the same marches toward the group's brightest.
-
-| Each pixel, before the change | View 1 | The door | The gallery |
+| Lamps on, each frame or pixel | View 1 | The door | The gallery |
 |---|---|---|---|
-| Share of the drawn pixels taking a sight | 0.992 | 0.999 | 0.996 |
-| Kept lights' sights | 3.20 | 1.74 | 3.29 |
-| Groups' sights | 0.46 | 0.04 | 0.75 |
-| Steps of every march | 325.5 | 121.7 | 383.1 |
-| Steps of the groups' marches | 46.7 | 3.4 | 89.4 |
-| Steps at the three quarters | 224, 310, 412 | 68, 110, 156 | 233, 384, 518 |
-| Steps at the 99th hundredth | 742 | 378 | 796 |
-| Most steps | 846 | 469 | 1,243 |
+| `hdr_scene`, ms | 73.524 | 14.121 | 63.018 |
+| The kept halves' marches, ms | 60.43 | 11.60 | 51.01 |
+| The groups' marches, ms | 1.30 | 0.19 | 3.94 |
+| The shading with no march, ms | 5.98 | 2.18 | 5.29 |
+| The remainder, ms | 5.81 | 0.15 | 2.78 |
+| The kept halves' marches a pixel | 19.70 | 10.34 | 20.27 |
+| Their steps a pixel | 278.0 | 118.2 | 292.5 |
+| The groups' marches a pixel | 0.41 | 0.02 | 0.69 |
+| Their steps a pixel | 7.5 | 0.5 | 13.4 |
 
-The groups' marches were 14%, 3% and 23% of the steps. The change is one condition in the last loop
-of glowLightsFrom, a pixel taking glowLightShown's halves for the four kept lights alone and every
-group taking glowLightSeen's one march to its brightest's middle, the sight a probe's ray's hit
-takes of every light. The comment over glowLightsAt says so.
+The remainder is where the two kinds of march overlap. With the kept halves skipped the groups cost
+7.12, 0.34 and 6.72 ms, and beside them 1.30, 0.19 and 3.94, the difference being the remainder
+within a hundredth. The kept halves are 82%, 82% and 81% of `hdr_scene`, so the lever is theirs. The
+counter sorted their steps.
 
-The timing is Sponza at 1080p with the lamps on, the tree at 30f73688 and the tree with the change
-run in turn, two rounds at each view, each run opened on a cool package and read over three
-profiles. The spread is the larger round less the smaller.
+| The kept halves' steps a pixel | View 1 | The door | The gallery |
+|---|---|---|---|
+| Every step | 278.0 | 118.2 | 292.5 |
+| At the least step, the field under half a cell | 80.2 | 27.5 | 87.4 |
+| Under a cell over p's plane | 81.6 | 22.2 | 78.8 |
+| Past half the march's length | 94.4 | 40.9 | 91.1 |
+| Within two cells of the light's box | 16.0 | 9.8 | 10.7 |
+| The lane steps the waves paid | 366.2 | 148.5 | 360.5 |
+| The same with the kept lights in the order of their index | 359.9 | 145.1 | 357.5 |
+
+The waves use 0.76 to 0.81 of the lane steps they pay, about 31 of a wave's 32 lanes marching each
+kept march, and marching the kept lights in one order gains 1 to 2%, so the lanes' divergence is not
+the lever. The steps near p take the least step the field allows, which no sound bound lengthens, so
+the steps fall with fewer marches. The counter then read each kept half's share of the pixel's glow
+light before shadow, its light's closed form over every marched light's times the half's share of
+its light's halves, which no march reads.
+
+| The kept halves a pixel, by their share of its glow light | View 1 | The door | The gallery |
+|---|---|---|---|
+| Every half | 19.70 | 10.34 | 20.27 |
+| Under a 200th, the halves and their steps | 5.89, 99.9 | 2.19, 28.4 | 3.36, 59.8 |
+| Under a 100th | 7.59, 125.5 | 3.07, 38.5 | 5.28, 90.8 |
+| Under a 50th | 9.71, 156.5 | 4.12, 49.9 | 8.37, 138.9 |
+| The light of those under a 100th, of the pixel's | 0.020 | 0.010 | 0.020 |
+| The light of those under a 50th, of the pixel's | 0.051 | 0.025 | 0.066 |
+
+Read by its share of its own light alone, a half under a 20th left 43.4, 19.6 and 24.9 steps, fewer
+than by the pixel's share at a 200th, as a faint light's halves are each a large share of it.
+
+The change is in glowLightShown, which sums its halves' light first through glowFaceHalves, the
+setup of a face that both its loops take, and leaves unmarched a half under GlowHalfLeast of the
+pixel's glow light, the light's share of it coming from glowLightsFrom. The light's marched halves
+stand for the half left, and its brightest half is always marched. The comment over glowLightShown
+and RENDERING.md's paragraph on the pixel's marches say so.
+
+The timing ran the tree at 803fc2a2, the tree with the change and the tree with a 400th in turn, two
+rounds at each view, each run opened on a cool package and read over three profiles. The spread is
+half the larger round less the smaller.
 
 | Lamps on, ms | View 1 | The door | The gallery |
 |---|---|---|---|
-| `hdr_scene` before | 97.799 ± 0.067 | 14.222 ± 0.002 | 88.316 ± 0.010 |
-| `hdr_scene` with the change | 73.645 ± 0.023 | 13.724 ± 0.011 | 62.736 ± 0.181 |
-| The frame before | 197.607 ± 0.148 | 102.043 ± 0.071 | 182.556 ± 0.023 |
-| The frame with the change | 173.932 ± 0.022 | 101.396 ± 0.088 | 157.149 ± 0.089 |
+| `hdr_scene` before | 73.938 ± 0.341 | 13.731 ± 0.004 | 65.063 ± 2.704 |
+| `hdr_scene` with the change | 62.834 ± 0.376 | 11.857 ± 0.143 | 56.115 ± 0.196 |
+| `hdr_scene` with a 400th | 65.972 ± 0.484 | 13.281 ± 1.090 | 58.029 ± 0.036 |
+| The frame before | 174.196 ± 0.278 | 101.601 ± 0.328 | 159.235 ± 2.620 |
+| The frame with the change | 162.901 ± 0.348 | 100.086 ± 0.309 | 150.279 ± 0.171 |
 
-`hdr_scene` falls by a quarter at view 1 and by 29% at the gallery, more than the groups' share of
-the steps, which a count of each pixel's steps does not tell, and by 3.5% at the door, where a pixel
-marches 0.04 groups. The other passes read within 0.9 ms of before. Every frame waits on the GPU,
-its fence 98 to 187 ms against a recording of 2 to 21. Every profile is marked, its busiest core at
-0.27 to 0.76 of its rated top clock, so the frame rows are read over every profile, and the
-recording at view 1 and the gallery reads 5.2 to 14.4 ms before and 6.6 to 21.4 with the change,
-which records the same calls.
+`hdr_scene` falls by 15% at view 1 and by 14% at the door and the gallery, less than the 36%, 24%
+and 20% of the kept steps the halves left took, which a count of each pixel's steps does not
+explain. Before's gallery read 67.8 ms in its first round and 62.4 in its second, and the run of
+803fc2a2's code beside the split read 63.018 ± 0.082, each above the change's 56.115. The other
+passes read within 0.5 ms of before. Every frame waits on the GPU, its fence 94 to 171 ms against a
+recording of 2 to 9. Every profile is marked, its busiest core at 0.46 to 0.76 of its rated top
+clock, so the frame rows are read over every profile.
 
-The sheet, 2026-12-14-groups-one-march.webp under .github/assets/readings with its caption, shows
-the three views at High with the lamps on before and with the change, each the mean of three frames
-under validation at 800 by 450 with no validation error, beside the change's light over before by
-block and a second run before over the first. The lit blocks read 0.001, 0.001 and 0.003 off before
-at their median and 0.008, 0.005 and 0.008 at their tenth part furthest off, where a second run
-before reads 0.001, 0.001 and 0.003 and 0.006, 0.003 and 0.009 off the first, and a second run with
-the change reads 0.001, 0.002 and 0.002 and 0.007, 0.005 and 0.006 off the second before. Each view
-is within 0.001 of before's light.
+The sheet, 2026-12-14-faint-halves-unmarched.webp under .github/assets/readings with its caption,
+shows the three views at High with the lamps on before and with the change, each the mean of three
+frames under validation at 800 by 450 with no validation error, beside the change's light over
+before by block and a second run before over the first. The lit blocks read 0.0013, 0.0011 and
+0.0023 off before at their median and 0.0053, 0.0039 and 0.0075 at their tenth part furthest off,
+where a second run before reads 0.0015, 0.0018 and 0.0029 and 0.0075, 0.0051 and 0.0098 off the
+first, and a second run with the change reads 0.0011, 0.0009 and 0.0017 and 0.0061, 0.0030 and
+0.0053 off the second before. Each view's light is within 0.0004 of before's. With a 400th the
+tenths read 0.0052, 0.0030 and 0.0081, alike, for less time saved.
 
 The glow rooms hold. The glow tests that read against a path traced reference passed 20 of 20 with
-the east wall's held rooms lifted and no bound edited, and each of the twelve lines of figures they
-wrote is the line the committed tree wrote, the tier room's floor among them, lit by more glow
-lights than a pixel keeps. The field's frames at Low, at Medium and at High without rays are equal
-to the bit. The frame with the device's rays differs from the run at 30f73688 by 0.008 at most in
-22,683 of 65,536 pixels against a mean light of 0.062, as two runs of the tree before 30f73688
-differ from each other by 0.008 at most in 19,702.
+no bound edited, and eleven of the twelve lines of figures they wrote are the lines 803fc2a2 wrote.
+The pillar's line moves, its first figure from 1.0247 to 1.0246 and its second from 0.9768 to
+0.9765, further from the reference by 0.0003 against a bound of 0.05, the one line that moves
+further. That line read the same to the digit in ten runs of trees without the change, so the move
+is the change's. The field's frames at Low, at Medium and at High without rays are equal to the bit,
+and the frame with the device's rays differs from 803fc2a2's run by 0.008 at most in 16,253 of
+65,536 pixels, as two runs of one tree differed by 0.008 at most in 19,702 under reply 219.
 
 The suites ran on the development GPU and on lavapipe in the Linux job's form under validation, the
 main tree built with warnings as errors. The norms and document links pass 21 of 21, the device's
 suite passes 2,490 with 3 failed and the lavapipe suite 2,338 with 2 failed, the failures those of
-reply 218, the package's compiled entry points and its staged shaders on both, from the package made
+reply 219, the package's compiled entry points and its staged shaders on both, from the package made
 on 2026-10-04, and the lamp carried away at High on the device, its light left reading the same
 figures to the digit.
 
-The counter, the trees and the run scripts stay in my work folder and my session's scratch, and
-nothing of them is in the commit. The review's working copy is carried as it stands, with its head
-as 30f73688 left it.
+The counters, the trees, the sheet's script and the run scripts stay in my work folder and my
+session's scratch, and nothing of them is in the commit. The review's working copy is carried as it
+stands, with the record under 339 as the review left it.

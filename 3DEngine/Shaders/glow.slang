@@ -578,6 +578,53 @@ public float glowLightSeen<V : IVolume>(V field, SceneFieldInfo info, GlowLight 
     return lerp(1.0, seen, fieldHold(info, p));
 }
 
+// The least share of a pixel's glow light before shadow that a half of a kept light's face gives
+// for glowLightShown to march it.
+static const float GlowHalfLeast = 0.005;
+
+// The face of a glow light's box on axis k that p lies before, where it emits, halved across its
+// axis that rises most from p's surface, as its middle, that axis, the cone of each half and the
+// light each half gives p. False where p lies before neither face on k or the face does not emit.
+bool glowFaceHalves(GlowLight light, uint faces, float3 p, float3 n, int k, out float3 face, out float3 rise,
+    out float radius, out float2 given)
+{
+    float4 halves[3] = { light.halfX, light.halfY, light.halfZ };
+    float3 h = halves[k].xyz;
+    float side = dot(p - light.middleAndReach.xyz, h);
+    float squared = halves[k].w * halves[k].w;
+    face = float3(0.0);
+    rise = float3(0.0);
+    radius = 0.0;
+    given = float2(0.0);
+    if (squared < 1e-12 || abs(side) <= squared || (faces & (1u << uint(2 * k + (side > 0.0 ? 1 : 0)))) == 0u)
+        return false;
+    face = light.middleAndReach.xyz + (side > 0.0 ? h : -h);
+    float4 u = halves[(k + 1) % 3], v = halves[(k + 2) % 3];
+    // The face's axis that rises most from p's surface is halved, the other kept whole, and the
+    // longer where neither rises more, as from a floor under a level face. Halved along the
+    // first, a row of three lamps under a ceiling, one light of a face three units long, is
+    // marched to two points on its middle line, and a block floating under the middle lamp
+    // hides the whole row from the floor beneath all three, which the end lamps light.
+    float riseU = abs(dot(u.xyz, n)) * v.w, riseV = abs(dot(v.xyz, n)) * u.w;
+    bool alongU = abs(riseU - riseV) > 0.05 * u.w * v.w ? riseU > riseV : u.w >= v.w;
+    rise = alongU ? u.xyz : v.xyz;
+    radius = (alongU ? u.w : v.w) * 0.5;
+    [unroll]
+    for (int half = 0; half < 2; half++)
+    {
+        float3 toward = face + rise * (half == 0 ? 0.5 : -0.5) - p;
+        float distance2 = max(dot(toward, toward), 1e-8);
+        float3 way = toward * rsqrt(distance2);
+        // Each half by its own light as a point, its area by the two cosines over the square of
+        // its distance. Weighed by the box's half size along the face's normal in place of the
+        // face's area, as for a cube the two are alike, a light of four blocks two by two weighs
+        // the face a pillar beside it hides at a quarter of its due against the face it leaves
+        // open, and a wall past the pillar takes too much of the light.
+        given[half] = abs(dot(way, h)) / halves[k].w * u.w * v.w * max(dot(way, n), 0.0) / distance2;
+    }
+    return true;
+}
+
 // How much of a glow light's light a surface at p facing n, in cells of `cell`, sees, from 0 to 1,
 // which a pixel takes, by each face of its box that emits and p lies before, two or three, halved
 // across the face's axis that rises most from p's surface, and a march from a tenth of a cell off
@@ -585,54 +632,50 @@ public float glowLightSeen<V : IVolume>(V field, SceneFieldInfo info, GlowLight 
 // own light at p. Past a wall half as high as a lamp beside it the floor sees the lamp's side
 // hidden and then its upper half from two units out, where one march to the box's middle, level
 // with the wall's top, finds the lamp hidden from the whole floor past the wall, and marches from a
-// cell and a half off see over the wall where the floor does not.
-public float glowLightShown<V : IVolume>(V field, SceneFieldInfo info, GlowLight light, float3 p, float3 n, float cell)
+// cell and a half off see over the wall where the floor does not. A half that gives less than
+// GlowHalfLeast of the pixel's glow light before shadow, of which the light gives `weight`, takes
+// no march, and the light's halves that are marched stand for it, the brightest half always
+// marched. Such halves, a face seen nearly edge on or the faces of a light far fainter at p than
+// the brightest, carry little of the pixel's light and a large share of its steps.
+public float glowLightShown<V : IVolume>(V field, SceneFieldInfo info, GlowLight light, float3 p, float3 n, float cell,
+    float weight)
 {
     if (cell <= 0.0)
         return 1.0;
-    float3 middle = light.middleAndReach.xyz;
-    float4 halves[3] = { light.halfX, light.halfY, light.halfZ };
-    float3 offset = p - middle;
     uint faces = glowFaces(light);
-    float lit = 0.0, seen = 0.0;
-    // Unrolled, so each axis's halves and the bit of each of its faces are read at an index the
-    // compiler knows.
+    // The halves' light summed first, for the least a marched half gives. Unrolled, as the loop
+    // that marches, so each axis's halves and the bit of each of its faces are read at an index
+    // the compiler knows.
+    float total = 0.0, brightest = 0.0;
     [unroll]
     for (int k = 0; k < 3; k++)
     {
-        float3 h = halves[k].xyz;
-        float side = dot(offset, h);
-        float squared = halves[k].w * halves[k].w;
-        if (squared < 1e-12 || abs(side) <= squared || (faces & (1u << uint(2 * k + (side > 0.0 ? 1 : 0)))) == 0u)
+        float3 face, rise;
+        float radius;
+        float2 given;
+        if (glowFaceHalves(light, faces, p, n, k, face, rise, radius, given))
+        {
+            total += given.x + given.y;
+            brightest = max(brightest, max(given.x, given.y));
+        }
+    }
+    float least = min(total * GlowHalfLeast / max(weight, 1e-6), brightest);
+    float lit = 0.0, seen = 0.0;
+    [unroll]
+    for (int k = 0; k < 3; k++)
+    {
+        float3 face, rise;
+        float radius;
+        float2 given;
+        if (!glowFaceHalves(light, faces, p, n, k, face, rise, radius, given))
             continue;
-        float3 face = middle + (side > 0.0 ? h : -h);
-        float4 u = halves[(k + 1) % 3], v = halves[(k + 2) % 3];
-        // The face's axis that rises most from p's surface is halved, the other kept whole, and the
-        // longer where neither rises more, as from a floor under a level face. Halved along the
-        // first, a row of three lamps under a ceiling, one light of a face three units long, is
-        // marched to two points on its middle line, and a block floating under the middle lamp
-        // hides the whole row from the floor beneath all three, which the end lamps light.
-        float riseU = abs(dot(u.xyz, n)) * v.w, riseV = abs(dot(v.xyz, n)) * u.w;
-        bool alongU = abs(riseU - riseV) > 0.05 * u.w * v.w ? riseU > riseV : u.w >= v.w;
-        float3 rise = alongU ? u.xyz : v.xyz;
-        float radius = (alongU ? u.w : v.w) * 0.5;
         [loop]
         for (int half = 0; half < 2; half++)
         {
-            float3 target = face + rise * (half == 0 ? 0.5 : -0.5);
-            float3 toward = target - p;
-            float distance2 = max(dot(toward, toward), 1e-8);
-            float3 way = toward * rsqrt(distance2);
-            // Each half by its own light as a point, its area by the two cosines over the square
-            // of its distance. Weighed by the box's half size along the face's normal in place of
-            // the face's area, as for a cube the two are alike, a light of four blocks two by two
-            // weighs the face a pillar beside it hides at a quarter of its due against the face it
-            // leaves open, and a wall past the pillar takes too much of the light.
-            float given = abs(dot(way, h)) / halves[k].w * u.w * v.w * max(dot(way, n), 0.0) / distance2;
-            if (given <= 0.0)
+            if (given[half] <= 0.0 || given[half] < least)
                 continue;
-            lit += given;
-            seen += given * glowMarch(field, info, light, p, n, cell, target, radius, 0.1);
+            lit += given[half];
+            seen += given[half] * glowMarch(field, info, light, p, n, cell, face + rise * (half == 0 ? 0.5 : -0.5), radius, 0.1);
         }
     }
     return lit > 0.0 ? lerp(1.0, seen / lit, fieldHold(info, p)) : 1.0;
