@@ -2765,7 +2765,12 @@ as the probes do, but for a half that gives the pixel under a 200th of the glow 
 before shadow, for which the halves of the light that are marched stand (`glowLightShown`). At
 Sponza's three views with the lamps on such halves were 17 to 30% of a pixel's and took 20 to 36% of
 its steps, and leaving them moved each view's light at High by less than a second run of the tree
-before moves it. A probe's ray's hit marches to the middles of the two brightest, so the walls a
+before moves it. A quad's helper lanes, which the GPU runs beside its drawn pixels for
+their derivatives and which show no pixel, march to no glow light (`helperLane`), since
+a wave runs until its longest march ends and nothing after the sum takes a derivative of
+it. Drawn both ways in one frame each of Sponza's three views was equal to the bit, and
+with the lamps on `hdr_scene` fell by 14% at view 1, 4% at the door and 11% at the
+gallery. A probe's ray's hit marches to the middles of the two brightest, so the walls a
 lamp lights reflect its light on. A light gives nothing to a point within half a cell of its box
 whose normal leads out of it, the light's own surface, since a hit lies anywhere within a fraction
 of a cell of a face and the field's normal tilts near its edges, so part of the face rose above the

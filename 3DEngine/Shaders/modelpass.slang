@@ -281,6 +281,15 @@ public struct LitLight
     public float3 specular;
 }
 
+// Whether this fragment is a helper lane, one the GPU runs beside a quad's drawn pixels for their
+// derivatives alone, which shows no pixel. Read by the fragment stage's own built-in, which needs
+// no device feature, where HLSL's IsHelperLane needs the device's demote to helper. A discard in
+// the pass ends the fragment (OpKill), so no fragment it drops reads the built-in.
+bool helperLane()
+{
+    return spirv_asm { result:$$bool = OpLoad builtin(HelperInvocation:bool); };
+}
+
 // A linear color lit at this point by each light reflected by the material's metallic-roughness
 // model, the shadowed light cut by its shadow map and the light from all around darkened by its
 // occlusion map, with indirect light where global illumination is on, in its two shares. A caller
@@ -357,7 +366,9 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
         light.diffuse += termTaken(only, 1u) * occlusion * diffuseColor * bouncedHere * held;
     // The glow lights' light straight to the surface, marched to their faces' halves at each pixel
     // (glowLights). The build for a frame with no glow lights leaves it out (Glowing in lights).
-    if (Glowing && lighting.indirect.x > 0.0)
+    // A helper lane leaves it out too (helperLane). A wave runs until its longest march ends, so a
+    // helper's marches cost its drawn lanes, and nothing after the sum takes a derivative of it.
+    if (Glowing && lighting.indirect.x > 0.0 && !helperLane())
         light.diffuse += termTaken(only, 2u) * diffuseColor * glowLightsPlaced(input.place, n, true);
 
     float3 specularShare = ambientReflected(f0, roughness, nv);

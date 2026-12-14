@@ -25347,6 +25347,120 @@ The counter, the trees and the run scripts stay in my work folder and my session
 nothing of them is in the commit. The review's working copy is carried as it stands, with its head
 as 30f73688 left it.
 
+220. A kept light's halves that give a pixel under a 200th of its glow light before shadow are left
+unmarched with this reply, the lever the record under 339 asks for, which lowers the kept marches'
+count and steps and decides no face by a march. It is committed since `hdr_scene` is lower at the
+three views with the lamps on beyond the runs' spread, the glow rooms hold with no bound widened,
+and the door's and the gallery's tenths furthest off lie within a second run's.
+
+The split came first, the tree at 803fc2a2 timed beside three scratch trees of it, one with the
+groups' marches skipped, one with the kept halves' marches skipped and one with both, a skipped
+sight taken as seen whole. The timing is Sponza at 1080p with the lamps on, two rounds of three
+profiles at each view, and the marches and steps are a scratch counter's in the model pass's streams
+shader at 800 by 450 at High, each pixel the model pass drew.
+
+| Lamps on, each frame or pixel | View 1 | The door | The gallery |
+|---|---|---|---|
+| `hdr_scene`, ms | 73.524 | 14.121 | 63.018 |
+| The kept halves' marches, ms | 60.43 | 11.60 | 51.01 |
+| The groups' marches, ms | 1.30 | 0.19 | 3.94 |
+| The shading with no march, ms | 5.98 | 2.18 | 5.29 |
+| The remainder, ms | 5.81 | 0.15 | 2.78 |
+| The kept halves' marches a pixel | 19.70 | 10.34 | 20.27 |
+| Their steps a pixel | 278.0 | 118.2 | 292.5 |
+| The groups' marches a pixel | 0.41 | 0.02 | 0.69 |
+| Their steps a pixel | 7.5 | 0.5 | 13.4 |
+
+The remainder is where the two kinds of march overlap. With the kept halves skipped the groups cost
+7.12, 0.34 and 6.72 ms, and beside them 1.30, 0.19 and 3.94, the difference being the remainder
+within a hundredth. The kept halves are 82%, 82% and 81% of `hdr_scene`, so the lever is theirs. The
+counter sorted their steps.
+
+| The kept halves' steps a pixel | View 1 | The door | The gallery |
+|---|---|---|---|
+| Every step | 278.0 | 118.2 | 292.5 |
+| At the least step, the field under half a cell | 80.2 | 27.5 | 87.4 |
+| Under a cell over p's plane | 81.6 | 22.2 | 78.8 |
+| Past half the march's length | 94.4 | 40.9 | 91.1 |
+| Within two cells of the light's box | 16.0 | 9.8 | 10.7 |
+| The lane steps the waves paid | 366.2 | 148.5 | 360.5 |
+| The same with the kept lights in the order of their index | 359.9 | 145.1 | 357.5 |
+
+The waves use 0.76 to 0.81 of the lane steps they pay, about 31 of a wave's 32 lanes marching each
+kept march, and marching the kept lights in one order gains 1 to 2%, so the lanes' divergence is not
+the lever. The steps near p take the least step the field allows, which no sound bound lengthens, so
+the steps fall with fewer marches. The counter then read each kept half's share of the pixel's glow
+light before shadow, its light's closed form over every marched light's times the half's share of
+its light's halves, which no march reads.
+
+| The kept halves a pixel, by their share of its glow light | View 1 | The door | The gallery |
+|---|---|---|---|
+| Every half | 19.70 | 10.34 | 20.27 |
+| Under a 200th, the halves and their steps | 5.89, 99.9 | 2.19, 28.4 | 3.36, 59.8 |
+| Under a 100th | 7.59, 125.5 | 3.07, 38.5 | 5.28, 90.8 |
+| Under a 50th | 9.71, 156.5 | 4.12, 49.9 | 8.37, 138.9 |
+| The light of those under a 100th, of the pixel's | 0.020 | 0.010 | 0.020 |
+| The light of those under a 50th, of the pixel's | 0.051 | 0.025 | 0.066 |
+
+Read by its share of its own light alone, a half under a 20th left 43.4, 19.6 and 24.9 steps, fewer
+than by the pixel's share at a 200th, as a faint light's halves are each a large share of it.
+
+The change is in glowLightShown, which sums its halves' light first through glowFaceHalves, the
+setup of a face that both its loops take, and leaves unmarched a half under GlowHalfLeast of the
+pixel's glow light, the light's share of it coming from glowLightsFrom. The light's marched halves
+stand for the half left, and its brightest half is always marched. The comment over glowLightShown
+and RENDERING.md's paragraph on the pixel's marches say so.
+
+The timing ran the tree at 803fc2a2, the tree with the change and the tree with a 400th in turn, two
+rounds at each view, each run opened on a cool package and read over three profiles. The spread is
+half the larger round less the smaller.
+
+| Lamps on, ms | View 1 | The door | The gallery |
+|---|---|---|---|
+| `hdr_scene` before | 73.938 ± 0.341 | 13.731 ± 0.004 | 65.063 ± 2.704 |
+| `hdr_scene` with the change | 62.834 ± 0.376 | 11.857 ± 0.143 | 56.115 ± 0.196 |
+| `hdr_scene` with a 400th | 65.972 ± 0.484 | 13.281 ± 1.090 | 58.029 ± 0.036 |
+| The frame before | 174.196 ± 0.278 | 101.601 ± 0.328 | 159.235 ± 2.620 |
+| The frame with the change | 162.901 ± 0.348 | 100.086 ± 0.309 | 150.279 ± 0.171 |
+
+`hdr_scene` falls by 15% at view 1 and by 14% at the door and the gallery, less than the 36%, 24%
+and 20% of the kept steps the halves left took, which a count of each pixel's steps does not
+explain. Before's gallery read 67.8 ms in its first round and 62.4 in its second, and the run of
+803fc2a2's code beside the split read 63.018 ± 0.082, each above the change's 56.115. The other
+passes read within 0.5 ms of before. Every frame waits on the GPU, its fence 94 to 171 ms against a
+recording of 2 to 9. Every profile is marked, its busiest core at 0.46 to 0.76 of its rated top
+clock, so the frame rows are read over every profile.
+
+The sheet, 2026-12-14-faint-halves-unmarched.webp under .github/assets/readings with its caption,
+shows the three views at High with the lamps on before and with the change, each the mean of three
+frames under validation at 800 by 450 with no validation error, beside the change's light over
+before by block and a second run before over the first. The lit blocks read 0.0013, 0.0011 and
+0.0023 off before at their median and 0.0053, 0.0039 and 0.0075 at their tenth part furthest off,
+where a second run before reads 0.0015, 0.0018 and 0.0029 and 0.0075, 0.0051 and 0.0098 off the
+first, and a second run with the change reads 0.0011, 0.0009 and 0.0017 and 0.0061, 0.0030 and
+0.0053 off the second before. Each view's light is within 0.0004 of before's. With a 400th the
+tenths read 0.0052, 0.0030 and 0.0081, alike, for less time saved.
+
+The glow rooms hold. The glow tests that read against a path traced reference passed 20 of 20 with
+no bound edited, and eleven of the twelve lines of figures they wrote are the lines 803fc2a2 wrote.
+The pillar's line moves, its first figure from 1.0247 to 1.0246 and its second from 0.9768 to
+0.9765, further from the reference by 0.0003 against a bound of 0.05, the one line that moves
+further. That line read the same to the digit in ten runs of trees without the change, so the move
+is the change's. The field's frames at Low, at Medium and at High without rays are equal to the bit,
+and the frame with the device's rays differs from 803fc2a2's run by 0.008 at most in 16,253 of
+65,536 pixels, as two runs of one tree differed by 0.008 at most in 19,702 under reply 219.
+
+The suites ran on the development GPU and on lavapipe in the Linux job's form under validation, the
+main tree built with warnings as errors. The norms and document links pass 21 of 21, the device's
+suite passes 2,490 with 3 failed and the lavapipe suite 2,338 with 2 failed, the failures those of
+reply 219, the package's compiled entry points and its staged shaders on both, from the package made
+on 2026-10-04, and the lamp carried away at High on the device, its light left reading the same
+figures to the digit.
+
+The counters, the trees, the sheet's script and the run scripts stay in my work folder and my
+session's scratch, and nothing of them is in the commit. The review's working copy is carried as it
+stands, with the record under 339 as the review left it.
+
 ## Items closed, parked or shortened
 
 Items closed without a mend, recorded or parked, and the standing items' texts as they stood before
