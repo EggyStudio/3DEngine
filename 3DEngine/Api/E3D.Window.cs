@@ -56,16 +56,24 @@ public static partial class E3D
         ForgetSky();
         if (_app?.World.TryGetResource<TextureStore>(out var textures) == true && textures.Count > 0)
             Log.Category("Engine.Api").Warn($"CloseWindow: {textures.Count} texture(s) were still loaded.");
-        _app?.Shutdown();
-        _app = null;
-        FlatApiWorld.Current = null;
-        _exitKey = Key.Null;
-        _shouldClose = false;
-        ForgetConfigFlags();
-        ForgetRlgl();
-        ForgetAutomation();
-        MixedProcessors.Clear();
-        _ambient = Entity.None;
+        // The flat API lets go of the app even where its shutdown throws, as a handler of
+        // App.ShutDown may, so the next window opens on nothing of this one.
+        try
+        {
+            _app?.Shutdown();
+        }
+        finally
+        {
+            _app = null;
+            FlatApiWorld.Current = null;
+            _exitKey = Key.Null;
+            _shouldClose = false;
+            ForgetConfigFlags();
+            ForgetRlgl();
+            ForgetAutomation();
+            MixedProcessors.Clear();
+            _ambient = Entity.None;
+        }
     }
 
     /// <summary>

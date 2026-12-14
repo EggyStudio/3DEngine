@@ -162,5 +162,6 @@ public sealed partial class App
         if (threads?.JoinAll() is { Count: > 0 } alive)
             Logger.Warn($"Shutdown: {alive.Count} thread(s) of the app did not finish within {AppThreads.Patience.TotalSeconds:0} seconds each: {string.Join(", ", alive)}.");
         Logger.Info("Cleanup stage complete. Application shutdown finished.");
+        ShutDown?.Invoke(this);
     }
 }

@@ -17,9 +17,13 @@ namespace Engine.Tests;
 /// that logged it. An app is the test's when the test's flow made it while the test ran, over any
 /// awaits, and a line logged anywhere in an app's work, on a task or a thread the app started,
 /// carries the app (<see cref="App.Current"/>). A line logged in the test's own flow is the test's
-/// as well.
-/// What an app made in a test class's constructor logs from another thread, and what a class's
-/// Dispose logs, comes after the test is judged and is not read.
+/// as well. What an app made in a test class's constructor logs from another thread is not read.
+/// </para>
+/// <para>
+/// The test is judged before its class's Dispose, which closes the window, and the device logs a
+/// buffer left at its teardown there. What the test's app or flow logs after it is judged is
+/// judged again as an app of the test shuts down (<c>App.ShutDown</c>), and the test fails from
+/// there, since xUnit fails a test whose class's Dispose throws.
 /// </para>
 /// <para>
 /// A test of a failure names each error it expects with <see cref="ExpectsErrorAttribute"/>, and
@@ -37,7 +41,13 @@ public sealed class FailOnLoggedErrorsAttribute : BeforeAfterTestAttribute
         // An exception kept as its type's name and its message, since a type a script defines would
         // keep the script's load context from unloading for as long as the test runs.
         public readonly ConcurrentQueue<(string Category, string Message, string? Exception, string? ExceptionMessage)> Errors = new();
-        public volatile bool Closed;
+
+        // What is logged after the test is judged, held for the shutdown of its app, with the
+        // test's name and the errors it expects, set before Judged is.
+        public readonly ConcurrentQueue<(string Category, string Message, string? Exception, string? ExceptionMessage)> Late = new();
+        public string Name = "";
+        public List<ExpectsErrorAttribute> Expected = [];
+        public volatile bool Judged;
     }
 
     // The ears of the test whose flow this is, which follow it over its awaits to whichever thread
@@ -65,7 +75,27 @@ public sealed class FailOnLoggedErrorsAttribute : BeforeAfterTestAttribute
         Log.ErrorLogged += (category, message, exception) =>
         {
             var heard = App.Current is { } app && Apps.TryGetValue(app, out var made) ? made : Ears.Value;
-            if (heard is { Closed: false }) heard.Errors.Enqueue((category, message, exception?.GetType().Name, exception?.Message));
+            if (heard is not null)
+                (heard.Judged ? heard.Late : heard.Errors).Enqueue((category, message, exception?.GetType().Name, exception?.Message));
+        };
+        App.ShutDown += app =>
+        {
+            // The test that made the app, or the one whose flow shuts it down, as a class's Dispose
+            // does the window its constructor opened. An app shut down within its test is judged
+            // with the test.
+            var heard = Apps.TryGetValue(app, out var made) ? made : Ears.Value;
+            if (heard is not { Judged: true }) return;
+            var late = new List<(string Category, string Message, string? Exception, string? ExceptionMessage)>();
+            while (heard.Late.TryDequeue(out var error)) late.Add(error);
+            var unexpected = late.Where(error => !heard.Expected.Any(e => e.Matches(error.Category, error.Message, error.ExceptionMessage))).ToList();
+            if (unexpected.Count == 0) return;
+            if (Survey is not null)
+            {
+                lock (Listed) File.AppendAllText(Survey, $"{heard.Name}\t{Text(unexpected[0])}\n");
+                return;
+            }
+            if (Listed.Value.Contains(heard.Name)) return;
+            throw new XunitException($"N 3.7: the engine logged {unexpected.Count} error{(unexpected.Count == 1 ? "" : "s")} after {heard.Name} was judged, by the shutdown of its app, the first: {Text(unexpected[0])}");
         };
     }
 
@@ -75,15 +105,18 @@ public sealed class FailOnLoggedErrorsAttribute : BeforeAfterTestAttribute
     {
         var heard = _heard;
         _heard = null;
-        if (ReferenceEquals(Ears.Value, heard)) Ears.Value = null;
         if (heard is null) return;
-        heard.Closed = true;
 
+        // Judged before its errors are read, so an error logged while they are waits for the app's
+        // shutdown and is not lost between the two. The flow keeps its ears, since the class's
+        // Dispose goes on in it.
         var expected = methodUnderTest.GetCustomAttributes<ExpectsErrorAttribute>().ToList();
+        var name = $"{methodUnderTest.DeclaringType?.FullName}.{methodUnderTest.Name}";
+        (heard.Name, heard.Expected) = (name, expected);
+        heard.Judged = true;
         var errors = heard.Errors.ToList();
         var unexpected = errors.Where(error => !expected.Any(e => e.Matches(error.Category, error.Message, error.ExceptionMessage))).ToList();
         var missing = expected.Where(e => !errors.Any(error => e.Matches(error.Category, error.Message, error.ExceptionMessage))).ToList();
-        var name = $"{methodUnderTest.DeclaringType?.FullName}.{methodUnderTest.Name}";
 
         if (Survey is not null)
         {

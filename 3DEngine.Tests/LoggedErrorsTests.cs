@@ -111,6 +111,38 @@ public sealed class LoggedErrorsTests
         });
     }
 
+    // What the hook says as the app of a test of the method given shuts down, the first action run
+    // during the test and the second after it is judged, as a class's Dispose runs.
+    private static string? JudgeAtShutdown(string method, Action during, Action after)
+    {
+        var hook = new FailOnLoggedErrorsAttribute();
+        hook.Before(Method(method));
+        using var app = new App();
+        during();
+        hook.After(Method(method));
+        after();
+        try
+        {
+            app.Shutdown();
+            return null;
+        }
+        catch (XunitException ex)
+        {
+            return ex.Message;
+        }
+    }
+
+    [Fact]
+    public void An_Error_Logged_After_The_Test_Is_Judged_Fails_It_As_Its_App_Shuts_Down()
+    {
+        JudgeAtShutdown(nameof(Plain), () => { }, () => Log.Category("Tests.Hook").Error("left at the teardown"))
+            .Should().Be("N 3.7: the engine logged 1 error after Engine.Tests.LoggedErrorsTests.Plain was judged, by the shutdown of its app, the first: [Tests.Hook] left at the teardown");
+        JudgeAtShutdown(nameof(Plain), () => { }, () => Log.Category("Tests.Hook").Warn("only a warning")).Should().BeNull();
+        JudgeAtShutdown(nameof(Expecting), () => Log.Category("Tests.Hook").Error("the expected failure"),
+            () => Log.Category("Tests.Hook").Error("the expected failure, again"))
+            .Should().BeNull("an error the test expects is expected at its app's shutdown too");
+    }
+
     [Fact]
     public void A_Test_Of_A_Failure_Passes_With_The_Error_It_Expects_And_Fails_Without_It()
     {

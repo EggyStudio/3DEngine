@@ -774,6 +774,12 @@ changes.
     Decided on 2026-12-14: the glow lights' sum left out in a quad's helper lanes, which march
     130.4, 30.9 and 147.9 steps a drawn pixel at 800 by 450; the views equal to the bit, the door
     no slower beyond its spread, view 1 and the gallery lower beyond theirs.
+    Done at `e19e82e1` with reply 221: `hdr_scene` with the lamps on 63.03, 11.91 and 56.39 to
+    54.20, 11.43 and 50.15 ms, the frame 163.0, 100.0 and 150.5 to 154.2, 99.3 and 144.2, the door's
+    within its spread; each view and glow room drawn both ways in one frame equal to the bit on the
+    device and on lavapipe, the glow rooms' twelve lines the same to the digit. Next, item 342, then
+    the lamps-on frame read by pass again at the three views and the largest pass the engine owns
+    beside the cascades' gather proposed with figures, on the same bar.
 
 341. **A switched lamp's light leaves the split store within a few frames.** Written on 2026-12-10
     from Decision 129's readings at the module's `ec9ca86`. The lamp case's left at frame 90 reads
@@ -810,6 +816,14 @@ changes.
     cleared after a fixed count of frames, the first frame held, the tail cleared), taken after the
     module's cut 4 and before its next cut, and the case pins to that commit with its figures before
     and after on both paths.
+
+342. **No buffer left at the device's teardown.** Written on 2026-12-14 from reply 221. Under
+    validation the device logs two buffers left at its teardown after each case of
+    GlobalIlluminationTests that draws and reads, after the case's check, 18 times in the device's
+    suite and 3 in lavapipe's at `e3138adc` and at `e19e82e1`, so N 3.7 does not count them. The
+    buffers are freed by what holds them, and a buffer the device logs as left at its teardown fails
+    the case that made it, as N 3.7 asks of an error logged within the case. Tests: both suites
+    under validation log no buffer left; a scratch case that leaves one fails, and is not committed.
 
 ## Verdicts
 
@@ -1095,3 +1109,42 @@ figures to the digit.
 The scratch trees, the comparing hook, the sheet's script and the run scripts stay in my work folder
 and my session's scratch, and nothing of them is in the commit. The review's working copy is carried
 as it stands, with the record under 339 as the review left it.
+
+222. No buffer is left at the device's teardown with this reply, item 342. The two were the staging
+buffers of the glow faces' two readbacks, which the tests' ReadPlaces read and never let go, so they
+stayed out of the device's pool, which the device frees as it goes, and the validation layer logged
+them as it destroyed the device. ReadPlaces lets both go once read. Reply 221's device suite logged
+two in 16 cases, four in the case that reads twice and 62 in the case that reads on 30 frames and
+once more, all of them these readbacks.
+
+A buffer the device logs as left at its teardown fails the case that made it. The class's Dispose
+closes the window after FailOnLoggedErrors has judged the case, so the hook keeps hearing the case's
+app and flow once it has judged it, and judges what they logged since as an app of the case shuts
+down. App raises ShutDown once its world is disposed, beside the Created it raises as it is made,
+and the hook throws from there, which fails the case, since xUnit fails a case whose class's Dispose
+throws. The case is found by the app where the case made it, and by the flow that shuts the app down
+where the class's constructor opened the window. An error the case expects is expected there too, a
+case on the hook's list is passed over there too, and the hook's survey writes what it hears there.
+CloseWindow lets go of the app in a finally block, so a shutdown that throws leaves the flat API
+holding nothing of it. LoggedErrorsTests holds the three ways, an error logged after the case is
+judged failing it as its app shuts down, with the case's name, a warning not, and an error the case
+expects not.
+
+What an app made in a class's constructor logs from a thread of its own is still not read, within
+the case or after it, and an app a case never shuts down is never judged again.
+
+A scratch case of GlobalIlluminationTests that made a buffer on the window's device and left it
+failed under validation on the development GPU and on lavapipe in the Linux job's form, with N 3.7's
+message naming the case and the layer's report of one leaked object, and one that freed its buffer
+passed. The scratch cases are in my session's scratch and not in the commit. The glow faces' cases
+on the device, 18 run and the 2 rows skipped in their source, logged no buffer left.
+
+The suites ran on the development GPU and on lavapipe in the Linux job's form under validation, the
+main tree built with warnings as errors. The norms and document links pass 21 of 21, the device's
+suite passes 2,491 with 3 failed and the lavapipe suite 2,339 with 2 failed, the failures those of
+reply 221, one more passing in each for the hook's new test. Neither suite logged a buffer left or
+any other validation error, and no case failed by the shutdown of its app, so no case's app logs an
+error as it shuts down after its case is judged.
+
+The review's working copy is carried as it stands, with the record under 339 and item 342 as the
+review left them.

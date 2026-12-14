@@ -115,6 +115,14 @@ public sealed partial class App : IDisposable
     /// <summary>Raised on the thread that makes an app, before it builds anything.</summary>
     internal static event Action<App>? Created;
 
+    /// <summary>Raised on the thread that shuts an app down, once its world is disposed.</summary>
+    /// <remarks>
+    /// The test project judges here what an app logged after its test was judged, as the device
+    /// logs what was left at its teardown in a test class's Dispose (N 3.7). What a handler throws
+    /// comes out of <see cref="Shutdown"/> with the app already down.
+    /// </remarks>
+    internal static event Action<App>? ShutDown;
+
     /// <summary>
     /// Shuts the app down as <c>CloseWindow</c> does, running <see cref="Stage.Cleanup"/>, then
     /// disposing the <see cref="World"/> and all its <see cref="IDisposable"/> resources. Safe to

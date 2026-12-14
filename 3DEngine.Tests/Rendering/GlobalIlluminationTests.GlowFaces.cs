@@ -119,6 +119,9 @@ public sealed partial class GlobalIlluminationTests
         device.ReadReadback(asked.Lights, bytes);
         var kept = new byte[GlowLights.Most * 4];
         device.ReadReadback(asked.Kept, kept);
+        // Let go once read, so their staging buffers go back to the device, which frees them.
+        device.ReleaseReadback(asked.Lights);
+        device.ReleaseReadback(asked.Kept);
         var floats = MemoryMarshal.Cast<byte, float>(bytes.AsSpan());
         var states = MemoryMarshal.Cast<byte, uint>(kept.AsSpan());
         var places = new (Vector3, int, float, uint)[Math.Clamp((int)floats[0], 0, GlowLights.Most)];
