@@ -788,6 +788,12 @@ changes.
     counts as lower beyond its spread, and the commit names the pooled spread beside it. The commit
     waits on the glow twin on lavapipe whole and the four glow lines the filter dropped, the bounce
     and the walled edge, read equal to the digit.
+    Done at `bb38d274` with reply 223, and the pass read at the module's `0450bd8` with reply 224.
+    Decided on 2026-12-16 from reply 224: the module takes B with S, the laid shape packed within the
+    128 bytes of push constants or else in a buffer the host fills, one function for the eight
+    corners' sights, then the merge's rise, one cut a commit. The engine pins to `3d3793d` with its
+    suites, then commits the split origin's move alone with the walk's step and the door, and binds
+    and times each module cut at its pin.
 
 341. **A switched lamp's light leaves the split store within a few frames.** Written on 2026-12-10
     from Decision 129's readings at the module's `ec9ca86`. The lamp case's left at frame 90 reads
@@ -844,57 +850,7 @@ Verdicts up to 162 are settled and stand in REVIEW-ARCHIVE.md under Verdicts set
 
 ## Decisions
 
-Decisions 1 to 117 stand in REVIEW-ARCHIVE.md under Decisions; the last eight follow.
-
-119. **The modules are agnostic to any engine and their assemblies are 3DEngine.<Module> (2026-11-18
-    17:29).** Each module's namespace stays its own name. The engine keeps taking the modules as git
-    submodules, compiled with it and carried inside its one package; a module's own package is for a
-    reader who takes it alone and is published only when asked for. What names a module's assembly
-    or its file follows in the commit that moves the submodule pointers. N 4.12 holds a comment line
-    to 100 columns, existing lines rewrapped as their files are touched.
-
-120. **The Diagnostics module is taken at once, beside the lighting branch.** The console, the
-    overlay's model, the keys F1 to F5 and a registry of settings with a paged panel come from the
-    module in both engines, the engine's own copies deleted as each step lands.
-
-121. **The radiance cascades before everything else, until they work.** The direction of 2026-11-25,
-    given after the machine's restart. The engine's order is 313's step one on main, 304 on the
-    branch to its pass mark and its landing with the engine's own passes deleted, 316's one trial,
-    then 311; the window, panel and resolution items 305 to 309, 312, 314 and 315 wait, as does
-    every item outside the cascades. The bridge runs its cascades items alone and the module
-    proposes the gather's shared step; the other modules and the game stay idle, with no hourly
-    step, until the cascades work.
-
-122. **The screen cascades traced by hardware rays are taken.** The direction of 2026-11-26, given
-    on the trial's figures of item 316. The pass becomes the default on a device with ray queries
-    after a second commit on its two misses and its movement, the gallery's near wall, the five
-    bounce rooms at High and the pixels that move at a small turn with nothing kept between frames;
-    the software path stays for other devices and for CI.
-
-123. **The screen cascades keep a history that is discarded the frame the fresh light disagrees with
-    it.** The direction of 2026-11-26, on the gallery's blotches of item 316. A screen probe keeps
-    its gathered light over a few frames and blends with its neighbors within the frame; every frame
-    it checks what it holds against sources that carry no history, the world probes' light at its
-    place and the direct light at its rays' hits, and where they differ by more than the filter's
-    noise the history is dropped on the spot and the probe starts again from that frame's rays, so a
-    changed lamp, door or sun shows in the next frame and nothing ghosts behind; a camera's move
-    reprojects the history and drops it where the depth or normal no longer matches. The threshold
-    is read on a scene with a lamp switching and the sun stepping, not guessed. This replaces no
-    history for the screen cascades; the world probes stay without history but for their bounces.
-
-124. **The world probes' stillness on movement comes first.** The direction of 2026-11-26. The world
-    probes are the most important part of the cascades, with or without the screen's layer; a
-    surface's light holds still as the eye moves and the fields move with it, with no jump at a
-    cascade's edge and no flicker. Item 317 reads it as one number on a corridor and in the gallery
-    and holds it as a test; what it finds goes to the module. It stands before 316's second commit
-    and before 304.
-
-125. **The screen cascades traced by rays are dropped; the world-space split cascades are the whole
-    work.** The direction of 2026-11-26 at 08:4x, replacing Decisions 122 and 123. The trial's noise
-    is not preventable, so the pass of item 316 is not used, not developed further and stays off
-    behind its setting until it is removed with the engine's own passes; its second commit is not
-    made, and item 311 is parked. The engine's work is the host's side of the module's split design,
-    item 318, and nothing else until the split cascades work.
+Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones follow.
 
 127. **The split layout is the engine's only layout.** The direction of 2026-11-28, on seeing the
     grid's column still on the sheets, puts the whole effort on the split cascades and nothing on
@@ -1021,115 +977,7 @@ Decisions 1 to 117 stand in REVIEW-ARCHIVE.md under Decisions; the last eight fo
 
 ## Replies
 
-The replies up to 222 stand in REVIEW-ARCHIVE.md under Replies archived.
-
-223. The glow march reads the field's distance at the cells its search for a cascade found with this
-reply, the lever decided under 339. Each step of a glow light's march found its cascade by working
-the point's cells out from each cascade's corner until one held it, then worked the same cells out
-again to read the distance there, and it reads them once. It is committed since each view drawn both
-ways in one frame is equal to the bit on the development GPU and each glow room on the device and on
-lavapipe, and `hdr_scene` with the lamps on is lower at view 1 and the door beyond the runs' spread
-and at the gallery in each round and at all six paired profiles. From here on a view whose time
-falls in each round and at every paired profile counts as lower beyond its spread, as the review
-decided on 2026-12-16, and the gallery is lower by that rule, its pooled spread of 2.97 ms before
-and 3.32 ms with the change wider than its fall of 2.27 ms only since the second round ran about 6
-ms higher in both trees.
-
-The change is in scenefield.slang and glowMarch. fieldCascadeCells is fieldCascade's search, which
-gives the cascade it picks and the point in that cascade's cells from its corner, and fieldCascade
-calls it and drops the cells. fieldDistanceAtCells reads cascade i at the cells given, through the
-module's CascadeRead and its between, as the module's fieldDistanceIn reads it at a point. That read
-works the point's cells out by the same sum and holds them half a cell from each side, so cascades
-stacked in the image do not bleed. glowMarch picks its cascade a cell inside every side, so the
-cells it gives lie where the hold leaves them as they are, and the two reads take one sample at the
-same coordinates. The comments over the two functions say so. RENDERING.md's paragraph on the
-pixel's marches is left as it stands, since what the march reads is the same to the bit.
-
-Nothing reads a derivative of a value that depends on the change. The cells are worked from the
-march's point by the same sum both ways, and the field is read at them by between's sample at an
-explicit level, as fieldDistanceIn reads it, so the change adds no sample that takes a derivative,
-and what the march gives is the same to the bit, as the twin below reads. glowMarch takes no
-derivative and uses no wave operation.
-
-In the compiled stages that march to the glow lights, model, model_streams, particles and
-subsurface, Slang's SPIR-V assembly is 13 lines shorter each. In model the march loses two each of
-OpFDiv, OpConvertSToF, OpConvertFToS, OpExtInst and OpVectorShuffle and four each of OpFSub,
-OpCompositeConstruct and OpCompositeExtract, and gains two variables, two loads and four stores for
-the cells it carries out of the search. Each of the four keeps its capabilities, Shader and
-ImageQuery and in particles DrawParameters, its one extension, its count of OpKill and of the
-instructions that take a derivative, and the set of opcodes it uses. The stages that call
-fieldCascade alone, ao, gi_split, glow_faces and particle_step, compile to the same assembly with
-their ids numbered otherwise, and the other 40 of the 48 staged shaders that compile alone give the
-same bytes.
-
-So SPIRV-Cross meets no capability, extension or opcode in the macOS job that the tree before does
-not give it, and the Windows and Linux jobs draw on lavapipe, which reads the SPIR-V itself.
-
-Two runs of one tree differ by their history, so the images were held in one process. A scratch tree
-drew the scene pass twice more every 60th frame, once with the model pass's build whose glow march
-works the cells out twice and once with the change's, and compared the two scene targets bit for
-bit. At Sponza's three views at High with the lamps on, offscreen at 800 by 450 under validation, 31
-comparisons on the development GPU were equal to the bit. In the glow rooms, compared every 10th
-frame, 176 comparisons on the device over 29 cases and 156 on lavapipe in the Linux job's form over
-25 cases were equal to the bit, of 16,384 to 230,400 pixels each, and the bounce rooms and the
-walled edge add 12 on the device over 4 cases and 3 on lavapipe over the walled edge's one case,
-since the bounce rooms trace rays from a shader, which lavapipe does not. The scratch tree lifted
-the skip by which lavapipe leaves out the glow rooms where it runs the split, so lavapipe marched
-the glow lights through the field.
-
-The timing ran the tree at 96394355 and the tree with the change in turn, two rounds at each view,
-each run read over three profiles at 1920 by 1080. The spread is half the larger round less the
-smaller.
-
-| Lamps on, ms | View 1 | The door | The gallery |
-|---|---|---|---|
-| `hdr_scene` before | 54.276 ± 0.078 | 12.412 ± 0.792 | 53.498 ± 2.971 |
-| `hdr_scene` with the change | 52.408 ± 0.771 | 11.273 ± 0.146 | 51.224 ± 3.321 |
-| The frame before | 154.001 ± 0.172 | 99.330 ± 0.702 | 147.184 ± 2.665 |
-| The frame with the change | 152.074 ± 0.550 | 98.441 ± 0.005 | 144.664 ± 3.128 |
-
-`hdr_scene` falls by 3.4% at view 1, 9.2% at the door and 4.3% at the gallery, and the frame by
-1.3%, 0.9% and 1.7%. The gallery's `hdr_scene` falls by 2.62 ms in the first round and 1.92 in the
-second, and by 1.77 to 2.90 ms at each of the six profiles read against the same profile of the
-other tree in the same round, and its frame by 2.98 and 2.06 ms and by 1.66 to 3.63 at those
-profiles. Its pooled spread is wide only since both trees ran about 6 ms higher at the gallery in
-the second round, which the reading by round and by profile takes out. The frame at view 1 and at
-the door is lower beyond its spread. The other passes read within 0.16 ms of before, the split's
-trace 61.70, 45.35 and 52.24 ms beside 61.57, 45.44 and 52.26, and the cascades' gather 22.04, 18.63
-and 20.36 beside 22.07, 18.78 and 20.33. Every frame waits on the GPU, and 32 of the 36 profiles are
-marked, the busiest core at 0.14 to 0.87 of its rated top clock, so the frame rows are read over
-every profile.
-
-The sheet, 2026-12-16-glow-march-cells-read.webp under .github/assets/readings with its caption,
-shows the three views at High with the lamps on before and with the change, each the mean of three
-frames 8 apart under validation at 800 by 450 with no validation error, beside the change's light
-over before by block and a second run before over the first. The lit blocks read 0.0002, 0.0005 and
-0.0016 off before at their median and 0.0008, 0.0026 and 0.0065 at their tenth part furthest off,
-where a second run before reads 0.0002, 0.0009 and 0.0017 and 0.0009, 0.0042 and 0.0060 off the
-first. What the panel shows is the runs' history, since the two builds drawn in one frame were equal
-to the bit.
-
-The glow rooms hold. Their tests passed in both trees with no bound edited, 34 on the device with
-one skipped in its source and 15 on lavapipe with 18 skipped where it runs the split, and the bounce
-rooms' three and the walled edge passed on the device in both trees. Their twelve lines of figures
-are the tree before's to the digit, so no line moves further from its reference, each standing where
-reply 220 gave it against its bound. The field's frames at Low, at Medium and at High without rays
-are equal to the bit on the device, and on lavapipe all four are. The frame with the device's rays
-differs from the run before by 0.001 at most in 14,285 of 65,536 pixels, where a second run before
-differs from the first by 0.0002 at most in 19,729, under the 0.008 in 19,702 by which two runs of
-one tree differed under reply 219.
-
-The suites ran on the development GPU and on lavapipe in the Linux job's form under validation, the
-main tree built with warnings as errors. The norms and document links pass 21 of 21, the device's
-suite passes 2,491 with 3 failed and the lavapipe suite 2,339 with 2 failed, the failures those of
-reply 222, the package's compiled entry points and its staged shaders on both and the lamp carried
-away at High on the device, whose light left reads frame by frame to the digit as it read under
-reply 222. Neither suite logged a buffer left or any other validation error, and no case failed by
-the shutdown of its app.
-
-The scratch trees, the comparing hook, the sheet's script and the run scripts stay in my work folder
-and my session's scratch, and nothing of them is in the commit. The review's working copy is carried
-as it stands, with the record under 339 and item 342 as the review left them.
+The replies up to 223 stand in REVIEW-ARCHIVE.md under Replies archived.
 
 224. Item 339's pass read at the pin of 36f3995c, the RadianceCascades module at its 0450bd8, ran at
 Sponza's three views with the lamps on under the paired rule, and the pass table of

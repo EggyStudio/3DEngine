@@ -6,6 +6,108 @@ under `.github/assets/readings` as WebP files named by their day, each on the da
 the notes written beside them as Markdown files named the same way. A line under Done names the item
 of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
+## 2026-12-16
+
+![](.github/assets/readings/2026-12-16-glow-march-cells-read.webp)
+scenes_sponza at view 1, the door and the gallery at High with the lamps switched on, offscreen at
+800 by 450 under validation, each the mean of three frames 8 apart lit by the RadianceCascades
+module's split cascades at its 45d4b38 on 96394355, where a glow light's march works each point's
+cells out again to read the field in the cascade its search picked, and where it reads the field at
+the cells the search found, beside the change's light over before and a second run before over the
+first in red and blue, full at a quarter more or less. Drawn twice in one frame by the two builds
+each view's scene target was equal to the bit, so what differs is the runs' own history. With the
+change the lit blocks read 0.0002, 0.0005 and 0.0016 off before at their median and 0.0008, 0.0026
+and 0.0065 at their tenth part furthest off, each view within 0.0002 of before's light, where a
+second run before reads 0.0002, 0.0009 and 0.0017 and 0.0009, 0.0042 and 0.0060 off the first.
+
+![](.github/assets/readings/2026-12-16-pin-gather-corner-table.webp)
+scenes_sponza at view 1, the door and the gallery at High with the lamps switched on, offscreen at
+800 by 450 under validation, each the mean of three frames 8 apart lit by the RadianceCascades
+module's split cascades at its 45d4b38 on bb38d274 and at its 0450bd8 on 36f3995c, where the gather
+reads each finest probe's light kept facing 130 normals from its merged light, beside the pin's
+light over before and a second run before over the first in red and blue, full at a quarter more or
+less. Each view's light reads 0.9995, 0.9995 and 0.9999 of before's, and the lit blocks read 0.0016,
+0.0022 and 0.0024 off before at their median and 0.0045, 0.0055 and 0.0091 at their tenth part
+furthest off, where a second run before reads 0.0004, 0.0007 and 0.0024 and 0.0015, 0.0032 and
+0.0078 off the first.
+
+## 2026-12-14
+
+![](.github/assets/readings/2026-12-14-groups-one-march.webp)
+scenes_sponza at view 1, the door and the gallery at High with the lamps switched on, offscreen at
+800 by 450 under validation, each the mean of three frames 8 apart lit by the RadianceCascades
+module's split cascades at its 45d4b38 on 30f73688, where a pixel sees every glow light it shadows
+by marches to the halves of the light's faces, and where it sees its four brightest so and each
+group of its fainter ones by one march to the group's brightest's middle, beside the change's light
+over before and a second run before over the first in red and blue. With the change the lit blocks
+read 0.001, 0.001 and 0.003 off before at their median and 0.008, 0.005 and 0.008 at their tenth
+part furthest off, each view within 0.001 of before's light, where a second run before reads 0.001,
+0.001 and 0.003 and 0.006, 0.003 and 0.009 off the first.
+
+![](.github/assets/readings/2026-12-14-faint-halves-unmarched.webp)
+scenes_sponza at view 1, the door and the gallery at High with the lamps switched on, offscreen at
+800 by 450 under validation, each the mean of three frames 8 apart lit by the RadianceCascades
+module's split cascades at its 45d4b38 on 803fc2a2, where a pixel marches to every half of the faces
+of each of its four brightest glow lights, and where it leaves unmarched a half that gives it under
+a 200th of its glow light before shadow, beside the change's light over before and a second run
+before over the first in red and blue. With the change the lit blocks read 0.001, 0.001 and 0.002
+off before at their median and 0.005, 0.004 and 0.008 at their tenth part furthest off, each view
+within 0.001 of before's light, where a second run before reads 0.001, 0.002 and 0.003 and 0.008,
+0.005 and 0.010 off the first.
+
+![](.github/assets/readings/2026-12-14-helper-lanes-unmarched.webp)
+scenes_sponza at view 1, the door and the gallery at High with the lamps switched on, offscreen at
+800 by 450 under validation, each the mean of three frames 8 apart lit by the RadianceCascades
+module's split cascades at its 45d4b38 on e3138adc, where a quad's helper lanes, which show no
+pixel, sum the glow lights' light as its drawn pixels do, and where they leave it out, beside the
+change's light over before and a second run before over the first in red and blue. Drawn twice in
+one frame by the two builds each view's scene target was equal to the bit, so what differs is the
+runs' own history. With the change the lit blocks read 0.001, 0.001 and 0.002 off before at their
+median and 0.005, 0.003 and 0.009 at their tenth part furthest off, each view within 0.001 of
+before's light, where a second run before reads 0.001, 0.001 and 0.003 and 0.006, 0.004 and 0.010
+off the first.
+
+Done that day
+
+- Item 342 at `96394355`. No buffer left at the device's teardown.
+
+## 2026-12-13
+
+![](.github/assets/readings/2026-12-13-hits-see-glow-lights.webp)
+scenes_sponza at view 1, the door and the gallery at High with the lamps switched on, offscreen at
+800 by 450 under validation, each the mean of three frames 8 apart lit by the RadianceCascades
+module's split cascades at its 45d4b38 on 7645bd59, where a ray's hit sees each glow light it keeps
+by marching the field toward it, and where it sees each by one device ray ended a cell short of the
+light's box, beside the ray's light over before and a second run before over the first in red and
+blue. With the ray the lit blocks read 0.003, 0.029 and 0.026 off before at their median and the
+views 1.002, 1.007 and 1.013 of before's light, most of the door's and the gallery's blocks lit more
+where a light half hidden past an edge reads whole, and a second run with the ray reads within 0.004
+of the first.
+
+## 2026-12-11
+
+![](.github/assets/readings/2026-12-11-pin-facing-table.webp)
+scenes_sponza at view 1, the door and the gallery at High, offscreen at 800 by 450, each the mean of
+three frames with 8 waited between them lit by the RadianceCascades module's split cascades on
+116892e1, at its cad626f, where a ray's hit reads each probe about it by a loop over the finest
+cascade's 32 ways, and at its 45d4b38, where a pass of its own keeps each finest probe's light
+facing 72 normals and a hit reads the four about its face, the views read against their path-traced
+references, beside 45d4b38's light over cad626f's and a second run at cad626f over its first in red
+and blue. With the table the door reads 0.01 to 0.04 darker than both runs at cad626f in every cell
+but the top right, further from its reference, its left wall 0.76 of it against 0.78 and 0.78, and
+the top right reads 1.35 and 2.17 at cad626f and 1.03 with the table, varying widely between runs.
+View 1 and the gallery stay within the runs' own spread.
+
+## 2026-12-10
+
+![](.github/assets/readings/2026-12-10-pin-sun-step.webp)
+scenes_sponza at the atrium and the gallery at High, offscreen at 800 by 450, the sun held at 14 and
+stepped to 15 and to 13, each row a recording's frames at 0, 1, 2, 4, 8, 16 and 32 after the step
+beside the light settled about 400 frames on, lit by the RadianceCascades module's split cascades at
+its 040c942 and at its ec9ca86, where a way a change lets go takes each of the two frames after
+alone and weighs the frames from the last of them by their order until it holds 256 rays, with each
+frame's worst part of 32 and its whole view under it as their distance from the settled light.
+
 ## 2026-12-07
 
 ![](.github/assets/readings/2026-12-07-pin-level-layers.webp)
@@ -16,6 +118,11 @@ where the merge reads a probe above in another layer level with the probe where 
 reach the straight way along z away from that layer alone, the views read against their path-traced
 references, beside 040c942's light over fe9b68d's and a second run at fe9b68d over its first in red
 and blue.
+
+Done that day
+
+- Item 340 at `2fab13ee`. The development machine's parts out of every file and the newest sheet
+  (Decision 128).
 
 ## 2026-12-06
 
@@ -2362,15 +2469,18 @@ Done that day
 ## 2026-10-24
 
 ![](.github/assets/readings/2026-10-24-blockout-spots.webp)
+
 ![](.github/assets/readings/2026-10-24-bounce-rooms-nine.webp)
+
 ![](.github/assets/readings/2026-10-24-bounce-rooms-noise.webp)
+
 ![](.github/assets/readings/2026-10-24-edge-leak.webp)
+
 ![](.github/assets/readings/2026-10-24-non-number-texels.webp)
+
 ![](.github/assets/readings/2026-10-24-shift.webp)
+
 ![](.github/assets/readings/2026-10-24-wheat-acne.webp)
-The test runner splits a part by its classes into processes of its own, and the Windows job runs
-Rendering in two halves, its runners having read the part from 0.87 to 1.7 times its time on Linux.
-(`98cf2ded`)
 
 ![](.github/assets/readings/2026-10-24-item-101-cave-culling.webp)
 The deep cave's tops 45 blocks in at noon, above with the game drawing only the sections its eye
@@ -2440,11 +2550,10 @@ Done that day
 ## 2026-10-23
 
 ![](.github/assets/readings/2026-10-23-blotches.webp)
+
 ![](.github/assets/readings/2026-10-23-cascade-seams.webp)
+
 ![](.github/assets/readings/2026-10-23-summit-horizon.webp)
-The test runner splits a part by its classes into processes of its own, and the Windows job runs
-Rendering in two halves, its runners having read the part from 0.87 to 1.7 times its time on Linux.
-(`98cf2ded`)
 
 ![](.github/assets/examples/models_edit_mesh.webp)
 The models_edit_mesh example shows the seven primitives of an edit mesh, each built into a model and
@@ -2495,9 +2604,6 @@ Done that day
 ## 2026-10-21
 
 ![](.github/assets/readings/2026-10-21-ore-glow-crops.webp)
-The test runner splits a part by its classes into processes of its own, and the Windows job runs
-Rendering in two halves, its runners having read the part from 0.87 to 1.7 times its time on Linux.
-(`98cf2ded`)
 
 ![](.github/assets/cascades/glow-only-ore.webp)
 With the screen's probes left out and a glow light lit, probes stand for the glow lights alone,
@@ -2653,11 +2759,10 @@ Done that day
 ## 2026-10-17
 
 ![](.github/assets/readings/2026-10-17-bounce-before-after-1.webp)
+
 ![](.github/assets/readings/2026-10-17-bounce-before-after-2.webp)
+
 ![](.github/assets/readings/2026-10-17-bounce-before-after-3.webp)
-The test runner splits a part by its classes into processes of its own, and the Windows job runs
-Rendering in two halves, its runners having read the part from 0.87 to 1.7 times its time on Linux.
-(`98cf2ded`)
 
 Done that day
 
@@ -2734,9 +2839,6 @@ Done that day
 ## 2026-10-10
 
 ![](.github/assets/readings/2026-10-10-subsurface-pair.webp)
-The test runner splits a part by its classes into processes of its own, and the Windows job runs
-Rendering in two halves, its runners having read the part from 0.87 to 1.7 times its time on Linux.
-(`98cf2ded`)
 
 ![](.github/assets/bounce/cornell-ceiling.webp)
 ![](.github/assets/bounce/cornell-floor-bands.webp)
@@ -2775,9 +2877,6 @@ ended, its exit code and the crash Windows logged of it. (`e50fd247`)
 ## 2026-10-09
 
 ![](.github/assets/readings/2026-10-09-bounce-rooms.webp)
-The test runner splits a part by its classes into processes of its own, and the Windows job runs
-Rendering in two halves, its runners having read the part from 0.87 to 1.7 times its time on Linux.
-(`98cf2ded`)
 
 ![](.github/assets/examples/shaders_bounce_rooms.webp)
 A level of the eight rooms the light that bounces finds hardest, each with a fixed view, and a
