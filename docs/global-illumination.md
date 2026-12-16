@@ -301,18 +301,14 @@ which `./e3d command gi.rays off` turns off and `gi.rays on` back on.
 
 ### Intel's Sponza at 1920 by 1080 at `High` with `gi.rays on`
 
-On the development GPU, with the module at `45d4b38`, no validation layer and `gi.passes on`, each
-pass takes the GPU time below in milliseconds at Sponza's first view, the door's and the gallery's,
-the mean of four runs of three readings of `./e3d command profile` each with the GPU held by no
-other job, and after it half the four runs' spread where that is 0.05 ms or more. The split's passes
-take 50.7 to 56.4 ms of a frame of 55.1 to 66.2 ms, their trace 19.1 to 21.6 ms of that, and the
-engine's own passes 3.8 to 6.2 ms, the GPU's passes summing to the frame within 0.8 ms at view 1 and
-the door and 5.9 ms short of it at the gallery, and the split store holds 807 MB of the GPU's
-memory.
-
-The trace is read as two numbers, its rays as the pass in runs whose hits are lit by nothing, taken
-in turn with these, and its hits' light as the rest of the pass, round by round. A hit lit by
-nothing asks for no seeds, so the seeds are read whole.
+On the development GPU, with the module at `0450bd8`, no validation layer, `gi.passes on` and the
+lamps lit by `./e3d command sponza.lamps on`, each pass takes the GPU time below in milliseconds at
+Sponza's first view, the door's and the gallery's, the mean of three runs of three readings of
+`./e3d command profile` each with the GPU held by no other job, and after it half the three runs'
+spread where that is 0.05 ms or more. The split's passes take 67.5 to 77.2 ms of a frame of 80.8 to
+130.5 ms, their trace 40.4 to 54.8 ms of that, and the engine's own passes 13.4 to 54.2 ms, most of
+them the model pass's marches to the glow lights, the GPU's passes summing to the frame within 0.8
+ms at each view, and the split store holds 802 MB of the GPU's memory.
 
 The last column sets the rows beside the six stages of Table 2 of "Split Radiance Cascades:
 Real-Time Global Illumination via Sparse Radiance Probes" (arXiv 2607.20384v2), a single frame of
@@ -323,24 +319,23 @@ of its stages.
 
 | Pass | What it runs | First view | Door | Gallery | Table 2's stage, ms |
 |---|---|---|---|---|---|
-| `gi_split_trace`, its rays | The seen points' rays, marched through the field or traced by the GPU where the field misses them, read with their hits lit by nothing | 5.89 | 5.98 | 4.56 ± 0.42 | Generate rays 0.4, Trace rays 1.3 |
-| `gi_split_trace`, its hits' light | Each hit lit by the sun, the lamps and the probes about it, the rest of the pass | 15.70 | 13.27 ± 0.07 | 14.52 ± 0.45 | Within Trace rays, its shadow rays left out |
-| `gi_split_gather` | Each pixel's light gathered from the finest probes, with the sky's share along its mirror way | 22.28 | 17.83 | 20.36 | Shade pixels 2.5 |
-| `gi_split_merge` | Each cascade's light merged into the one below, the coarsest first | 6.57 | 7.27 | 8.23 | Merge 1.0 |
-| `gi_split_facings` | Each finest probe's light facing 72 normals, kept from its merged light for the hits to read | 0.85 | 0.85 | 0.86 |  |
-| `gi_split_seeds` | The rays of the finest probes the hits seeded, their hits lit as the points' are | 1.22 | 0.69 | 1.88 |  |
-| `gi_split_light` | Each way's light kept from the sums the trace adds its rays' light to | 2.21 | 2.32 | 2.54 | Deposit 2.2, its adds made in the trace |
-| `gi_split_clear`, `gi_split_keep`, `gi_split_ask`, `gi_split_ask_cascades` | The store's table emptied, its probes kept, each seen point's ask for its finest probe, and each cascade's probes asked for from the one below | 1.51 | 2.44 | 1.29 | Initialize probes 1.2 |
-| `gi_split_seed_asks` | The seeds the hits asked for, counted and taken | 0.20 | 0.07 | 0.17 |  |
-| `hdr_scene` | The window's meshes drawn into the HDR target, each pixel lit with its gathered light | 3.15 ± 0.11 | 1.70 ± 0.08 | 2.74 |  |
-| `shadows` | The lights' shadow maps | 1.66 | 1.40 | 1.68 |  |
-| `window_depth` | The window's own depth, for its ambient occlusion and the sun's contact shadows | 0.72 | 0.10 | 0.72 |  |
-| `ambient_occlusion` | The window's ambient occlusion | 0.37 | 0.35 | 0.39 |  |
+| `gi_split_trace` | The seen points' rays, marched through the field or traced by the GPU where the field misses them, each hit lit by the sun, the lamps, the glow lights and the probes about it | 54.79 ± 0.15 | 40.41 ± 0.20 | 46.06 | Generate rays 0.4, Trace rays 1.3 |
+| `gi_split_gather` | Each pixel's light gathered from the finest probes' tables of 130 normals, with the sky's share along its mirror way | 5.23 | 4.84 | 4.46 | Shade pixels 2.5 |
+| `gi_split_merge` | Each cascade's light merged into the one below, the coarsest first | 6.65 | 6.38 | 7.26 | Merge 1.0 |
+| `gi_split_facings` | Each finest probe's light facing 72 normals for the hits and 130 for the gather, kept from its merged light | 3.09 | 2.86 | 3.06 |  |
+| `gi_split_seeds` | The rays of the finest probes the hits seeded, their hits lit as the points' are | 3.27 | 7.88 | 6.63 |  |
+| `gi_split_light` | Each way's light kept from the sums the trace adds its rays' light to | 2.20 | 2.62 | 2.48 | Deposit 2.2, its adds made in the trace |
+| `gi_split_clear`, `gi_split_keep`, `gi_split_ask`, `gi_split_ask_cascades` | The store's table emptied, its probes kept, each seen point's ask for its finest probe, and each cascade's probes asked for from the one below | 1.71 | 2.46 | 1.44 | Initialize probes 1.2 |
+| `gi_split_seed_asks` | The seeds the hits asked for, counted and taken | 0.22 | 0.05 | 0.14 |  |
+| `hdr_scene` | The window's meshes drawn into the HDR target, each pixel lit with its gathered light and marched to the four brightest glow lights in its reach | 51.27 ± 0.13 | 11.29 ± 0.22 | 47.30 ± 0.38 |  |
+| `shadows` | The lights' shadow maps | 1.56 | 1.35 | 1.58 |  |
+| `window_depth` | The window's own depth, for its ambient occlusion and the sun's contact shadows | 0.69 | 0.11 | 0.70 |  |
+| `ambient_occlusion` | The window's ambient occlusion | 0.36 | 0.35 | 0.38 |  |
 | `bloom`, `main_pass` | The bloom's spread and the window's pass that tonemaps the HDR target | 0.26 | 0.26 | 0.26 |  |
-| `scene_field`, `gi_glow_faces` | The field's builds and the glow lights' faces | 0.01 | 0.01 | 0.01 |  |
-| The split's passes |  | 56.4 | 50.7 ± 0.1 | 54.4 | 8.6 in all |
-| The engine's own passes |  | 6.2 ± 0.1 | 3.8 ± 0.1 | 5.8 |  |
-| The frame |  | 63.4 ± 0.7 | 55.1 ± 0.5 | 66.2 ± 2.2 |  |
+| `scene_field`, `gi_glow_faces` | The field's builds and the glow lights' faces | 0.02 | 0.02 | 0.01 |  |
+| The split's passes |  | 77.2 ± 0.2 | 67.5 ± 0.3 | 71.5 ± 0.1 | 8.6 in all |
+| The engine's own passes |  | 54.2 ± 0.1 | 13.4 ± 0.2 | 50.2 ± 0.4 |  |
+| The frame |  | 130.5 ± 0.3 | 80.8 ± 0.5 | 121.2 ± 0.5 |  |
 
 Each emissive surface carried as a light costs a little more, its light taken at each split ray's
 hit in its reach and at each pixel's.
@@ -357,13 +352,13 @@ rays have not met for 60 frames gives its corners back for the next that fits in
 ### The trace's hits' light in Sponza
 
 The trace's hits' light is read apart by leaving one part of a hit's light out at a time, each row
-the trace less the trace without that part, read as the table above in four runs taken in turn with
-runs as built. The parts overlap, so they sum to more than the hits' light, and the ask for the next
-frame's probes reads more than its own cost, since fewer probes stand without it. The rows with the
-lamps off were read before a hit saw the glow lights by the device's rays, which leaves the trace
-with the lamps off within 0.06 ms of what it was at each view. The rows with the lamps on read the
-scene after `./e3d command sponza.lamps on`, which lights the galleries' and the vestibule's lamps,
-23 emitters carried as glow lights.
+the trace less the trace without that part, read with the module at `45d4b38` in four runs taken in
+turn with runs as built, each run read as the table above. The parts overlap, so they sum to more
+than the hits' light, and the ask for the next frame's probes reads more than its own cost, since
+fewer probes stand without it. The rows with the lamps off were read before a hit saw the glow
+lights by the device's rays, which leaves the trace with the lamps off within 0.06 ms of what it was
+at each view. The rows with the lamps on read the scene after `./e3d command sponza.lamps on`, which
+lights the galleries' and the vestibule's lamps, 23 emitters carried as glow lights.
 
 | Part of a hit's light | Lamps | First view | Door | Gallery |
 |---|---|---|---|---|
