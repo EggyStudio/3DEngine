@@ -174,6 +174,8 @@ public sealed class SplitStoreTests : IDisposable
                 keepSplitLight(store, sums, kept, at, shape, index);
             else if (pass == 6u)
                 mergeSplitCascade(hits, store, sums, kept, even, at, shape, cascade, index);
+            else if (pass == 10u)
+                keepSplitFacings(store, kept, shape, index);
             else if (pass == 7u && index < count)
                 gatherSurface(hits, store, kept, at, shape, seen, index);
             else if (pass == 8u && index < count)
@@ -289,7 +291,8 @@ public sealed class SplitStoreTests : IDisposable
 
         // A frame's passes, the table emptied, the probes kept refilled in it, the seen points'
         // probes asked for and each cascade's asked for from the one below, and where rays is set
-        // the seen points' rays traced into them, their sums kept and merged where keep is set.
+        // the seen points' rays traced into them, their sums kept and merged and the finest
+        // probes' light facing each normal kept from the merged light where keep is set.
         public void Frame(Vector3 eye, uint frame, bool rays = false, bool keep = true)
         {
             Run(0, eye, frame, Shape.TableSlots);
@@ -305,6 +308,7 @@ public sealed class SplitStoreTests : IDisposable
             Run(5, eye, frame, Shape.OwnLights);
             for (int c = Shape.Cascades - 1; c >= 0; c--)
                 Run(6, eye, frame, Shape.CascadeLights(c), c);
+            Run(10, eye, frame, Shape.FacingThreads);
         }
 
         public uint[] Uints()
