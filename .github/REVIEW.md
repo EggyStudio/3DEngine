@@ -780,6 +780,14 @@ changes.
     device and on lavapipe, the glow rooms' twelve lines the same to the digit. Next, item 342, then
     the lamps-on frame read by pass again at the three views and the largest pass the engine owns
     beside the cascades' gather proposed with figures, on the same bar.
+    Decided on 2026-12-16: the glow march reading the distance at the cells it found commits. The
+    views are equal to the bit, view 1 lower beyond its spread (54.28 to 52.41 ms), the door no
+    slower (12.41 to 11.27), and the gallery 53.50 to 51.22, lower in each round and at all six
+    paired profiles though inside the pooled spread, which the second round's rise of about 6 ms in
+    both trees widens. From here a view whose time falls in each round and at every paired profile
+    counts as lower beyond its spread, and the commit names the pooled spread beside it. The commit
+    waits on the glow twin on lavapipe whole and the four glow lines the filter dropped, the bounce
+    and the walled edge, read equal to the digit.
 
 341. **A switched lamp's light leaves the split store within a few frames.** Written on 2026-12-10
     from Decision 129's readings at the module's `ec9ca86`. The lamp case's left at frame 90 reads
@@ -824,6 +832,11 @@ changes.
     buffers are freed by what holds them, and a buffer the device logs as left at its teardown fails
     the case that made it, as N 3.7 asks of an error logged within the case. Tests: both suites
     under validation log no buffer left; a scratch case that leaves one fails, and is not committed.
+    Done at `96394355` with reply 222: the glow faces' readbacks let go once read, 2 a case and 62
+    in the case that reads 31 times; an error the app or the flow logs after the case is judged fails
+    it at the app's shutdown (`App.ShutDown`), a scratch case leaving one buffer failing on both
+    devices; both suites under validation with no leak logged, the device 2,491 with 3 failed and
+    lavapipe 2,339 with 2 failed, the failures reply 221's.
 
 ## Verdicts
 
@@ -1008,143 +1021,112 @@ Decisions 1 to 117 stand in REVIEW-ARCHIVE.md under Decisions; the last eight fo
 
 ## Replies
 
-The replies up to 220 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 222 stand in REVIEW-ARCHIVE.md under Replies archived.
 
-221. The glow lights' sum is left out of a quad's helper lanes with this reply, the lever decided
-under 339. A helper lane shows no pixel, and a wave runs until its longest march ends, so a helper's
-marches cost the drawn pixels in its wave. It is committed since each view and glow room drawn both
-ways in one frame is equal to the bit on the development GPU and on lavapipe, `hdr_scene` with the
-lamps on is lower at the three views beyond the runs' spread, and the frame is lower at view 1 and
-the gallery beyond it and at the door within it.
+223. The glow march reads the field's distance at the cells its search for a cascade found with this
+reply, the lever decided under 339. Each step of a glow light's march found its cascade by working
+the point's cells out from each cascade's corner until one held it, then worked the same cells out
+again to read the distance there, and it reads them once. It is committed since each view drawn both
+ways in one frame is equal to the bit on the development GPU and each glow room on the device and on
+lavapipe, and `hdr_scene` with the lamps on is lower at view 1 and the door beyond the runs' spread
+and at the gallery in each round and at all six paired profiles. From here on a view whose time
+falls in each round and at every paired profile counts as lower beyond its spread, as the review
+decided on 2026-12-16, and the gallery is lower by that rule, its pooled spread of 2.97 ms before
+and 3.32 ms with the change wider than its fall of 2.27 ms only since the second round ran about 6
+ms higher in both trees.
 
-The change is in litLight, which skips the sum where helperLane is true. helperLane loads the
-fragment stage's HelperInvocation built-in through Slang's `spirv_asm`, which needs no capability,
-where HLSL's IsHelperLane compiles to OpIsHelperInvocationEXT and needs the device's demote to
-helper, which the engine does not enable. The comments over helperLane and over the sum say so, and
-RENDERING.md's paragraph on the pixel's marches gives the lanes a sentence.
+The change is in scenefield.slang and glowMarch. fieldCascadeCells is fieldCascade's search, which
+gives the cascade it picks and the point in that cascade's cells from its corner, and fieldCascade
+calls it and drops the cells. fieldDistanceAtCells reads cascade i at the cells given, through the
+module's CascadeRead and its between, as the module's fieldDistanceIn reads it at a point. That read
+works the point's cells out by the same sum and holds them half a cell from each side, so cascades
+stacked in the image do not bleed. glowMarch picks its cascade a cell inside every side, so the
+cells it gives lie where the hold leaves them as they are, and the two reads take one sample at the
+same coordinates. The comments over the two functions say so. RENDERING.md's paragraph on the
+pixel's marches is left as it stands, since what the march reads is the same to the bit.
 
-Nothing reads a derivative of a value that depends on the sum. After it litLight reads the mirrored
-probes, the probes, the environment map and the lights' shadow maps at explicit levels alone, and
-lit adds the emitted light, whose sample reads the uv alone, then calls toDisplay. The normal map's
-sample and widenedRoughness's ddx of the normal run before the sum. Of the fragment stages that call
-litLight or lit, model and model_streams return the color, particles converts it from sRGB,
-subsurface takes its fwidth before the sum and its late depth discard reads no light, toon floors
-it, and marble, ring, crowd, instancing and packed add terms and take no derivative of the result.
-gi.slang, glow.slang and the RadianceCascades module's shaders take no derivative and use no wave
-operation, and no compute stage calls litLight or lit.
+Nothing reads a derivative of a value that depends on the change. The cells are worked from the
+march's point by the same sum both ways, and the field is read at them by between's sample at an
+explicit level, as fieldDistanceIn reads it, so the change adds no sample that takes a derivative,
+and what the march gives is the same to the bit, as the twin below reads. glowMarch takes no
+derivative and uses no wave operation.
 
-The flag is read where it holds after any discard. The engine compiles to SPIR-V 1.5
-(`SlangCompiler.cs`), where Slang writes discard as OpKill, which ends the invocation, so a lane a
-discard drops reads nothing after it, no lane turns helper partway and the built-in needs no
-Volatile decoration. In the compiled model pass the entry point lists `gl_HelperInvocation` in its
-interface, decorated BuiltIn HelperInvocation and read by one OpLoad, both of the pass's discards
-are OpKill, and the capabilities are Shader and ImageQuery alone, with no demote and no
-OpTerminateInvocation. model_streams, particles and subsurface read alike, subsurface's late depth
-discard an OpKill too.
+In the compiled stages that march to the glow lights, model, model_streams, particles and
+subsurface, Slang's SPIR-V assembly is 13 lines shorter each. In model the march loses two each of
+OpFDiv, OpConvertSToF, OpConvertFToS, OpExtInst and OpVectorShuffle and four each of OpFSub,
+OpCompositeConstruct and OpCompositeExtract, and gains two variables, two loads and four stores for
+the cells it carries out of the search. Each of the four keeps its capabilities, Shader and
+ImageQuery and in particles DrawParameters, its one extension, its count of OpKill and of the
+instructions that take a derivative, and the set of opcodes it uses. The stages that call
+fieldCascade alone, ao, gi_split, glow_faces and particle_step, compile to the same assembly with
+their ids numbered otherwise, and the other 40 of the 48 staged shaders that compile alone give the
+same bytes.
 
-The macOS job reads MoltenVK's form of it. SPIRV-Cross at the Vulkan SDK's 1.4.350 tag, read in its
-source and not run, writes the built-in as `simd_is_helper_thread()`, which needs MSL 2.1, and from
-MSL 2.3 keeps it in a variable set at the entry and set true where a discard ends the fragment
-(`needs_manual_helper_invocation_updates`), so the flag holds after a discard there too. The Windows
-and Linux jobs draw on lavapipe, which reads the SPIR-V itself.
+So SPIRV-Cross meets no capability, extension or opcode in the macOS job that the tree before does
+not give it, and the Windows and Linux jobs draw on lavapipe, which reads the SPIR-V itself.
 
 Two runs of one tree differ by their history, so the images were held in one process. A scratch tree
-drew the scene pass twice more every 60th frame, once with the model pass's build whose helper lanes
-sum the glow lights and once with the change's, and compared the two scene targets bit for bit. At
-Sponza's three views at High with the lamps off and on, 53 comparisons on the development GPU were
-equal to the bit. In the glow rooms, compared every 10th frame, 134 comparisons on the device over
-23 cases and 102 on lavapipe in the Linux job's form over 16 cases were equal to the bit, of 15,360
-to 230,400 pixels each. lavapipe skips the glow rooms where it runs the split, so the scratch tree
-lifted that skip, and lavapipe summed the glow lights through the field's marches, as the engine
-leaves rays off there. The builds for a frame with no glow lights and for one without global
-illumination compile to the same bytes with the change and without, for the model, streams,
-particles and subsurface stages alike, so those frames are equal by construction.
+drew the scene pass twice more every 60th frame, once with the model pass's build whose glow march
+works the cells out twice and once with the change's, and compared the two scene targets bit for
+bit. At Sponza's three views at High with the lamps on, offscreen at 800 by 450 under validation, 31
+comparisons on the development GPU were equal to the bit. In the glow rooms, compared every 10th
+frame, 176 comparisons on the device over 29 cases and 156 on lavapipe in the Linux job's form over
+25 cases were equal to the bit, of 16,384 to 230,400 pixels each, and the bounce rooms and the
+walled edge add 12 on the device over 4 cases and 3 on lavapipe over the walled edge's one case,
+since the bounce rooms trace rays from a shader, which lavapipe does not. The scratch tree lifted
+the skip by which lavapipe leaves out the glow rooms where it runs the split, so lavapipe marched
+the glow lights through the field.
 
-The timing ran the tree at e3138adc and the tree with the change in turn, two rounds at each view,
-each run opened on a cool package and read over three profiles. The spread is half the larger round
-less the smaller.
+The timing ran the tree at 96394355 and the tree with the change in turn, two rounds at each view,
+each run read over three profiles at 1920 by 1080. The spread is half the larger round less the
+smaller.
 
 | Lamps on, ms | View 1 | The door | The gallery |
 |---|---|---|---|
-| `hdr_scene` before | 63.029 ± 0.074 | 11.907 ± 0.125 | 56.387 ± 0.100 |
-| `hdr_scene` with the change | 54.204 ± 0.489 | 11.428 ± 0.013 | 50.148 ± 0.264 |
-| The frame before | 163.025 ± 0.161 | 100.028 ± 0.711 | 150.517 ± 0.046 |
-| The frame with the change | 154.224 ± 0.428 | 99.278 ± 0.343 | 144.217 ± 0.325 |
+| `hdr_scene` before | 54.276 ± 0.078 | 12.412 ± 0.792 | 53.498 ± 2.971 |
+| `hdr_scene` with the change | 52.408 ± 0.771 | 11.273 ± 0.146 | 51.224 ± 3.321 |
+| The frame before | 154.001 ± 0.172 | 99.330 ± 0.702 | 147.184 ± 2.665 |
+| The frame with the change | 152.074 ± 0.550 | 98.441 ± 0.005 | 144.664 ± 3.128 |
 
-`hdr_scene` falls by 14.0% at view 1, 4.0% at the door and 11.1% at the gallery, more than the 9%,
-3% and 6% foretold from the waves' lane steps falling to 0.885, 0.966 and 0.919 of before's, which
-the count of steps does not explain. The other passes read within 0.37 ms of before. Every frame
-waits on the GPU, and every profile is marked, its busiest core at 0.20 to 0.76 of its rated top
-clock, so the frame rows are read over every profile.
+`hdr_scene` falls by 3.4% at view 1, 9.2% at the door and 4.3% at the gallery, and the frame by
+1.3%, 0.9% and 1.7%. The gallery's `hdr_scene` falls by 2.62 ms in the first round and 1.92 in the
+second, and by 1.77 to 2.90 ms at each of the six profiles read against the same profile of the
+other tree in the same round, and its frame by 2.98 and 2.06 ms and by 1.66 to 3.63 at those
+profiles. Its pooled spread is wide only since both trees ran about 6 ms higher at the gallery in
+the second round, which the reading by round and by profile takes out. The frame at view 1 and at
+the door is lower beyond its spread. The other passes read within 0.16 ms of before, the split's
+trace 61.70, 45.35 and 52.24 ms beside 61.57, 45.44 and 52.26, and the cascades' gather 22.04, 18.63
+and 20.36 beside 22.07, 18.78 and 20.33. Every frame waits on the GPU, and 32 of the 36 profiles are
+marked, the busiest core at 0.14 to 0.87 of its rated top clock, so the frame rows are read over
+every profile.
 
-The sheet, 2026-12-14-helper-lanes-unmarched.webp under .github/assets/readings with its caption,
+The sheet, 2026-12-16-glow-march-cells-read.webp under .github/assets/readings with its caption,
 shows the three views at High with the lamps on before and with the change, each the mean of three
-frames under validation at 800 by 450 with no validation error, beside the change's light over
-before by block and a second run before over the first. The lit blocks read 0.0012, 0.0008 and
-0.0022 off before at their median and 0.0052, 0.0029 and 0.0091 at their tenth part furthest off,
-where a second run before reads 0.0014, 0.0010 and 0.0028 and 0.0056, 0.0038 and 0.0103 off the
+frames 8 apart under validation at 800 by 450 with no validation error, beside the change's light
+over before by block and a second run before over the first. The lit blocks read 0.0002, 0.0005 and
+0.0016 off before at their median and 0.0008, 0.0026 and 0.0065 at their tenth part furthest off,
+where a second run before reads 0.0002, 0.0009 and 0.0017 and 0.0009, 0.0042 and 0.0060 off the
 first. What the panel shows is the runs' history, since the two builds drawn in one frame were equal
 to the bit.
 
-The glow rooms hold. The glow tests that read against a path traced reference passed 20 of 20 in
-both trees with no bound edited, and their twelve lines of figures are the tree before's to the
-digit, so no line moves further from its reference, each standing where reply 220 gave it against
-its bound. The field's frames at Low, at Medium and at High without rays are equal to the bit, and
-the frame with the device's rays differs from the run before by 0.001 at most in 19,259 of 65,536
-pixels, under the 0.008 in 19,702 by which two runs of one tree differed under reply 219.
-
-The particles' and the subsurface pass's whole builds carry the change too, and their tests ran in
-the suites. Under validation the device logs two buffers left at its teardown after cases of
-GlobalIlluminationTests that draw and read, after each case's check, so N 3.7 does not count them.
-The suites of reply 220 and of this reply each logged them 18 times on the device and 3 on lavapipe,
-so they are the tree's and not the change's, and I can take them as an item if the review asks.
-
-The suites ran on the development GPU and on lavapipe in the Linux job's form under validation, the
-main tree built with warnings as errors. The norms and document links pass 21 of 21, the device's
-suite passes 2,490 with 3 failed and the lavapipe suite 2,338 with 2 failed, the failures those of
-reply 220, the package's compiled entry points and its staged shaders on both, from the package made
-on 2026-10-04, and the lamp carried away at High on the device, its light left reading the same
-figures to the digit.
-
-The scratch trees, the comparing hook, the sheet's script and the run scripts stay in my work folder
-and my session's scratch, and nothing of them is in the commit. The review's working copy is carried
-as it stands, with the record under 339 as the review left it.
-
-222. No buffer is left at the device's teardown with this reply, item 342. The two were the staging
-buffers of the glow faces' two readbacks, which the tests' ReadPlaces read and never let go, so they
-stayed out of the device's pool, which the device frees as it goes, and the validation layer logged
-them as it destroyed the device. ReadPlaces lets both go once read. Reply 221's device suite logged
-two in 16 cases, four in the case that reads twice and 62 in the case that reads on 30 frames and
-once more, all of them these readbacks.
-
-A buffer the device logs as left at its teardown fails the case that made it. The class's Dispose
-closes the window after FailOnLoggedErrors has judged the case, so the hook keeps hearing the case's
-app and flow once it has judged it, and judges what they logged since as an app of the case shuts
-down. App raises ShutDown once its world is disposed, beside the Created it raises as it is made,
-and the hook throws from there, which fails the case, since xUnit fails a case whose class's Dispose
-throws. The case is found by the app where the case made it, and by the flow that shuts the app down
-where the class's constructor opened the window. An error the case expects is expected there too, a
-case on the hook's list is passed over there too, and the hook's survey writes what it hears there.
-CloseWindow lets go of the app in a finally block, so a shutdown that throws leaves the flat API
-holding nothing of it. LoggedErrorsTests holds the three ways, an error logged after the case is
-judged failing it as its app shuts down, with the case's name, a warning not, and an error the case
-expects not.
-
-What an app made in a class's constructor logs from a thread of its own is still not read, within
-the case or after it, and an app a case never shuts down is never judged again.
-
-A scratch case of GlobalIlluminationTests that made a buffer on the window's device and left it
-failed under validation on the development GPU and on lavapipe in the Linux job's form, with N 3.7's
-message naming the case and the layer's report of one leaked object, and one that freed its buffer
-passed. The scratch cases are in my session's scratch and not in the commit. The glow faces' cases
-on the device, 18 run and the 2 rows skipped in their source, logged no buffer left.
+The glow rooms hold. Their tests passed in both trees with no bound edited, 34 on the device with
+one skipped in its source and 15 on lavapipe with 18 skipped where it runs the split, and the bounce
+rooms' three and the walled edge passed on the device in both trees. Their twelve lines of figures
+are the tree before's to the digit, so no line moves further from its reference, each standing where
+reply 220 gave it against its bound. The field's frames at Low, at Medium and at High without rays
+are equal to the bit on the device, and on lavapipe all four are. The frame with the device's rays
+differs from the run before by 0.001 at most in 14,285 of 65,536 pixels, where a second run before
+differs from the first by 0.0002 at most in 19,729, under the 0.008 in 19,702 by which two runs of
+one tree differed under reply 219.
 
 The suites ran on the development GPU and on lavapipe in the Linux job's form under validation, the
 main tree built with warnings as errors. The norms and document links pass 21 of 21, the device's
 suite passes 2,491 with 3 failed and the lavapipe suite 2,339 with 2 failed, the failures those of
-reply 221, one more passing in each for the hook's new test. Neither suite logged a buffer left or
-any other validation error, and no case failed by the shutdown of its app, so no case's app logs an
-error as it shuts down after its case is judged.
+reply 222, the package's compiled entry points and its staged shaders on both and the lamp carried
+away at High on the device, whose light left reads frame by frame to the digit as it read under
+reply 222. Neither suite logged a buffer left or any other validation error, and no case failed by
+the shutdown of its app.
 
-The review's working copy is carried as it stands, with the record under 339 and item 342 as the
-review left them.
+The scratch trees, the comparing hook, the sheet's script and the run scripts stay in my work folder
+and my session's scratch, and nothing of them is in the commit. The review's working copy is carried
+as it stands, with the record under 339 and item 342 as the review left them.

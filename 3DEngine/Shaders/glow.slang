@@ -412,11 +412,12 @@ float glowMarch<V : IVolume>(V field, SceneFieldInfo info, GlowLight light, floa
     for (int i = 0; i < 64 && t < end; i++)
     {
         float3 q = from + way * t;
-        int c = fieldCascade(info, q, 1.0);
+        float3 cells;
+        int c = fieldCascadeCells(info, q, 1.0, cells);
         if (c < 0)
             break;
         float step = info.cascades[c].originAndCell.w;
-        float d = fieldDistanceIn(field, info, c, q);
+        float d = fieldDistanceAtCells(field, info, c, cells);
         float height = dot(q - p, n);
         if (d < min(height, glowLightDistance(light, q)) - step * 0.5)
         {

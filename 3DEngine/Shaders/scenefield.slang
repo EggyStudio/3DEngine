@@ -176,8 +176,17 @@ public bool fieldWaits(SceneFieldInfo info, float3 cell, float margin)
 // builds as the field follows the eye.
 public int fieldCascade(SceneFieldInfo info, float3 p, float margin)
 {
+    float3 cells;
+    return fieldCascadeCells(info, p, margin, cells);
+}
+
+// The cascade fieldCascade picks for p, with p in that cascade's cells from its corner, or -1 and
+// no cells where none holds it.
+public int fieldCascadeCells(SceneFieldInfo info, float3 p, float margin, out float3 cells)
+{
     int count = int(info.counts.x);
     int waiting = int(info.waitingFirst.w + 0.5) - 1;
+    cells = float3(0.0);
     for (int i = 0; i < count; i++)
     {
         float4 oc = cascadeAt(info, i);
@@ -186,7 +195,10 @@ public int fieldCascade(SceneFieldInfo info, float3 p, float margin)
         float3 cell = (p - oc.xyz) / oc.w;
         float size = info.counts.y;
         if (all(cell >= margin) && all(cell <= size - margin) && (i != waiting || !fieldWaits(info, cell, margin)))
+        {
+            cells = cell;
             return i;
+        }
     }
     return -1;
 }
@@ -272,6 +284,17 @@ struct CascadeRead<S : ISheetVolume> : IFieldVolume
 public float fieldDistanceIn<V : IVolume>(V field, SceneFieldInfo info, int i, float3 p)
 {
     return fieldDistanceIn(CascadeRead<NoSecond<V>>(NoSecond<V>(field), info.cascades[i].originAndCell, info.counts, i), i, p);
+}
+
+// The distance fieldDistanceIn reads in cascade i, at a point given in the cascade's cells as
+// fieldCascadeCells gives them, so a march reads the cascade it picked without working the cells
+// out again. Picked a cell or more inside every side, they lie where the module's read holds a
+// point as it is, half a cell from each side, and the two read the same.
+public float fieldDistanceAtCells<V : IVolume>(V field, SceneFieldInfo info, int i, float3 cells)
+{
+    float4 oc = info.cascades[i].originAndCell;
+    float4 read = CascadeRead<NoSecond<V>>(NoSecond<V>(field), oc, info.counts, i).between(i, cells);
+    return read.r - 0.5 * oc.w * saturate(length(read.yzw));
 }
 
 // The distance from p to the nearest surface in cascade i as the split's rays take it, the cells'
