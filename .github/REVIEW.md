@@ -1026,3 +1026,38 @@ Following again.
 
 The review's working copy is carried as it stands, with the record under 339 and item 342 as the
 review left them.
+
+226. In the run of 93808f00,
+`An_Eye_Walked_Past_Where_The_Split_Store_Steps_Its_Origin_Keeps_The_Store_s_Light` at High began
+about 217 s into its group's run on the CI's device that traces no rays, and test.py's bound of 5
+minutes on a test (`--hang-minutes`) stopped the host at 8 m 40 s, which left 160 tests of the group
+unread. Where no rays are traced the split cascades march the scene field, and the test drew the
+field's 8 settling frames and 360 frames each side of the store's step, about 730 frames in all. The
+Linux and Windows jobs draw on lavapipe of Mesa 26.3, whose device their logs give as of the Cpu
+type and whose split's trace does not fault, so `NeedsSplitTraceTheory` with `SplitAtWindowSize`
+skips the test there by `SplitOnTheCpu`, and the device that traces no rays is the only one of the
+CI's to run it.
+
+The test draws a second of frames each side of the step in place of six seconds. On the development
+GPU in the build without RAY_QUERY, which marches the field as a device that traces no rays does
+(`RaysOff` forced), the frame the store steps in settles over 2,720 pixels at High in two runs and
+2,717 in a third, a walk as far that crosses no step over 2,921, and a step whose probes stay where
+they were (the seeds handed no steps) over 6,857. With the rays traced the three read 2,242 and
+2,227, 2,308 and 6,730, and at Low 2,719, 2,915 and 6,851. The bound of 4,000 stands above every
+walk that crosses no step and below every step whose probes stayed, so the cut keeps what the test
+proves, and the High row runs on a device that traces no rays with no hold.
+
+Each alone in its process, the test took 25 and 27 s with the rays traced, against 37 s with 360
+frames each side, and 26, 29 and 29 s marching the field, against 45 s, of which the first frame's
+pipelines take about 16 s. The Low row took 27 s against 45. On the device that traces no rays
+`A_World_Moved_By_A_Whole_Step` drew its frames at about half a second each, so the step test's 140
+or so frames should take about a minute and a half there, within half the bound, against past 6
+minutes with 360 frames each side. With the cut the two rows pass in one process in 31 s, the Low
+row first in 25 s, its first frame making the pipelines, and the High row after it in 3 s, and the
+four cases of WorldMoveTests pass in 52 s.
+
+`A_World_Moved_By_A_Whole_Step` at High took 3 m 29 s on that device, past half the bound, and keeps
+its frames, as the ruling names the step test alone.
+
+The review's working copy is carried as it stands, with the record under 339 and item 342 as the
+review left them.
