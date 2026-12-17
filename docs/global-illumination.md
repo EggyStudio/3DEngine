@@ -325,7 +325,7 @@ of its stages.
 | `gi_split_facings` | Each finest probe's light facing 72 normals for the hits and 130 for the gather, kept from its merged light | 3.09 | 2.86 | 3.06 |  |
 | `gi_split_seeds` | The rays of the finest probes the hits seeded, their hits lit as the points' are | 3.27 | 7.88 | 6.63 |  |
 | `gi_split_light` | Each way's light kept from the sums the trace adds its rays' light to | 2.20 | 2.62 | 2.48 | Deposit 2.2, its adds made in the trace |
-| `gi_split_clear`, `gi_split_keep`, `gi_split_ask`, `gi_split_ask_cascades` | The store's table emptied, its probes kept, each seen point's ask for its finest probe, and each cascade's probes asked for from the one below | 1.71 | 2.46 | 1.44 | Initialize probes 1.2 |
+| `gi_split_clear`, `gi_split_keep`, `gi_split_ask`, `gi_split_ask_cascades` | The store's probes moved where its origin steps, its table emptied, its probes kept, each seen point's ask for its finest probe, and each cascade's probes asked for from the one below | 1.71 | 2.46 | 1.44 | Initialize probes 1.2 |
 | `gi_split_seed_asks` | The seeds the hits asked for, counted and taken | 0.22 | 0.05 | 0.14 |  |
 | `hdr_scene` | The window's meshes drawn into the HDR target, each pixel lit with its gathered light and marched to the four brightest glow lights in its reach | 51.27 ± 0.13 | 11.29 ± 0.22 | 47.30 ± 0.38 |  |
 | `shadows` | The lights' shadow maps | 1.56 | 1.35 | 1.58 |  |

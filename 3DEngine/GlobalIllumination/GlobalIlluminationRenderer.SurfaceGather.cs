@@ -12,6 +12,11 @@ internal sealed partial class GlobalIlluminationRenderer
     // The split cascades' store, kept from frame to frame, or none.
     private GpuSplitStore? _split;
 
+    // The store's origin in the numbers of the world before every step a program moved it by,
+    // which follows the eye the store's frames run about while the store is kept, or none before
+    // its first frame.
+    private FrameOrigin? _splitOrigin;
+
     /// <summary>The split cascades' store's shape, the module's defaults.</summary>
     internal static readonly SplitStoreShape SplitShape = new();
 
@@ -23,6 +28,12 @@ internal sealed partial class GlobalIlluminationRenderer
     /// not yet whole.
     /// </summary>
     internal GpuSplitStore? Split => _split;
+
+    /// <summary>
+    /// The split cascades' store's origin in the numbers of the world before every step a program
+    /// moved it by, or none before the store's first frame.
+    /// </summary>
+    internal FrameOrigin? SplitOrigin => _splitOrigin;
 
     // The views drawn beside the window through cameras of their own whose pixels the split
     // cascades' store gathers, a render target's or a reflection probe's face's, by id, each kept
@@ -184,16 +195,21 @@ internal sealed partial class GlobalIlluminationRenderer
         ISampler environmentSampler, RenderOrigin origin, Vector3 eye, GlobalIlluminationStages.SplitView first, List<GlobalIlluminationStages.SplitView> others)
     {
         _split ??= GpuSplitStore.Create(device, SplitShape, renderContext.CommandBuffer);
-        // The store holds its probes about the eye, which the views drawn after it gather about
-        // too.
-        var storeOrigin = GpuSplitStore.OriginAgainst(SplitShape, origin);
-        var storeEye = origin.Against(eye) + storeOrigin;
+        // The store's origin follows the eye in the numbers of the world before every step a
+        // program moved it by (WorldMoved), so a moved world keeps its probes in place. The store
+        // holds its probes about the eye, which the views drawn after it gather about too.
+        var before = renderWorld.TryGet<WorldMoved>() is { Total: var total } ? origin.Less(total) : origin;
+        var near = origin.Against(eye);
+        var (storeAt, steps) = GpuSplitStore.OriginFollowing(SplitShape, _splitOrigin, before.X + near.X, before.Y + near.Y, before.Z + near.Z);
+        _splitOrigin = storeAt;
+        var storeOrigin = storeAt.Against(before.X, before.Y, before.Z);
+        var storeEye = near + storeOrigin;
         // A hit takes the glow lights in closed form where the pixels march to them, so with none
         // marched to, the rays are traced by the kernels built without them.
         _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordSplitGather(renderContext.CommandBuffer, _lights!, first.Surface, _split, field, first.Depth,
             first.DepthSampler, first.Normals, first.View, environment, environmentSampler, _rays, storeOrigin, storeEye,
             GpuSplitStore.ChangesOf(SplitChanges(renderWorld, origin), storeOrigin), renderWorld.TryGet<GlobalIlluminationSettings>()!.SplitAgree, others,
-            glowing: _glowMarched > 0)));
+            glowing: _glowMarched > 0, steps: steps)));
         _splitRan = (_frame, storeEye, storeOrigin, field, environment, environmentSampler);
     }
 
@@ -203,6 +219,7 @@ internal sealed partial class GlobalIlluminationRenderer
     {
         if (_split is not null) _retired.Add((_frame, _split));
         _split = null;
+        _splitOrigin = null;
         _splitRan = null;
         foreach (var state in _splitViews.Values) _retired.Add((_frame, state));
         _splitViews.Clear();

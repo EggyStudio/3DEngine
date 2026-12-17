@@ -65,7 +65,9 @@ internal sealed unsafe partial class GlobalIlluminationStages
     /// holds one (<see cref="WindowDepth.Normals"/>). Each way whose rays may cross a box of
     /// <paramref name="changes"/>, the store's <see cref="GpuSplitStore.Changes"/> bytes, lets the
     /// light it kept go. The store holds its probes about <paramref name="eye"/>, the window's eye
-    /// in its places.
+    /// in its places. Where its origin stepped by <paramref name="steps"/> of
+    /// <see cref="SplitStoreShape.OriginStep"/> along each axis since the frame before, every probe
+    /// it keeps is moved to the new origin before the frame's passes (<c>moveSplitOrigin</c>).
     /// The rays meet the meshes through <paramref name="rays"/> where it is given and its build was
     /// made, and else the field. Their hits take the glow lights in closed form through the traces
     /// built with them where <paramref name="glowing"/> says, and else through those built without.
@@ -74,7 +76,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
     public IDisposable RecordSplitGather(ICommandBuffer commandBuffer, GpuGiLights lights, GpuSurfaceGather surface, GpuSplitStore store, GpuSceneField field,
         IImageView depth, ISampler depthSampler, IImageView normals, ReadOnlySpan<byte> view, IImageView environment, ISampler environmentSampler,
         GpuRayScene? rays, Vector3 origin, Vector3 eye, ReadOnlySpan<byte> changes, bool agree = false, IReadOnlyList<SplitView>? others = null,
-        bool glowing = true)
+        bool glowing = true, (int X, int Y, int Z) steps = default)
     {
         var meshes = rays is not null && SplitTracesRays;
         var first = meshes ? RaySplitStage : SplitStage;
@@ -132,7 +134,17 @@ internal sealed unsafe partial class GlobalIlluminationStages
             }
             if (viewed.Count > 0) Bind(set);
         }
-        // Each pass timed apart where gi.passes asks, the cascades' asks and merges each as one.
+        // The store's probes moved first where its origin stepped, the steps pushed in the origin's
+        // place, by the seeds' kernel so the plain one's passes carry none of its code.
+        if (steps != default)
+        {
+            var moving = push with { Origin = new Vector3(steps.X, steps.Y, steps.Z) };
+            Kernel(glowing ? SeedKernel : LamplessSeedKernel);
+            SplitPass(cmd, layout, ref moving, 13, 0, shape.Entries);
+            Kernel(UnlitKernel);
+        }
+        // Each pass timed apart where gi.passes asks, the cascades' asks and merges each as one,
+        // the probes' move timed with the table's clear.
         Pass(0, 0, shape.TableSlots);
         MarkGlobalIllumination(commandBuffer, "gi_split_clear");
         Pass(1, 0, shape.Entries);

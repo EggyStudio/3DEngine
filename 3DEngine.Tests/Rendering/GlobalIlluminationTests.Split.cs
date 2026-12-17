@@ -10,25 +10,37 @@ public sealed partial class GlobalIlluminationTests
 {
     [Fact]
     [Trait("Category", "Unit")]
-    public void Split_The_Store_s_Places_Move_By_Whole_Repeats_Of_Every_Key_As_The_Frame_s_Origin_Moves()
+    public void Split_The_Store_s_Origin_Follows_The_Eye_By_Whole_Repeats_Of_Every_Key_And_Its_Probes_Move_With_It()
     {
-        // The store's origin stands at the frame's rounded to the keys' repeat, so the frame's
-        // origin against it moves with the frame's own and jumps by a whole repeat where it is
-        // rounded the other way, and a point's cell keeps its key's nine low bits along each axis
-        // at every spacing across that jump.
+        // The store's origin starts at the repeat of the keys the eye stands past three quarters
+        // of along each axis, stays while the eye lies within three quarters of a repeat of it and
+        // steps a whole repeat past that, so an eye moving back over the middle moves no probe. A
+        // probe's cell moved by the steps, as moveSplitOrigin moves it, is the cell its place
+        // reads against the new origin, and keeps its key's nine low bits at every cascade. An eye
+        // midway between two repeats starts the store at the higher of them along every axis, so a
+        // room drawn there stands on the same side of the store's origin at every repeat.
         var shape = GlobalIlluminationRenderer.SplitShape;
-        var repeat = GpuSplitStore.Repeat(shape);
-        repeat.Should().Be(512 * 0.25 * 32, "the coarsest spacing is the finest's twice over for each cascade above");
-        GpuSplitStore.OriginAgainst(shape, new RenderOrigin(16, -32, 0)).Should().Be(new Vector3(16, -32, 0));
-        var (before, after) = (new RenderOrigin(repeat / 2 - 16, 0, 0), new RenderOrigin(repeat / 2 + 16, 0, 0));
-        var (near, far) = (GpuSplitStore.OriginAgainst(shape, before), GpuSplitStore.OriginAgainst(shape, after));
-        (far.X - near.X).Should().Be((float)(32 - repeat), "the store's origin moves a whole repeat as the frame's crosses half of one");
-        var world = repeat / 2 + 3.3;
+        var step = shape.OriginStep;
+        step.Should().Be(512 * 0.25 * 32, "the coarsest spacing is the finest's twice over for each cascade above");
+        var (start, none) = GpuSplitStore.OriginFollowing(shape, null, 2 * step + 10, -3.5, -step);
+        start.Should().Be(new FrameOrigin(2 * step, 0, -step));
+        none.Should().Be((0, 0, 0), "a store not yet made holds no probe to move");
+        GpuSplitStore.OriginFollowing(shape, null, 2.5 * step, 3.5 * step, -2.5 * step).Origin
+            .Should().Be(new FrameOrigin(3 * step, 4 * step, -2 * step), "a store made midway between two repeats takes the higher");
+        GpuSplitStore.OriginFollowing(shape, start, 2.7 * step, -0.7 * step, -1.7 * step).Should().Be((start, (0, 0, 0)),
+            "an eye within three quarters of a repeat keeps the origin");
+        var (stepped, steps) = GpuSplitStore.OriginFollowing(shape, start, 2.8 * step, 0, -step);
+        stepped.Should().Be(new FrameOrigin(3 * step, 0, -step));
+        steps.Should().Be((1, 0, 0), "the origin stepped a whole repeat along x alone");
+        GpuSplitStore.OriginFollowing(shape, stepped, 2.4 * step, 0, -step).Should().Be((stepped, (0, 0, 0)), "back over the middle moves no probe");
+        var world = 2.8 * step + 3.3;
         for (int cascade = 0; cascade < shape.Cascades; cascade++)
         {
             var spacing = shape.Spacing * Math.Pow(2, cascade);
-            int Low(RenderOrigin origin, Vector3 against) => (int)Math.Floor((world - origin.X + against.X) / spacing + 0.5) & 511;
-            Low(after, far).Should().Be(Low(before, near), $"a point keeps its probe's key at cascade {cascade}");
+            long Cell(FrameOrigin origin) => (long)Math.Floor((world - origin.X) / spacing);
+            var moved = Cell(start) - steps.X * (512L << (shape.Cascades - 1 - cascade));
+            moved.Should().Be(Cell(stepped), $"the probe moved is the one its place reads at cascade {cascade}");
+            (moved & 511).Should().Be(Cell(start) & 511, $"a probe keeps its key at cascade {cascade}");
         }
     }
 

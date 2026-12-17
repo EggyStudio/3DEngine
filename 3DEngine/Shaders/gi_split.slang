@@ -8,8 +8,9 @@
 // first two and nowhere in the third. The rays meet the window's meshes where the device traces
 // rays and the field's march where it does not, and a face they meet is shaded by its own light and
 // the light the store's probes give it (litBy). The store's places are the frame's taken against an
-// origin of the store's own, which moves by whole repeats of the probes' keys, so a probe keeps its
-// key and its light as the frame's origin moves with the eye (GpuSplitStore). A render target or a
+// origin of the store's own, which follows the eye by whole repeats of the probes' keys, the
+// probes the store keeps moved to it before the frame's other passes where it steps, so a probe
+// keeps its key and its light as the eye moves on (GpuSplitStore). A render target or a
 // probe's face drawn through a camera of its own has its pixels gathered from the same store by the
 // gather's pass alone, run over its depth after the window's frame, and its points ask for probes
 // and trace their rays beside the window's the frame after.
@@ -196,7 +197,8 @@ struct SplitPush
     // store holds its probes whichever view's points a pass runs over.
     float4 spacing;
     // xyz: the frame's origin against the store's, added to a place of the frame to give the
-    // store's place.
+    // store's place. In the pass that moves the store's probes the whole steps the store's origin
+    // took along each axis instead.
     float4 origin;
     // x: where the probes' own light's part from the cut starts in the store's light
     // (SplitStoreShape.LightFirst at LightCut). y: where the coarser cascades' merged light's part
@@ -500,8 +502,10 @@ float splitSkyAlong(WindowHits<false> hits, StoreUints store, StoreLightParts ke
 // points' rays asked for by their order and 11 taking an entry of the finest pool for each it has
 // room for, so the same seeds are taken in any order the threads run. Pass 9 runs after them and
 // traces the rays of the finest probes holding a seed over their ways, their own hits seeding none.
-// Pass 4 runs in the build with SEEN_HITS, passes 10, 11 and 9 in the build with SEED_HITS and
-// the rest in the plain build, each build's other passes doing nothing.
+// Pass 13 runs before them all over the entries in a frame whose store's origin stepped, moving
+// each probe the store keeps by the steps the push hands in the origin's place (moveSplitOrigin).
+// Pass 4 runs in the build with SEEN_HITS, passes 13, 10, 11 and 9 in the build with SEED_HITS
+// and the rest in the plain build, each build's other passes doing nothing.
 [shader("compute")]
 [numthreads(64, 1, 1)]
 void computeMain(uint3 id : SV_DispatchThreadID)
@@ -521,7 +525,9 @@ void computeMain(uint3 id : SV_DispatchThreadID)
         traceSeenRays(points, seen, store, sums, at, shape, index);
     }
 #elif defined(SEED_HITS)
-    if (pass == 10u)
+    if (pass == 13u)
+        moveSplitOrigin(store, shape, int3(round(push.origin.xyz)), index);
+    else if (pass == 10u)
         countSeedAsks(store, at, shape, index);
     else if (pass == 11u)
         takeSeedAsks(store, at, shape, index);

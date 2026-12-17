@@ -25758,6 +25758,134 @@ The scratch trees, the comparing hook, the sheet's script and the run scripts st
 and my session's scratch, and nothing of them is in the commit. The review's working copy is carried
 as it stands, with the record under 339 and item 342 as the review left them.
 
+224. Item 339's pass read at the pin of 36f3995c, the RadianceCascades module at its 0450bd8, ran at
+Sponza's three views with the lamps on under the paired rule, and the pass table of
+docs/global-illumination.md is written again from it in this commit. keepSplitFacings takes 3.09,
+2.86 and 3.06 ms at view 1, the door and the gallery, 2.0 to 2.2 ms over the 0.85 ms it took at
+45d4b38, and the gather with it takes 14.30, 11.67 and 13.46 ms less than the gather and the facing
+pass at the pin before, where the module counted 13.0, 9.2 and 10.9 ms. The sight's march in the
+trace's pick of a seen point's cell takes 6.68 ms or more at each view, so RC's B goes in and S
+rides with it. The sky share's marches take 1.55 ms or more of the gather, past the 0.3 ms at which
+the review asks RC for one function of the eight corner sights, and the shape laid once on the host
+takes 2.20 ms or more off the hits' pass, so it is taken.
+
+keepSplitFacings runs once at the finest level after mergeSplitCascade and before gatherSurface, as
+ba03ddc binds it, and keeps each finest probe's light facing the 72 normals the hits read and the
+130 the gather reads, a thread to each two normals of a block of sixteen probes as 4ae82a5 runs it.
+It takes 3.09, 2.86 and 3.06 ms at view 1, the door and the gallery, against 0.84, 0.76 and 0.84 ms
+for the 72 normals alone at 45d4b38 timed in the same rounds, about half the 5.95 ms the module
+counted for the tables.
+
+Against the pin before, timed in the same rounds, the trace falls from 61.32 to 54.79 ms at view 1,
+45.33 to 40.41 at the door and 51.90 to 46.06 at the gallery, and the gather from 21.78 to 5.23,
+18.61 to 4.84 and 20.15 to 4.46, each lower beyond its spread. The gather's fall less the facing
+pass's rise, the corner table's own net, is 14.30, 11.67 and 13.46 ms against the module's 13.0, 9.2
+and 10.9. The trace reads 7.83, 5.95 and 7.16 ms under the 62.62, 46.36 and 53.22 ms the module's
+estimate stood against, and its fall comes with 0450bd8, where the hits' light and the merge read
+each probe's light at the cascade index they know, which no variant here parts from the rest. The
+merge reads 0.19, 0.12 and 0.21 ms higher and the ask's pass 0.20, 0.02 and 0.15 ms higher, each
+beyond its spread, the seeds 0.32, 0.75 and 0.67 ms lower beyond their spread, and the light within
+its spread. `hdr_scene` reads within its spread at view 1 and the gallery and 0.38 ms higher beyond
+its spread at the door, where one of the nine paired profiles reads the other way. The frame falls
+from 150.5 to 130.5 ms, 97.6 to 80.8 and 140.2 to 121.2, each lower beyond its spread. The split
+store holds 801.97 MB against 769.47, where the module gave 802.0 and 769.5.
+
+The hits' probe light is parted as on 2026-12-12, each part left out in a scratch tree in turn and
+the pin's tree read against it, so each figure is the time the part takes with the others in place,
+and the parts overlap and do not add up. Each probe's share toward the hit takes 10.69, 8.28 and
+9.45 ms of the trace at view 1, the door and the gallery, and 0.61, 1.40 and 1.29 ms of the seeds,
+whose hits are lit the same way. The facing block's four loads take 14.26, 10.87 and 12.47 ms of the
+trace and 0.80, 1.80 and 1.70 ms of the seeds. The ask takes 7.18, 4.35 and 5.59 ms of the trace,
+and with it left out the hits ask for no probe, so the seeds fall from 3.26, 7.89 and 6.64 ms to
+0.01 and the merge by 2.36, 5.26 and 4.98 ms, the cascades' work for the probes the hits ask for.
+Each part leaves the ask's own pass within its spread, and the merge reads 0.04 ms higher by the
+rule at view 1 and the gallery without the share and 0.05 ms higher beyond its spread at the gallery
+without the loads.
+
+The sight's march, timed by a tree whose splitProbeSight gives a clear sight at once, takes 1.40,
+2.11 and 1.11 ms of the ask's pass, 8.56, 8.77 and 6.68 ms of the trace, 3.03, 3.09 and 2.56 ms of
+the gather and 1.32, 1.35 and 1.11 ms of the causes' read, 14.31, 15.32 and 11.46 ms over the four
+passes and 12.99, 13.98 and 10.35 ms over the three a frame runs without the causes' read. The
+trace's part is all in splitSeenCell, the pick of a seen point's cell that traceSeenRays makes,
+since splitHitLight finds its probes and their shares with no sight, so the pick reads far over 0.3
+ms at each view, and B, the ask's cell kept for the trace at a byte a pixel, goes in with S riding
+with it. With every sight clear each point takes the nearest probe, so the hits ask for another set
+of probes, and the merge reads 0.70, 0.72 and 0.75 ms higher beyond its spread and the seeds 0.32,
+0.10 and 0.21 ms lower. The causes' read, `gi.split_cause`, was timed in a second pair of trees with
+the read on, where it takes 2.97, 2.62 and 2.49 ms as its own pass and leaves the gather within its
+spread, and that pair's ask, trace and gather fell within 0.13 ms of the first pair's.
+
+The sky share's marches, timed by a tree whose splitSkyAlong weighs each corner with no sight, take
+1.78, 1.84 and 1.55 ms of the gather, each lower beyond its spread, and leave the trace within its
+spread at view 1 and the door and 0.11 ms higher by the rule at the gallery in the tree without
+them. So they read past the 0.3 ms at which the review asks RC for one module function giving the
+eight corner sights to gatherSurface and splitSkyAlong. The gather's own corner sights take the rest
+of the sight's part of the gather, about 1.3, 1.3 and 1.0 ms.
+
+The laid shape was timed at the module's 3d3793d, a scratch tree filling the shape's laid fields on
+the host so that no kernel thread calls splitLaidOut. The hits' pass falls from 49.37 to 46.56 ms at
+view 1, 36.00 to 33.80 at the door and 41.41 to 38.65 at the gallery, each lower beyond its spread,
+5.7, 6.1 and 6.7% of the pass where the module's count gave 14.3%, and keepProbes reads 0.028, 0.038
+and 0.033 ms both ways, so the two together fall by 2.81, 2.20 and 2.77 ms and the change is taken.
+The seeds fall by 0.12, 0.32 and 0.28 ms with it, the merge by 0.12, 0.07 and 0.11 and the frame by
+3.02, 2.50 and 2.95, and `hdr_scene` reads 0.04 and 0.13 ms higher by the rule at view 1 and the
+gallery. The scratch tree carried the 24 laid words in the push constants, which grew from 80 to 176
+bytes, past the 128 bytes every Vulkan device has to give, so a binding would carry them in a buffer
+unless the module gives them a smaller form. The module's 3d3793d itself takes 5.42, 4.37 and 4.47
+ms off the trace against 0450bd8, 9.9, 10.8 and 9.7% where its count gave 10.1%, and 0.15, 0.27 and
+0.29 ms off the seeds.
+
+Sets A and B ran a tree at the pin's module whose glow march was the one before bb38d274, so its
+`hdr_scene` reads 1.72, 0.58 and 2.19 ms over the main tree's in set C, while its split's passes
+compile to the same SPIR-V as the pin's once the ids are numbered alike. Each variant above is read
+against that tree for the split's passes alone. Set C timed the main tree at 36f3995c itself against
+the pin before, and its split's passes read within 0.11 ms of that tree's.
+
+The timing ran each set in three rounds, the trees in turn at each view in each round, each run read
+over three profiles at 1920 by 1080 with no validation layer and `gi.passes on`, so each pair of
+trees meets at nine paired profiles. Set A held the pin's module tree with the share, loads, ask and
+sight trees and the pin before, set B the sky tree, the causes' pair and 3d3793d with and without
+the laid shape, and set C the main tree, the pin before and set A's tree. The spread is half the
+largest round less the smallest, and every fall above is a fall in each round and at all nine
+profiles, lower beyond its spread where it is wider than the two spreads summed.
+
+| Set C, lamps on, ms | First view, before to pin | Door, before to pin | Gallery, before to pin |
+|---|---|---|---|
+| `gi_split_trace` | 61.32 ± 0.15 to 54.79 ± 0.15 | 45.33 ± 0.03 to 40.41 ± 0.20 | 51.90 ± 0.08 to 46.06 ± 0.04 |
+| `gi_split_gather` | 21.78 ± 0.03 to 5.23 ± 0.01 | 18.61 ± 0.07 to 4.84 ± 0.02 | 20.15 ± 0.04 to 4.46 ± 0.01 |
+| `gi_split_facings` | 0.84 ± 0.00 to 3.09 ± 0.01 | 0.76 ± 0.00 to 2.86 ± 0.03 | 0.84 ± 0.00 to 3.06 ± 0.01 |
+| The gather and the facing pass | 22.62 ± 0.04 to 8.32 ± 0.02 | 19.37 ± 0.07 to 7.70 ± 0.04 | 20.98 ± 0.04 to 7.52 ± 0.02 |
+| `gi_split_merge` | 6.46 ± 0.04 to 6.65 ± 0.03 | 6.26 ± 0.02 to 6.38 ± 0.02 | 7.05 ± 0.02 to 7.26 ± 0.04 |
+| `gi_split_seeds` | 3.59 ± 0.01 to 3.27 ± 0.03 | 8.63 ± 0.02 to 7.88 ± 0.04 | 7.31 ± 0.01 to 6.63 ± 0.02 |
+| `gi_split_ask` | 1.44 ± 0.01 to 1.63 ± 0.00 | 2.36 ± 0.01 to 2.38 ± 0.01 | 1.20 ± 0.01 to 1.36 ± 0.00 |
+| `gi_split_light` | 2.19 ± 0.03 to 2.20 ± 0.02 | 2.63 ± 0.01 to 2.62 ± 0.00 | 2.47 ± 0.01 to 2.48 ± 0.02 |
+| `hdr_scene` | 51.37 ± 0.12 to 51.27 ± 0.13 | 10.91 ± 0.01 to 11.29 ± 0.22 | 47.16 ± 0.31 to 47.30 ± 0.38 |
+| The frame | 150.5 ± 0.3 to 130.5 ± 0.3 | 97.6 ± 0.1 to 80.8 ± 0.5 | 140.2 ± 0.4 to 121.2 ± 0.5 |
+
+The trace falls by 10.7, 10.8 and 11.2%, the gather by 76.0, 74.0 and 77.9%, the gather and the
+facing pass together by 63.2, 60.2 and 64.2% and the frame by 13.3, 17.2 and 13.5%.
+
+The pass table in docs/global-illumination.md is written again from the main tree's three rounds
+with the lamps on, its trace in one row since its rays and its hits' light were read apart only at
+45d4b38, the facing pass keeping 202 normals, the gather reading the corner table and `hdr_scene`
+marching to the glow lights, and the paragraph over it says so. The split's passes take 67.5 to 77.2
+ms of a frame of 80.8 to 130.5 ms there, and the GPU's labels sum to 0.19 to 0.78 ms over the frame
+at the three views. The section under it on the trace's hits' light was read at 45d4b38, and its
+method sentence names that module commit, its rows kept as they were.
+
+The sheet, 2026-12-16-pin-gather-corner-table.webp under .github/assets/readings with its caption,
+shows the three views at High with the lamps on at the pin before and at this pin, each the mean of
+three frames 8 apart under validation at 800 by 450 with no validation error, beside the pin's light
+over before by block and a second run before over the first. Each view's light reads 0.9995, 0.9995
+and 0.9999 of before's. The lit blocks read 0.0016, 0.0022 and 0.0024 off before at their median and
+0.0045, 0.0055 and 0.0091 at their tenth part furthest off, where a second run before reads 0.0004,
+0.0007 and 0.0024 and 0.0015, 0.0032 and 0.0078 off the first, so the corner table moves the light
+past what a second run moves it at view 1 and the door and by about as much at the gallery.
+
+The scratch trees, the variants' patches, the run and read scripts and the sheet's script stay in my
+work folder and my session's scratch, and nothing of them is in the commit. The review's working
+copy is carried as it stands, with the record under 339 and item 342 as the review left them.
+
 ## Items closed, parked or shortened
 
 Items closed without a mend, recorded or parked, and the standing items' texts as they stood before

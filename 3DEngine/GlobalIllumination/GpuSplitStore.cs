@@ -173,13 +173,6 @@ internal sealed class GpuSplitStore : IDisposable
     }
 
     /// <summary>
-    /// The span along each axis over which every probe's key repeats, 512 of the coarsest
-    /// cascade's spacing, since a key keeps the nine low bits of its cell along each axis, and a
-    /// whole count of 512 of every finer spacing, so places moved by it keep every probe's key.
-    /// </summary>
-    public static double Repeat(SplitStoreShape shape) => 512.0 * shape.Spacing * Math.Pow(2, shape.Cascades - 1);
-
-    /// <summary>
     /// How far from the eye along each axis the store holds a point, 254 of the finest cascade's
     /// spacings, since a key tells apart the cells within 256 of the eye's, and past it the
     /// module's gather takes no light (<c>splitHolds</c> in <c>rc_split.slang</c>).
@@ -187,19 +180,31 @@ internal sealed class GpuSplitStore : IDisposable
     public static double Reach(SplitStoreShape shape) => 254.0 * shape.Spacing;
 
     /// <summary>
-    /// The frame's origin against the store's, which stands at the frame's origin rounded to the
-    /// nearest whole count of <see cref="Repeat"/> along each axis, so the store's places stay
-    /// within half of it of the eye and the frame's origin moving with the eye moves no probe.
+    /// The store's origin for a frame whose eye stands at <paramref name="x"/>,
+    /// <paramref name="y"/> and <paramref name="z"/>, followed from <paramref name="held"/> by
+    /// whole steps of <see cref="SplitStoreShape.OriginStep"/>, 512 of the coarsest cascade's
+    /// spacings, over which every probe's key repeats, with the steps it took along each axis,
+    /// which the store's probes are moved by (<c>moveSplitOrigin</c>). With none held, as for a
+    /// store not yet made, the origin follows the eye from <see cref="FrameOrigin.Zero"/>, to the
+    /// higher step where the eye stands midway between two, and takes no steps.
     /// </summary>
     /// <remarks>
-    /// An entry keeps its probe's whole cell beside its key, so where the store's origin steps by
-    /// a repeat no probe reads back as its cell, and the store fills again from the points seen.
+    /// The origin keeps its place along an axis until the eye lies more than three quarters of a
+    /// step from it (<see cref="FrameOrigin.Following"/>), so an eye moving to and fro about the
+    /// middle between two steps moves no probe, and the store's places stay within a step and its
+    /// reach of the origin. An entry keeps its probe's whole cell beside its key, which the move
+    /// shifts by whole repeats of the key, so the store reads against the new origin as it read
+    /// against the old one and keeps its light. A store made with the eye midway between two steps
+    /// takes the higher one, so a room midway stands on the same side of the origin at every step.
     /// </remarks>
-    public static Vector3 OriginAgainst(SplitStoreShape shape, RenderOrigin origin)
+    public static (FrameOrigin Origin, (int X, int Y, int Z) Steps) OriginFollowing(SplitStoreShape shape, FrameOrigin? held, double x, double y,
+        double z)
     {
-        var repeat = Repeat(shape);
-        float Less(double at) => (float)(at - Math.Floor(at / repeat + 0.5) * repeat);
-        return new Vector3(Less(origin.X), Less(origin.Y), Less(origin.Z));
+        var step = shape.OriginStep;
+        double First(double eye) => Math.Abs(eye) > 0.75 * step ? Math.Floor(eye / step + 0.5) * step : 0.0;
+        var from = held ?? new FrameOrigin(First(x), First(y), First(z));
+        var next = from.Following(x, y, z, step);
+        return (next, next.StepsFrom(from, step));
     }
 
     /// <summary>
