@@ -10,21 +10,40 @@ internal sealed unsafe partial class GlobalIlluminationStages
 {
     // What gi_split.slang is pushed, the pass and its cascade, the store's shape, whether each way
     // starts again from the frame once its frames disagree with its light, the window's eye and the
-    // frame's origin, each in the store's places, and where the own light's and the coarser
-    // cascades' merged light's parts from the cut start.
+    // frame's origin, each in the store's places, where the own light's and the coarser cascades'
+    // merged light's parts from the cut start, and the pools' layout (GpuSplitStore.Pools), the
+    // side of the finest pool's square and the first entries of the pools of cascades 1 to 8.
     [StructLayout(LayoutKind.Sequential)]
     private struct SplitPush
     {
         public uint Pass, Cascade, OwnLights, FinestLights;
-        public uint Slots, Cascades, Agree, Unused3;
+        public uint Slots, Cascades, Agree, Side;
         public float Spacing;
         public Vector3 Eye;
         public Vector3 Origin;
         public float Unused7;
         public uint OwnCut, CoarseCut, Unused10, Unused11;
+        public uint First1, First2, First3, First4;
+        public uint First5, First6, First7, First8;
     }
 
-    private const uint SplitPushBytes = 80;
+    private const uint SplitPushBytes = 112;
+
+    // The push's fields that hold for the store whatever the pass, the same for the window's frame
+    // and for a view's.
+    private static SplitPush StorePush(GpuSplitStore store, Vector3 eye, Vector3 origin)
+    {
+        var shape = store.Shape;
+        var pools = store.Pools;
+        return new SplitPush
+        {
+            OwnLights = (uint)shape.OwnLights, FinestLights = (uint)(shape.OwnLights + shape.FinestMergedLights),
+            Slots = (uint)shape.Slots, Cascades = (uint)shape.Cascades, Side = pools[0], Spacing = shape.Spacing, Eye = eye, Origin = origin,
+            OwnCut = (uint)GpuSplitStore.OwnCut(shape), CoarseCut = (uint)GpuSplitStore.CoarseCut(shape),
+            First1 = pools[1], First2 = pools[2], First3 = pools[3], First4 = pools[4],
+            First5 = pools[5], First6 = pools[6], First7 = pools[7], First8 = pools[8],
+        };
+    }
 
     // The threads a row of a split pass's dispatch, 1024 groups of 64, as gi_split.slang numbers
     // an index.
@@ -117,12 +136,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
         // (gi_split.slang), the passes over the points run over the other views' after the
         // window's.
         var shape = store.Shape;
-        var push = new SplitPush
-        {
-            OwnLights = (uint)shape.OwnLights, FinestLights = (uint)(shape.OwnLights + shape.FinestMergedLights),
-            Slots = (uint)shape.Slots, Cascades = (uint)shape.Cascades, Agree = agree ? 1u : 0u, Spacing = shape.Spacing, Eye = eye, Origin = origin,
-            OwnCut = (uint)GpuSplitStore.OwnCut(shape), CoarseCut = (uint)GpuSplitStore.CoarseCut(shape),
-        };
+        var push = StorePush(store, eye, origin) with { Agree = agree ? 1u : 0u };
         var points = (long)surface.Width * surface.Height;
         void Pass(uint pass, int cascade, long threads) => SplitPass(cmd, layout, ref push, pass, cascade, threads);
         void Viewed(uint pass)
@@ -220,13 +234,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
         var (pipeline, layout, _) = GiStages[stage];
         device.Api.vkCmdBindPipeline(cmd, VkPipelineBindPoint.Compute, pipeline);
         device.Api.vkCmdBindDescriptorSets(cmd, VkPipelineBindPoint.Compute, layout, 0, 1, &set, 0, null);
-        var shape = store.Shape;
-        var push = new SplitPush
-        {
-            OwnLights = (uint)shape.OwnLights, FinestLights = (uint)(shape.OwnLights + shape.FinestMergedLights),
-            Slots = (uint)shape.Slots, Cascades = (uint)shape.Cascades, Spacing = shape.Spacing, Eye = eye, Origin = origin,
-            OwnCut = (uint)GpuSplitStore.OwnCut(shape), CoarseCut = (uint)GpuSplitStore.CoarseCut(shape),
-        };
+        var push = StorePush(store, eye, origin);
         SplitPass(cmd, layout, ref push, 7, 0, (long)surface.Width * surface.Height);
         MarkGlobalIllumination(commandBuffer, "gi_split_view");
         device.PipelineBarrier(cmd, [ImageBarrier(light, ColorLevels(0, 1), VkImageLayout.General, VkImageLayout.ShaderReadOnlyOptimal,
@@ -296,6 +304,8 @@ internal sealed unsafe partial class GlobalIlluminationStages
         run.Buffer(set, (uint)(meshes ? RaySceneFirst + 7 : RaySceneFirst + 4), VkDescriptorType.StorageBuffer, store.SumsRaysPast);
         run.Buffer(set, (uint)(meshes ? RaySceneFirst + 8 : RaySceneFirst + 5), VkDescriptorType.StorageBuffer, store.LightPast);
         run.Buffer(set, (uint)(meshes ? RaySceneFirst + 9 : RaySceneFirst + 6), VkDescriptorType.StorageBuffer, store.CoarsePast);
+        // The view's own corners, since the ask and the trace run over each view's points in turn.
+        run.Buffer(set, (uint)(meshes ? RaySceneFirst + 10 : RaySceneFirst + 7), VkDescriptorType.StorageBuffer, surface.Corners);
         return set;
     }
 }

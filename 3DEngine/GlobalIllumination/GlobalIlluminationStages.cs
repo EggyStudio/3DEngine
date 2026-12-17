@@ -73,7 +73,8 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
             // gathers, what each pixel's gather is read by, the store's finest merged light and the
             // surfaces' normals, the boxes the frame changed, the surfaces' shares of the sky, the
             // store's coarser merged light below the cut and the four parts from the cut after
-            // them, and in the build with the device's rays the ray scene before the boxes.
+            // them, then the corners of the probes each pixel's rays go to, and in the build with
+            // the device's rays the ray scene before the boxes.
             VkDescriptorType[] split = [VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler, VkDescriptorType.UniformBuffer,
                 VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler, VkDescriptorType.UniformBuffer,
                 VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.UniformBuffer,
@@ -81,9 +82,9 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
                 VkDescriptorType.StorageBuffer, VkDescriptorType.StorageImage, VkDescriptorType.StorageImage, VkDescriptorType.StorageBuffer,
                 VkDescriptorType.SampledImage];
             // The store's coarser merged light below the cut, then the light's sums, the rays'
-            // sums, the own light and the coarser merged light from the cut.
+            // sums, the own light and the coarser merged light from the cut, and the corners.
             VkDescriptorType[] pastCut = [VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer,
-                VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer];
+                VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer];
             // Neither is made on a device whose driver ends the process in it, whose frames take no
             // indirect light but the light from beyond the probes, and a build is made where each
             // of its kernels was given, each kernel's set and layout alike so a frame's sets serve

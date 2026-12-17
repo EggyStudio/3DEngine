@@ -19,6 +19,7 @@ internal sealed class GpuSplitStore : IDisposable
         (Uints, SumsLight, SumsLightPast, SumsRays, SumsRaysPast) = (buffers[0], buffers[1], buffers[2], buffers[3], buffers[4]);
         (Light, LightPast, Merged, Coarse, CoarsePast) = (buffers[5], buffers[6], buffers[7], buffers[8], buffers[9]);
         _buffers = buffers;
+        Pools = [(uint)shape.PoolSide, .. Enumerable.Range(1, 8).Select(c => (uint)shape.PoolFirst(c))];
     }
 
     // The store's buffers in the order Bytes gives them.
@@ -126,6 +127,14 @@ internal sealed class GpuSplitStore : IDisposable
     /// past the own light and the merged light of the cascades below the cut.
     /// </summary>
     public static int CoarseCut(SplitStoreShape shape) => shape.OwnLights + shape.MergedFirst(shape.LightCut);
+
+    /// <summary>
+    /// The pools' layout the passes are pushed, the probes along a side of the square the finest
+    /// pool's slots cover (<see cref="SplitStoreShape.PoolSide"/>) and after it the first entries
+    /// of the pools of cascades 1 to 8 (<see cref="SplitStoreShape.PoolFirst"/>), laid out once
+    /// for the store since each first sums the pools below it.
+    /// </summary>
+    public uint[] Pools { get; }
 
     /// <summary>
     /// The boxes of the world whose surfaces or light changed at the frame, in the store's places,

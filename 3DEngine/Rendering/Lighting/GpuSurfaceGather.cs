@@ -11,9 +11,9 @@ namespace Engine;
 internal sealed unsafe class GpuSurfaceGather : IDisposable
 {
     private GpuSurfaceGather(uint width, uint height, IImage light, IImageView lightView, IImage skies, IImageView skiesView, IBuffer view,
-        ISampler sampler, IImage? causes, IImageView? causesView) =>
-        (Width, Height, Light, LightView, Skies, SkiesView, View, Sampler, Causes, CausesView) =
-        (width, height, light, lightView, skies, skiesView, view, sampler, causes, causesView);
+        ISampler sampler, IBuffer corners, IImage? causes, IImageView? causesView) =>
+        (Width, Height, Light, LightView, Skies, SkiesView, View, Sampler, Corners, Causes, CausesView) =
+        (width, height, light, lightView, skies, skiesView, view, sampler, corners, causes, causesView);
 
     /// <summary>
     /// The bytes of the view a gather reads its points through, as <c>screenmarch.slang</c>'s
@@ -68,6 +68,17 @@ internal sealed unsafe class GpuSurfaceGather : IDisposable
     public ISampler Sampler { get; }
 
     /// <summary>
+    /// Which of the eight probes of the finest cascade about each pixel's point its rays go to, a
+    /// corner from 0 to 7 in a byte a pixel and four pixels to a uint, which the ask writes for a
+    /// pixel and the trace reads back in the same frame.
+    /// </summary>
+    /// <remarks>
+    /// It is never cleared, since the trace reads only a pixel the ask kept a corner for in the
+    /// same frame, after the ask has written it.
+    /// </remarks>
+    public IBuffer Corners { get; }
+
+    /// <summary>
     /// Makes the gather of a window <paramref name="width"/> by <paramref name="height"/> pixels,
     /// every texel -1 until the first frame gathers it, so the model pass takes the light from
     /// beyond the probes there, and its sky's share 1, and where <paramref name="causes"/> is set
@@ -85,6 +96,8 @@ internal sealed unsafe class GpuSurfaceGather : IDisposable
         var view = device.CreateBuffer(new BufferDesc(ViewBytes, BufferUsage.Uniform | BufferUsage.TransferDst));
         var sampler = device.CreateSampler(new SamplerDesc(SamplerFilter.Nearest, SamplerFilter.Nearest,
             SamplerAddressMode.ClampToEdge, SamplerAddressMode.ClampToEdge, SamplerAddressMode.ClampToEdge));
+        var corners = device.CreateBuffer(new BufferDesc(Math.Max(1, ((ulong)width * height + 3) / 4) * 4, BufferUsage.Storage));
+        device.Name(corners, "Surfaces' corners of the probes their rays go to");
         var own = (frame as VulkanCommandBuffer)?.Handle;
         var cmd = own ?? device.BeginSingleTimeCommands();
         var image = ((VulkanImage)light).Image;
@@ -117,7 +130,7 @@ internal sealed unsafe class GpuSurfaceGather : IDisposable
         ((VulkanImage)light).Layout = VkImageLayout.ShaderReadOnlyOptimal;
         ((VulkanImage)skies).Layout = VkImageLayout.ShaderReadOnlyOptimal;
         if (cause is not null) ((VulkanImage)cause).Layout = VkImageLayout.General;
-        return new GpuSurfaceGather(width, height, light, lightView, skies, device.CreateImageView(skies), view, sampler, cause,
+        return new GpuSurfaceGather(width, height, light, lightView, skies, device.CreateImageView(skies), view, sampler, corners, cause,
             cause is null ? null : device.CreateImageView(cause));
     }
 
@@ -126,6 +139,7 @@ internal sealed unsafe class GpuSurfaceGather : IDisposable
     {
         Sampler.Dispose();
         View.Dispose();
+        Corners.Dispose();
         LightView.Dispose();
         Light.Dispose();
         SkiesView.Dispose();

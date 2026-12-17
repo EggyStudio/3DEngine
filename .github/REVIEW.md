@@ -1061,3 +1061,101 @@ its frames, as the ruling names the step test alone.
 
 The review's working copy is carried as it stands, with the record under 339 and item 342 as the
 review left them.
+
+227. The RadianceCascades module is pinned at its d11a434, and the engine's split pass takes the
+module's three cuts since 3d3793d. The ask keeps, for each pixel it asks for, which of the eight
+probes of the finest cascade about the pixel's point its rays go to, a byte a pixel and four pixels
+to a uint in `GpuSurfaceGather.Corners`, and the trace reads that corner back in the same frame and
+marches no sight of its own (927b213). The pools' layout, the side of the finest pool's square and
+the first entries of the pools of cascades 1 to 8, is laid once for the store as
+`GpuSplitStore.Pools` and goes in the push, which grows from 80 to 112 bytes, under the 128 every
+Vulkan device has to give (4a196c7). The eight corners' sights are worked once a point by
+`splitCornerSights` and handed to `gatherSurface` in its second form and to `splitSkyAlong`, which
+reads each corner's entry and sight from them by `entryAt` and `sightAt` (6bd0147).
+
+The plain and RAY_QUERY builds of gi_split.slang compile under slangc, and the main tree builds with
+no warning and no error. The corridor walk's step reads 0.0035 at High and 0.0038 at Low, as at
+346ed1a4. The pin's captures at the three views read 0.036, 0.044 and 0.143% of the mean from HEAD's
+first capture and 0.020, 0.028 and 0.119% from its second, where HEAD's two read 0.036, 0.040 and
+0.140% from each other, so they read within their run-to-run spread and no sheet goes with the
+commit.
+
+The suites ran on the development GPU and on lavapipe in the Linux job's form under validation. The
+norms and document links pass 21 of 21, the device's suite passes 2,493 with 3 failed and 70 skipped
+and the lavapipe suite 2,339 with 2 failed and 160 skipped, over the same cases the move's suites
+ran. The failures are the two package cases on both devices and
+`A_Lamp_Carried_Away_Takes_Its_Indirect_Light_With_It` at High on the development GPU, which failed
+alike in the move's suites. Neither suite logged a buffer left or any other validation error, and no
+case failed by the shutdown of its app.
+
+Timed against 346ed1a4 in four rounds of three profiles at Sponza's three views under the paired
+rule, the trace falls from 49.17 to 43.14 ms at view 1, 35.89 to 29.71 at the door and 41.11 to
+36.21 at the gallery, 12.3, 17.2 and 11.9%, each lower beyond its spread. Its fall of 6.02, 6.18 and
+4.90 ms is smaller than the 8.56, 8.77 and 6.68 ms the sight's march alone took of the trace at
+0450bd8, read in a tree whose sights all read clear and whose hits asked for other probes. The 2.81,
+2.20 and 2.77 ms the laid shape took off the trace at 3d3793d came in a tree that pushed all 24 laid
+words. The pin's three cuts are timed together, so no figure here parts the kept corner from the
+pushed layout. The ask's pass reads 1.632 ms before and 1.661 with the pin at view 1 and 1.357 and
+1.385 at the gallery, 1.8 and 2.1% higher, each rise wider than its two spreads summed, and 2.380
+and 2.388 at the door, higher by the rule, a rise of 0.008 within the 0.010 of its two spreads. The
+module counted the ask's `-O2` build at 3,710 instructions before the corner, 3,724 with it and
+3,770 with the laid pools. The gather falls from 5.21 to 3.13 ms, 4.81 to 2.74 and 4.44 to 2.68,
+39.9, 42.9 and 39.6%, each lower beyond its spread, by 2.08, 2.06 and 1.76 ms against the 1.78, 1.84
+and 1.55 ms the sky share's marches took of it in that earlier set, out of the 3.03, 3.09 and 2.56
+ms all its sights took.
+
+Each timing tree carried a scratch mark between the merges, so that `gi_split_merge` reads cascade
+0's merge alone and a second label the merges of the cascades above it. Cascade 0's merge reads
+1.763 ms before and 1.748 with the pin at view 1, lower by the rule, and 1.433 and 1.396 at the door
+and 1.663 and 1.637 at the gallery, lower beyond its spread, 26.9, 22.2 and 23.1% of the merge with
+the pin and 26.9, 22.5 and 23.0% before it. The merges above it read 4.78 and 4.74 ms at view 1,
+within their spread, and 4.94 and 4.88 at the door and 5.57 and 5.45 at the gallery, lower beyond
+it. Both trees hold the finest probes' merged light 362 float4 apart, so this pair gives cascade 0's
+merge apart and does not part the rise of 0.19, 0.12 and 0.21 ms the merge took between 45d4b38 and
+0450bd8.
+
+The module counted the layout's reads raising keepSplitLight 1.9%, the seed rays' pass 20.6% and the
+merges of cascades 1 to 3 2.1, 5.4 and 4.7% on the CPU, and left their weight to the host's times.
+None of it shows as a rise on the development GPU. The light reads within its spread at each view,
+the seeds fall from 3.10 to 3.06 ms at view 1, lower by the rule, and 7.60 to 7.44 at the door and
+6.27 to 6.13 at the gallery, lower beyond their spread, and the merges above cascade 0 fall as given
+above. The facing pass reads within its spread at view 1 and the door and 0.02 ms lower beyond it at
+the gallery, and the seed asks 0.222 to 0.243 ms at view 1 and 0.137 to 0.146 at the gallery, higher
+beyond their spread, and 0.053 to 0.052 at the door, lower beyond it. The clear, the keep and the
+cascades' asks read within their spread. The split's passes fall from 71.2 to 63.1 ms, 62.7 to 54.3
+and 66.2 to 59.2, 11.4, 13.5 and 10.5%, and the frame from 128.3 to 122.0, 77.3 to 69.0 and 121.9 to
+114.8, each lower beyond its spread. `hdr_scene` reads within its spread at the door and the gallery
+and 1.62 ms higher by the rule at view 1, where its first round read 51.09 ms before the pin and its
+other three about 55.5. The split store holds 801.97 MB with both, and the corners' buffer about
+1.98 MB beside it at 1920 by 1080.
+
+| Lamps on, ms | First view, before to pin | Door, before to pin | Gallery, before to pin |
+|---|---|---|---|
+| `gi_split_trace` | 49.17 ± 0.21 to 43.14 ± 0.14 | 35.89 ± 0.08 to 29.71 ± 0.11 | 41.11 ± 0.15 to 36.21 ± 0.11 |
+| `gi_split_gather` | 5.21 ± 0.01 to 3.13 ± 0.01 | 4.81 ± 0.03 to 2.74 ± 0.02 | 4.44 ± 0.02 to 2.68 ± 0.00 |
+| `gi_split_ask` | 1.63 ± 0.00 to 1.66 ± 0.01 | 2.38 ± 0.00 to 2.39 ± 0.00 | 1.36 ± 0.01 to 1.39 ± 0.00 |
+| Cascade 0's merge | 1.76 ± 0.00 to 1.75 ± 0.01 | 1.43 ± 0.02 to 1.40 ± 0.01 | 1.66 ± 0.01 to 1.64 ± 0.01 |
+| The merges above it | 4.78 ± 0.02 to 4.74 ± 0.05 | 4.94 ± 0.01 to 4.88 ± 0.03 | 5.57 ± 0.03 to 5.45 ± 0.03 |
+| `gi_split_facings` | 3.08 ± 0.00 to 3.08 ± 0.02 | 2.90 ± 0.02 to 2.91 ± 0.03 | 3.07 ± 0.01 to 3.05 ± 0.00 |
+| `gi_split_seeds` | 3.10 ± 0.03 to 3.06 ± 0.02 | 7.60 ± 0.02 to 7.44 ± 0.05 | 6.27 ± 0.02 to 6.13 ± 0.02 |
+| `gi_split_light` | 2.22 ± 0.05 to 2.21 ± 0.05 | 2.66 ± 0.01 to 2.66 ± 0.01 | 2.51 ± 0.03 to 2.48 ± 0.03 |
+| `hdr_scene` | 54.47 ± 2.32 to 56.10 ± 0.42 | 12.40 ± 0.03 to 12.40 ± 0.03 | 52.88 ± 0.37 to 52.59 ± 0.24 |
+| The split's passes | 71.2 ± 0.3 to 63.1 ± 0.2 | 62.7 ± 0.1 to 54.3 ± 0.2 | 66.2 ± 0.2 to 59.2 ± 0.1 |
+| The frame | 128.3 ± 2.5 to 122.0 ± 0.5 | 77.3 ± 0.2 to 69.0 ± 0.3 | 121.9 ± 0.5 to 114.8 ± 0.4 |
+
+The timing ran four rounds, the two trees in turn at each view in each round, each run read over
+three profiles at 1920 by 1080 with no validation layer and `gi.passes on`, so the trees meet at
+twelve paired profiles. The spread is half the largest round less the smallest, and every fall above
+is a fall in each round and at all twelve profiles, lower beyond its spread where it is wider than
+the two spreads summed. In the pin's timing tree every GPU label of the frame sums to the frame
+within 0.18 ms.
+
+The pass table of docs/global-illumination.md stays at 0450bd8 in this commit. The same code's
+`hdr_scene` read 2.92, 0.72 and 5.88 ms higher in this set than in the move's set of 2026-12-16,
+while the split's passes read within 0.5 ms of that set's, so the engine's passes in this set carry
+a rise that no change of the code made, and a table written from it would hold that rise in the
+engine's passes and the frame.
+
+The timing trees, the mark, the run and read scripts and the captures stay in my work folder and my
+session's scratch, and nothing of them is in the commit. The review's working copy is carried as it
+stands, with the record under 339 and item 342 as the review left them.

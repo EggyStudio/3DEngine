@@ -76,6 +76,9 @@ public sealed class SplitStoreTests : IDisposable
         RWStructuredBuffer<float4> light;
         RWStructuredBuffer<float4> taken;
         StructuredBuffer<float4> boxes;
+        // The corner the ask keeps for each point's rays, a uint a point, since the ask and the
+        // trace run as passes apart.
+        RWStructuredBuffer<uint> corners;
 
         struct BufferPoints : IVisiblePoints
         {
@@ -83,6 +86,8 @@ public sealed class SplitStoreTests : IDisposable
             float3 normalAt(uint index) { return points[index * 2u + 1u].xyz; }
             void keepTaken(uint index, float3 value) { taken[index] = float4(value, 1.0); }
             bool seenAt(uint index) { return points[index * 2u].w > 0.0; }
+            void keepProbeCorner(uint index, uint corner) { corners[index] = corner; }
+            uint probeCornerAt(uint index) { return corners[index]; }
         }
 
         // A part of a ray meets the nearest box it enters within its interval, or starts within,
@@ -246,7 +251,7 @@ public sealed class SplitStoreTests : IDisposable
     private sealed class Store : IDisposable
     {
         private readonly Shader _shader;
-        private readonly ShaderBuffer _points, _uints, _sumsLight, _sumsRays, _light, _taken, _boxes;
+        private readonly ShaderBuffer _points, _uints, _sumsLight, _sumsRays, _light, _taken, _boxes, _corners;
         private readonly int _count;
 
         public Store(float[] points, float[]? boxes = null)
@@ -263,8 +268,9 @@ public sealed class SplitStoreTests : IDisposable
             _light = LoadShaderBuffer(16 * Shape.Lights);
             _taken = LoadShaderBuffer(16 * TakenCount);
             _boxes = LoadShaderBuffer<float>(lit);
+            _corners = LoadShaderBuffer(4 * Math.Max(_count, 1));
             foreach (var (name, buffer) in new[] { ("points", _points), ("uints", _uints), ("sumsLight", _sumsLight), ("sumsRays", _sumsRays),
-                ("light", _light), ("taken", _taken), ("boxes", _boxes) })
+                ("light", _light), ("taken", _taken), ("boxes", _boxes), ("corners", _corners) })
                 SetShaderValueBuffer(_shader, GetShaderLocation(_shader, name), buffer);
             Set("count", _count);
             Set("boxCount", lit.Length / 8);
@@ -341,7 +347,7 @@ public sealed class SplitStoreTests : IDisposable
 
         public void Dispose()
         {
-            foreach (var buffer in new[] { _points, _uints, _sumsLight, _sumsRays, _light, _taken, _boxes })
+            foreach (var buffer in new[] { _points, _uints, _sumsLight, _sumsRays, _light, _taken, _boxes, _corners })
                 UnloadShaderBuffer(buffer);
             UnloadShader(_shader);
         }

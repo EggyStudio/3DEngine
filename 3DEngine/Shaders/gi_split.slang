@@ -173,6 +173,16 @@ RWStructuredBuffer<float4> lightOwnPast;
 #endif
 RWStructuredBuffer<float4> lightCoarsePast;
 
+// The corner of the finest cascade's eight probes about each pixel's point that the ask keeps for
+// the trace in the frame, a byte a pixel and four pixels to a uint, the view's own (DepthPoints).
+// It stands past the parts from the cut.
+#if defined(RAY_QUERY)
+[[vk::binding(28, 0)]]
+#else
+[[vk::binding(25, 0)]]
+#endif
+RWStructuredBuffer<Atomic<uint>> corners;
+
 // The frame's changes as the store's light takes them, each way whose rays may cross a box letting
 // what it kept go (keepSplitLight).
 struct FrameChanges : ISplitChanges
@@ -192,6 +202,8 @@ struct SplitPush
     uint4 pass;
     // x: the most probes of the finest cascade the store holds. y: its cascades. z: 1 where each
     // way starts again from the frame once its frames disagree with its light (gi.split_agree).
+    // w: the probes along a side of the square the finest pool's slots cover
+    // (SplitStoreShape.PoolSide).
     uint4 shape;
     // x: the finest cascade's spacing. yzw: the window's eye in the store's places, about which the
     // store holds its probes whichever view's points a pass runs over.
@@ -204,6 +216,11 @@ struct SplitPush
     // (SplitStoreShape.LightFirst at LightCut). y: where the coarser cascades' merged light's part
     // from the cut starts (OwnLights with MergedFirst at LightCut added).
     uint4 cuts;
+    // The first entries of the pools of cascades 1 to 4 in low and of 5 to 8 in high
+    // (SplitStoreShape.PoolFirst), laid out once by the CPU, from which each pass works out where
+    // the store's light starts for each cascade.
+    uint4 low;
+    uint4 high;
 };
 
 [[vk::push_constant]]
@@ -245,6 +262,17 @@ struct DepthPoints : IVisiblePoints
     // The split gather keeps the light the point takes, the irradiance, as the dense gather does,
     // and the model pass reads it over pi.
     void keepTaken(uint index, float3 taken) { gathered[pixelOf(index)] = float4(taken / Pi, distanceAt(index)); }
+
+    // The ask keeps the corner in the pixel's byte for the trace, cleared and set by atomics since
+    // the three pixels beside it share its uint.
+    void keepProbeCorner(uint index, uint corner)
+    {
+        uint shift = 8u * (index & 3u);
+        corners[index >> 2u].and(~(255u << shift));
+        corners[index >> 2u].or(corner << shift);
+    }
+
+    uint probeCornerAt(uint index) { return (corners[index >> 2u].load() >> (8u * (index & 3u))) & 255u; }
 }
 
 ScreenCamera camera()
@@ -454,32 +482,28 @@ struct WindowSky : ISky
 // every cascade (mergeSplitCascade), weighed by its
 // trilinear weight times how much of it the point sees, and where the point sees none by its
 // trilinear weight alone. A probe whose way no ray reached is left out, and the share is all of it
-// where none tells one.
-float splitSkyAlong(WindowHits<false> hits, StoreUints store, StoreLightParts kept, SplitFrame frame, SplitStore shape, DepthPoints points,
-    uint index)
+// where none tells one. Each probe's entry and how much of it the point sees come from the corner
+// sights the gather was handed (splitCornerSights), so the pass finds each probe in the table and
+// marches toward it once for the gather and the share together.
+float splitSkyAlong(StoreLightParts kept, SplitStore shape, DepthPoints points, uint index, SplitCornerSights sights)
 {
-    float3 p = points.placeAt(index);
-    float spacing = shape.spacing;
-    float3 origin = splitRayOrigin(frame, shape, p, points.normalAt(index));
     uint way = splitWayOf(1u, points.mirrorAt(index));
-    float3 q = p / spacing;
-    int3 base = int3(floor(q));
-    float3 f = q - float3(base);
+    float3 q = points.placeAt(index) / shape.spacing;
+    float3 f = q - floor(q);
     float seen = 0.0, seenWeights = 0.0, all = 0.0, allWeights = 0.0;
     for (int corner = 0; corner < 8; corner++)
     {
-        int3 offset = int3(corner & 1, (corner >> 1) & 1, corner >> 2);
-        float3 lerps = lerp(1.0 - f, f, float3(offset));
-        float weight = lerps.x * lerps.y * lerps.z;
-        uint entry = findSplitProbe(store, shape, splitKey(0u, base + offset));
-        if (weight <= 0.0 || entry == SplitNone)
+        uint entry = sights.entryAt(corner);
+        if (entry == SplitNone)
             continue;
+        float3 lerps = lerp(1.0 - f, f, float3(int3(corner & 1, (corner >> 1) & 1, corner >> 2)));
+        float weight = lerps.x * lerps.y * lerps.z;
         float through = kept.lightAt(splitLightAt(shape, entry, way, true)).w;
         if (through < 0.0)
             continue;
         all += through * weight;
         allWeights += weight;
-        weight *= splitProbeSight(hits, p, origin, float3(base + offset) * spacing, SeeingSlack * spacing);
+        weight *= sights.sightAt(corner);
         seen += through * weight;
         seenWeights += weight;
     }
@@ -513,7 +537,7 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     uint index = id.y * 65536u + id.x;
     uint pass = push.pass.x, cascade = push.pass.y;
     SplitFrame at = { push.spacing.yzw, uint(lights.counts.y) };
-    SplitStore shape = { push.shape.x, push.spacing.x, push.shape.y };
+    SplitStore shape = SplitStore(push.shape.x, push.spacing.x, push.shape.y, push.shape.w, push.low, push.high);
     StoreUints store = { uints };
     StoreSumsParts sums = { sumsLight, sumsLightPast, sumsRays, sumsRaysPast, SplitSumUints * push.cuts.x };
     DepthPoints points;
@@ -570,8 +594,9 @@ void computeMain(uint3 id : SV_DispatchThreadID)
                 gathered[points.pixelOf(index)] = float4(float3(-1.0), points.distanceAt(index));
             else
             {
-                gatherSurface(hits, store, kept, at, shape, points, index);
-                sky = splitSkyAlong(hits, store, kept, at, splitLaidOut(shape), points, index);
+                SplitCornerSights sights = splitCornerSights(hits, store, at, shape, points.placeAt(index), normal);
+                gatherSurface(hits, store, kept, at, shape, points, index, sights);
+                sky = splitSkyAlong(kept, splitLaidOut(shape), points, index, sights);
             }
         }
         skyShares[points.pixelOf(index)] = float4(sky, normal * 0.5 + 0.5);
