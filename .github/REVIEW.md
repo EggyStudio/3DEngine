@@ -31,7 +31,9 @@ alone run until the cascades work. From the evening of 2026-12-06 the order is t
 57 taken at its pin with 330's held readings read again, then the module's item 31 taken at its pin
 with Sponza's sun stepped an hour each way, then item 339, the frame's cost brought as low as it
 goes; 337, 338 and 329 wait behind it, 304 and 310 wait as written, and items 305 to 309, 312, 314
-and 315 wait.
+and 315 wait. On 2026-12-17 the direction takes four cuts of the frame's cost: the module's
+items 63 and 64, which the engine binds and times at their pins, and items 343 and 344 here, 343
+after the mending commit of the macOS run and 344 at the pin of the module's item 63.
 
 1. **What the next page says.** Each push's run and each pack run is read by the reviewing session
     from GitHub's API, and a failure it names is a verdict here and comes first. The runs' record
@@ -831,18 +833,40 @@ changes.
     module's cut 4 and before its next cut, and the case pins to that commit with its figures before
     and after on both paths.
 
-342. **No buffer left at the device's teardown.** Written on 2026-12-14 from reply 221. Under
-    validation the device logs two buffers left at its teardown after each case of
-    GlobalIlluminationTests that draws and reads, after the case's check, 18 times in the device's
-    suite and 3 in lavapipe's at `e3138adc` and at `e19e82e1`, so N 3.7 does not count them. The
-    buffers are freed by what holds them, and a buffer the device logs as left at its teardown fails
-    the case that made it, as N 3.7 asks of an error logged within the case. Tests: both suites
-    under validation log no buffer left; a scratch case that leaves one fails, and is not committed.
-    Done at `96394355` with reply 222: the glow faces' readbacks let go once read, 2 a case and 62
-    in the case that reads 31 times; an error the app or the flow logs after the case is judged fails
-    it at the app's shutdown (`App.ShutDown`), a scratch case leaving one buffer failing on both
-    devices; both suites under validation with no leak logged, the device 2,491 with 3 failed and
-    lavapipe 2,339 with 2 failed, the failures reply 221's.
+343. **The glow lights' shadows in `hdr_scene` from maps kept while their reach stands.** Written
+    on 2026-12-17 from the direction of that evening, which takes four cuts of the frame's cost,
+    two of them the engine's. At reply 227's pin `hdr_scene` with the lamps on reads 56.10, 12.40
+    and 52.59 ms at the three views at 1920 by 1080, most of it each pixel's march to the four
+    brightest glow lights in its reach, which item 339's cuts trimmed and did not replace. Of the
+    sources read on 2026-12-13, one device ray a half failed the pillar's edge (0.371 against 0.085)
+    and the four joined lamps (0.695 against 0.814 within 0.05), and eight rays a half read slower
+    than the march. Decided: each glow light's shadow from a cube depth map drawn through the
+    shadows interface, drawn again only on a frame the meshes within its reach or the light itself
+    change and kept otherwise, so a kept map holds depth, not light, and equals what the frame would
+    draw. A pixel reads it through a filter whose softness follows the light's size over the
+    blocker's distance, so the penumbra of a glow light's extent stays; a light with no map keeps
+    the march. The bar is 339's: each view and glow room no further from the traced reference than
+    the march, the pillar's edge within 0.085, the four joined lamps at 0.814 within 0.05, the glow
+    rooms' twelve lines, the lamp switch read on the frame after, no bound widened and no light
+    turned over frames. The maps' memory and their draw time on a frame the reach changes are read
+    beside. Where the maps fail a bound, the reply names the bound, the figure and the light, the
+    march stays and the item closes as read. One commit after the mending commit of the macOS run,
+    timed in pairs at the three views.
+
+344. **A ray's hit shadowed from the frame's maps where it lies in them.** Written on 2026-12-17
+    under the same direction. Each lit hit of the split trace takes its own light through
+    `hitOwnLight`, whose shadows (`MeshShadows` where the device traces rays) send a ray or a march
+    toward the sun, each lamp and each glow light in reach, inside the trace's 43.14, 29.71 and
+    36.21 ms. It is read at the pin of the module's item 63's first commit, which shades a part's
+    hit once: first the trace with those shadows left out, in a scratch tree, at the three views
+    beside the pin's trace, which sizes the cut, and under a tenth of the trace the item closes as
+    read. Otherwise decided: a hit's shadows through a type that reads the sun's cascaded map where
+    the hit lies inside it, a lamp's map where the lamp has one and item 343's map for a glow light
+    where that item holds, and the ray or the march past them, so a hit outside every map reads as
+    now. The probes' light the hit reads (`splitHitLight`) is left as it is. The bar: the module's
+    ladder against the trace and the engine's traced reference at the three views no further than
+    at the pin, the walk's step, the glow rooms and the lamp switch as at the pin. One commit, timed
+    in pairs.
 
 ## Verdicts
 
@@ -977,90 +1001,7 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 224 stand in REVIEW-ARCHIVE.md under Replies archived.
-
-225. The split cascades' store keeps its origin about the eye in the numbers of the world before
-every step a program moved it by, and where that origin steps the seeds' pass moves each probe the
-old origin held to its place about the new one (`moveSplitOrigin`), so a probe that stays in the
-world keeps the light it gathered. The three comments the review held 77b7dc4a for are written again
-in the code's own terms, and the commit is amended with them and this reply.
-
-In the frame the store steps in,
-`An_Eye_Walked_Past_Where_The_Split_Store_Steps_Its_Origin_Keeps_The_Store_s_Light` counts 2,131
-pixels at High and 2,517 at Low that settle by 1.5 levels or more. A walk as far that crosses no
-step reads 2,328 and 2,808, and a step whose probes stayed where they were read 6,688 and 6,939 in
-the trial before the move. The test bounds the count under 4,000, which stands above the walk that
-crosses no step, so its message says the frame settles over about as few pixels as such a walk, in
-place of no more pixels than one, which the bound does not hold the code to.
-
-The far room of `RenderOriginTests` at x 1,140,736 stands midway between two steps.
-`FrameOrigin.Following` takes the even step there with `Math.Round`, so the store's first origin
-stood 2,048 short of the room, and the room read at most 1.86 levels from the room at the world's
-origin, against its bound of 1.5. The store takes its first origin half up itself
-(`GpuSplitStore.OriginFollowing`), so the origin stands 2,048 past the room and a room midway
-between any two steps stands on the same side of its origin, and the room reads 1.00. The case
-passes with the other three in each of two runs, and the store's unit test holds the midpoint.
-
-The plain and SEEN_HITS builds of gi_split.slang, with and without RAY_QUERY and NO_GLOW_LIGHTS, are
-byte-equal to 7dfab36c's, and the SEED_HITS builds alone differ. RenderOriginTests and
-WorldMoveTests pass 33 cases with 12 skipped. The corridor walk's step reads 0.0035 at High and
-0.0038 at Low, as at 7dfab36c, and the captures at the three views read within their run-to-run
-spread, so no sheet goes with the commit.
-
-Timed against 7dfab36c in four rounds of three profiles at Sponza's three views under the paired
-rule, the split passes read within their spread, 71.58 ms before and 71.66 with the move at view 1,
-62.81 and 62.80 at the door, and 66.54 and 66.46 at the gallery. The seeds, whose pass moves the
-probes, read 3.141 ms before and 3.109 with the move at view 1, lower beyond their pooled spread of
-0.012 before and 0.016 with the change, and 6.317 and 6.276 at the gallery, lower by the rule, their
-pooled spread of 0.019 before and 0.033 with the change together wider than their fall of 0.041. The
-seed asks read 0.221 and 0.223 ms at view 1 and 0.051 and 0.054 at the door, higher beyond their
-spread, and the gallery's keep 0.034 and 0.033, lower beyond its spread. The other passes and the
-frame read within their spread at each view.
-
-Shared: RadianceCascades' `FrameOrigin.Following` rounds the eye to a step with `Math.Round`, which
-takes the even step where the eye stands midway between two, so a room midway between two steps
-stands past its origin at one midpoint and short of it at the next. The engine rounds a store's
-first origin half up itself (`GpuSplitStore.OriginFollowing`) and leaves Following's midpoint as it
-is. The ask is a Following that rounds half up, after which the store's first origin can come from
-Following again.
-
-The review's working copy is carried as it stands, with the record under 339 and item 342 as the
-review left them.
-
-226. In the run of 93808f00,
-`An_Eye_Walked_Past_Where_The_Split_Store_Steps_Its_Origin_Keeps_The_Store_s_Light` at High began
-about 217 s into its group's run on the CI's device that traces no rays, and test.py's bound of 5
-minutes on a test (`--hang-minutes`) stopped the host at 8 m 40 s, which left 160 tests of the group
-unread. Where no rays are traced the split cascades march the scene field, and the test drew the
-field's 8 settling frames and 360 frames each side of the store's step, about 730 frames in all. The
-Linux and Windows jobs draw on lavapipe of Mesa 26.3, whose device their logs give as of the Cpu
-type and whose split's trace does not fault, so `NeedsSplitTraceTheory` with `SplitAtWindowSize`
-skips the test there by `SplitOnTheCpu`, and the device that traces no rays is the only one of the
-CI's to run it.
-
-The test draws a second of frames each side of the step in place of six seconds. On the development
-GPU in the build without RAY_QUERY, which marches the field as a device that traces no rays does
-(`RaysOff` forced), the frame the store steps in settles over 2,720 pixels at High in two runs and
-2,717 in a third, a walk as far that crosses no step over 2,921, and a step whose probes stay where
-they were (the seeds handed no steps) over 6,857. With the rays traced the three read 2,242 and
-2,227, 2,308 and 6,730, and at Low 2,719, 2,915 and 6,851. The bound of 4,000 stands above every
-walk that crosses no step and below every step whose probes stayed, so the cut keeps what the test
-proves, and the High row runs on a device that traces no rays with no hold.
-
-Each alone in its process, the test took 25 and 27 s with the rays traced, against 37 s with 360
-frames each side, and 26, 29 and 29 s marching the field, against 45 s, of which the first frame's
-pipelines take about 16 s. The Low row took 27 s against 45. On the device that traces no rays
-`A_World_Moved_By_A_Whole_Step` drew its frames at about half a second each, so the step test's 140
-or so frames should take about a minute and a half there, within half the bound, against past 6
-minutes with 360 frames each side. With the cut the two rows pass in one process in 31 s, the Low
-row first in 25 s, its first frame making the pipelines, and the High row after it in 3 s, and the
-four cases of WorldMoveTests pass in 52 s.
-
-`A_World_Moved_By_A_Whole_Step` at High took 3 m 29 s on that device, past half the bound, and keeps
-its frames, as the ruling names the step test alone.
-
-The review's working copy is carried as it stands, with the record under 339 and item 342 as the
-review left them.
+The replies up to 226 stand in REVIEW-ARCHIVE.md under Replies archived.
 
 227. The RadianceCascades module is pinned at its d11a434, and the engine's split pass takes the
 module's three cuts since 3d3793d. The ask keeps, for each pixel it asks for, which of the eight
@@ -1159,3 +1100,44 @@ engine's passes and the frame.
 The timing trees, the mark, the run and read scripts and the captures stay in my work folder and my
 session's scratch, and nothing of them is in the commit. The review's working copy is carried as it
 stands, with the record under 339 and item 342 as the review left them.
+
+228. The RadianceCascades module is pinned at its c724d59, its item 62, and the engine's ask keeps
+each pixel's corner as the module's `splitCornerOf` gives it, the probe's cell by its low two bits
+on each axis, six bits in the pixel's byte of `GpuSurfaceGather.Corners`, which `keepProbeCorner`
+masks to the byte. The module's `splitCornerCell` reads that cell back about the trace's own floor
+of the point, whole wherever the trace floors the point to the ask's cell or to one cell from it on
+any axis.
+
+The macOS job of 10f1245d's run failed five far cases on a device that traces no rays, where the
+split marches the field. On the development GPU with its rays turned off in a scratch tree, the 13
+far cases of `RenderOriginTests` and `GlowFarFromOriginTests` pass at 10f1245d, so the failures did
+not reproduce here. The ask and the trace are kernels compiled apart, and each floors the point to
+the finest cells again. The corner of 10f1245d named the probe's step from the ask's floor, so a
+trace whose floor lies a float step across a cell's face from the ask's sends the pixel's rays to
+the probe past it. With the trace's floor alone moved by two float steps and its rays and sights
+left at the point, three of the 13 fail with no rays, the mirror room at x 4096 and z 1024 by 1,113
+texels past 1 and at x 71680 and z 17408 by 1,157, where at most 16 are allowed, and the room drawn
+into a texture alone at x 1140736 and z 285696 at Low by 5.28, where under 1.5 is allowed. With the
+mend and the same move all 13 pass. With the mend alone the far cases and the engine's
+`SplitStoreTests` pass 18 of 18 with no rays and 18 of 18 with rays.
+
+The shadowed room at x 4096 and the glow lights' wall at High and Low failed on macOS as well, and
+no trial here reproduced them. The glow wall lies 0.001 from a cell's face, wider than a float step
+there, so the mend may leave those two, and this commit's macOS job reads them. Of the other places
+where two kernels floor one point, only the trace's read at the edge of the store's reach, where the
+ask and the trace may part on `splitHolds`, could take a byte the frame did not write, and the
+six-bit corner reads any byte back within one cell of the trace's floor.
+
+The three cases the development GPU's suites fail, the two package cases and
+`A_Lamp_Carried_Away_Takes_Its_Indirect_Light_With_It` at High, are none of the five.
+`A_Room_Drawn_Into_A_Texture_Alone_Far_From_The_Worlds_Origin_Reads_As_At_It` at x 1140736 and Low
+read 1.86 with rays in a suite before 10f1245d, where under 1.5 is allowed.
+
+At this commit's pin, built with warnings as errors, the far cases and `SplitStoreTests` pass 18 of
+18 with rays and 18 of 18 with no rays. The GPU suite passes 2,493 of 2,566 with the three cases
+above failing and 70 skipped, and the lavapipe suite in the Linux job's form passes 2,339 of 2,501
+with the two package cases failing and 160 skipped. The norms pass 21 of 21. The hdr_scene rise
+waits for its idle read, since the machine did not come idle and cool within four hours.
+
+The review's working copy is carried as it stands, with items 343 and 344, the order at the head and
+item 342's archive as the review left them.

@@ -269,7 +269,7 @@ struct DepthPoints : IVisiblePoints
     {
         uint shift = 8u * (index & 3u);
         corners[index >> 2u].and(~(255u << shift));
-        corners[index >> 2u].or(corner << shift);
+        corners[index >> 2u].or((corner & 255u) << shift);
     }
 
     uint probeCornerAt(uint index) { return (corners[index >> 2u].load() >> (8u * (index & 3u))) & 255u; }

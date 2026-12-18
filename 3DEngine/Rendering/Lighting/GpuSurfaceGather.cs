@@ -68,13 +68,16 @@ internal sealed unsafe class GpuSurfaceGather : IDisposable
     public ISampler Sampler { get; }
 
     /// <summary>
-    /// Which of the eight probes of the finest cascade about each pixel's point its rays go to, a
-    /// corner from 0 to 7 in a byte a pixel and four pixels to a uint, which the ask writes for a
-    /// pixel and the trace reads back in the same frame.
+    /// Which of the eight probes of the finest cascade about each pixel's point its rays go to,
+    /// kept as the probe's cell by its low two bits on each axis, six bits of a byte a pixel and
+    /// four pixels to a uint, which the ask writes for a pixel and the trace reads back in the
+    /// same frame.
     /// </summary>
     /// <remarks>
     /// It is never cleared, since the trace reads only a pixel the ask kept a corner for in the
-    /// same frame, after the ask has written it.
+    /// same frame, after the ask has written it. The bits name the cell rather than its step
+    /// from the ask's floor of the point, since the ask and the trace are kernels compiled apart
+    /// and may floor a place at a cell's face to cells a float step apart.
     /// </remarks>
     public IBuffer Corners { get; }
 
