@@ -11033,6 +11033,27 @@ here, and the copy of the player's save is let go, made again on request. The lo
     devices; both suites under validation with no leak logged, the device 2,491 with 3 failed and
     lavapipe 2,339 with 2 failed, the failures reply 221's.
 
+343. **The glow lights' shadows in `hdr_scene` from maps kept while their reach stands.** Written
+    on 2026-12-17 from the direction of that evening, which takes four cuts of the frame's cost,
+    two of them the engine's. At reply 227's pin `hdr_scene` with the lamps on reads 56.10, 12.40
+    and 52.59 ms at the three views at 1920 by 1080, most of it each pixel's march to the four
+    brightest glow lights in its reach, which item 339's cuts trimmed and did not replace. Of the
+    sources read on 2026-12-13, one device ray a half failed the pillar's edge (0.371 against 0.085)
+    and the four joined lamps (0.695 against 0.814 within 0.05), and eight rays a half read slower
+    than the march. Decided: each glow light's shadow from a cube depth map drawn through the
+    shadows interface, drawn again only on a frame the meshes within its reach or the light itself
+    change and kept otherwise, so a kept map holds depth, not light, and equals what the frame would
+    draw. A pixel reads it through a filter whose softness follows the light's size over the
+    blocker's distance, so the penumbra of a glow light's extent stays; a light with no map keeps
+    the march. The bar is 339's: each view and glow room no further from the traced reference than
+    the march, the pillar's edge within 0.085, the four joined lamps at 0.814 within 0.05, the glow
+    rooms' twelve lines, the lamp switch read on the frame after, no bound widened and no light
+    turned over frames. The maps' memory and their draw time on a frame the reach changes are read
+    beside. Where the maps fail a bound, the reply names the bound, the figure and the light, the
+    march stays and the item closes as read. One commit after the mending commit of the macOS run,
+    timed in pairs at the three views.
+Closed as read by reply 229, pushed in `ca261661` on 2026-12-18, a review-only commit with no build run.
+
 ## Verdicts settled
 
 Verdicts 1 to 55 are settled, the last two, the drawing leak test's resident bound and the Windows
@@ -25981,6 +26002,92 @@ its frames, as the ruling names the step test alone.
 
 The review's working copy is carried as it stands, with the record under 339 and item 342 as the
 review left them.
+
+228. The RadianceCascades module is pinned at its c724d59, its item 62, and the engine's ask keeps
+each pixel's corner as the module's `splitCornerOf` gives it, the probe's cell by its low two bits
+on each axis, six bits in the pixel's byte of `GpuSurfaceGather.Corners`, which `keepProbeCorner`
+masks to the byte. The module's `splitCornerCell` reads that cell back about the trace's own floor
+of the point, whole wherever the trace floors the point to the ask's cell or to one cell from it on
+any axis.
+
+The macOS job of 10f1245d's run failed five far cases on a device that traces no rays, where the
+split marches the field. On the development GPU with its rays turned off in a scratch tree, the 13
+far cases of `RenderOriginTests` and `GlowFarFromOriginTests` pass at 10f1245d, so the failures did
+not reproduce here. The ask and the trace are kernels compiled apart, and each floors the point to
+the finest cells again. The corner of 10f1245d named the probe's step from the ask's floor, so a
+trace whose floor lies a float step across a cell's face from the ask's sends the pixel's rays to
+the probe past it. With the trace's floor alone moved by two float steps and its rays and sights
+left at the point, three of the 13 fail with no rays, the mirror room at x 4096 and z 1024 by 1,113
+texels past 1 and at x 71680 and z 17408 by 1,157, where at most 16 are allowed, and the room drawn
+into a texture alone at x 1140736 and z 285696 at Low by 5.28, where under 1.5 is allowed. With the
+mend and the same move all 13 pass. With the mend alone the far cases and the engine's
+`SplitStoreTests` pass 18 of 18 with no rays and 18 of 18 with rays.
+
+The shadowed room at x 4096 and the glow lights' wall at High and Low failed on macOS as well, and
+no trial here reproduced them. The glow wall lies 0.001 from a cell's face, wider than a float step
+there, so the mend may leave those two, and this commit's macOS job reads them. Of the other places
+where two kernels floor one point, only the trace's read at the edge of the store's reach, where the
+ask and the trace may part on `splitHolds`, could take a byte the frame did not write, and the
+six-bit corner reads any byte back within one cell of the trace's floor.
+
+The three cases the development GPU's suites fail, the two package cases and
+`A_Lamp_Carried_Away_Takes_Its_Indirect_Light_With_It` at High, are none of the five.
+`A_Room_Drawn_Into_A_Texture_Alone_Far_From_The_Worlds_Origin_Reads_As_At_It` at x 1140736 and Low
+read 1.86 with rays in a suite before 10f1245d, where under 1.5 is allowed.
+
+At this commit's pin, built with warnings as errors, the far cases and `SplitStoreTests` pass 18 of
+18 with rays and 18 of 18 with no rays. The GPU suite passes 2,493 of 2,566 with the three cases
+above failing and 70 skipped, and the lavapipe suite in the Linux job's form passes 2,339 of 2,501
+with the two package cases failing and 160 skipped. The norms pass 21 of 21. The hdr_scene rise
+waits for its idle read, since the machine did not come idle and cool within four hours.
+
+The review's working copy is carried as it stands, with items 343 and 344, the order at the head and
+item 342's archive as the review left them.
+
+229. Item 343 closes as read, and the glow lights keep the march. The maps were built as the item
+decided. Each glow light's six faces of 128 texels a side were drawn through the shadows interface
+into one array that holds 40 lights, drawn again only on a frame the meshes within the light's reach
+or the light changed, with the near plane past the light's own box. A pixel read them through a
+filter that sought casters and spread its taps as wide as the light's extent over the casters'
+distance, and a light with no map kept the march. The glow rooms ran in two trees at 5e36efae, one
+with the march and one with the maps. Of their 35 cases the march's tree failed none and the maps'
+tree failed 11. No bound was widened.
+
+The maps read darker than the reference where a floor or a wall lies nearly edge on to the light.
+The floor 1.8 blocks from the lone emissive block in
+`An_Emissive_Block_Lights_The_Floor_Around_It_As_A_Path_Traced_Reference_Does` reads 0.8954 of the
+reference at High and 0.8912 at Medium and Low, where 1.0 within 0.06 is allowed. The block within a
+mesh of many in
+`An_Emissive_Block_That_Is_Part_Of_A_Mesh_Of_Many_Lights_The_Floor_As_A_Block_Alone_Does` reads
+0.8956, its shares falling from 0.990 by the block to 0.754 at the row's far end. The four joined
+lamps in `A_Wall_Sees_Four_Joined_Lamps_Past_A_Pillar_As_A_Path_Traced_Reference_Does` read 0.6804,
+where 0.814 within 0.05 is allowed. The lamp beside the pillar in
+`A_Lamps_Light_Past_A_Pillars_Edge_Rises_On_The_Wall_Behind_Without_A_Step` climbs the wall behind
+by a steepest step of 0.1017, where under 0.085 is allowed and the march reads 0.0577. The pillar's
+line of the glow rooms reads 0.8359, 0.9112, 0.9569, 1.0167 and 0.7368 against the march's 1.0246,
+0.9765, 1.0413, 1.0539 and 1.0296.
+
+The maps let light through where the march holds it back. In
+`A_Floor_Keeps_A_Near_Lamps_Light_Beside_A_Stronger_Lamp_Hidden_Behind_A_Wall` the floor reads
+0.0767 with the far block lit behind the wall and 0.0645 without, 1.1886 where 1.0 within 0.039 is
+allowed, and in `The_Floor_By_Five_Lamps_And_A_Hidden_One_Reads_As_Its_Reference` the same floor
+reads 1.1891 of its reference where 1.0 within 0.05 is allowed. The floor from 1.3 to 1.7 blocks out
+in `The_Floor_Behind_The_Wall_Stays_In_Its_Shadow`, the lamp hidden from it by the wall, reads
+0.0171 falling to 0.0092, where under 0.02 of the peak is allowed. In
+`Two_Blocks_Meeting_Along_An_Edge_Close_It_To_A_Glow_Lights_Light` the floor about the edge's foot
+counts 28 open and 28 shut where at most 4 are allowed, and the march counts none. In
+`A_Lamp_Placed_Shows_At_Once_And_A_Wall_Taken_Away_Lets_It_Through_At_Once` the floor behind the
+wall strays 0.010716 from its twin's line on the frame the wall goes, where under 0.0105 is allowed.
+No trial here separated the causes of the dark floors and the leaks, so the reply names none.
+
+The rod and the three bounce rooms read as the march's to four places. The maps' memory is 393,216
+bytes a light, six faces of 128 by 128 depths of four bytes, and 15,728,640 bytes at the 40 lights
+the array holds. Their draw time on a frame the reach changes was not timed, since the bounds failed
+first, and the pair timing at the three views was not run for a change that stays out.
+
+The maps' code is kept as a patch in my work folder with the two trees, and nothing of it is in the
+commit. The engine's code stays as 5e36efae holds it, with the march. The review's working copy is
+carried as it stands, with nothing of the review's left uncommitted in it.
 
 ## Items closed, parked or shortened
 

@@ -6,6 +6,13 @@ under `.github/assets/readings` as WebP files named by their day, each on the da
 the notes written beside them as Markdown files named the same way. A line under Done names the item
 of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
+## 2026-12-18
+
+Done that day
+
+- Item 343 at `ca261661`. The glow lights' shadows in `hdr_scene` from maps kept while their reach
+  stands.
+
 ## 2026-12-16
 
 ![](.github/assets/readings/2026-12-16-glow-march-cells-read.webp)

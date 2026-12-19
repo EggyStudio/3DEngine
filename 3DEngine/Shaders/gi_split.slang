@@ -275,6 +275,24 @@ struct DepthPoints : IVisiblePoints
     uint probeCornerAt(uint index) { return (corners[index >> 2u].load() >> (8u * (index & 3u))) & 255u; }
 }
 
+// A seen point as the split gather takes it, its place and normal read once from the view's depth
+// and kept, so the corner sights, the gather and the share of the sky find the same cell and weigh
+// its corners alike. Two reads of the same place may round a step apart on a device whose compiler
+// orders the read's sums its own way, and a wall lying on a cell's face would then take its probes
+// from one cell and their weights from the next.
+struct HeldPoint : ISurfacePoints
+{
+    DepthPoints points;
+    float3 place;
+    float3 normal;
+
+    float3 placeAt(uint index) { return place; }
+
+    float3 normalAt(uint index) { return normal; }
+
+    void keepTaken(uint index, float3 taken) { points.keepTaken(index, taken); }
+}
+
 ScreenCamera camera()
 {
     ScreenCamera c;
@@ -484,11 +502,13 @@ struct WindowSky : ISky
 // trilinear weight alone. A probe whose way no ray reached is left out, and the share is all of it
 // where none tells one. Each probe's entry and how much of it the point sees come from the corner
 // sights the gather was handed (splitCornerSights), so the pass finds each probe in the table and
-// marches toward it once for the gather and the share together.
-float splitSkyAlong(StoreLightParts kept, SplitStore shape, DepthPoints points, uint index, SplitCornerSights sights)
+// marches toward it once for the gather and the share together, and the weights come from place,
+// the point's place the sights were taken at (HeldPoint).
+float splitSkyAlong(StoreLightParts kept, SplitStore shape, DepthPoints points, uint index, float3 place,
+    SplitCornerSights sights)
 {
     uint way = splitWayOf(1u, points.mirrorAt(index));
-    float3 q = points.placeAt(index) / shape.spacing;
+    float3 q = place / shape.spacing;
     float3 f = q - floor(q);
     float seen = 0.0, seenWeights = 0.0, all = 0.0, allWeights = 0.0;
     for (int corner = 0; corner < 8; corner++)
@@ -590,13 +610,15 @@ void computeMain(uint3 id : SV_DispatchThreadID)
         else
         {
             normal = points.normalAt(index);
-            if (!splitHolds(at, shape, points.placeAt(index)))
+            float3 place = points.placeAt(index);
+            if (!splitHolds(at, shape, place))
                 gathered[points.pixelOf(index)] = float4(float3(-1.0), points.distanceAt(index));
             else
             {
-                SplitCornerSights sights = splitCornerSights(hits, store, at, shape, points.placeAt(index), normal);
-                gatherSurface(hits, store, kept, at, shape, points, index, sights);
-                sky = splitSkyAlong(kept, splitLaidOut(shape), points, index, sights);
+                HeldPoint held = { points, place, normal };
+                SplitCornerSights sights = splitCornerSights(hits, store, at, shape, place, normal);
+                gatherSurface(hits, store, kept, at, shape, held, index, sights);
+                sky = splitSkyAlong(kept, splitLaidOut(shape), points, index, place, sights);
             }
         }
         skyShares[points.pixelOf(index)] = float4(sky, normal * 0.5 + 0.5);
