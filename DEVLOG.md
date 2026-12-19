@@ -6,6 +6,19 @@ under `.github/assets/readings` as WebP files named by their day, each on the da
 the notes written beside them as Markdown files named the same way. A line under Done names the item
 of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
+## 2026-12-19
+
+![](.github/assets/readings/2026-12-19-pin-held-starts.webp)
+scenes_sponza at view 1, the door and the gallery at High with the lamps switched on, offscreen at
+800 by 450 under validation, each the mean of three frames 8 apart lit by the RadianceCascades
+module's split cascades at its c724d59 and at its c0d1ea3 on ca261661, where each start above the
+finest keeps the point's start's height off the point's surface and the trace lights its hits at two
+sites of its march, beside the pin's light over before and a second run before over the first in red
+and blue, full at a quarter more or less. Each view's light reads 1.0005, 0.9992 and 1.0010 of
+before's, and the lit blocks read 0.0029, 0.0034 and 0.0048 off before at their median and 0.0125,
+0.0129 and 0.0214 at their tenth part furthest off, where a second run before reads 0.0003, 0.0008
+and 0.0023 and 0.0013, 0.0035 and 0.0061 off the first.
+
 ## 2026-12-18
 
 Done that day
