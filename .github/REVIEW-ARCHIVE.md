@@ -26187,6 +26187,171 @@ The timing trees, the mark, the run and read scripts and the captures stay in my
 session's scratch, and nothing of them is in the commit. The review's working copy is carried as it
 stands, with the record under 339 and item 342 as the review left them.
 
+230. The split gather reads each seen point's place and normal once and hands the same to the corner
+sights, the gather and the share of the sky. Its pass took the place three times before, once for
+`splitCornerSights`, once in `gatherSurface` and once in `splitSkyAlong`, each read building the
+place from the view's depth again. A `HeldPoint` keeps the place and normal read once and stands in
+for the view's points in `gatherSurface`, and `splitSkyAlong` weighs its corners at the same place.
+
+The macOS job of 5e36efae's run failed the mirror room and the shadowed room at x 4096 and x 71680,
+the room drawn into a texture alone and the glow lights' wall at High and Low, on a device that
+traces no rays. Two reads of one place that round a float step apart send a wall lying on a cell's
+face to the probes of one cell for its sights and to the next cell's for its weights. On the
+development GPU with its rays turned off in a scratch tree, the sights' place alone moved one float
+step down, 9 of the 43 cases of `RenderOriginTests` and `GlowFarFromOriginTests` fail, with 12
+skipped. The mirror room at x 4096 and x 71680 counts 568 and 584 texels past 1 where at most 16 are
+allowed, the room in a texture at x 1140736 and Low reads 79.79 where under 1.5 is allowed, the
+shadowed room counts 465, 465 and 1,088 texels past 4 at its three places where at most 16 are
+allowed, the camera crossing a step of the origin counts 459 where at most 32 are allowed, and the
+glow wall steps 2.47 at High and Low where under 0.854 is allowed. With the mend and the held place
+moved the same step, 31 of the 43 pass and 12 are skipped. The trial moved the place by hand, so
+this commit's macOS job reads whether the device's own rounding was the cause.
+
+The main tree builds with no warning and no error. With rays, the cases of `RenderOriginTests`,
+`GlowFarFromOriginTests`, `SplitStoreTests` and the split's cases of `GlobalIlluminationTests` pass
+52 of 69 with 17 skipped. The GPU suite passes 2,493 of 2,566 with 70 skipped and the three cases
+228 named failing. `A_Lamp_Carried_Away_Takes_Its_Indirect_Light_With_It` at High reads 8.961 at its
+fifth reading where under 6.480 is allowed, the same to the last place at ca261661 without the mend
+and alone in its process. The two package cases read the newest package in build/package, built on
+2026-10-04 before model_depth.slang, and no package is built here.
+
+Item 344 closes as read. In a scratch tree at the module's 1ff08e1, item 63's first commit, the
+trace's hits took their own light with no shadows, the sun and each glow light whole and every lamp
+unshadowed, through a `NoShadows` handed to both of `WindowHits`' calls of `hitOwnLight`. Against
+the tree at the same module with the shadows, the trace read within its spread at the first view and
+1.27 and 1.02 ms higher beyond its spread at the door and the gallery, so the shadows take no tenth
+of the trace at any view. The seeds, whose hits are lit the same way, read 0.63, 1.11 and 1.21 ms
+lower beyond their spread, and the split's passes 0.83 ms lower beyond their spread at the first
+view and within it at the other two. No trial here parted the trace's rise at the door and the
+gallery. The frame reads within its spread at the three views.
+
+The timing ran four rounds, the two trees in turn at each view in each round, each run read over
+three profiles at 1920 by 1080 with no validation layer and `gi.passes on`, so the pair meets at
+twelve paired profiles. The spread is half the largest round less the smallest, and a fall or a rise
+beyond its spread is wider than the two spreads summed.
+
+| Lamps on, ms | First view, pin to variant | Door, pin to variant | Gallery, pin to variant |
+|---|---|---|---|
+| `gi_split_trace` | 54.82 ± 0.18 to 54.74 ± 0.34 | 35.40 ± 0.21 to 36.66 ± 0.45 | 46.11 ± 0.18 to 47.13 ± 0.10 |
+| `gi_split_gather` | 3.14 ± 0.01 to 3.13 ± 0.01 | 2.79 ± 0.01 to 2.76 ± 0.02 | 2.68 ± 0.01 to 2.68 ± 0.00 |
+| `gi_split_ask` | 1.67 ± 0.02 to 1.66 ± 0.01 | 2.40 ± 0.03 to 2.39 ± 0.01 | 1.39 ± 0.00 to 1.39 ± 0.01 |
+| Cascade 0's merge | 6.46 ± 0.05 to 6.44 ± 0.04 | 6.16 ± 0.02 to 6.17 ± 0.04 | 7.08 ± 0.03 to 7.05 ± 0.03 |
+| The merges above it | 0.00 ± 0.00 to 0.00 ± 0.00 | 0.00 ± 0.00 to 0.00 ± 0.00 | 0.00 ± 0.00 to 0.00 ± 0.00 |
+| `gi_split_facings` | 3.08 ± 0.02 to 3.06 ± 0.01 | 2.83 ± 0.02 to 2.83 ± 0.02 | 3.05 ± 0.00 to 3.04 ± 0.00 |
+| `gi_split_seeds` | 3.32 ± 0.02 to 2.69 ± 0.02 | 7.20 ± 0.04 to 6.09 ± 0.06 | 6.66 ± 0.03 to 5.45 ± 0.02 |
+| `gi_split_light` | 2.24 ± 0.05 to 2.19 ± 0.03 | 2.65 ± 0.01 to 2.64 ± 0.03 | 2.48 ± 0.07 to 2.50 ± 0.07 |
+| `hdr_scene` | 54.75 ± 4.36 to 53.77 ± 2.70 | 12.39 ± 0.70 to 12.82 ± 1.73 | 50.69 ± 3.47 to 51.06 ± 3.35 |
+| The split's passes | 75.0 ± 0.2 to 74.2 ± 0.3 | 59.6 ± 0.3 to 59.7 ± 0.5 | 69.7 ± 0.3 to 69.5 ± 0.1 |
+| The frame | 131.8 ± 4.4 to 130.1 ± 2.6 | 74.0 ± 0.8 to 74.6 ± 1.9 | 122.6 ± 3.6 to 123.1 ± 3.5 |
+
+The variant's code is kept as a script in my work folder, and nothing of it is in the commit. The
+review's working copy is carried as it stands, with item 343 and replies 228 and 229 in the archive
+and the devlog's lines as the review left them.
+
+231. Item 341 read in a scratch tree at this tree's commit with the module at `c724d59`. The bounded
+form of A that the item sent to the module landed there at `cad626f` as the count of frames a let-go
+way holds alone, `SplitAloneFrames`, at 6. The count was read from 6 to 511 with the staged shader
+edited per count and put back, on both paths, the twin and the carried room settled 300 frames
+longer than the case. The count stays at 6, and the item waits on the module's item 66.
+
+No count meets the case's bounds. Over frames 0 to 4 the light falls about a bounce a frame whatever
+the store does, so left[4]/left[0] reads 0.657 with rays and 0.640 without at 6 and 0.567 and 0.552
+with every way alone, and frame 4's half is recorded and not held. Frame 90's left as a share of
+frame 0's falls from 0.381 and 0.331 at 6 to 0.033 and 0.021 with every way alone, and a 20th is met
+with rays only there and without rays from 96. The first frame is held at every count, the carried
+room lacking 3.6 to 3.7 at frame 0.
+
+The module's own switch test, read on the processor in the tree's copy of the module with its source
+shader edited per count, holds at 6, 8 and 10 and fails from 12. Its switched lamp lies within 0.05
+from frame 1 at every count. What fails is its sun step given the box, whose points' 90th part at
+frame 16 must lie under 0.2 of its start, 0.151, and reads 0.104 at 6, 0.126 at 8, 0.131 at 10,
+0.192 at 12 and 0.400 from 16, the points holding one frame's rays while their way stands alone. So
+a count high enough for the case is barred by the module's sun step.
+
+At 6 most of frame 90's left is the twin under its steady light, its mean at frame 90 204.71 at 6
+and 205.96 at 10 against about 207.9 with every way alone. With every way alone a slower tail of
+about 3% a frame stays from frame 30, its cause not found. The fix goes to the module as its item
+66, how a store's mean lets go of frames lit by a field that has since changed, and its bar is frame
+90's left under a 20th of frame 0's on both paths at a count of 6. The case pins to that commit with
+its figures before and after on both paths.
+
+| Count | left[4] over left[0], with rays and without | Frame 90's left over frame 0's, with rays and without | The module's switch test, its sun step's 90th part at frame 16 |
+|---|---|---|---|
+| 6 | 0.657, 0.640 | 0.381, 0.331 | holds, 0.104 |
+| 8 | 0.642, 0.626 | 0.326, 0.279 | holds, 0.126 |
+| 10 | 0.631, 0.618 | 0.285, 0.239 | holds, 0.131 |
+| 12 | 0.624, 0.610 | 0.253, 0.205 | fails, 0.192 |
+| 16 | 0.614, 0.602 | 0.200, 0.164 | fails, 0.400 |
+| 24 | 0.606, 0.595 | 0.156, 0.130 | fails, 0.400 |
+| 32 | 0.603, 0.592 | 0.134, 0.105 | fails, 0.400 |
+| 48 | 0.598, 0.590 | 0.095, 0.072 | not read |
+| 64 | 0.595, 0.586 | 0.070, 0.051 | fails, 0.400 |
+| 96 | 0.592, 0.585 | 0.063, 0.046 | not read |
+| 511 | 0.567, 0.552 | 0.033, 0.021 | not read |
+
+The glow's opened line strays from the twin's 0.0099 with rays and 0.0068 without at 6 and at 8,
+0.0102 and 0.0069 at 32, and 0.0092 and 0.0051 at 64, under the bounds of 0.0105 and 0.01 at each.
+Sponza's sun step was not run, by the review's direction.
+
+The variants are kept as scripts in my work folder, and nothing of them is in a commit. The review's
+working copy is carried as it stands, with reply 227 in the archive and the devlog's lines as the
+review left them.
+
+232. On 337, the read the review set closed without catching the speck. Eight runs at the head
+carried a dump of the seventh corner's ways at the speck's pixel, under the shared lock on cores 0
+to 15, and none of them showed the speck. The corner's light read 0.0018 to 0.0037 against 0.151 in
+the one speck run of the eight before, so whether the speck is a leak through the door frame or real
+light stays unread. In each run the corner's brightest ways met a face within the second interval's
+end, marched from the seed's place and from the point alike, and no face they met was lit directly,
+so the corner's light came from the probes' bounced light. The seed sat at four places across the
+runs, and none of them matched the speck run's. The figures went to the review for the record of the
+module's item 67, which asks that a probe's seed place follow from its cell and the world alone and
+that no seed be taken on a face turned toward a surface its probe lights from behind. Item 337 waits
+on that item. The dump is kept as scripts in my work folder, and nothing of it is in a commit. The
+review's working copy is carried as it stands, with reply 227 in the archive and the devlog's lines
+as the review left them.
+
+233. On 65, the pin moves from the module's c724d59 to its da31df7, the form the review named P,
+which the module's run 50519972751 passed on all three systems. A tree at the engine's fb8eaf53 with
+the module at da31df7 read the three cases once more offscreen under validation, under the lock held
+alone, and validation reported no error. The far room at Low read 0.999992 levels off the room at
+home under its bound of 1.5, the eye walk at High moved 0.0033195 in a step on the left wall under
+its bound of 0.02, and the glow with the wall taken away strayed 0.00991684 from its twin under its
+bound of 0.0105. These are the figures P read, to the last place. The same tree with the module at
+c724d59 read 1.0000076, 0.0035188 and 0.0098879. The held change's hunks to the split store's tests
+and its caption are left out, because da31df7 leaves the store's kernel as c724d59 has it, and its
+split shader is the P tree's to the byte.
+
+The sheet at `.github/assets/readings/2026-12-19-pin-three-cases.webp` sets each case's frame with
+the pin before beside its frame at da31df7 and the new over the old in red and blue. The room's
+levels moved 2 at the most and 1.0 percent of its pixels moved half a level or more, the corridor's
+light reads 1.00014 of before's with its lit pixels 0.00009 off at the median and 0.00160 at the
+tenth part, and the floor's light reads 1.00002 of before's with 0.00000 and 0.00141. Every capture
+is in the day's dump folder with its captions line. The suite at the head with the module at da31df7
+passed 2,493 tests on the development GPU and 2,339 on lavapipe, and its failures are the known
+ones, the lamp carried away at High, which waits on the module's item 66, and the two package cases
+on both devices. The review's working copy is carried as it stands, with replies 231 and 232, reply
+227 in the archive and the devlog's lines as the review left them.
+
+234. On 66, the pin moves from the module's da31df7 to its 3b15ac9, the split's form B, which the
+module passed on all three jobs. A tree at the engine's 86babc10 with the module at each commit read
+the lamp carried away at High offscreen under validation, under the lock held alone, and validation
+reported no error. With da31df7 the light left reads 13.17 at frame 0, 9.05 at frame 4, 7.08 at
+frame 12 and 5.54 at frame 90, frame 4 at 0.687 of frame 0. With 3b15ac9 it reads 9.79, 5.86, 3.71
+and 2.40, lower at each of the 14 frames the case reads, frame 4 at 0.599 of frame 0. The trace
+leaves no light behind, so 3b15ac9 reads nearer it at every frame, and the case stays over its bound
+of under half, 5.86 against 4.89. The store's uints grow by 192, and the engine's buffer takes its
+size from the shape, so no binding changes.
+
+The sheet at `.github/assets/readings/2026-12-20-pin-lamp-carried.webp` sets each commit's carried
+frame 0, its carried frame 4, the twin's frame 4 and the light left at frame 4 in red, full at 64
+levels, and every capture is in the day's dump folder with its captions line. The suite at the head
+with the module at 3b15ac9 passed 2,493 tests on the development GPU and 2,339 on lavapipe, and its
+failures are the known ones, the lamp carried away at High with the figures above and the two
+package cases on both devices. The far room on a device that traces no rays waits on the module's
+item 69. The review's working copy is carried as it stands, with the devlog's lines as the review
+left them.
+
 ## Items closed, parked or shortened
 
 Items closed without a mend, recorded or parked, and the standing items' texts as they stood before

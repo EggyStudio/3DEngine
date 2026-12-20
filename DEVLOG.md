@@ -6,6 +6,37 @@ under `.github/assets/readings` as WebP files named by their day, each on the da
 the notes written beside them as Markdown files named the same way. A line under Done names the item
 of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
+## 2026-12-20
+
+![](.github/assets/readings/2026-12-20-pin-lamp-carried.webp)
+The room of the lamp carried away at High at 160 by 96, its lamp carried from one side of an inner
+wall to the other at frame 0 and read against a twin with the lamp on the second side from its first
+frame, drawn on the development GPU under validation in a tree at the engine's 86babc10 with the
+RadianceCascades module's split cascades at its da31df7 and at its 3b15ac9, captured in turn under
+the lock held alone, each row the carried frame 0, the carried frame 4, the twin's frame 4 and the
+light the carried room shows over its twin at frame 4 in red, full at 64 levels. The light left
+reads 13.17 at frame 0, 9.05 at frame 4, 7.08 at frame 12 and 5.54 at frame 90 with da31df7, and
+9.79, 5.86, 3.71 and 2.40 with 3b15ac9, lower at each of the 14 frames read, frame 4 at 0.687 and
+0.599 of frame 0 where the case asks under half.
+
+![](.github/assets/readings/2026-12-20-pin-places-against-eye.webp)
+The far room at Low at x 1140736 and z 285696 in a 160 by 90 texture with the development GPU's ray
+queries left off, as a device that traces no rays draws it, the corridor's gathered light at High at
+the eye walk's last step at 640 by 360, the floor behind the wall in the frame the wall is taken
+away at 320 by 180 and the room of the lamp carried away at High 4 frames after it is carried at 160
+by 96, each drawn offscreen under validation in a tree at the engine's 4dfee067 with the
+RadianceCascades module's split cascades at its 3b15ac9 and in a tree with the engine's places
+handed against the eye and the module at its 7d58057, captured in turn under the lock held alone,
+beside the new over the old a pixel at a time in red and blue, full at 1 level, 10 percent, 2
+percent and 8 levels. The far room reads 1.0000 levels off the room at home before and 0.9278 after
+under its bound of 1.5, the figures it reads with the ray queries on, the left wall moves 0.00331 in
+a step before and 0.00327 after under 0.02, the opened line strays 0.00992 from the twin's before
+and 0.00965 after under 0.0105, and the carried lamp keeps 0.599 of frame 0's light at frame 4
+before and 0.595 after where the case asks under half. The room's levels moved 1 at the most and 0.9
+percent of pixels moved half a level or more, the corridor's lit pixels are 0.00045 off at the
+median and 0.01447 at the tenth part furthest off, the floor's 0.00048 and 0.00218, and the lamp's
+room moved 10.03 levels at the most.
+
 ## 2026-12-19
 
 ![](.github/assets/readings/2026-12-19-pin-three-cases.webp)
