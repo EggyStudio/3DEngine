@@ -9,10 +9,11 @@ namespace Engine;
 internal sealed unsafe partial class GlobalIlluminationStages
 {
     // What gi_split.slang is pushed, the pass and its cascade, the store's shape, whether each way
-    // starts again from the frame once its frames disagree with its light, the window's eye and the
-    // frame's origin, each in the store's places, where the own light's and the coarser cascades'
-    // merged light's parts from the cut start, and the pools' layout (GpuSplitStore.Pools), the
-    // side of the finest pool's square and the first entries of the pools of cascades 1 to 8.
+    // starts again from the frame once its frames disagree with its light, the window's eye in the
+    // store's places and the frame's origin against the eye, where the own light's and the coarser
+    // cascades' merged light's parts from the cut start, and the pools' layout
+    // (GpuSplitStore.Pools), the side of the finest pool's square and the first entries of the
+    // pools of cascades 1 to 8.
     [StructLayout(LayoutKind.Sequential)]
     private struct SplitPush
     {
@@ -84,9 +85,12 @@ internal sealed unsafe partial class GlobalIlluminationStages
     /// holds one (<see cref="WindowDepth.Normals"/>). Each way whose rays may cross a box of
     /// <paramref name="changes"/>, the store's <see cref="GpuSplitStore.Changes"/> bytes, lets the
     /// light it kept go. The store holds its probes about <paramref name="eye"/>, the window's eye
-    /// in its places. Where its origin stepped by <paramref name="steps"/> of
-    /// <see cref="SplitStoreShape.OriginStep"/> along each axis since the frame before, every probe
-    /// it keeps is moved to the new origin before the frame's passes (<c>moveSplitOrigin</c>).
+    /// in its places, and every other place the passes take, the boxes of changes with them, stands
+    /// against the eye, as the frame's origin stands at <paramref name="origin"/>, so a place near
+    /// the eye rounds as one near the frame's origin. Where its origin stepped by
+    /// <paramref name="steps"/> of <see cref="SplitStoreShape.OriginStep"/> along each axis since
+    /// the frame before, every probe it keeps is moved to the new origin before the frame's passes
+    /// (<c>moveSplitOrigin</c>).
     /// The rays meet the meshes through <paramref name="rays"/> where it is given and its build was
     /// made, and else the field. Their hits take the glow lights in closed form through the traces
     /// built with them where <paramref name="glowing"/> says, and else through those built without.
@@ -207,9 +211,10 @@ internal sealed unsafe partial class GlobalIlluminationStages
     /// view drawn through a camera of its own after the window's frame of them
     /// (<see cref="RecordSplitGather"/>), from the points of <paramref name="depth"/> through the
     /// camera of <paramref name="view"/>, reading the store's light as that frame left it, the
-    /// store's probes about <paramref name="eye"/>, the window's eye in its places, and its
-    /// gathered light left ready for the model pass to read. The view's points ask for probes and
-    /// trace their rays in the window's frame after (<see cref="SplitView"/>).
+    /// store's probes about <paramref name="eye"/>, the window's eye in its places, every other
+    /// place taken against the eye as the frame's origin stands at <paramref name="origin"/>, and
+    /// its gathered light left ready for the model pass to read. The view's points ask for probes
+    /// and trace their rays in the window's frame after (<see cref="SplitView"/>).
     /// </summary>
     /// <returns>What the recording holds, to free once no frame in flight reads it.</returns>
     public IDisposable RecordSplitView(ICommandBuffer commandBuffer, GpuGiLights lights, GpuSurfaceGather surface, GpuSplitStore store, GpuSceneField field,

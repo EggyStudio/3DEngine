@@ -137,14 +137,16 @@ internal sealed class GpuSplitStore : IDisposable
     public uint[] Pools { get; }
 
     /// <summary>
-    /// The boxes of the world whose surfaces or light changed at the frame, in the store's places,
-    /// which each way whose rays may cross one lets its light go by (<c>gi_split.slang</c>).
+    /// The boxes of the world whose surfaces or light changed at the frame, taken against the
+    /// window's eye, which each way whose rays may cross one lets its light go by
+    /// (<c>gi_split.slang</c>).
     /// </summary>
     public IBuffer Changes { get; }
 
     /// <summary>
     /// The bytes <see cref="Changes"/> holds for <paramref name="boxes"/>, each taken from the
-    /// frame's places to the store's by <paramref name="origin"/>.
+    /// frame's places to those against the window's eye by <paramref name="origin"/>, the frame's
+    /// origin against the eye.
     /// </summary>
     public static byte[] ChangesOf(IReadOnlyList<SceneFieldPlan.Box> boxes, Vector3 origin)
     {

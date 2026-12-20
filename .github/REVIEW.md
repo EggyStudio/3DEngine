@@ -1147,3 +1147,32 @@ failures are the known ones, the lamp carried away at High with the figures abov
 package cases on both devices. The far room on a device that traces no rays waits on the module's
 item 69. The review's working copy is carried as it stands, with the devlog's lines as the review
 left them.
+
+235. On 69, the pin moves from the module's 3b15ac9 to its 7d58057, which takes the split's places
+against the eye and holds item 70, and which the module passed on all three jobs. The engine hands
+the split passes every place but the eye against `origin.AtEye(eye)`, so placeAt, the WindowHits
+origin, the change boxes and hitLight's lamps take their places against the eye, and the eye stays
+handed against the frame's origin. `splitSkyAlong` in gi_split.slang takes the frame and finds its
+finest cell through `splitFinestCell`, and fog_scatter.slang hands `splitHolds` its point taken
+against the eye. The store tests' shader moves with the module's forms, handing its seen points and
+its box rays against the eye and taking each part's start from `splitPlaceOf`, and its five cases
+pass on the development GPU and on lavapipe with no validation line.
+
+A tree at the engine's 4dfee067 with the module at 3b15ac9 and a tree with the change and the module
+at 7d58057 read the four cases offscreen under validation, under the lock held alone. The far room
+at Low at x 1140736 reads 1.0000 levels off the room at home with the pin and 0.9278 with the
+change, against its bound of 1.5. It skips on lavapipe, so the development GPU drew it again with
+its ray queries left off, as a device that traces no rays draws it, and it read the same two
+figures. Ray queries trace only the top quality's reflections, so the far room at Low does not meet
+them, and the local reading does not show the 5.362 the device that traces no rays read at 3b15ac9.
+That job's run at the new pin is the reading that settles whether the change mends it. The eye walk
+at High moves 0.00331 in a step with the pin and 0.00327 with the change under 0.02, and the glow
+strays 0.00992 and 0.00965 under 0.0105. The carried lamp at High keeps 0.599 of frame 0's light at
+frame 4 with the pin and 0.595 with the change, so the case stays over its bound of under half.
+
+The sheet at `.github/assets/readings/2026-12-20-pin-places-against-eye.webp` sets each case with
+the pin, with the change and the new over the old in red and blue, and every capture is in the day's
+dump folder with its captions line. The suite at the change with the module at 7d58057 passed 2,493
+tests on the development GPU and 2,339 on lavapipe, and its failures are the known ones, the lamp
+carried away at High with the figures above and the two package cases on both devices. The review's
+working copy is carried as it stands, with the devlog's lines as the review left them.

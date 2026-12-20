@@ -10,10 +10,12 @@
 // the light the store's probes give it (litBy). The store's places are the frame's taken against an
 // origin of the store's own, which follows the eye by whole repeats of the probes' keys, the
 // probes the store keeps moved to it before the frame's other passes where it steps, so a probe
-// keeps its key and its light as the eye moves on (GpuSplitStore). A render target or a
-// probe's face drawn through a camera of its own has its pixels gathered from the same store by the
-// gather's pass alone, run over its depth after the window's frame, and its points ask for probes
-// and trace their rays beside the window's the frame after.
+// keeps its key and its light as the eye moves on (GpuSplitStore). The eye alone is handed in the
+// store's places, and every other place the passes take stands against the eye, so a place near
+// the eye rounds as one near the frame's origin however far the store's origin lies. A render
+// target or a probe's face drawn through a camera of its own has its pixels gathered from the same
+// store by the gather's pass alone, run over its depth after the window's frame, and its points ask
+// for probes and trace their rays beside the window's the frame after.
 import gi;
 import probelight;
 import scenefield;
@@ -101,7 +103,7 @@ Texture2D<float4> surfaceNormals;
 // The most boxes of changes a frame gives the store, as GpuSplitStore.MostChanges.
 static const uint MostSplitChanges = 16u;
 
-// The boxes of the world whose surfaces or light changed at the frame, in the store's places, x of
+// The boxes of the world whose surfaces or light changed at the frame, against the eye, x of
 // count how many, the least corner of each in low and the greatest in high
 // (GlobalIlluminationRenderer.SplitChanges).
 struct SplitChangeBoxes
@@ -208,9 +210,9 @@ struct SplitPush
     // x: the finest cascade's spacing. yzw: the window's eye in the store's places, about which the
     // store holds its probes whichever view's points a pass runs over.
     float4 spacing;
-    // xyz: the frame's origin against the store's, added to a place of the frame to give the
-    // store's place. In the pass that moves the store's probes the whole steps the store's origin
-    // took along each axis instead.
+    // xyz: the frame's origin against the eye, added to a place of the frame to give it against
+    // the eye, as every place but the eye is taken. In the pass that moves the store's probes the
+    // whole steps the store's origin took along each axis instead.
     float4 origin;
     // x: where the probes' own light's part from the cut starts in the store's light
     // (SplitStoreShape.LightFirst at LightCut). y: where the coarser cascades' merged light's part
@@ -243,6 +245,7 @@ struct DepthPoints : IVisiblePoints
 
     bool seenAt(uint index) { return depthOf(index) < 1.0; }
 
+    // The place of the point at index against the eye.
     float3 placeAt(uint index) { return screenWorld(camera(), uvOf(index), depthOf(index)) + push.origin.xyz; }
 
     // The surface's own normal where the model pass drew it, and else the depth's.
@@ -503,13 +506,14 @@ struct WindowSky : ISky
 // where none tells one. Each probe's entry and how much of it the point sees come from the corner
 // sights the gather was handed (splitCornerSights), so the pass finds each probe in the table and
 // marches toward it once for the gather and the share together, and the weights come from place,
-// the point's place the sights were taken at (HeldPoint).
-float splitSkyAlong(StoreLightParts kept, SplitStore shape, DepthPoints points, uint index, float3 place,
-    SplitCornerSights sights)
+// the point's place against the eye the sights were taken at (HeldPoint), within its finest cell of
+// the frame at (splitFinestCell).
+float splitSkyAlong(StoreLightParts kept, SplitFrame at, SplitStore shape, DepthPoints points,
+    uint index, float3 place, SplitCornerSights sights)
 {
     uint way = splitWayOf(1u, points.mirrorAt(index));
-    float3 q = place / shape.spacing;
-    float3 f = q - floor(q);
+    float3 f;
+    splitFinestCell(at, shape, place, f);
     float seen = 0.0, seenWeights = 0.0, all = 0.0, allWeights = 0.0;
     for (int corner = 0; corner < 8; corner++)
     {
@@ -618,7 +622,7 @@ void computeMain(uint3 id : SV_DispatchThreadID)
                 HeldPoint held = { points, place, normal };
                 SplitCornerSights sights = splitCornerSights(hits, store, at, shape, place, normal);
                 gatherSurface(hits, store, kept, at, shape, held, index, sights);
-                sky = splitSkyAlong(kept, splitLaidOut(shape), points, index, place, sights);
+                sky = splitSkyAlong(kept, at, splitLaidOut(shape), points, index, place, sights);
             }
         }
         skyShares[points.pixelOf(index)] = float4(sky, normal * 0.5 + 0.5);

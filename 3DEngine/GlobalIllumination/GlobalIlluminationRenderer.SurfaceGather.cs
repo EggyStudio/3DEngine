@@ -42,9 +42,10 @@ internal sealed partial class GlobalIlluminationRenderer
     private readonly Dictionary<int, SplitViewState> _splitViews = [];
 
     // What the window's frame of the split cascades ran with, the frame, the window's eye and the
-    // frame's origin in the store's places, the field and the environment, which a view gathered
+    // frame's origin in the store's places, the frame's origin against the eye, which the passes
+    // take every place but the eye against, the field and the environment, which a view gathered
     // after it reads the store through, or none where it did not run.
-    private (long Frame, Vector3 Eye, Vector3 Origin, GpuSceneField Field, IImageView Environment, ISampler EnvironmentSampler)? _splitRan;
+    private (long Frame, Vector3 Eye, Vector3 Origin, Vector3 FromEye, GpuSceneField Field, IImageView Environment, ISampler EnvironmentSampler)? _splitRan;
 
     // The frame the split's frame ran or was ready to run in, its store made or the field whole,
     // whose views drawn after are kept for the frame after.
@@ -114,7 +115,7 @@ internal sealed partial class GlobalIlluminationRenderer
         var origin = renderWorld.TryGet<RenderOrigin>();
         var bytes = ViewBytes(camera, inverse, state.Eye, seen, depth.Extent, size, origin);
         _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordSplitView(renderContext.CommandBuffer, _lights!, state.Surface, _split!, ran.Field,
-            depth.View, depth.Sampler, depth.Normals, bytes, ran.Environment, ran.EnvironmentSampler, _rays, ran.Origin, ran.Eye)));
+            depth.View, depth.Sampler, depth.Normals, bytes, ran.Environment, ran.EnvironmentSampler, _rays, ran.FromEye, ran.Eye)));
         return state.Surface;
     }
 
@@ -204,13 +205,17 @@ internal sealed partial class GlobalIlluminationRenderer
         _splitOrigin = storeAt;
         var storeOrigin = storeAt.Against(before.X, before.Y, before.Z);
         var storeEye = near + storeOrigin;
+        // Every place but the eye goes to the passes against the store's origin moved to the eye
+        // (FrameOrigin.AtEye), so a place near the eye rounds as one near the frame's origin
+        // however far the store's origin lies.
+        var fromEye = storeAt.AtEye(storeEye).Against(before.X, before.Y, before.Z);
         // A hit takes the glow lights in closed form where the pixels march to them, so with none
         // marched to, the rays are traced by the kernels built without them.
         _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordSplitGather(renderContext.CommandBuffer, _lights!, first.Surface, _split, field, first.Depth,
-            first.DepthSampler, first.Normals, first.View, environment, environmentSampler, _rays, storeOrigin, storeEye,
-            GpuSplitStore.ChangesOf(SplitChanges(renderWorld, origin), storeOrigin), renderWorld.TryGet<GlobalIlluminationSettings>()!.SplitAgree, others,
+            first.DepthSampler, first.Normals, first.View, environment, environmentSampler, _rays, fromEye, storeEye,
+            GpuSplitStore.ChangesOf(SplitChanges(renderWorld, origin), fromEye), renderWorld.TryGet<GlobalIlluminationSettings>()!.SplitAgree, others,
             glowing: _glowMarched > 0, steps: steps)));
-        _splitRan = (_frame, storeEye, storeOrigin, field, environment, environmentSampler);
+        _splitRan = (_frame, storeEye, storeOrigin, fromEye, field, environment, environmentSampler);
     }
 
     // Lets the split cascades' store go once no frame in flight reads it, with the views it

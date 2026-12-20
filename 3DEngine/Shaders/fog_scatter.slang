@@ -150,8 +150,9 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     {
         SplitStore shape = { uint(fog.store.x), fog.store.y, uint(fog.store.z) };
         SplitFrame at = { fog.storeEye.xyz, 0u };
+        // The place in the store's places, which the module's hold test takes against the eye.
         float3 q = p + fog.storeOrigin.xyz;
-        if (splitHolds(at, shape, q))
+        if (splitHolds(at, shape, q - at.eye))
             around = splitAirAt(splitLaidOut(shape), q);
     }
     scattered[id] = float4((light + around) * extinction, extinction);

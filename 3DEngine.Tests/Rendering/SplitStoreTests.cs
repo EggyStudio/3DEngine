@@ -80,9 +80,10 @@ public sealed class SplitStoreTests : IDisposable
         // trace run as passes apart.
         RWStructuredBuffer<uint> corners;
 
+        // The seen points' places handed to the passes against the eye, as an engine hands them.
         struct BufferPoints : IVisiblePoints
         {
-            float3 placeAt(uint index) { return points[index * 2u].xyz; }
+            float3 placeAt(uint index) { return points[index * 2u].xyz - eye; }
             float3 normalAt(uint index) { return points[index * 2u + 1u].xyz; }
             void keepTaken(uint index, float3 value) { taken[index] = float4(value, 1.0); }
             bool seenAt(uint index) { return points[index * 2u].w > 0.0; }
@@ -91,11 +92,13 @@ public sealed class SplitStoreTests : IDisposable
         }
 
         // A part of a ray meets the nearest box it enters within its interval, or starts within,
-        // with the box's light, or leaves the world's cube where it leaves it first, or passes.
+        // with the box's light, or leaves the world's cube where it leaves it first, or passes, its
+        // start handed against the eye and moved back by the eye among the boxes.
         struct BoxHits : IRayHits
         {
-            ProbeRay along(float3 origin, float3 way, float start, float end)
+            ProbeRay along(float3 from, float3 way, float start, float end)
             {
+                float3 origin = from + eye;
                 float3 inv = 1.0 / select(abs(way) < 1e-8, float3(1e-8), way);
                 float nearest = end, lit = 0.0;
                 for (uint b = 0u; b < boxCount; b++)
@@ -199,7 +202,7 @@ public sealed class SplitStoreTests : IDisposable
                 float3 way = splitRayWay(n, index, frame);
                 float3 origin = splitRayOrigin(at, shape, p, n);
                 uint first = 2u * index * shape.cascades;
-                int3 cell = splitSeenCell(hits, shape, p, origin);
+                int3 cell = splitSeenCell(hits, at, shape, p, origin);
                 for (uint c = 0u; c < shape.cascades; c++)
                 {
                     uint entry = findSplitProbe(store, shape, splitKey(c, cell));
@@ -210,7 +213,7 @@ public sealed class SplitStoreTests : IDisposable
                     if (c > 0u && entry != SplitNone)
                     {
                         float spacing = splitSpacing(shape, c);
-                        float3 toward = float3(cell) * spacing - 0.5 * (spacing - shape.spacing) - origin;
+                        float3 toward = splitPlaceOf(at, shape, c, cell) - 0.5 * (spacing - shape.spacing) - origin;
                         float distance = length(toward);
                         float reach = SplitPartReach * spacing;
                         float3 there = origin + toward * ((distance - reach) / distance);
