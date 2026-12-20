@@ -1128,3 +1128,22 @@ passed 2,493 tests on the development GPU and 2,339 on lavapipe, and its failure
 ones, the lamp carried away at High, which waits on the module's item 66, and the two package cases
 on both devices. The review's working copy is carried as it stands, with replies 231 and 232, reply
 227 in the archive and the devlog's lines as the review left them.
+
+234. On 66, the pin moves from the module's da31df7 to its 3b15ac9, the split's form B, which the
+module passed on all three jobs. A tree at the engine's 86babc10 with the module at each commit read
+the lamp carried away at High offscreen under validation, under the lock held alone, and validation
+reported no error. With da31df7 the light left reads 13.17 at frame 0, 9.05 at frame 4, 7.08 at
+frame 12 and 5.54 at frame 90, frame 4 at 0.687 of frame 0. With 3b15ac9 it reads 9.79, 5.86, 3.71
+and 2.40, lower at each of the 14 frames the case reads, frame 4 at 0.599 of frame 0. The trace
+leaves no light behind, so 3b15ac9 reads nearer it at every frame, and the case stays over its bound
+of under half, 5.86 against 4.89. The store's uints grow by 192, and the engine's buffer takes its
+size from the shape, so no binding changes.
+
+The sheet at `.github/assets/readings/2026-12-20-pin-lamp-carried.webp` sets each commit's carried
+frame 0, its carried frame 4, the twin's frame 4 and the light left at frame 4 in red, full at 64
+levels, and every capture is in the day's dump folder with its captions line. The suite at the head
+with the module at 3b15ac9 passed 2,493 tests on the development GPU and 2,339 on lavapipe, and its
+failures are the known ones, the lamp carried away at High with the figures above and the two
+package cases on both devices. The far room on a device that traces no rays waits on the module's
+item 69. The review's working copy is carried as it stands, with the devlog's lines as the review
+left them.

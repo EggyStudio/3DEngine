@@ -8,16 +8,19 @@ of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
 ## 2026-12-19
 
-![](.github/assets/readings/2026-12-19-pin-held-starts.webp)
-scenes_sponza at view 1, the door and the gallery at High with the lamps switched on, offscreen at
-800 by 450 under validation, each the mean of three frames 8 apart lit by the RadianceCascades
-module's split cascades at its c724d59 and at its c0d1ea3 on ca261661, where each start above the
-finest keeps the point's start's height off the point's surface and the trace lights its hits at two
-sites of its march, beside the pin's light over before and a second run before over the first in red
-and blue, full at a quarter more or less. Each view's light reads 1.0005, 0.9992 and 1.0010 of
-before's, and the lit blocks read 0.0029, 0.0034 and 0.0048 off before at their median and 0.0125,
-0.0129 and 0.0214 at their tenth part furthest off, where a second run before reads 0.0003, 0.0008
-and 0.0023 and 0.0013, 0.0035 and 0.0061 off the first.
+![](.github/assets/readings/2026-12-19-pin-three-cases.webp)
+The far room at Low at x 1140736 and z 285696 in a 160 by 90 texture, the corridor's gathered light
+at High at the eye walk's last step at 640 by 360 and the floor behind the wall in the frame the
+wall is taken away at 320 by 180, each drawn offscreen under validation in a tree at the engine's
+fb8eaf53 with the RadianceCascades module's split cascades at its c724d59 and at its da31df7,
+captured in turn under the lock held alone, beside the new over the old a pixel at a time in red and
+blue, full at 1 level, 2 percent and 1 percent. The far room reads 1.000008 levels off the room at
+home before and 0.999992 after under its bound of 1.5, the left wall moves 0.0035 in a step before
+and 0.0033 after under 0.02, and the opened line strays 0.00989 from the twin's before and 0.00992
+after under 0.0105. The room's levels moved 2 at the most and 1.0 percent of pixels moved half a
+level or more, the corridor's light reads 1.00014 of before's with its lit pixels 0.00009 off at the
+median and 0.00160 at the tenth part furthest off, and the floor's light reads 1.00002 of before's
+with 0.00000 and 0.00141.
 
 ## 2026-12-18
 
