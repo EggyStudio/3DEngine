@@ -349,6 +349,49 @@ corners it will hold while it loads with `ReserveRayCorners`, rounded up the sam
 reserve room for 33.5 million, 768 MiB, and no frame of its play makes the buffer again. A mesh the
 rays have not met for 60 frames gives its corners back for the next that fits in them.
 
+### Intel's Sponza at four window sizes
+
+All the global illumination of a frame is the split's passes and, where the lamps are lit, the
+pixels' marches to the glow lights in `hdr_scene`. The table gives both in milliseconds of the
+development GPU's time, with the module at `7d58057`, at `High` with `gi.rays on`, no validation
+layer and `gi.passes on`, the GPU held by no other job. With the lamps lit by
+`./e3d command sponza.lamps on` a cell reads the split's passes, the glow lights and the two
+together, the glow lights taken as `hdr_scene` less what it takes after `gi.glow off`. With them off
+no light is marched to, and the cell reads the split's passes alone.
+
+A row of `./e3d command profile` is a running mean in which each frame weighs a sixtieth, so every
+row was read after settling, 300 frames after the window took its size or 30 after the glow lights
+went off, then `profile.reset` and 120 frames more. `hdr_scene` with the glow lights off then lies
+within 0.07 ms of what it takes with the lamps off, at each size and view. A second run of the first
+view with the lamps on moves the two together by half the runs' difference of 0.2, 0.9, 0.5 and 2.2
+ms from the smallest size to the largest. The split store holds 802 MB at each size.
+
+The last two columns set the pictures at 1920 by 1080 beside `gi.reference` traced with a thousand
+samples a pixel, first with each face reflecting the indirect light by its diffuse share alone, and
+then with `gloss`, where every face a path meets reflects it by its gloss too. Each gives the
+picture's light over the reference's, and in brackets the sum of the pixels' differences over the
+reference's light.
+
+| View | Lamps | 800 by 450 | 1920 by 1080 | 2560 by 1440 | 3840 by 2160 | 1920 by 1080, `475ed88` less its lending | Against the reference | Against it with `gloss` |
+|---|---|---|---|---|---|---|---|---|
+| First view | Off | 16.3 | 29.5 | 41.7 | 77.0 | | 1.036 (0.111) | 0.955 (0.127) |
+| Door | Off | 14.1 | 27.5 | 39.2 | 72.0 | | 0.852 (0.289) | 0.637 (0.396) |
+| Gallery | Off | 16.8 | 28.5 | 39.1 | 67.8 | | 0.989 (0.169) | 0.855 (0.224) |
+| First view | On | 18.9 + 16.4 = 35.3 | 38.8 + 55.0 = 93.8 | 57.3 + 80.8 = 138.1 | 110.2 + 143.1 = 253.4 | 39.3 + 53.5 = 92.8 | 1.064 (0.493) | 0.969 (0.475) |
+| Door | On | 16.7 + 2.9 = 19.6 | 34.1 + 11.3 = 45.4 | 49.8 + 18.1 = 67.8 | 93.7 + 35.8 = 129.6 | 34.9 + 11.2 = 46.1 | 0.702 (0.554) | 0.672 (0.565) |
+| Gallery | On | 19.5 + 15.5 = 35.0 | 36.5 + 50.9 = 87.4 | 52.6 + 77.8 = 130.4 | 99.6 + 147.2 = 246.8 | 37.4 + 50.7 = 88.1 | 0.771 (0.648) | 0.694 (0.652) |
+
+The split's passes take 4.0 to 5.8 times as long at the largest size as at the smallest, of 23 times
+the pixels, and the glow lights 8.7 to 12.3 times.
+
+At `475ed88` less its lending, the light a way lends in the frames after a change lets it go, which
+was taken out in a scratch copy, the split's trace takes 0.7 to 0.9 ms longer than at `7d58057` and
+each other pass of the split's reads within 0.1 ms. Against the table above, read at `0450bd8`, the
+split's passes at 1920 by 1080 with the lamps on take 34.1 to 38.8 ms where they took 67.5 to 77.2.
+The difference sits in the trace, 13.6 to 19.1 ms from 40.4 to 54.8, the seeds, 1.4 to 3.0 from 3.3
+to 7.9, and the gather, 2.8 to 3.3 from 4.5 to 5.2, each other pass of the split's within 0.9 ms of
+what it took. It came before `7d58057` and none of it with `475ed88`.
+
 ### The trace's hits' light in Sponza
 
 The trace's hits' light is read apart by leaving one part of a hit's light out at a time, each row

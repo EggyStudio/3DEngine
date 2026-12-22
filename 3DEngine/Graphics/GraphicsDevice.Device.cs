@@ -214,6 +214,7 @@ internal sealed unsafe partial class GraphicsDevice
         _deviceApi = new VkDeviceApi(_instanceApi, _device);
         var (samplers, images) = StageLimits;
         Logger.Info($"A shader stage may read {samplers} samplers and {images} images.");
+        Logger.Info($"A compute group may share {device.limits.maxComputeSharedMemorySize} bytes of memory.");
 
         Logger.Debug("Retrieving graphics and present device queues...");
         _deviceApi.vkGetDeviceQueue(_graphicsQueueFamily, 0, out _graphicsQueue);

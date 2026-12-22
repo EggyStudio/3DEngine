@@ -28204,6 +28204,249 @@ scattering and what follows it, and item 7 for a wait.
     at the pin, the walk's step, the glow rooms and the lamp switch as at the pin. One commit, timed
     in pairs.
 
+339. **The frame's cost brought as low as it goes, the readings held.** Written on 2026-12-06 from
+    the direction of that evening, the world light reading stable with no flicker at Sponza. The
+    global illumination document has the split's passes at 27.2 to 30.0 ms of a frame of 30.7 to
+    41.4 ms at the three views, 9.1 to 10.2 ms of that their trace, and 785 MB for the store. At the
+    module's pointer `fe9b68d` first and again at each pin the module's items 57 and 31 bring while
+    the module works them, each pass's time is read at view 1, the door and the gallery at
+    1080p with no validation layer, the mean of four runs under the GPU lock held alone, the split's
+    seeds, trace, deposits, merge, light and gather apart and the engine's own passes beside, as a
+    table in the global illumination document. The largest pass is cut first, each cut one commit
+    with the table before and after and the readings held: the walk's step under 2%, 330's readings,
+    the door's and the gallery's thirds within their run-to-run spread, and a sheet where the look
+    could move. A cut inside a shared kernel goes to the module's item 58 with its figures. The
+    published method's 8.6 ms for its Sponza on a laptop RTX 3080 at one ray a pixel stands beside
+    the table as a known point, not a bound. The engine's own passes are cut from the first table
+    on; the pins are taken as they land. Before 337, 338 and 329.
+
+    Reply on 2026-12-06 at 20:3x. The known point is Table 2 of the published paper, "Split
+    Radiance Cascades: Real-Time Global Illumination via Sparse Radiance Probes" (arXiv
+    2607.20384v2): single-frame split cascades on an RTX 3080 Laptop GPU, Sponza 8.6 ms in all,
+    probes made 1.2, rays made 0.4, rays traced 1.3, deposits 2.2, merge 1.0, pixels lit 2.5. The
+    G-buffer and the shadow rays are left out, every frame casts its full rays, the light is held in
+    32-bit floats, and the table gives no resolution. The document cites it by its title and number.
+    The first table at `fe9b68d` reads the split at 88.4 to 95.3 ms of a frame of 92.3 to 101.6 ms,
+    its trace 50.1 to 55.9 ms of that, the engine's other passes 3.9 to 6.4 ms. The earlier 27.2 to
+    30.0 ms were read at 800 by 450, and the trace has grown about as the pixels' count. The trace
+    and its hits' light are the engine's own kernel (`gi_split.slang`'s two builds that trace), so
+    they are this item's first cut, read apart as the ray's march or device ray and the hit's light,
+    with the quality and the device rays' setting in the table's heading.
+
+    Read on 2026-12-10, 15:19 to 16:00, four rounds of the module at `ec9ca86`, `ab0245f` and
+    `93d391e` in turn at `16475ddb`, the frame at view 1, the door and the gallery: 94.34, 83.99,
+    88.78 ms; 92.52, 82.41, 87.12 (runs 2 to 4, the first reading a store not yet settled); 84.20,
+    76.37, 81.05. The first cut finds each probe about a hit once, the trace -2.55, -1.83, -1.93;
+    the second takes each merged way's cosine once for eight probes, the gather -8.26, -6.21, -6.40.
+    Together the split's passes fall 10.36, 7.69 and 7.83 ms, the merge, light, ask and the engine's
+    passes within 0.1 ms, the store 787,974,708 bytes in all three. The trace at 41.5, 40.0 and
+    36.8 ms and the gather at 22.6, 18.2 and 21.0 stay the largest passes.
+
+    Read on 2026-12-13 to 02:4x at `7645bd59` with the module at `45d4b38`, the hit's own light
+    apart in the trace at view 1, the door and the gallery. Lamps off, Sponza's default: the trace
+    21.65, 19.00 and 18.81 ms, its own light 5.14, 4.15 and 4.51, the sun and lamps 4.14, 3.79 and
+    4.32 of that, of which the sun's device ray, 0.97, 0.36 and 0.73, is the one part whose removal
+    alone lowers the time; leaving GGX out costs 2.10, 2.46 and 1.88 more, a cost of the kernel's
+    shape. Lamps on: the trace 105.62, 78.68 and 87.70 of a frame of 245.3, 137.7 and 236.5, its
+    glow lights 83.2, 60.5 and 69.8, and the pixels' glow lights in `hdr_scene` 123.3, 23.2 and 106.5
+    beside. Decided: the glow lights' marches at the hit are cut first, read as the brightest
+    light's march, the group's march and the loop over the lights apart, one commit with the table
+    before and after at both lamp settings and a sheet with the lamps on where the look moves; the
+    pixels' glow lights in `hdr_scene` are the next cut, taking what the first finds; the sun's
+    device ray comes after them.
+    With the lamps on the brightest light's march reads 13.34, 11.66 and 11.99 ms, the group's
+    17.66, 12.12 and 13.52, both together 50.42, 37.03 and 42.24, the loop over the lights the rest.
+    The cut, in the device rays' build alone, finds a kept light's sight with one device ray toward
+    its aimed point, held on the field's build reading pixel-equal and on the glow rooms read
+    against the traced reference.
+    Read on 2026-12-13 at 06:xx with the ray ended a tenth of a cell short of the light's box (at
+    the box it met the lamp's own triangles): the field's build byte-equal; the glow rooms' summed
+    distance from the reference 0.0949 to 0.0155 with the lamp flush, 0.0882 to 0.0264 on the floor,
+    0.0774 to 0.0268 in the air and 0.2065 to 0.1727 past the pillar; three single readings further
+    by 0.003 to 0.008 (the flush wall 1.0080, the wall in the air 1.0110, the pillar's x 8.5), every
+    bound held. Decided: the cut stands with both figures in its commit; a point's sight of an area
+    light now reads whole where the march read a partial view, and no lever is taken for it. The
+    floor and air rooms' ledges pass after the cut in the rays build; their hold stays as written.
+    Read on 2026-12-13 to 07:4x on Sponza with the lamps on: the ray ended a tenth of a cell short
+    meets the lamp's fixture within a cell of its tight box from much of the room, the lit blocks
+    0.069, 0.163 and 0.138 darker at their median and the views 0.960, 0.960 and 0.958 of before;
+    ended a cell short, as the march ends, 0.0034, 0.029 and 0.023 and the views 1.002, 1.007 and
+    1.012; started half a cell off the hit it hardly moves. Decided: the ray ends a cell short, the
+    glow rooms read again against the traced reference and against before beside the tenth's
+    figures, the floor and air rooms' ledges read again, and the sheet and the lamps-on rows redone
+    at the cell; if a glow room reads further from the reference than the march did, both figures
+    and hold. One ray's sight of an area light reads whole or none where a fixture hides part of it;
+    no lever is taken for that until a host's reference with the lamps on shows it.
+    Committed at `2781d8de` with the cell's figures: every glow room nearer the reference than the
+    march, the ledges held, the views 1.002 to 1.013 of before, the field's build byte-equal. Next
+    `hdr_scene`'s pixel glow lights, through the same shadows interface where it fits, then the
+    sun's ray.
+    Read on 2026-12-13, Sponza at 1080p with the lamps on, `hdr_scene` at the three views:
+    the march 128.8, 22.8 and 107.7 ms; one device ray a half 48.6, 13.7 and 46.3, failing the
+    pillar's edge (steepest 0.371, bound 0.085) and the four joined lamps (0.695 against 0.814 ±
+    0.05); eight rays a half 360.8, 98.8 and 333.5, the pillar missed by 0.003. Decided: pixels
+    keep the march, the rayed model build and its interface dropped, the figures in reply 215. No
+    bound is widened for a cut, and a sight turned over frames is history this item does not
+    take. Next, the model pass's overdraw read with the lamps on at the three views (pixels shaded
+    against pixels shown); if it reaches 1.5 at a view, the model pass tests its depth equal to the
+    window's own depth so a pixel marches its glow lights once, with the views read against before
+    and the glow rooms held; then the sun's ray.
+    The overdraw read the same day, fragment invocations of the scene pass's model draws over the
+    window's pixels with the lamps on: 3.124, 2.834 and 3.277 at view 1, door and gallery.
+    `window_depth` is half size and shadow casters only, so the cut is a depth-only draw of the
+    window's opaque and masked models at the head of the scene pass through the same vertex stage,
+    the color draws then testing equal without writing depth; blended draws, the sky, programs'
+    own shaders, points and lines keep less-or-equal. Kept only if `hdr_scene` and the frame are
+    lower at all three views with the lamps on and off, the three views' images equal to the bit
+    (else the differing pixels counted and read), the glow rooms and the field build held.
+    Read the same day (reply 215): the images equal to the bit, the overdraw 1.542, 1.157 and 1.593,
+    `hdr_scene` lower at every view, but the gallery's frame with the lamps off 71.2 ms against
+    65.9, waiting on the processor, whose `hdr_scene` rose from 7.58 to 12.30 ms by culling and
+    recording each depth call a second time. Decided: the draw is taken once more with one cull,
+    the depth calls recorded from the same visible list the color calls take, the processor's
+    `hdr_scene` read beside. Kept if `hdr_scene` is lower at the three views with the lamps on and
+    off, no frame longer than before past its spread, the images equal to the bit, then the glow
+    rooms, the field build, programs' own shaders writing depth and the suites on the device and
+    lavapipe; then the sun's ray.
+    Read again the same day with one cull (reply 216): `hdr_scene` lower at every view with the
+    lamps on and off, the gallery's frame with the lamps off 70.4 ms against 66.5, the processor's
+    `hdr_scene` there 7.69 to 11.40 by recording each batch a second time. Dropped, its two patches
+    kept; it comes back only after the processor's recording at that view is cut. The sun's ray next.
+    Committed at `366c6da3` (reply 217): the sun's ray taken once before the lamp loop, the same sum
+    in the same order; `gi_split_trace` 0.80, 1.12 and 0.93 ms lower with the lamps off and 0.70,
+    0.27 and 0.63 on.
+    The gallery's lamps-off frame profiled the same evening: it waits on the processor only while
+    the processor is held by heat, its clock under its floor and every recording node slower by one
+    factor; at full clock the recording is about 6% of the frame and the frame waits on the GPU.
+    Decided: no recording cut. Frame rows count full-clock profiles only, each profile's package
+    power and main-thread clock logged beside it, one whose core spun beside it reads under 80% of
+    its rated top clock marked and left out (the main thread's own clock sinks when the frame waits
+    on the GPU). Next, the depth draw in reply 216's one-cull form read again from its kept
+    patches on full-clock profiles, each view opened on a cool package, at the three views with
+    the lamps on and off, kept on reply 215's terms; then the GPU's passes at full clock named
+    largest first, the largest the engine owns beside the cascades' gather proposed with figures.
+    Read the same night on 24 runs each opened on a cool package, every profile still marked: the
+    depth draw lowers the GPU's `hdr_scene` at every view, 2.95, 1.65 and 2.71 ms to 2.49, 1.17 and
+    2.27 with the lamps off and 128.3, 21.0 and 106.1 to 97.6, 14.2 and 87.7 on, every frame lower,
+    and every frame waits on the GPU, its fence 50 to 57 ms against a recording of 2.5 to 3.5.
+    Decided: kept, the processor's added 0.3 ms at most hidden behind the fence; committed once the
+    images are equal to the bit, the glow rooms hold, the programs' shaders write depth and the
+    suites pass on the device and on lavapipe. Next, `hdr_scene` with the lamps on, nearly all of
+    it the pixels' glow-light sights: the sights and steps a pixel takes counted first at the three
+    views, then each group's sight taken by one march to its brightest's middle and the four
+    brightest kept on halves, kept only if `hdr_scene` is lower and the glow rooms hold with no
+    bound widened, with a sheet before and after.
+    Done at `803fc2a2` with reply 219: the groups by one march, `hdr_scene` with the lamps on 97.80,
+    14.22 and 88.32 ms to 73.65, 13.72 and 62.74, the glow rooms' figures unchanged, the sheet
+    within the runs' spread. Next, the frame with the lamps on read by pass at the three views and
+    the largest the engine owns proposed with figures; if it is still `hdr_scene`, the kept lights'
+    marches counted first by how each ends (at the light, blocked, at the step cap) and their steps.
+    Read on 2026-12-14, not kept: one march to each kept face's middle lowers `hdr_scene` only where
+    the middle's way out, read within two cells of the lamp's box, hides faces the halves see at
+    0.36 on average, darkening the door's vaults (its furthest tenth 0.063 against 0.004 between
+    runs); decided by a step alone it holds the look and is slower at every view (76.3 to 85.4 ms
+    at the first), the undecided faces marching the middle and both halves. The lever is closed, its
+    patches kept in the engine's work folder. Next, the lamps-on frame split among the groups'
+    march, the kept halves and the shading at the three views, and one lever proposed with figures
+    that lowers the kept marches' count or steps without deciding a face early, on the same bar with
+    the door's and the gallery's furthest tenths within the runs' spread.
+    Done at `e3138adc` with reply 220: a kept light's halves under a 200th of the pixel's glow light
+    left unmarched, `hdr_scene` with the lamps on 73.94, 13.73 and 65.06 to 62.83, 11.86 and 56.12
+    ms, the frame 174.2, 101.6 and 159.2 to 162.9, 100.1 and 150.3, the furthest tenths within a
+    second run's, the pillar line 0.9768 to 0.9765 within its bound of 0.05. Next, the lamps-on frame
+    read by pass at the three views, and the largest pass the engine owns beside the cascades'
+    gather proposed with figures, on the same bar.
+    Decided on 2026-12-14: the glow lights' sum left out in a quad's helper lanes, which march
+    130.4, 30.9 and 147.9 steps a drawn pixel at 800 by 450; the views equal to the bit, the door
+    no slower beyond its spread, view 1 and the gallery lower beyond theirs.
+    Done at `e19e82e1` with reply 221: `hdr_scene` with the lamps on 63.03, 11.91 and 56.39 to
+    54.20, 11.43 and 50.15 ms, the frame 163.0, 100.0 and 150.5 to 154.2, 99.3 and 144.2, the door's
+    within its spread; each view and glow room drawn both ways in one frame equal to the bit on the
+    device and on lavapipe, the glow rooms' twelve lines the same to the digit. Next, item 342, then
+    the lamps-on frame read by pass again at the three views and the largest pass the engine owns
+    beside the cascades' gather proposed with figures, on the same bar.
+    Decided on 2026-12-16: the glow march reading the distance at the cells it found commits. The
+    views are equal to the bit, view 1 lower beyond its spread (54.28 to 52.41 ms), the door no
+    slower (12.41 to 11.27), and the gallery 53.50 to 51.22, lower in each round and at all six
+    paired profiles though inside the pooled spread, which the second round's rise of about 6 ms in
+    both trees widens. From here a view whose time falls in each round and at every paired profile
+    counts as lower beyond its spread, and the commit names the pooled spread beside it. The commit
+    waits on the glow twin on lavapipe whole and the four glow lines the filter dropped, the bounce
+    and the walled edge, read equal to the digit.
+    Done at `bb38d274` with reply 223, and the pass read at the module's `0450bd8` with reply 224.
+    Decided on 2026-12-16 from reply 224: the module takes B with S, the laid shape packed within the
+    128 bytes of push constants or else in a buffer the host fills, one function for the eight
+    corners' sights, then the merge's rise, one cut a commit. The engine pins to `3d3793d` with its
+    suites, then commits the split origin's move alone with the walk's step and the door, and binds
+    and times each module cut at its pin.
+
+    Closed on 2026-12-22 by Decision 132, which replaces cuts of the split's passes with a bound of
+    4 ms and another structure; the figures above are its base.
+
+341. **A switched lamp's light leaves the split store within a few frames.** Written on 2026-12-10
+    from Decision 129's readings at the module's `ec9ca86`. The lamp case's left at frame 90 reads
+    5.48 of 13.62 with rays and 4.83 of 13.30 without, falling about 4% a frame over the first
+    twelve frames and slower after, the shape of a mean over every frame since the switch rather
+    than a restart. The module's own lamp test, handed the change, settles within a 20th by frame
+    14. The first read is where the engine tells the module that a light has switched: whether the
+    switch reaches the module as a changed box over the lamp's reach, on which frame, and whether
+    the restart's mark is set in the probes the case reads. The hand is then mended where the change
+    is lost, one commit with the case's figures before and after on both paths, left[4]/left[0]
+    under the bound of 0.5 and frame 90's left within a 20th of the settled line, the glow's and the
+    sun step's readings held. A change inside the module's kernels goes to the module with its
+    figures. Worked beside 339 while 339's timing waits for the module's ladder, after the pin of
+    Decision 129. First read on 2026-12-10 at the same commit: the switch reaches the module on its
+    own frame as two boxes, the lamp's reach about its old and new places, on both paths; every live
+    way below the cut holds two restarts after it, one the frame after and none from the third; and
+    the whole store dropped at the switch leaves 0.010 at frame 90 with rays and 0.0035 without,
+    against 5.48 and 4.83 kept. The engine's hand loses no change, and the light is held in the
+    store after its ways are let go on time. Next, kernel variants in a scratch copy tell whether
+    the hits' bounce read from the frame before's merged light holds it or the order weighting after
+    the two restarts, and the figures go to the module as its ask, with the slower settle after the
+    field's build that Decision 129's last clause records.
+
+    Read again on 2026-12-10 at `ec9ca86` against twins settled longer: base's left at frame 90 is
+    3.916 with rays against a twin settled 300 frames longer and 3.003 against 900 longer (11.093 and
+    10.093 at frame 0, 7.533 and 6.710 at frame 4, 4.824 and 3.878 at frame 30), and 3.449 and 2.693
+    without rays, all far over 0.5. Base's twin still settles at 900 extra frames, its frame-90 mean
+    203.34, 205.41 and 206.54 at none, 300 and 900 extra and rising about 0.1 over the 90 frames,
+    against 209.33 and 209.41 carried. Variant A, no order weighting under the restart's mark, leaves
+    0.304 and 0.123 at frame 90 with rays and 0.218 and 0.126 without, its twin holding no light at
+    208.06 and 208.33. B, A with a let-go frame bringing no light, and C, B's drop under `ec9ca86`'s
+    rule, fail the held first frame, lacking 82.8 at frame 0. The case's twin is not given a longer
+    settle; the bounded form of A goes to the module as its ask under its item 31 (the mark's bit
+    cleared after a fixed count of frames, the first frame held, the tail cleared), taken after the
+    module's cut 4 and before its next cut, and the case pins to that commit with its figures before
+    and after on both paths.
+
+    Ruled on 2026-12-21 at the module's `475ed88`: the settled line is the steady twin's own,
+    settled until a longer settle no longer moves the left, which 300 frames more shows (1.81
+    against 1.84 with rays, 1.51 against 1.53 without), and the bound is the usual settling one,
+    frame 90's left read against that line at most a 20th of left[0], as the reading at `ec9ca86`
+    held its frame-90 lefts against about 0.5. Module 72 meets the first bound, left[4]/left[0] at
+    0.403 with rays and 0.384 without against 0.595 and 0.585 at the pin, and not the second, frame
+    90's left at 0.193 and 0.156 of left[0] against 0.242 and 0.211 at the pin. Next, after the
+    pointer's move, the first read's split again: the store dropped at the switch, and the frame-90
+    left by cascade and by whether its ways are inside or past the let-go window, the figures to the
+    module as its ask after its item 73.
+
+    Split at the module's `475ed88` on 2026-12-22, from clean runs with no validation lines. With
+    the store dropped at the switch, frame 90's left is 0.029 of left[0] with rays and 0.0026
+    without, but frame 90 lacks 0.0038 and 0.205 of the twin's light and frame 4 lacks 1.24 and 1.16
+    of left[0], so a drop trades the left for a dark gap. Of frame 90's left as it stands, the ways
+    past the let-go window and still filling hold 0.982 with rays and 0.969 without, those inside it
+    0.018 and 0.030, and no way holds the let-go bit; by cascade c0 holds 0.084 and 0.086, c1 0.369
+    and 0.388, c2 0.547 and 0.525, and c3 to c5 none, as in the twin, the left over the twin's light
+    at 0.058 and 0.050 in c0, 0.051 and 0.037 in c1, 0.041 and 0.031 in c2. The left is the slow
+    fill of the ways past the window in the coarse cascades, not the store kept at the switch, and
+    goes to the module as its ask after its item 74. The settle-300 frame-4 figure with rays reads
+    0.391. The pointer stays at `7d58057`: at `475ed88` the GPU suite fails 23 cases it passed and
+    lavapipe 8 (render origin, world move, two meshes' field, bounce flicker, glow strays, split
+    floor), and `475ed88` is the range's only commit with module code, the module's item 74.
+
+    Parked on 2026-12-22 by Decision 132 before its ask went to the module; it comes back only if
+    the split layout stays.
+
 
 ## Head records
 
