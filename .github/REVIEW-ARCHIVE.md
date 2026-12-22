@@ -28189,6 +28189,22 @@ scattering and what follows it, and item 7 for a wait.
     worst) and fails the doorway's jamb, so the eight-cell snap stays and the ask of the module for
     a one-cell snap is withdrawn. The figures in the coder's reply.
 
+344. **A ray's hit shadowed from the frame's maps where it lies in them.** Written on 2026-12-17
+    under the same direction. Each lit hit of the split trace takes its own light through
+    `hitOwnLight`, whose shadows (`MeshShadows` where the device traces rays) send a ray or a march
+    toward the sun, each lamp and each glow light in reach, inside the trace's 43.14, 29.71 and
+    36.21 ms. It is read at the pin of the module's item 63's first commit, which shades a part's
+    hit once: first the trace with those shadows left out, in a scratch tree, at the three views
+    beside the pin's trace, which sizes the cut, and under a tenth of the trace the item closes as
+    read. Otherwise decided: a hit's shadows through a type that reads the sun's cascaded map where
+    the hit lies inside it, a lamp's map where the lamp has one and item 343's map for a glow light
+    where that item holds, and the ray or the march past them, so a hit outside every map reads as
+    now. The probes' light the hit reads (`splitHitLight`) is left as it is. The bar: the module's
+    ladder against the trace and the engine's traced reference at the three views no further than
+    at the pin, the walk's step, the glow rooms and the lamp switch as at the pin. One commit, timed
+    in pairs.
+
+
 ## Head records
 
 Before the head of 2026-11-26. Before it `3de3befe`, the five light tests that would pass five

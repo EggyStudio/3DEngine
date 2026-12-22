@@ -833,20 +833,30 @@ changes.
     module's cut 4 and before its next cut, and the case pins to that commit with its figures before
     and after on both paths.
 
-344. **A ray's hit shadowed from the frame's maps where it lies in them.** Written on 2026-12-17
-    under the same direction. Each lit hit of the split trace takes its own light through
-    `hitOwnLight`, whose shadows (`MeshShadows` where the device traces rays) send a ray or a march
-    toward the sun, each lamp and each glow light in reach, inside the trace's 43.14, 29.71 and
-    36.21 ms. It is read at the pin of the module's item 63's first commit, which shades a part's
-    hit once: first the trace with those shadows left out, in a scratch tree, at the three views
-    beside the pin's trace, which sizes the cut, and under a tenth of the trace the item closes as
-    read. Otherwise decided: a hit's shadows through a type that reads the sun's cascaded map where
-    the hit lies inside it, a lamp's map where the lamp has one and item 343's map for a glow light
-    where that item holds, and the ray or the march past them, so a hit outside every map reads as
-    now. The probes' light the hit reads (`splitHitLight`) is left as it is. The bar: the module's
-    ladder against the trace and the engine's traced reference at the three views no further than
-    at the pin, the walk's step, the glow rooms and the lamp switch as at the pin. One commit, timed
-    in pairs.
+    Ruled on 2026-12-21 at the module's `475ed88`: the settled line is the steady twin's own,
+    settled until a longer settle no longer moves the left, which 300 frames more shows (1.81
+    against 1.84 with rays, 1.51 against 1.53 without), and the bound is the usual settling one,
+    frame 90's left read against that line at most a 20th of left[0], as the reading at `ec9ca86`
+    held its frame-90 lefts against about 0.5. Module 72 meets the first bound, left[4]/left[0] at
+    0.403 with rays and 0.384 without against 0.595 and 0.585 at the pin, and not the second, frame
+    90's left at 0.193 and 0.156 of left[0] against 0.242 and 0.211 at the pin. Next, after the
+    pointer's move, the first read's split again: the store dropped at the switch, and the frame-90
+    left by cascade and by whether its ways are inside or past the let-go window, the figures to the
+    module as its ask after its item 73.
+
+    Split at the module's `475ed88` on 2026-12-22, from clean runs with no validation lines. With
+    the store dropped at the switch, frame 90's left is 0.029 of left[0] with rays and 0.0026
+    without, but frame 90 lacks 0.0038 and 0.205 of the twin's light and frame 4 lacks 1.24 and 1.16
+    of left[0], so a drop trades the left for a dark gap. Of frame 90's left as it stands, the ways
+    past the let-go window and still filling hold 0.982 with rays and 0.969 without, those inside it
+    0.018 and 0.030, and no way holds the let-go bit; by cascade c0 holds 0.084 and 0.086, c1 0.369
+    and 0.388, c2 0.547 and 0.525, and c3 to c5 none, as in the twin, the left over the twin's light
+    at 0.058 and 0.050 in c0, 0.051 and 0.037 in c1, 0.041 and 0.031 in c2. The left is the slow
+    fill of the ways past the window in the coarse cascades, not the store kept at the switch, and
+    goes to the module as its ask after its item 74. The settle-300 frame-4 figure with rays reads
+    0.391. The pointer stays at `7d58057`: at `475ed88` the GPU suite fails 23 cases it passed and
+    lavapipe 8 (render origin, world move, two meshes' field, bounce flicker, glow strays, split
+    floor), and `475ed88` is the range's only commit with module code, the module's item 74.
 
 ## Verdicts
 
@@ -1058,3 +1068,41 @@ each half grows with the count of the ways and the grain with its root, so the h
 apart by place or by the change that let their ways go. The case stays over its bound at the pin
 until the module's change is pinned, and the mend is read then with the glow and the sun step. The
 review's working copy is carried as it stands, with the devlog's lines as the review left them.
+
+237. On 341, the module's 475ed88 was read at the engine's 01795b6d in a scratch tree, the carried
+lamp at High on both paths under validation with no validation line. The case's left at frame 4 over
+frame 0 reads 0.403 with rays and 0.384 without, against 0.595 and 0.585 at the pin, and at frame 90
+reads 0.193 and 0.156, against 0.242 and 0.211. The twin holds level, its mean between 207.0 and
+207.3 with rays and between 206.2 and 206.4 without, moving under 0.07 from one frame to the next. A
+twin settled 300 frames longer reads 0.391 with rays and 0.383 without at frame 4 and 0.193 and
+0.154 at frame 90, its frame 90 left at 1.81 and 1.51 against 1.84 and 1.53, its mean moving 0.013
+and 0.010 from one frame to the next. Under the review's ruling the module meets the first bound and
+not the second, frame 90's left three to four times its 20th of left[0].
+
+The split reads the store at frame 90 from the case's own runs, its pools copied back to the host,
+which the scratch tree allows by marking the store's buffers as a copy's source, the runs again with
+no validation line. With the store dropped at the switch, frame 90's left reads 0.029 of left[0]
+with rays and 0.0026 without, but frame 90 lacks 0.0038 and 0.205 of the twin's light and frame 4
+lacks 1.24 and 1.16 of left[0]. Of frame 90's left as it stands, summed over the 1964 probes matched
+with rays and the 2280 without, the ways past the let-go window that are still filling hold 0.982
+and 0.969, the ways inside it 0.018 and 0.030, and no way holds the let-go mark. By cascade c0 holds
+0.084 and 0.086, c1 0.369 and 0.388 and c2 0.547 and 0.525, and c3 to c5 hold none on either side,
+the left over the twin's light at 0.058 and 0.050 in c0, 0.051 and 0.037 in c1 and 0.041 and 0.031
+in c2. The left lies in the slow fill of the ways past the window in the coarser cascades, and the
+figures go to the module as its ask after its item 74.
+
+The pointer stays at 7d58057. At 475ed88 the build reads no warning and the norms pass 21 of 21, but
+the GPU suite fails 25 of 2566 and lavapipe 10 of 2501, two of each the package's shader checks that
+fail at every pin. The other 23 on the GPU are 16 render origin cases, two world moves, the two
+meshes' field, the bounce rooms' flicker, the glow's strays and two split floors, and the other 8 on
+lavapipe are render origin cases. A far room reads its largest difference at 6.95 where the bound is
+0.1, the world move at 2.35 where it is 1.5, and the two meshes' field 989 pixels apart from one run
+to the next where none may be. Nine cases of the far room, the world move, the two meshes and the
+origin's crossing were run side by side at the engine's 01795b6d, six passing and three skipped with
+the module at 7d58057, and the same six failing at 475ed88, the world move at 11.70 at High and 4.65
+at Low. Of the range only 475ed88 holds module code, a change of 36 lines in rc_split.slang, which
+the review writes as the module's item 74.
+
+Next come the nine cases at 475ed88 with the lending taken out of keepSplitLight and the fresh rays
+kept, and the stretch's timing under 339. The review's working copy is carried as it stands, with
+item 344 in the archive and the ruling and the split under item 341.
