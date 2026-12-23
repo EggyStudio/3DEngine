@@ -13,13 +13,13 @@ public sealed partial class CascadeEdgeTests
     {
         // A corridor two units wide, three high and twenty-four long, closed at both ends under the
         // closed room's sky, its walls a unit thick in pieces a unit long, so at 64 triangles a
-        // frame, five pieces, each slab a cascade's shift brings in is built over frames. A shift
-        // moves its cascade with its build's first part, the cells it brings in holding nothing
-        // until the last, and read so, the rays through them would go on past the walls they stand
-        // for to the sky. Walked down a tenth of a unit a frame, the corridor's light would leap
-        // over the frame before's in a frame a slab waits, and with those cells read in the next
-        // cascade out, which holds the walls there, it holds in every frame. The rise is read as a
-        // share of the open floor's light, since the corridor closed holds little of it.
+        // frame, five pieces, each slab a cascade's shift brings in is built over frames. A
+        // cascade moved before its slab is built would hold nothing in the cells it brings in, and
+        // the rays through them would go on past the walls they stand for to the sky. Walked down a
+        // tenth of a unit a frame, the corridor's light would leap over the frame before's in a
+        // frame a slab waits, and with the cascade read where it was until its slab is built it
+        // holds in every frame. The rise is read as a share of the open floor's light, since the
+        // corridor closed holds little of it.
         // The frames unpaced, so none waits and the field's triangle budget is never raised past the
         // 64 it is set to, where paced at 60 a frame of the suite's warm caches would wait and the
         // slabs be built in a frame or two.
@@ -85,7 +85,7 @@ public sealed partial class CascadeEdgeTests
             var light = Seen(-4 - 0.1f * (frame + 1), closed: true) / open;
             if (light - before > most) (most, at) = (light - before, frame);
             before = light;
-            if (fields()!.Plan!.Unbuilt is not null) waited++;
+            if (fields()!.Plan!.Builds.Any(build => build is { Cells: not null, Last: false })) waited++;
         }
         UnloadModel(block);
         waited.Should().BeGreaterThan(4, "the walk's shifts build their slabs over frames");

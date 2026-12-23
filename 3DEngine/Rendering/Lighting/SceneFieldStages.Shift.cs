@@ -9,21 +9,15 @@ internal sealed unsafe partial class SceneFieldStages
     // as large as a cascade of the widest texel, eight bytes.
     private IBuffer? _fieldShift;
 
-    /// <summary>
-    /// Records, between <see cref="RecordSceneFieldOpen"/> and <see cref="RecordSceneFieldClose"/>,
-    /// cascade <paramref name="cascade"/> moved <paramref name="cells"/> of its cells along
-    /// <paramref name="axis"/>, 0 for x, 1 for y and 2 for z, as a cascade whose corner went that
-    /// far keeps the cells it held. Its still distances, colors, faces and emission, its second
-    /// planes and its kept words move, and the field the passes read is made the still field again,
-    /// the shapes stamped in it gone until the frame stamps them again.
-    /// </summary>
-    /// <remarks>
-    /// The cells the shift brings in hold what those places held before it, which the build that
-    /// follows turns into nothing near as it starts, or into the meshes there as it ends
-    /// (<see cref="RecordSceneFieldBuild"/>'s <c>empty</c>). Each image goes through a buffer, since a
-    /// copy within an image may not overlap itself, its cells laid out as the copy packs them.
-    /// </remarks>
-    public void RecordSceneFieldShift(ICommandBuffer commandBuffer, GpuSceneField field, int cascade, int axis, int cells)
+    // Records cascade `cascade` moved `cells` of its cells along `axis`, 0 for x, 1 for y and 2 for
+    // z, as a cascade whose corner went that far keeps the cells it held, or nothing where `cells`
+    // is 0. Its still distances, colors, faces and emission, its second planes and its kept words
+    // move, and the field the passes read is made the still field again, the shapes stamped in it
+    // gone until the frame stamps them again. The cells the shift brings in hold what those places
+    // held before it, which the resolve that follows turns into the meshes there. Each image goes
+    // through a buffer, since a copy within an image may not overlap itself, its cells laid out as
+    // the copy packs them.
+    private void RecordSceneFieldShift(ICommandBuffer commandBuffer, GpuSceneField field, int cascade, int axis, int cells)
     {
         if (commandBuffer is not VulkanCommandBuffer vkCmd || cells == 0) return;
         var cmd = vkCmd.Handle;

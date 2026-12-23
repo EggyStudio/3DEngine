@@ -349,10 +349,12 @@ internal sealed unsafe partial class SceneFieldStages(GraphicsDevice device) : I
     /// the instances given are every still mesh within the band of those, and the rest of the
     /// cascade stays as it was built.
     /// </param>
-    /// <param name="empty">
-    /// Whether the first part of a build of <paramref name="cells"/> turns them into distances
-    /// from nothing before it splats, as a cascade shifted by <see cref="RecordSceneFieldShift"/>
-    /// holds the cells it brings in empty until the build's last part.
+    /// <param name="shiftAxis">
+    /// The axis the last part moves the cascade along, 0 for x, 1 for y and 2 for z.
+    /// </param>
+    /// <param name="shiftCells">
+    /// How many of its cells the last part moves the cascade by before it turns
+    /// <paramref name="cells"/>, the slab that move brings in, into distances, or 0 for none.
     /// </param>
     /// <returns>What the recording holds, to free once no frame in flight reads it.</returns>
     /// <remarks>
@@ -363,12 +365,12 @@ internal sealed unsafe partial class SceneFieldStages(GraphicsDevice device) : I
     /// </remarks>
     public IDisposable RecordSceneFieldBuild(ICommandBuffer commandBuffer, GpuSceneField field, IBuffer corners, IBuffer instances,
         int instanceCount, int triangleCount, int cascade, Vector3 origin, float cell, int band, bool thinGlow = false,
-        bool first = true, bool last = true, bool? lend = null, float sheet = 0, SceneFieldPlan.CellBox? cells = null, bool empty = false)
+        bool first = true, bool last = true, bool? lend = null, float sheet = 0, SceneFieldPlan.CellBox? cells = null,
+        int shiftAxis = -1, int shiftCells = 0)
     {
         var lent = lend ?? thinGlow;
         var splats = instanceCount > 0 && triangleCount > 0;
-        var emptied = first && empty && cells is not null && !last;
-        var run = new FieldRun(this, device, commandBuffer, (splats, last || emptied) switch
+        var run = new FieldRun(this, device, commandBuffer, (splats, last) switch
         {
             (true, true) => [SplatStage, ResolveStage],
             (true, false) => [SplatStage],
@@ -409,8 +411,6 @@ internal sealed unsafe partial class SceneFieldStages(GraphicsDevice device) : I
             }
             device.MemoryBarrier(cmd, VkPipelineStageFlags2.Transfer, VkAccessFlags2.TransferWrite,
                 VkPipelineStageFlags2.ComputeShader, VkAccessFlags2.ShaderRead | VkAccessFlags2.ShaderWrite);
-            // The cells a shift brought in held as nothing near until the build's last part.
-            if (emptied) Resolve(run, field, cascade, cell, band, lent: false, sheet, cells);
         }
         else
             // The part before's splat and paint are seen by this one's, a frame or more later.
@@ -462,8 +462,13 @@ internal sealed unsafe partial class SceneFieldStages(GraphicsDevice device) : I
         }
 
         // The last part turns the words into the cascade's distances, and keeps them for a mesh
-        // painted again in a later frame, since the next build fills these with its own.
-        if (last) Resolve(run, field, cascade, cell, band, lent, sheet, cells);
+        // painted again in a later frame, since the next build fills these with its own. A shift
+        // moves the cells its cascade keeps first, which leaves the words of the slab as splatted.
+        if (last)
+        {
+            RecordSceneFieldShift(commandBuffer, field, cascade, shiftAxis, shiftCells);
+            Resolve(run, field, cascade, cell, band, lent, sheet, cells);
+        }
         return run;
     }
 

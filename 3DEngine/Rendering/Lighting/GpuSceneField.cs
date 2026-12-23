@@ -63,13 +63,13 @@ internal sealed class GpuSceneField : IDisposable
     public ISampler Sampler { get; }
 
     /// <summary>
-    /// Where each cascade lies, the eye they lie around and the cells a shift brought in that wait
-    /// for its build, as <c>scenefield.slang</c>'s <c>SceneFieldInfo</c>.
+    /// Where each cascade lies and the eye they lie around, as <c>scenefield.slang</c>'s
+    /// <c>SceneFieldInfo</c>.
     /// </summary>
     public IBuffer Info { get; }
 
     /// <summary>The bytes of <see cref="Info"/>.</summary>
-    public const int InfoBytes = 16 + MaxCascades * 16 + 16 + 32;
+    public const int InfoBytes = 16 + MaxCascades * 16 + 16;
 
     /// <summary>The most cascades the info carries, eight counted and the far one.</summary>
     public const int MaxCascades = 9;

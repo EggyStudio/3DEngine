@@ -27,16 +27,16 @@ public sealed partial class SceneFieldTests
         var shift = plan.Builds.Should().ContainSingle(build => build.Cascade == 0).Subject;
         shift.ShiftAxis.Should().Be(0, "the eye moved along x");
         shift.ShiftCells.Should().Be(8, "two units are eight cells of a quarter");
-        shift.Cells.Should().Be(new SceneFieldPlan.CellBox(56, 0, 0, 63, 63, 63), "the slab the move brings in at the side ahead");
-        plan.BuiltOrigin(0).Should().Be(before + new Vector3(2, 0, 0), "the passes read the cascade at its new corner from the shift's first part");
-        shift.Instances.Should().OnlyContain(instance => instance.World.Translation.X + 4 >= before.X + 2 + 55 * 0.25f - SceneFieldPlan.Band * 0.25f,
+        shift.Cells.Should().Be(new SceneFieldPlan.CellBox(55, 0, 0, 63, 63, 63), "the slab the move brings in at the side ahead and the layer that lay outermost there");
+        plan.BuiltOrigin(0).Should().Be(before + new Vector3(2, 0, 0), "the slab is built in the frame, and the passes read the cascade at its new corner from there on");
+        shift.Instances.Should().OnlyContain(instance => instance.World.Translation.X + 4 >= before.X + 2 + 54 * 0.25f - SceneFieldPlan.Band * 0.25f,
             "the slab's build splats the sections within the band of its cells alone");
         shift.Instances.Length.Should().BeLessThan(drawn.Count / 2, "a slab of eight cells of 64 holds few of the sections");
     }
 
     [Fact]
     [Trait("Category", "Unit")]
-    public void The_Field_Is_Not_Whole_While_The_Last_Cascades_Shift_Holds_Its_Slab_Empty()
+    public void A_Cascade_Stays_Where_It_Was_And_The_Field_Whole_Until_Its_Shifts_Slab_Is_Built()
     {
         // A section a frame, so the last cascade's slab is built over frames, at the field's edge.
         var plan = new SceneFieldPlan(2, 0.25f, 2, triangleBudget: 1, triangles: _ => SectionTriangles);
@@ -44,26 +44,53 @@ public sealed partial class SceneFieldTests
         var eye = new Vector3(0, 2, 0);
         for (int frame = 0; frame < 4000 && !plan.Built; frame++) plan.Update(eye, drawn);
         plan.Built.Should().BeTrue();
+        var before = plan.BuiltOrigin(1);
 
         // Four units along x, a snap of the last cascade's grid of eight cells of a half.
         eye = new Vector3(4, 2, 0);
-        var (partial, whole, unbuilt) = (false, true, true);
+        var (parts, stayed, whole) = (0, true, true);
         for (int frame = 0; frame < 4000 && (frame == 0 || !plan.Built); frame++)
         {
             plan.Update(eye, drawn);
-            var building = plan.Builds.FirstOrDefault(build => build.Cascade == 1);
-            if (building is { Cells: not null, Last: false })
+            whole &= plan.Whole;
+            if (!plan.Builds.Any(build => build is { Cascade: 1, Cells: not null, Last: false })) continue;
+            parts++;
+            stayed &= plan.BuiltOrigin(1) == before;
+        }
+        parts.Should().BeGreaterThan(1, "the last cascade's slab was built over frames");
+        stayed.Should().BeTrue("the passes read the cascade where it was until its slab holds its meshes");
+        whole.Should().BeTrue("the cascade holds the meshes it held while its slab is built");
+        plan.BuiltOrigin(1).Should().Be(plan.OriginAround(1, eye), "the slab's last part moves the cascade");
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void A_Walk_At_The_Default_Budget_Moves_Each_Cascade_In_The_Frame_Its_Slab_Is_Built()
+    {
+        // Forty units along x, a tenth a frame, the slabs of the coarser cascades holding more
+        // triangles than a frame's budget. A cascade moved before its slab is built holds cells
+        // with nothing near in place of the sections there, and light passes through them.
+        var plan = new SceneFieldPlan(4, 0.25f, 4, triangles: _ => SectionTriangles);
+        var drawn = AllSections();
+        for (int frame = 0; frame < 400 && !plan.Built; frame++) plan.Update(new Vector3(0, 2, 0), drawn);
+        plan.Built.Should().BeTrue();
+
+        var (moves, early, parts) = (0, 0, 0);
+        for (int frame = 1; frame <= 400; frame++)
+        {
+            var before = Enumerable.Range(0, 4).Select(plan.BuiltOrigin).ToArray();
+            plan.Update(new Vector3(0.1f * frame, 2, 0), drawn);
+            parts += plan.Builds.Count(build => !build.Last);
+            for (int c = 0; c < 4; c++)
             {
-                partial = true;
-                whole &= plan.Whole;
-                unbuilt &= plan.Unbuilt == (1, building.Cells.Value);
+                if (plan.BuiltOrigin(c) == before[c]) continue;
+                moves++;
+                if (!plan.Builds.Any(build => build.Cascade == c && build.Last)) early++;
             }
         }
-        partial.Should().BeTrue("the last cascade's slab was built over frames");
-        whole.Should().BeFalse("the field is not whole while the last cascade's slab is empty");
-        unbuilt.Should().BeTrue("the plan says which cells wait while the slab's build goes on, which the passes read in the next cascade out");
-        plan.Whole.Should().BeTrue("the slab built, the field holds every mesh in reach");
-        plan.Unbuilt.Should().BeNull("no cells wait once the slab is built");
+        parts.Should().BeGreaterThan(0, "some slabs hold more triangles than a frame's budget");
+        moves.Should().BeGreaterThan(4, "the walk moves the cascades");
+        early.Should().Be(0, $"of {moves} moves none comes before its slab is built");
     }
 
     [Fact]
@@ -86,7 +113,7 @@ public sealed partial class SceneFieldTests
         for (int frame = 0; frame < 4000 && (frame == 0 || !plan.Built); frame++)
         {
             plan.Update(eye, drawn);
-            if (plan.BuiltOrigin(1) != target && plan.Waiting > 0 && plan.Unbuilt is null) waited++;
+            if (plan.BuiltOrigin(1) != target && plan.Waiting > 0 && !plan.Builds.Any(build => build.Cascade == 1)) waited++;
             slabs += plan.Builds.Count(build => build.ShiftAxis >= 0);
             whole += plan.Builds.Count(build => build.Cells is null && build.First);
         }
@@ -99,12 +126,13 @@ public sealed partial class SceneFieldTests
     [NeedsVulkanTheory]
     [Trait("Category", "Render")]
     [InlineData(SceneFieldConfig.DefaultTriangleBudget)]
-    [InlineData(64)]
+    [InlineData(4)]
     public void A_Shifted_Cascade_Holds_The_Field_A_Build_Of_The_Whole_Cascade_At_Its_New_Corner_Holds(int triangleBudget)
     {
-        // At the default budget each slab is built in the frame its shift is, and at 64 triangles,
-        // five blocks a frame, over frames, the slab held empty until its build ends.
-        var config = Config.Default.WithWindow("scene field shift", 96, 64) with { Headless = true, Offscreen = true, Samples = 1 };
+        // At the default budget each slab is built in the frame its shift is, and at 4 triangles, a
+        // block a frame, over frames, the cascade read where it was until its slab is built. The
+        // frames unpaced, so none waits and the budget is never raised past the one set.
+        var config = Config.Default.WithWindow("scene field shift", 96, 64) with { Headless = true, Offscreen = true, Samples = 1, HeadlessFps = 0 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(2, 0.25f, 2, triangleBudget);
         var block = LoadModelFromMesh(GenMeshCube(1, 1, 1));
@@ -132,10 +160,21 @@ public sealed partial class SceneFieldTests
             return SceneFieldStages.Of((GraphicsDevice)renderer.Context.Graphics!).ReadSceneField(fields()!.Field!);
         }
 
-        Settled(new Vector3(0, 1.6f, 4));
-        // Two and a half units along x, a snap of eight cells for both cascades, shifted.
-        Draw(new Vector3(2.5f, 1.6f, 4));
-        fields()!.Plan!.Builds.Should().Contain(build => build.ShiftAxis == 0, "the move shifts the cascades");
+        var held = Settled(new Vector3(0, 1.6f, 4));
+        var plan = fields()!.Plan!;
+        Vector3?[] corners = [plan.BuiltOrigin(0), plan.BuiltOrigin(1)];
+        // Two and a half units along x, a snap of eight cells for both cascades, shifted, the field
+        // and which cascades had moved kept for each frame until both have.
+        var (shifts, parts, frames) = (0, 0, new List<(bool[] Moved, float[] Field)>());
+        for (int frame = 0; frame < 120 && (frame == 0 || !plan.Built); frame++)
+        {
+            Draw(new Vector3(2.5f, 1.6f, 4));
+            shifts += plan.Builds.Count(build => build.ShiftAxis == 0);
+            parts += plan.Builds.Count(build => !build.Last);
+            frames.Add(([.. corners.Select((corner, c) => plan.BuiltOrigin(c) != corner)], SceneFieldStages.Of((GraphicsDevice)renderer.Context.Graphics!).ReadSceneField(fields()!.Field!)));
+        }
+        shifts.Should().Be(2, "the move shifts the cascades");
+        if (triangleBudget < SceneFieldConfig.DefaultTriangleBudget) parts.Should().BeGreaterThan(1, "the slabs are built over frames");
         var shifted = Settled(new Vector3(2.5f, 1.6f, 4));
         fields()!.Plan!.Rebuild(2);
         var whole = Settled(new Vector3(2.5f, 1.6f, 4));
@@ -144,6 +183,64 @@ public sealed partial class SceneFieldTests
         for (int i = 0; i < whole.Length; i++)
             worst = MathF.Max(worst, MathF.Abs(MathF.Min(shifted[i], 1) - MathF.Min(whole[i], 1)));
         worst.Should().BeLessThan(0.01f, "the shifted cascades hold what a build of the whole of them at the new corner holds, within the band");
+        var between = 0f;
+        foreach (var (moved, field) in frames)
+            for (int i = 0; i < whole.Length; i++)
+                between = MathF.Max(between, MathF.Abs(MathF.Min(field[i], 1) - MathF.Min((moved[i / (whole.Length / 2)] ? whole : held)[i], 1)));
+        between.Should().BeLessThan(0.01f, $"in each of the {frames.Count} frames of the shifts a cascade holds what it held or what it holds at its new corner");
         UnloadModel(block);
+    }
+
+    [NeedsVulkanTheory]
+    [Trait("Category", "Render")]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void A_Sheets_Foot_In_A_Cascades_Outermost_Cells_Keeps_The_Sheet_Once_The_Cascade_Moves_Past_It(int up)
+    {
+        // The ground keeps the row of cells along the foot of a sheet that stands on it, and each
+        // of those cells takes the sheet's plane from the cell past it on the sheet's side. With
+        // that row the cascade's outermost, over a floor or under a ceiling, it has no such cell
+        // until the eye moves on that way and the cascade with it.
+        var config = Config.Default.WithWindow("scene field edge foot", 96, 64) with { Headless = true, Offscreen = true, Samples = 1 };
+        UseApp(new App(config).AddPlugin(new DefaultPlugins()));
+        SetSceneField(1, 0.25f);
+        const int size = SceneFieldPlan.Resolution;
+        const float cell = 0.25f;
+        var foot = up * (size / 2 - 1) * cell;
+        var sheet = LoadModelFromMesh(GenMeshPlane(2, 2, 1, 1));
+        sheet.Materials[0].DoubleSided = true;
+        var ground = LoadModelFromMesh(GenMeshCube(4, 1, 4));
+        var renderer = GetApp().World.Resource<Engine.Renderer>();
+        // The row the foot lies in, and whether the cells on both sides of the sheet keep its
+        // plane, with the eye at a height.
+        (int Row, bool Kept) Settled(float height)
+        {
+            for (int frame = 0; frame < SceneFieldPlan.SettleFrames + 6; frame++)
+            {
+                BeginDrawing();
+                BeginMode3D(new Camera3D(new Vector3(0, height, 6), new Vector3(0, height, 0), Vector3.UnitY, 45));
+                DrawModel(ground, new Vector3(0, foot - up * 0.5f, 0), 1, Color.Gray);
+                DrawModelEx(sheet, new Vector3(0, foot + up, 0), Vector3.UnitZ, 90, Vector3.One, Color.Gray);
+                EndMode3D();
+                EndDrawing();
+            }
+            var fields = renderer.RenderWorld.TryGet<SceneFieldRenderer>()!;
+            fields.Plan!.Built.Should().BeTrue("the field is built around the eye");
+            var sheets = SceneFieldStages.Of((GraphicsDevice)renderer.Context.Graphics!).ReadSceneFieldSheets(fields.Field!);
+            var at = (new Vector3(0, foot + up * 0.5f * cell, 0) - fields.Plan!.BuiltOrigin(0)!.Value) / cell;
+            bool Kept(int x)
+            {
+                var index = (((int)at.Z * size + (int)at.Y) * size + x) * 3;
+                return new Vector3(sheets[index], sheets[index + 1], sheets[index + 2]).Length() > 0.5f;
+            }
+            return ((int)at.Y, Kept((int)at.X - 1) && Kept((int)at.X));
+        }
+
+        Settled(0).Row.Should().Be(up > 0 ? size - 1 : 0, "the sheet's foot lies in the cascade's outermost cells");
+        var (row, kept) = Settled(up * SceneFieldPlan.SnapCells * cell);
+        row.Should().Be(up > 0 ? size - 1 - SceneFieldPlan.SnapCells : SceneFieldPlan.SnapCells, "the cascade moved past it");
+        kept.Should().BeTrue("the cells along the foot keep the sheet's plane once the cells past them are the cascade's");
+        UnloadModel(sheet);
+        UnloadModel(ground);
     }
 }

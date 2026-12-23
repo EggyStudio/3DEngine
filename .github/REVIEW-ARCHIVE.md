@@ -7,6 +7,27 @@ batch.
 
 ## Items done
 
+347. **The field keeps a sheet in the cells at its foot.** Found on 2026-12-23 with the sweep, and
+    in what ships today, since the split's rays read the same field. A cell as near a solid ground
+    as a double-sided sheet standing on it keeps the ground's code, which sorts first, and no plane
+    of the sheet, so a step or a ray in that row of cells passes the sheet. In the closed room 88 of
+    88, 40 of 40 and 16 of 16 straight steps through the sheets are open there in the three finer
+    cascades.
+
+    The module's `seamSheet` is written for this and its README asks a field's build to run it over
+    the resolved cells, as it runs the pinch. The engine runs the pinch alone. The mend is in
+    `field_resolve.slang`: a cell in front of a solid's face that keeps no plane of its own takes
+    the one `seamSheet` lends it from a cell beside it, read from the codes and the sheets' ways,
+    with no pass and no image more and its distance as it is. Keeping the sheet as the cell's second
+    plane does not do, since the read looks at the planes only where the blend of the first ones is
+    not zero, and in that row it is.
+
+    A commit of its own on main before the binding, with the row
+    `A_Double_Sided_Sheet_Standing_On_A_Solid_Ground_Is_Met_From_Both_Sides_Along_Its_Foot`, failing
+    before. The closed room reads 0.0001 at High with the sweep, from 0.0705 against its 0.054, and
+    at Low 0.004 with the split, from 0.041. The field's build takes 2.30 and 2.73 ms, from 2.29 and
+    2.71.
+
 2. **What was seen on 2026-10-10 (Decision 27), before item 3's remainder.** A look at
     `shaders_subsurface` and at the voxel game found four things, each measured before it is
     changed, each a commit of its own with its numbers before and after and a test that holds the
@@ -14949,6 +14970,53 @@ at `36cae0c2`.
 
 ## Replies archived
 
+240. On item 347, a double-sided sheet that stands on a solid ground stops the light along its foot.
+A cell as near the ground as the sheet keeps the ground's code and holds no plane of the sheet, so
+light went from one cell's middle to the next through the foot. `field_resolve.slang` gives such a
+cell the plane a cell beside it keeps, where that plane passes within half a cell of its middle,
+read by the module's `seamSheet`. The module's pointer stays at `cac1fc4`.
+
+The row `A_Double_Sided_Sheet_Standing_On_A_Solid_Ground_Is_Met_From_Both_Sides_Along_Its_Foot`
+fails without the plane and passes with it. The light inside a closed room of sheets on a solid
+ground, as a share of the open ground's, reads 0.003 at `High` with the plane and without, and 0.041
+without and 0.004 with it at `Low`. Under the sweep in the scratch copy the same room reads 0.0705
+without and 0.0001 with it.
+
+The mean distance from the traced reference, as a share of its light, over the whole picture at 1920
+by 1080, before and after.
+
+| view | lamps | diffuse alone, before | after | with gloss, before | after |
+| --- | --- | --- | --- | --- | --- |
+| view 1 | off | 0.1105 | 0.1105 | 0.1268 | 0.1268 |
+| view 1 | on | 0.4982 | 0.4981 | 0.4793 | 0.4793 |
+| door | off | 0.2880 | 0.2880 | 0.3951 | 0.3940 |
+| door | on | 0.5493 | 0.5493 | 0.5612 | 0.5612 |
+| gallery | off | 0.1677 | 0.1679 | 0.2223 | 0.2221 |
+| gallery | on | 0.6907 | 0.6907 | 0.6902 | 0.6906 |
+
+The change is seen about the door with the lamps off, and
+`.github/assets/readings/2026-12-23-sheet-foot-plain.webp` and `2026-12-23-sheet-foot-gloss.webp`
+show it beside the reference. About 7.5 percent of the crop's pixels move by over a tenth. With the
+gloss 24,257 of them come nearer the reference and 5,596 go farther, and with the diffuse share
+alone 17,013 and 12,447. The top of the shutter behind the lantern gets brighter, from 1.5 to 2.2
+times the reference with the diffuse share alone and from 0.9 to 1.3 with the gloss. Its cause is
+not looked for, and it is read again on the sweep's sheet.
+
+The field's build in `shaders_scene_field` takes 2.3 ms a frame in one run and 2.7 in the other,
+with the plane and without. The stamp needs no change. Where two sheets cross with no ground, one of
+the four cells about the crossing reads and nothing is built for it.
+
+Both suites ran whole in the main tree, and the norms with them. On the development GPU 2,496 pass,
+2 fail and 70 are skipped. On the desk's lavapipe in the Linux job's form 2,341 pass, 2 fail and 160
+are skipped. The two are the package's on both,
+`Every_Staged_File_Of_The_Shaders_Folder_Is_At_Its_Own_Path` and
+`Every_Entry_Point_Of_The_Built_In_Shaders_Is_Compiled_Into_The_Cache`, which read an old package on
+this machine. The sentences in RENDERING.md and three comment lines in the test's file were worded
+again after the suites began, and the norms and the documents' links ran once more on them.
+
+The review's working copy is carried as it stands, with the rulings on items 347, 348 and 349, the
+aim of 4 ms in place of the cap, and what they replace in the archive.
+
 ### Item 345, the bound as a cap, the lamps' sums kept apart and their quarters, until 2026-12-23
 
     A lamp at rest sleeps: a surface cell keeps its lamps' light and works it again only where a
@@ -26832,6 +26900,20 @@ The review's working copy is carried as it stands, with the ruling on pairs of c
     views, so it is work and not the card, and the marches of those turns are counted next.
 
 ## Items closed, parked or shortened
+
+### Item 347, the split's views and what needs nothing, until 2026-12-23
+
+    The split's views keep their distance to the traced reference but for the door with the lamps
+    off, 1.4% of its pixels moved by over a tenth, the distance 0.2949 from 0.2935 with plain
+    surfaces and 0.4233 from 0.4253 with the gloss. The top of the shutter behind the lantern goes
+    from 1.5 to 2.2 times its reference, and with the gloss from 0.9 to 1.3. It goes in with that,
+    the leak it shuts being far larger. The cause is not looked for in the split; the same place is
+    read again on the sweep's sheet.
+
+    `field_stamp.slang` needs nothing, since a cell loses a still sheet's plane only where a moving
+    box stands nearer to its middle. Where two sheets cross on the ground, one of the four cells
+    read has 4 of 9 steps toward z minus open and no light comes through, none are open in the
+    corners or at the walls, and nothing is built for it.
 
 304. **The probe passes go on, through the module's second merge.** The branch is taken up again
     with one aim, a module the engine uses that reads nearer the reference and costs less than

@@ -40,8 +40,10 @@ internal sealed partial class SceneFieldPlan
         var by = cells[axis];
         var origin = built;
         origin[axis] = target[axis];
-        // The slab at the side the cascade moved toward, its cells new to it.
-        var (from, to) = by > 0 ? (Resolution - by, Resolution - 1) : (0, -by - 1);
+        // The slab at the side the cascade moved toward, its cells new to it, and the layer of
+        // cells beside them, which lay outermost and was built with no cell past it, where a
+        // sheet's plane and a cell between two walls are found from the cells beside one.
+        var (from, to) = by > 0 ? (Resolution - by - 1, Resolution - 1) : (0, -by);
         var top = Resolution - 1;
         var slab = axis switch
         {
@@ -49,7 +51,7 @@ internal sealed partial class SceneFieldPlan
             1 => new CellBox(0, from, 0, top, to, top),
             _ => new CellBox(0, 0, from, top, top, to),
         };
-        return new Job { Cascade = cascade, Origin = origin, Reach = ReachOf(cascade, origin, slab), Cells = slab, Shifting = true, ShiftAxis = axis, ShiftCells = by };
+        return new Job { Cascade = cascade, Origin = origin, Reach = ReachOf(cascade, origin, slab), Cells = slab, ShiftAxis = axis, ShiftCells = by };
     }
 
     // Where the still meshes a build of cells splats lie, within the band of its cells and of the

@@ -160,10 +160,10 @@ internal sealed partial class SceneFieldPlan
     /// it was last built. A build of <paramref name="Cells"/> splats the still meshes within the band
     /// of those cells and a cell around them alone, and turns those cells alone into distances, the
     /// cells around what came or went within a built cascade, or the slab a shift brings in, whose
-    /// first part moves its cascade by <paramref name="ShiftCells"/> of its cells along
+    /// last part moves its cascade by <paramref name="ShiftCells"/> of its cells along
     /// <paramref name="ShiftAxis"/>, 0 for x, 1 for y and 2 for z, or -1 where it moves none, so the
-    /// passes read the cascade at <paramref name="Origin"/> from that frame on, the cells it brought
-    /// in empty until the build's last part.
+    /// passes read the cascade where it was until the slab is built and at
+    /// <paramref name="Origin"/> from that frame on.
     /// </remarks>
     internal sealed record Build(int Cascade, Vector3 Origin, float Cell, Instance[] Instances, Box? Changed = null, bool First = true, bool Last = true,
         CellBox? Cells = null, int ShiftAxis = -1, int ShiftCells = 0);
@@ -534,8 +534,8 @@ internal sealed partial class SceneFieldPlan
         for (int c = 0; c < Cascades; c++)
         {
             var around = OriginAround(c, eye);
-            // A shift begun with no budget left moves its cascade there when it goes on.
-            if (_built[c] == around || _job is { Shifting: true, ShiftAxis: >= 0 } shift && shift.Cascade == c && shift.Origin == around) continue;
+            // A shift under way moves its cascade there with its last part.
+            if (_built[c] == around || _job is { ShiftAxis: >= 0 } shift && shift.Cascade == c && shift.Origin == around) continue;
             _dirty[c] = true;
             if (_built[c] is { } built && Vector3.Abs(around - built) is var apart && MathF.Max(apart.X, MathF.Max(apart.Y, apart.Z)) >= Resolution * CellOf(c))
                 (_jumped[c], _afterCut, _quietAfterCut) = (true, 0, 0);

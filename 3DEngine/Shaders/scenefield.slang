@@ -83,11 +83,6 @@ public struct SceneFieldInfo
     // xyz: the eye the cascades lie around this frame, which their outer bands keep clear of
     // (bandHold). w: unused.
     public float4 eye;
-    // The cells a shift brought into a cascade, which hold nothing until its build's last part
-    // splats the meshes there (fieldWaits). xyz: the first cell along each axis and the last,
-    // both within. w of the first: one more than the cascade, or 0 where none waits.
-    public float4 waitingFirst;
-    public float4 waitingLast;
 };
 
 // Whether the field holds anything to read.
@@ -161,19 +156,7 @@ public int fieldCoarsestBuilt(SceneFieldInfo info, int upTo)
     return -1;
 }
 
-// Whether `cell` of the cascade the info's waitingFirst.w names lies within margin cells of those a
-// shift brought into it, which hold nothing until its build's last part, the cascade's corner moved
-// with the first.
-public bool fieldWaits(SceneFieldInfo info, float3 cell, float margin)
-{
-    return all(cell >= info.waitingFirst.xyz - margin) && all(cell <= info.waitingLast.xyz + 1.0 + margin);
-}
-
-// The finest built cascade p lies in, at least margin cells inside its sides, or -1 for none. A
-// point among the cells a shift brought into a cascade is read in the next one out, which holds the
-// meshes there, since in that cascade those cells hold nothing near, the rays through them would go
-// on past the walls they stand for, and far surfaces would flash lit while each slab of a cascade
-// builds as the field follows the eye.
+// The finest built cascade p lies in, at least margin cells inside its sides, or -1 for none.
 public int fieldCascade(SceneFieldInfo info, float3 p, float margin)
 {
     float3 cells;
@@ -185,7 +168,6 @@ public int fieldCascade(SceneFieldInfo info, float3 p, float margin)
 public int fieldCascadeCells(SceneFieldInfo info, float3 p, float margin, out float3 cells)
 {
     int count = int(info.counts.x);
-    int waiting = int(info.waitingFirst.w + 0.5) - 1;
     cells = float3(0.0);
     for (int i = 0; i < count; i++)
     {
@@ -194,7 +176,7 @@ public int fieldCascadeCells(SceneFieldInfo info, float3 p, float margin, out fl
             continue;
         float3 cell = (p - oc.xyz) / oc.w;
         float size = info.counts.y;
-        if (all(cell >= margin) && all(cell <= size - margin) && (i != waiting || !fieldWaits(info, cell, margin)))
+        if (all(cell >= margin) && all(cell <= size - margin))
         {
             cells = cell;
             return i;

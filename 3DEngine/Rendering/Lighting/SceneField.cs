@@ -384,13 +384,10 @@ internal sealed partial class SceneFieldRenderer : IDisposable
                 // off, a ground thinner than that is held as a slab rising past the eye, which the
                 // rays leaving the counted cascades meet in place of the sky.
                 var sheet = plan.HasFar && build.Cascade >= plan.Counted ? plan.CellOf(plan.Counted - 1) * 0.5f : 0;
-                // A shift moves the cells its cascade keeps before its build splats the slab it
-                // brings in, which reads as nothing near until the build ends. A region built again
-                // where a mesh came or went keeps its cells as they were until then.
-                if (build.ShiftAxis >= 0) stages.RecordSceneFieldShift(commands, field, build.Cascade, build.ShiftAxis, build.ShiftCells);
                 Hold(stages.RecordSceneFieldBuild(commands, field, corners, instances, count, triangles,
                     build.Cascade, Vector3.Zero, build.Cell, SceneFieldPlan.Band, thinGlow, build.First, build.Last,
-                    lend: build is { First: true, Last: true } ? thinGlow : true, sheet: sheet, cells: build.Cells, empty: build.ShiftAxis >= 0));
+                    lend: build is { First: true, Last: true } ? thinGlow : true, sheet: sheet, cells: build.Cells,
+                    shiftAxis: build.ShiftAxis, shiftCells: build.ShiftCells));
             }
             foreach (var (cascade, origin, cell, painted) in repaints)
             {
@@ -667,7 +664,7 @@ internal sealed partial class SceneFieldRenderer : IDisposable
     }
 
     // Where each cascade lies as it was last built, its corner and the eye against the frame's
-    // origin, and the cells a shift brought in that wait, as scenefield.slang's SceneFieldInfo.
+    // origin, as scenefield.slang's SceneFieldInfo.
     private static byte[] Info(SceneFieldPlan plan, RenderOrigin against)
     {
         var values = new float[GpuSceneField.InfoBytes / 4];
@@ -679,14 +676,6 @@ internal sealed partial class SceneFieldRenderer : IDisposable
         var eyeAt = 4 + GpuSceneField.MaxCascades * 4;
         var eye = against.Against(plan.Eye);
         (values[eyeAt], values[eyeAt + 1], values[eyeAt + 2]) = (eye.X, eye.Y, eye.Z);
-        // The cells a shift brought in that wait for its build's last part, with one more than
-        // their cascade, which the passes read in the next cascade out until then.
-        if (plan.Unbuilt is (var cascade, var cells))
-        {
-            var (first, last) = (eyeAt + 4, eyeAt + 8);
-            (values[first], values[first + 1], values[first + 2], values[first + 3]) = (cells.X0, cells.Y0, cells.Z0, cascade + 1);
-            (values[last], values[last + 1], values[last + 2]) = (cells.X1, cells.Y1, cells.Z1);
-        }
         return MemoryMarshal.AsBytes(values.AsSpan()).ToArray();
     }
 

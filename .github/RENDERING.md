@@ -1165,9 +1165,11 @@ A cascade's corner lies on a grid of eight of its cells, so it moves only when t
 far, and where it moves by less than half its width it shifts, the cells it keeps moved on the GPU
 and the slab it brings in built alone (`SceneFieldPlan.Shifts.cs`), and farther it is built again,
 as many a frame as the budget allows, the finest first (`SceneFieldPlan`). A shift moves its
-cascade with its build's first part, and the passes read the slab's cells in the next cascade out
-until its last, since those cells hold nothing near until then (`fieldCascade`). Where a still mesh came
-into it or left, the cells within the band of the box around what came or went are built again
+cascade with its build's last part, the slab splatted for the new corner until then into the
+buffers a build works in, so the passes read the cascade where it was, and whole, until every cell
+of the slab is built. The slab is built with the layer of kept cells beside it, which lay outermost
+with no cell past it, where a sheet's plane is found from the cells beside one. Where a still mesh
+came into it or left, the cells within the band of the box around what came or went are built again
 alone, from the still meshes within the band of those cells and of a cell around them, which a
 cell's distance is read beside, and the rest of the cascade stays as it was
 (`SceneFieldPlan.Regions.cs`). Until then a cascade keeps the place and the meshes it was built
@@ -3305,6 +3307,22 @@ at High at 1920 by 1080 in the atrium reads within the runs' spread, 4.49 to 4.5
 down at 64 triangles a frame rose to 2.45 times the frame before's light in a frame a slab waited,
 and rises 1.31 at most (`CascadeEdgeTests`, the walk's frames by `./e3d command record`,
 `./e3d command profile`).
+
+**A shifted cascade moved with its build's last part, read on 2026-12-23.** The empty slab is gone,
+and with it the plan's word on which cells wait and the field's info that carried it. A shift's
+parts are splatted for the cascade's new corner into the working buffers, as a whole build's are,
+while the passes read the cascade at its old one, and the last part moves the cells the cascade
+keeps, resolves the slab and moves the corner, so no cell of the window is ever unbuilt
+(`SceneFieldTests.Shifts`). The slab is resolved a cell wider on the side of the cells kept, since a
+cell is resolved beside its neighbors and the layer outermost before the shift had none past it, and
+a foot of a double-sided sheet there keeps the sheet's plane once the cascade has moved on
+(`CascadeEdgeTests.Shift`). The eye lies further off the cascade's middle until the last part. On
+three walks through Sponza, five hundredths of a unit a frame for 400 frames at 1920 by 1080 and the
+default triangle budget, each held against the same walk with every slab built in its frame, the
+share of the pixels off by over a tenth is 0.0067 in the mean where it was 0.0070 down the atrium,
+0.0377 where 0.0357 along the gallery and 0.2129 where 0.2097 toward the door, and in the worst
+frame 0.071 where 0.069, 0.296 where 0.320 and 0.910 where 0.908. Two equal walks down the atrium
+differ by 0.0066 in the mean.
 
 **White pixel outlines, read and mended on 2026-11-05.** Sponza's atrium at noon at 1920 by 1080
 showed a dotted white row along the foot of each door, 80 pixels at the view's two doors standing

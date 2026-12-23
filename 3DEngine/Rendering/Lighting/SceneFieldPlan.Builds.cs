@@ -13,15 +13,13 @@ internal sealed partial class SceneFieldPlan
     // went within it, and whether it splatted anything yet or has to start again, a mesh it splatted
     // having left. A build of a region or a shift's holds the cells it builds alone, and the frame
     // its meshes were gathered in, which every mesh that settled by then is among. A shift's holds
-    // the axis and the cells its cascade moves by, which its first part moves it by and no later
-    // part again.
+    // the axis and the cells its last part moves its cascade by, and any other's an axis of none.
     private sealed class Job
     {
         public int Cascade;
         public Vector3 Origin;
         public Box Reach;
         public CellBox? Cells;
-        public bool Shifting;
         public int ShiftAxis = -1, ShiftCells;
         public readonly List<(float Distance, Instance Instance)> Left = [];
         // The triangles of every mesh in Left, which the pool is sized for.
@@ -40,13 +38,6 @@ internal sealed partial class SceneFieldPlan
 
     /// <summary>The triangles of the meshes the build in progress splats over its frames, or none.</summary>
     public int BuildingTriangles => _job?.Triangles ?? 0;
-
-    /// <summary>
-    /// The cascade a shift moved and the cells it brought in, which hold nothing until the shift's
-    /// build ends in a later frame, or null where no shift waits.
-    /// </summary>
-    /// <remarks>A shift's first part moves its cascade, its axis then set to none, and a build begun again keeps it moved.</remarks>
-    public (int Cascade, CellBox Cells)? Unbuilt => _job is { Shifting: true, ShiftAxis: < 0, Cells: { } cells } job ? (job.Cascade, cells) : null;
 
     /// <summary>How many triangles this frame's builds splat.</summary>
     public int Splatted { get; private set; }
@@ -80,14 +71,11 @@ internal sealed partial class SceneFieldPlan
     /// </summary>
     /// <remarks>
     /// A build in progress, as the eye's move starts one, leaves the passes reading its cascade as
-    /// it was last built, which holds the meshes it held. A shift of the last cascade holds the
-    /// slab it brings in empty until its build ends, and the field is not whole until then, the
-    /// slab lying at the field's edge. Any other build in progress leaves the field whole, since a
-    /// ray carried to the edge of a field not whole brings no sky, and the view would lose the sky's
+    /// it was last built, which holds the meshes it held, so it leaves the field whole. A ray
+    /// carried to the edge of a field not whole brings no sky, and the view would lose the sky's
     /// light for as long as the cascades take to build again after the eye moves.
     /// </remarks>
-    public bool Whole => Arriving == 0 && _pending.Count == 0 && Array.TrueForAll(_built, origin => origin is not null)
-        && !(_job is { Cells: not null } shifting && shifting.Cascade == Cascades - 1);
+    public bool Whole => Arriving == 0 && _pending.Count == 0 && Array.TrueForAll(_built, origin => origin is not null);
 
     /// <summary>
     /// Whether the field holds the scene as it stands, <see cref="Whole"/> with no build in
@@ -125,8 +113,8 @@ internal sealed partial class SceneFieldPlan
             // A finer cascade gone dirty or changed comes first, and the coarser build in progress
             // starts again after it, what changed within it kept for that build. A region's build
             // whose cascade the eye has moved is put off too, for the cascade's whole build. A
-            // shift's goes on, since its cascade has moved and holds the slab it brings in empty.
-            if (_job is { Shifting: false } running && (NextCascade() is >= 0 and var finer && finer < running.Cascade || running.Cells is not null && _dirty[running.Cascade]))
+            // shift's goes on to its end, a slab's meshes being few.
+            if (_job is { ShiftAxis: < 0 } running && (NextCascade() is >= 0 and var finer && finer < running.Cascade || running.Cells is not null && _dirty[running.Cascade]))
             {
                 Shelve(running);
                 _job = null;
@@ -169,15 +157,15 @@ internal sealed partial class SceneFieldPlan
             var last = job.Next == job.Left.Count;
             if (batch.Count == 0 && !last) break;
             Builds.Add(new Build(c, job.Origin, CellOf(c), [.. batch], last ? job.Changed : null, !job.Started, last, job.Cells,
-                job.ShiftAxis, job.ShiftCells));
-            // A shift moves its cascade with its first part, the passes reading it at its new corner
-            // from this frame on and the field they read made the still field again.
-            if (job.ShiftAxis >= 0) (_built[c], rebuilt[c], job.ShiftAxis) = (job.Origin, true, -1);
+                last ? job.ShiftAxis : -1, last ? job.ShiftCells : 0));
             job.Started = true;
             if (job.Cells is null) cascades--;
             if (!last) break;
-            if (job.Cells is null) (_built[c], _builtFrame[c], rebuilt[c], _jumped[c]) = (job.Origin, _frame, true, false);
-            else if (!job.Shifting) _builtFrame[c] = Math.Max(_builtFrame[c], job.Gathered);
+            // A shift moves its cascade with its last part, the passes reading it at its new corner
+            // from this frame on and the field they read made the still field again.
+            if (job.ShiftAxis >= 0) (_built[c], rebuilt[c]) = (job.Origin, true);
+            else if (job.Cells is null) (_built[c], _builtFrame[c], rebuilt[c], _jumped[c]) = (job.Origin, _frame, true, false);
+            else _builtFrame[c] = Math.Max(_builtFrame[c], job.Gathered);
             foreach (var took in job.Took)
                 if (_pending.Contains(took)) _builtIn[took] = _builtIn.GetValueOrDefault(took) | 1 << c;
             _job = null;
