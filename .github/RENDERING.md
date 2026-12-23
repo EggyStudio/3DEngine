@@ -1250,7 +1250,15 @@ toward the side a point lies on there, its own way on the plane, since the dista
 cancels across a sheet (`fieldNormalSheet`). A cell a second double-sided face of another way passes
 within three quarters of a cell of, as where two walls cross on a cell's side, keeps its plane too,
 in an image the probes' rays read beside the field (`SheetVolume`), at no cost the voxel game's
-grove reads. Every other reader holds a sheet below zero within half a cell either side as before,
+grove reads. A cell a solid face lies as near as a sheet does, or nearer, keeps the solid's face and
+no plane of its own, as the ground keeps the row of cells along the foot of a sheet that stands on
+it, where light would cross the sheet from one cell's middle to the next. Such a cell takes the
+plane a cell beside it keeps, where that plane passes within half a cell of its middle, as the
+RadianceCascades module asks of a field's build (`seamSheet`). The light inside a closed room of
+sheets on a solid ground reads 0.003 of the open ground's at `High` and 0.004 at `Low`, where it
+reads 0.041 without that plane (`SceneFieldTests`), and the field's build in `shaders_scene_field`
+takes 2.2 to 2.7 ms a frame with the plane and without (`field.rebuild 6000`).
+Every other reader holds a sheet below zero within half a cell either side as before,
 by how much of the cells around keep a plane (`fieldDistanceIn`), since the plane read in each of
 the model pass's marches cost its scene pass 1.3 ms more in the voxel game's cherry grove at `High`
 at 1920 by 1080 with no sheet near. A closed wall thinner than a cell may have no cell's middle

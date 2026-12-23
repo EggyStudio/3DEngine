@@ -14949,6 +14949,113 @@ at `36cae0c2`.
 
 ## Replies archived
 
+### Item 345, the bound as a cap, the lamps' sums kept apart and their quarters, until 2026-12-23
+
+    A lamp at rest sleeps: a surface cell keeps its lamps' light and works it again only where a
+    changed lamp reaches, found through a ring of eight changed places, which the lists by cascade
+    below replace. That is 20 lines, equal to the bit at rest and after a lamp moved, and takes the
+    surfaces' light at two cascades a frame from 1.21, 0.94 and 1.17 ms to 0.71, 0.55 and 0.53. A
+    lamp enters the ring when it moves, with its old and its new place, when it is switched, changes
+    its color or its reach, and when a rebuilt box of the field touches its reach; more changes than
+    the ring holds work every cell. Each cause has a row equal to the bit. The carried lamps' six
+    sums sleep in the same way.
+
+    One cascade a frame is the count, at every size: two is over the bound in all six rows. One is
+    under it in four and misses by 0.28 ms at view 1 and 0.04 at the gallery, both at the largest
+    size. What a changed lamp gives by bounces is then within 0.03 by the 28th frame, by the
+    module's item 75, and the direct light is exact in every frame.
+
+    The bound's reading, of 2026-12-23: frame n has the same work each time it runs, so a row runs
+    its 512 frames in three laps of one session on the final build. For each frame the whole time as
+    it ran is taken from the laps whose two controls kept their time: the middle of three, the
+    larger of two, and a frame with fewer is unread and counted so. The worst of these over the 512
+    frames is the row's figure, with each lap's raw worst and its frames over 4 ms beside it. The
+    first three laps count and none is dropped as a warm-up. The smaller time pass by pass, 3.97,
+    3.82 and 3.77 over two sessions, puts together a frame that never ran and is no figure of the
+    table. Laps serve because the steps of about 0.2 s go with the time and not with the frames: the
+    door's first 64 frames, which read 0.88 ms, take 0.33 to 0.38 in every lap at both sizes, and
+    the control stepped in 2 of 24 laps at 1920 by 1080, on frames the other laps kept.
+
+    The first laps, one lamp carried, the taking added as its middle: view 1 at 3840 by 2160 has a
+    worst frame of 3.985 ms and a median of 3.667, with 2, 3 and 1 frames of a lap over 4, the door
+    3.49 and 3.16 with none, and view 1 at 1920 by 1080 3.10 and 2.66 with none. They stand inside
+    the bound and are not the final table, where the taking is measured in the same frame as the
+    rest. The final table waits for the module's new form of the pixel's read, and each of its
+    sessions logs the free memory at its start and end.
+
+    The lamps' pass follows the lamp's way at view 1 and in the gallery, the same in each lap. About
+    0.68 of it goes to lamps that did not change in both views and 0.28 at the door, so the changed
+    lamps' six sums are kept apart from the resting ones', equal to the bit and for 24 MB. The first
+    estimate of 20 lines came to about 50, which is accepted as the most, since view 1 has no room
+    without it once the pixel's new read is in. At view 1 the finest cascade's pass goes from 0.46
+    to 0.13 ms. A frame in which a lamp starts or stops works the resting sums too and costs what
+    every frame costs without the change, so the table's rows hold such frames in each cascade's
+    turn and give the worst of them as a figure of its own. A walk's worst frame holds the lamps the
+    rebuilt boxes wake inside the bound. Every lamp moving, 3.22 to 4.54 ms and at most 5.66, stands
+    in the table as outside the bound. The module asks a surface once, at its cell's middle, so the
+    sums need one store.
+
+    Read on 2026-12-23 with the field's lead at 0.75, the six sums, the light sent and the total are
+    equal to the bit from an empty volume in all eight rows at the door and at view 1. Both sides
+    have to rest for 32 turns before the volume is emptied: a changed lamp stands at the end of the
+    list for 16 turns, and the same lamps added in another order leave the volume at rest a last
+    digit apart. The test at the binding starts so too. The check is repeated once with no lead. Two
+    moving lamps fill the ring of eight changed places, and then every cell is worked, in 9 of 49
+    turns. The ring goes to 16, and the table takes a row of two moving lamps at view 1 and at the
+    door, within the bound.
+
+    With no lead all 16 rows are equal to the bit, with the ring at 8 places and at 16, which are
+    two moving lamps. At view 1 at 3840x2160 the finest cascade's turn has a median of 3.74 ms in an
+    ordinary frame and 4.43 to 4.72 where a lamp starts or settles, and the next cascade's 3.58 and
+    3.93 to 4.05, since every resting lamp in reach is worked again in one frame. So the two dearest
+    cascades' resting sums are worked again in quarters, one quarter of the blocks in each frame of
+    a round, from the frame after the cascade's own turn to its next one, where the sums are read. A
+    change told between waits for the next start, so the sums are done at most 8 frames after it.
+    Until then a starting lamp stays in the resting sums at its old place and out of the carried
+    ones, and a settling lamp stays carried. The estimate is 3.72 to 4.11 ms over the four turns.
+    Taking a lamp's part out of the sums exactly is not built: the part comes from a march through
+    the field, whose cascades lie about the eye, so after a move of the eye the part taken out need
+    not equal the part added, and the rest would stay as light.
+
+    The ring goes with this form. Each cascade keeps the list of lamps its cells were last lit by,
+    the resting and the carried, and works the cells where the two lists differ, which is fewer
+    lines than the ring and tells a moving lamp's two places rather than eight. A lamp is matched to
+    the frame before in world numbers: equal in all, else the same middle, else the nearest of the
+    same glow not yet matched, since a drawn instance of the field carries no number, a mesh can be
+    cut into several lights and touching emitters become one. A lamp that is twice or missing for at
+    most 6 frames is accepted. Cells that enter a cascade as the eye moves are worked whole in that
+    cascade's read turn whatever their quarter. Rows beside those named: a switch-off while resting,
+    a mesh of two glowing parts that moves, a stack that gains a block, and the eye walked past a
+    step of the finest cascade while quarters run, compared with every cell worked again, where the
+    cells that differ are counted and nothing is mended before the count is read. The binding
+    allocates nothing in a frame where no lamp changed.
+
+    The worst ordinary frame there was 4.19 ms, with the sweep slower in frames 14 to 18 of a lap,
+    and 3.79 in a later reading, in which that slow start did not come back. Each lap gets a lead-in
+    of 64 uncounted frames of the same walk, and the taking is measured in the same frame in every
+    row. A stretch of 72 to 96 frames in most laps goes neither with the walk nor with the lap's
+    count, read by 27 laps with and without a lead-in and with the walk shifted by 128 frames. In it
+    the passes that fill a whole picture take twice their time, the control 0.307 ms for 0.151 and
+    the pixel's read 0.904 for 0.477, while the sweep, the light sent and the adding keep theirs,
+    and it starts at a multiple of 8 frames. Its cause is not known. One lap of 4,096 frames without
+    a pause, after a lead-in of 3 s, tells whether it comes back in a run that does not stop: if
+    not, that lead-in goes into the table's laps, and if so those frames stay in the raw worst and
+    the count over 4 ms.
+
+    What could leave the finest cascade's turn with no later light, if a frame in which a lamp
+    starts or settles stays over 3.8 ms: first the adding of the three sets that turn does not
+    sweep, at most three quarters of 0.29 ms for 13 MB, then what the light sent reads of the field
+    alone, kept from a rebuild on, some part of 0.29 ms for a few MB. Neither is built before the
+    quarters are read.
+
+    With 64 glow lights moving, a pair is over the bound, so a host with that many sweeps one
+    cascade a frame; it is no row of the bound, which is Sponza at its three views with its lamps
+    off and on. In some stretches of frames a pass takes 1.7 to 3.5 times its rule. Over 8,192
+    frames the read slowed in 424, and a dispatch of fixed work beside it in the same 424, so that
+    cause lies outside the passes. The surfaces' light slowed in 54 frames in which the control kept
+    its time, so a second control goes before the light. A control that takes more than 1.2 times
+    its median has not kept its time.
+
 ### Item 345, the taking before it was made cheaper and the bound read in one session, until 2026-12-23
 
     By pass at one a frame, view 1, the door and the gallery: the lamps 0.22, 0.25 and 0.20 ms and
@@ -26725,6 +26832,44 @@ The review's working copy is carried as it stands, with the ruling on pairs of c
     views, so it is work and not the card, and the marches of those turns are counted next.
 
 ## Items closed, parked or shortened
+
+304. **The probe passes go on, through the module's second merge.** The branch is taken up again
+    with one aim, a module the engine uses that reads nearer the reference and costs less than
+    main's own passes. The module gains main's merge as a second selectable one, by its own item.
+    Once that commit is on GitHub the branch takes the pin and selects it, with no merge code of its
+    own left. The pass mark at the door is main's table, each of the six parts within 0.10 of main's
+    ratio, the roof slab, the lintel and the open box at Low passing, and the whole GI's time at or
+    under main's in both scenes. Where a part misses, one read names what the module's form of the
+    merge does that main's does not, and it goes to the module's session with the figures. The first
+    merge's table from 42ed4e13 stands beside it as the other half of the comparison. The branch
+    lands on main when the mark is met, and the engine's own passes are deleted in that commit. Read
+    at 17:02 on 2026-11-25 at the mark, the branch at 997d10e7 with the pin 774d11d and the merge by
+    reach and sight against main at c9809e72, the door with the screen probes off. It misses, the
+    six parts off main at zero +0.325, -0.092, -0.626, +0.129, -0.185 and +0.108 and settled +0.462,
+    +0.009, -0.677, +0.231, -0.001 and +0.113, the open box at Low 1.289 over its 1.25, the solid
+    slab 0.160 against 0.063 and the half canopy 0.323 against 0.403, the lintel and the still glow
+    passing; the time passes, Sponza 5.04 ms against 8.17 and the Bistro 8.54 against 11.91 with the
+    branch at 8 probes a side where main has 8, 8, 12, 12 and 12, and main at 8 a side reads within
+    0.013 of itself, so the engine's own changes are not the cause. The read for the module, main's
+    trace marching each ray from its probe and marking one that meets a surface before its interval,
+    which its merge reads as dark, where the module traces from the interval's start and its merge
+    takes the far texel's light from past that surface, which fits the slab's floor too bright and
+    the first part; taking nothing where no far probe is left, the past rule of cf0b058b and the
+    merge at the ray's end were tried and ruled out. Handed to the module as its item 14 with the
+    figures; 304 resumes on its commit, and the merge of c9809e72 into the branch is left part
+    resolved until then. A 256-byte mend of ColorFontTests kept as a patch out of main under
+    Decision 121. Read again at the mark at 04:0x on 2026-11-26 with the pin at 39d0a8a and High at
+    16 texels a side, against main at f5d15bea. It misses again, the parts over the reference at
+    zero 0.85, 0.41, 3.34, 0.33, 0.14 and 5.35 against main's 0.73, 0.85, 3.88, 0.29, 0.38 and 4.38,
+    settled 1.62, 1.18, 4.19, 0.97, 1.18 and 6.71 against 1.30, 1.47, 4.82, 0.78, 1.17 and 5.83, the
+    wall 0.55 and 1.34 against 0.63 and 1.23, nearer in three parts and further in three; the open
+    box at Low 1.373 against 1.25, the slab's floor 0.126 against 0.063, the half canopy 0.310
+    against 0.403, the lintel's sky 0.1079 against 0.0882 where it passed at 774d11d, the same four
+    at 8 a side, so the lintel's miss comes with the pin and the 16 texels move the slab by 0.007.
+    Sponza 5.20 ms against 8.13, the Bistro 8.52 against 11.88. Handed to the module as its item 16.
+
+    Closed on 2026-12-23 without a landing. The branch's passes read the grids of probes, which the
+    split replaced and which the sweep of item 345 replaces in turn.
 
 Items closed without a mend, recorded or parked, and the standing items' texts as they stood before
 they were shortened on 2026-11-09, each under its number; the devlog reads the items under Items

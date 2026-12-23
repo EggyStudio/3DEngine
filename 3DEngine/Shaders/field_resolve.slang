@@ -5,8 +5,10 @@
 // with the color and the emission it painted, a thread a cell, every cell of the cascade or, for a
 // build of a region, the region's cells alone, and keeps each cell's code for a mesh painted again.
 
-// The cells' codes read as distances and planes, and the pinch, the RadianceCascades module's.
+// The cells' codes read as distances and planes, the pinch and the seam, the RadianceCascades
+// module's.
 import rc_field_code;
+import rc_field_read;
 
 
 [[vk::binding(0, 0)]]
@@ -125,6 +127,29 @@ struct ResolvedCells : IResolvedCells
     float resolvedAt(int3 at) { return distanceAt(uint3(at), side); }
 }
 
+// The plane a cell's own code gives it of a sheet, or none.
+float3 sheetAt(uint3 c, uint size)
+{
+    uint index = (c.z * size + c.y) * size + c.x;
+    return sheetOf(cells[index], sheetWays[index]);
+}
+
+// The cascade's cells as the seam reads them, each lending the plane its own code gives, so none
+// lends a plane the seam gave it.
+struct SheetCells : IFieldVolume
+{
+    uint side;
+
+    __init(uint side) { this.side = side; }
+
+    int cascadeOf(float3 p, float margin) { return 0; }
+    float4 cornerAndCell(int cascade) { return float4(0.0, 0.0, 0.0, push.cascade.z); }
+    int size() { return int(side); }
+    float4 between(int cascade, float3 at) { return cellAt(cascade, int3(at)); }
+    float4 cellAt(int cascade, int3 at) { return float4(0.0, sheetAt(uint3(at), side)); }
+    float3 secondAt(int cascade, int3 at) { return float3(0.0); }
+}
+
 [shader("compute")]
 [numthreads(4, 4, 4)]
 void computeMain(uint3 thread : SV_DispatchThreadID)
@@ -144,7 +169,11 @@ void computeMain(uint3 thread : SV_DispatchThreadID)
     if (d > 0.0 && pinched(ResolvedCells(size), int3(id)))
         d = -d;
     uint3 at = uint3(id.xy, id.z + uint(push.cascade.x) * size);
-    float4 kept = float4(d, sheetOf(code, sheetWays[(id.z * size + id.y) * size + id.x]));
+    // A solid face as near a cell as a sheet keeps the cell, as the ground does all along the foot
+    // of a sheet that stands on it, and the cell takes the sheet's plane from a cell beside it, as
+    // light would pass through the sheet along that row where it kept none.
+    float3 sheet = holdsSheet(code) ? sheetAt(id, size) : seamSheet(SheetCells(size), 0, int3(id), code);
+    float4 kept = float4(d, sheet);
     stillField[at] = kept;
     field[at] = kept;
     uint other = second[(id.z * size + id.y) * size + id.x];

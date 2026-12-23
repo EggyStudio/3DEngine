@@ -131,6 +131,62 @@ public sealed partial class SceneFieldTests
         UnloadModel(sheet);
     }
 
+    [NeedsVulkanFact]
+    [Trait("Category", "Render")]
+    public void A_Double_Sided_Sheet_Standing_On_A_Solid_Ground_Is_Met_From_Both_Sides_Along_Its_Foot()
+    {
+        // In the row of cells along a sheet's foot the ground lies as near the cells' middles as
+        // the sheet, or nearer, and keeps them. Without the sheet's plane in those cells the light
+        // of the open ground passes through the sheet's foot into a room.
+        var config = Config.Default.WithWindow("scene field foot", 96, 64) with { Headless = true, Offscreen = true, Samples = 1 };
+        UseApp(new App(config).AddPlugin(new DefaultPlugins()));
+        SetSceneField(1, 0.25f);
+        const int size = SceneFieldPlan.Resolution;
+        const float cell = 0.25f;
+        var sheet = LoadModelFromMesh(GenMeshPlane(2, 2, 1, 1));
+        sheet.Materials[0].DoubleSided = true;
+        var ground = LoadModelFromMesh(GenMeshCube(4, 1, 4));
+        var camera = new Camera3D(new Vector3(0, 3, 6), new Vector3(0, 1, 0), Vector3.UnitY, 45);
+        // A sheet and a ground on the cells' faces, a sheet there on a ground a fifth of a cell
+        // higher, and a sheet two fifths of a cell from the middles of its cells on that ground.
+        (float X, float Ground)[] feet = [(-3, 0), (2, 0.2f * cell), (4 + 0.1f * cell, 0.2f * cell)];
+        for (int frame = 0; frame < SceneFieldPlan.SettleFrames + 6; frame++)
+        {
+            BeginDrawing();
+            BeginMode3D(camera);
+            DrawModel(ground, new Vector3(-3, -0.5f, 0), 1, Color.Gray);
+            DrawModel(ground, new Vector3(3, 0.2f * cell - 0.5f, 0), 1, Color.Gray);
+            foreach (var (x, height) in feet) DrawModelEx(sheet, new Vector3(x, height + 1, 0), Vector3.UnitZ, 90, Vector3.One, Color.Gray);
+            EndMode3D();
+            EndDrawing();
+        }
+        var renderer = GetApp().World.Resource<Engine.Renderer>();
+        var fields = renderer.RenderWorld.TryGet<SceneFieldRenderer>()!;
+        var sheets = SceneFieldStages.Of((GraphicsDevice)renderer.Context.Graphics!).ReadSceneFieldSheets(fields.Field!);
+        var origin = fields.Plan!.BuiltOrigin(0)!.Value;
+
+        // A point's distance from the plane the cell it lies in keeps, as fieldDistanceSheetIn
+        // takes it, the cells' blend left out since it holds no point there nearer than half of
+        // one.
+        float At(float x, float y)
+        {
+            var at = new Vector3((int)MathF.Floor((x - origin.X) / cell), (int)MathF.Floor((y - origin.Y) / cell), (int)MathF.Floor(-origin.Z / cell));
+            int index = ((int)at.Z * size + (int)at.Y) * size + (int)at.X;
+            var kept = new Vector3(sheets[index * 3], sheets[index * 3 + 1], sheets[index * 3 + 2]);
+            var local = new Vector3(x, y, 0) - (origin + (at + new Vector3(0.5f)) * cell);
+            return kept.Length() < 0.5f ? float.MaxValue
+                : MathF.Abs(Vector3.Dot(local, Vector3.Normalize(kept)) - (kept.Length() - 2) * cell) - 0.25f * cell;
+        }
+
+        // The middles of the row of cells the ground lies under, and of the row above it.
+        foreach (var (x, height) in feet)
+            foreach (var y in new[] { 0.5f * cell, 1.5f * cell })
+                foreach (var side in new[] { -0.01f, 0.01f })
+                    At(x + side * cell, y).Should().BeLessThan(cell * 0.1f, $"the sheet at {x} on the ground at {height} is met at {y} from the side at {side}");
+        UnloadModel(sheet);
+        UnloadModel(ground);
+    }
+
     [NeedsSplitTraceTheory(SplitAtWindowSize = true)]
     [Trait("Category", "Render")]
     [InlineData(GlobalIllumination.Low)]

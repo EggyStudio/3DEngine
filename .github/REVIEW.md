@@ -13,9 +13,9 @@ in the RadianceCascades module, then 255's trial of the lighting kept as functio
 step, the other first-frame pipelines made together on the workers and the trial of the lighting
 kept as functions, its first mend, the probes' kernels made together, at `c1243335`. The game is on
 6.2.41 of `894542da` since its `068fd5f`. After them 250's further cuts, the hits' glow at 1.41 ms
-of the screen pass's 3.04 in the Ore example. The bound is 4 ms for all global illumination by
-Decision 132; the door at 8:00 the one target by Decision 95; a fault seen in motion is read in
-motion by Decision 107.
+of the screen pass's 3.04 in the Ore example. All global illumination is to be fast, 4 ms as
+an aim and no cap, by Decision 132; the door at 8:00 the one target by Decision 95; a fault seen in
+motion is read in motion by Decision 107.
 
 REVIEW-ARCHIVE.md beside this file holds, their numbers kept, the items done, the items closed or
 parked, the verdicts settled, Decisions 1 to 93, the Replies before those here and the head records,
@@ -28,10 +28,10 @@ Replies (N 7.7), and the archive when an item, a verdict or a decision named her
 By the direction of 2026-10-04 the work here does not stop. A batch that ends is followed by the
 next item in the order under the head with no wait for a reply, and global illumination comes before
 every other engine item (Decisions 74 and 75). By the direction of 2026-11-25 the cascades' items
-alone run until the cascades work. On 2026-12-22 the direction sets a bound, all global illumination
-under 4 ms at every size and nearer the reference than now (Decision 132): the runs that tell the
-module's item 74 its cause end first, then item 345 here beside the module's item 75; every other
-item waits.
+alone run until the cascades work. On 2026-12-22 the direction asks for global illumination that is
+fast, about 4 ms a frame as an aim and no cap, and nearer the reference than now (Decision 132): the
+runs that tell the module's item 74 its cause end first, then item 345 here beside the module's item
+75; every other item waits.
 
 1. **What the next page says.** Each push's run and each pack run is read by the reviewing session
     from GitHub's API, and a failure it names is a verdict here and comes first. The runs' record
@@ -379,41 +379,6 @@ changes.
     README's module table take the name, and `docs-on-package.py` builds the guides' blocks on a
     package of that tree before the report. No behavior changes, so no picture is asked.
 
-304. **The probe passes go on, through the module's second merge.** The branch is taken up again
-    with one aim, a module the engine uses that reads nearer the reference and costs less than
-    main's own passes. The module gains main's merge as a second selectable one, by its own item.
-    Once that commit is on GitHub the branch takes the pin and selects it, with no merge code of its
-    own left. The pass mark at the door is main's table, each of the six parts within 0.10 of main's
-    ratio, the roof slab, the lintel and the open box at Low passing, and the whole GI's time at or
-    under main's in both scenes. Where a part misses, one read names what the module's form of the
-    merge does that main's does not, and it goes to the module's session with the figures. The first
-    merge's table from 42ed4e13 stands beside it as the other half of the comparison. The branch
-    lands on main when the mark is met, and the engine's own passes are deleted in that commit. Read
-    at 17:02 on 2026-11-25 at the mark, the branch at 997d10e7 with the pin 774d11d and the merge by
-    reach and sight against main at c9809e72, the door with the screen probes off. It misses, the
-    six parts off main at zero +0.325, -0.092, -0.626, +0.129, -0.185 and +0.108 and settled +0.462,
-    +0.009, -0.677, +0.231, -0.001 and +0.113, the open box at Low 1.289 over its 1.25, the solid
-    slab 0.160 against 0.063 and the half canopy 0.323 against 0.403, the lintel and the still glow
-    passing; the time passes, Sponza 5.04 ms against 8.17 and the Bistro 8.54 against 11.91 with the
-    branch at 8 probes a side where main has 8, 8, 12, 12 and 12, and main at 8 a side reads within
-    0.013 of itself, so the engine's own changes are not the cause. The read for the module, main's
-    trace marching each ray from its probe and marking one that meets a surface before its interval,
-    which its merge reads as dark, where the module traces from the interval's start and its merge
-    takes the far texel's light from past that surface, which fits the slab's floor too bright and
-    the first part; taking nothing where no far probe is left, the past rule of cf0b058b and the
-    merge at the ray's end were tried and ruled out. Handed to the module as its item 14 with the
-    figures; 304 resumes on its commit, and the merge of c9809e72 into the branch is left part
-    resolved until then. A 256-byte mend of ColorFontTests kept as a patch out of main under
-    Decision 121. Read again at the mark at 04:0x on 2026-11-26 with the pin at 39d0a8a and High at
-    16 texels a side, against main at f5d15bea. It misses again, the parts over the reference at
-    zero 0.85, 0.41, 3.34, 0.33, 0.14 and 5.35 against main's 0.73, 0.85, 3.88, 0.29, 0.38 and 4.38,
-    settled 1.62, 1.18, 4.19, 0.97, 1.18 and 6.71 against 1.30, 1.47, 4.82, 0.78, 1.17 and 5.83, the
-    wall 0.55 and 1.34 against 0.63 and 1.23, nearer in three parts and further in three; the open
-    box at Low 1.373 against 1.25, the slab's floor 0.126 against 0.063, the half canopy 0.310
-    against 0.403, the lintel's sky 0.1079 against 0.0882 where it passed at 774d11d, the same four
-    at 8 a side, so the lintel's miss comes with the pin and the 16 texels move the slab by 0.007.
-    Sponza 5.20 ms against 8.13, the Bistro 8.52 against 11.88. Handed to the module as its item 16.
-
 310. **Rough reflections from the cascades, shown in a scene.** Reflection is the next large step
     after the branch, tried rough first and whole each frame with no history. The RadianceCascades
     module's item 10 writes the kernel that reads a reflection cone from the cascades and names the
@@ -696,11 +661,27 @@ changes.
     every light moved that takes 0.25 to 0.36 ms with 8 point lamps of one march, 0.72 to 0.83 with
     64, 0.55 to 0.73 with 8 glow lights in closed form of 4 marches, and 1.17 to 1.41 with 64.
 
-    A cascade is to move by 16 cells, so its sides lie on sides of the coarser one's blocks. The
-    engine's `SnapCells` in SceneFieldPlan.cs and scenefield.slang change with the module's commit
-    and not before. Timed first in a scratch copy: the field's own rebuilding at a move, a slab
-    twice as thick at half as many moves, alone and where two cascades move in one frame, and the
-    outer bands with the eye up to 8 cells off a cascade's middle.
+    A cascade is to move by 16 cells, so its sides lie on sides of the coarser one's blocks. Only
+    the sweep needs that, so the engine's `SnapCells` in SceneFieldPlan.cs and scenefield.slang
+    change with the sweep's binding, with the full suites and the three views read then, and the
+    patch with its test changes is kept until that day. Read in a scratch copy on 2026-12-23 against
+    8: at 1920 by 1080 0.85 percent of the pixels of view 1, 15 of the gallery and 70 of the door
+    lie more than 2 levels of 255 apart, against 0.5 between two runs at 8, with no new band on the
+    ground. The door's hard edge at the finest cascade's top is the split's own at either step, and
+    it is not mended, since the sweep replaces that read. Seven tests fail at 16 by where their
+    field then lies, and are mended in the patch with no bound changed.
+
+    The field's own rebuilding at a move is no time of the lighting and stands in a column beside
+    the table. At 16 cells a straight walk sums to 122 ms in 92 frames against 146 to 179 in 129 to
+    134, a slanted one to 208 against 226 to 254, and the worst frame is 4.8 ms against 3.5 to 3.9.
+    Two cascades in one frame take 3.24 at most against 3.18. Item 346 holds that worst frame.
+
+    The field lies about the eye under the sweep. The pixel's read counts its distance from the eye
+    and needs every side at least 23 cells off, and Sponza and Bistro lay the field 0.75 of its
+    finest width ahead, which puts the eye outside the finest cascade. So every reading of the sweep
+    runs with `SetSceneFieldAhead` at 0, the final table included, and view 1 and the door are read
+    again there if the first laps ran with 0.75. At the binding the sweep lays the field about the
+    eye whatever the setting says, and the setting's documentation says so.
 
     Sleeping by blocks lost: a moving light cost 9.9 to 12.5 ms, more than the 7.0 of every block
     worked, since blocks woke late and a wave takes as long as its longest group. Its figures are in
@@ -710,25 +691,35 @@ changes.
     all, and the first and the third are swept at once in the same 22 waves, the second and the
     fourth in the next frame. Timed the same night at 24 ways, a pair takes 2.55 to 2.66 ms as one
     dispatch a wave, one cascade 1.50 to 1.64 and nothing due 0.10; the module's item holds the
-    rest. The pair stands for now, one dispatch a wave.
+    rest. One cascade a frame replaced the pair, as said below.
 
-    The bound is 4 ms for all of the global illumination in the worst frame, 3840 by 2160 among the
-    sizes, and the model pass's taking of the light is inside it. The pixel's read, the light of the
-    eight cells about a point along its normal and along its mirrored way, is done once a depth
-    texel into an image: it gives the same light as one in every pixel, to the bit in all 8,294,400,
-    and at the largest size takes about half a millisecond. The model pass takes it by a search of
-    three texels, which leaves 1,191, 1,976 and 2,555 of the 8,294,400 pixels at view 1, the door
-    and the gallery more than 8 levels of 255 off a search of eight, and 15, 41 and 59 more than 64
-    off. Read by eye, enlarged, where they differ most, the two cannot be told apart. The two forms
-    in which a pixel reads the cells itself cost more and are out.
+    The aim is about 4 ms for all of the global illumination, 3840 by 2160 among the sizes, with the
+    model pass's taking of the light counted in it. It is an aim and no cap, by the direction of
+    2026-12-23. The pixel's read, the light of the eight cells about a point along its normal and
+    along its mirrored way, is done once a depth texel into an image: it gives the same light as one
+    in every pixel, to the bit in all 8,294,400, and at the largest size takes about half a
+    millisecond. The model pass takes it by a search of three texels, which leaves 1,191, 1,976 and
+    2,555 of the 8,294,400 pixels at view 1, the door and the gallery more than 8 levels of 255 off
+    a search of eight, and 15, 41 and 59 more than 64 off. Read by eye, enlarged, where they differ
+    most, the two cannot be told apart. The two forms in which a pixel reads the cells itself cost
+    more and are out.
 
-    A lamp at rest sleeps: a surface cell keeps its lamps' light and works it again only where a
-    changed lamp reaches, found through a ring of eight changed places. That is 20 lines, equal to
-    the bit at rest and after a lamp moved, and takes the surfaces' light at two cascades a frame
-    from 1.21, 0.94 and 1.17 ms to 0.71, 0.55 and 0.53. A lamp enters the ring when it moves, with
-    its old and its new place, when it is switched, changes its color or its reach, and when a
-    rebuilt box of the field touches its reach; more changes than the ring holds work every cell.
-    Each cause has a row equal to the bit. The carried lamps' six sums sleep in the same way.
+    A lamp at rest sleeps, in the simplest form, ruled on 2026-12-23 when the 4 ms became an aim. A
+    cell has one store of six sums for every lamp. Each cascade keeps the list of lamps it was last
+    lit by and the field's boxes rebuilt since its last turn. In its own turn it works every lamp
+    again at the cells within reach of a lamp that stands in one list and not in the other, or of
+    such a box, and at the cells that entered; with no difference it does nothing. Lamps are
+    compared by their numbers alone. The light sent keeps its old value within `SweepBound`, so
+    equality to the bit is asked of the six sums alone. The rows, each against every cell worked: a
+    lamp moved, switched off, recolored, every lamp moving, a rebuilt box in reach, and an eye that
+    walks past a step of the finest cascade.
+
+    What that form replaces is in REVIEW-ARCHIVE.md under Replies archived: a ring of changed
+    places, the carried lamps' sums kept apart from the resting ones', and the resting sums worked
+    in quarters over a round. They saved the finest cascade's turn 0.33 ms while a lamp moves, one
+    frame in four, and brought a start and a settle of their own that cost 0.7 to 1.0 ms, a delay of
+    up to 8 frames, a lamp matched from frame to frame, 24 MB and a start that stayed apart in all
+    of 48 frames.
 
     The whole on 2026-12-23 at 96 ways in four sets, the lamps on with their six sums asleep, the
     sun turning and one lamp carried, medians and the worst of 512 frames in which both controls
@@ -737,16 +728,14 @@ changes.
     most 5.78, 5.75 and 5.45. At 1920 by 1080 one takes 2.79, 2.59 and 2.64 and at most 3.09, 2.86
     and 2.94, and two 4.17, 4.16 and 4.07 and at most 4.64, 4.34 and 4.34.
 
-    One cascade a frame is the count, at every size: two is over the bound in all six rows. One is
-    under it in four and misses by 0.28 ms at view 1 and 0.04 at the gallery, both at the largest
-    size. What a changed lamp gives by bounces is then within 0.03 by the 28th frame, by the
-    module's item 75, and the direct light is exact in every frame.
+    One cascade a frame is the count, at every size: two cost about 1.4 ms more at every view. What
+    a changed lamp gives by bounces is within 0.03 by the 28th frame, by the module's item 75, and
+    the direct light is exact in every frame.
 
     By pass at one a frame, view 1, the door and the gallery: the lamps 0.22, 0.25 and 0.20 ms and
     up to 0.48 where the carried lamp reaches into the finest cascade, the surfaces' light 0.20,
     0.24 and 0.18, the sweep 1.50 to 1.52, the sums 0.29 to 0.30, the read 0.54, 0.48 and 0.53, and
     the taking 1.13, 0.55 and 1.07 at the largest size against 0.35, 0.17 and 0.31 at 1920 by 1080.
-    The aim is a worst frame of 3.8 ms at the three views.
 
     The taking made cheaper, closed on 2026-12-23: the gap is compared with ln 4 widths and the
     facing without its root, and the image's size leaves the frame's constants. Both make the code
@@ -762,28 +751,12 @@ changes.
     and 3.49 at view 1 at 1920 by 1080. The worst are single jumps in the sweep or the read, whose
     work is the same in every frame, and the same frames of the session before do not have them.
 
-    The bound's reading, of 2026-12-23: frame n has the same work each time it runs, so a row runs
-    three times on the final build. For each frame the whole time as it ran is taken from the runs
-    whose two controls kept their time: the middle of three, the larger of two, and a frame with
-    fewer is unread and counted so. The worst of these over the 512 frames is the row's figure, with
-    each run's raw worst and its frames over 4 ms beside it. The smaller time pass by pass, 3.97,
-    3.82 and 3.77 over two sessions, puts together a frame that never ran and is no figure of the
-    table. Whether the three runs are sessions or laps of the 512 frames in one session is open: at
-    the door the lamps' pass and in other rows the control go through steps of about 0.2 s from the
-    row's first frame, in both sessions alike, so a middle of three sessions would keep them. Where
-    the steps move to other frames of a lap they are no work, and laps it is. The final table waits
-    for the module's new form of the pixel's read.
-
-    The lamps' pass is what rises in the worst frames, 0.47 ms against a median of 0.21 at view 1
-    and 0.89 against 0.27 in the door's first 48 frames, where it falls in steps that do not follow
-    the lamp. No box of the field reaches the ring in a row, since the field is not rebuilt while
-    one runs. It is read once: the cells worked, the lamps asked and the ring's entries for each
-    frame, at 1920 by 1080 and once at the door at the largest size, where the card had 56 MB free,
-    so what is in use is logged by its parts and the split's stores are let go first. A walk's worst
-    frame holds the lamps the rebuilt boxes wake inside the bound. Where half of the pass or more
-    goes to lamps that did not change, the changed lamps' six sums are kept apart from the resting
-    ones', in about 20 lines and equal to the bit; under half the pass stays. Every lamp moving,
-    3.22 to 4.54 ms and at most 5.66, stands in the table as outside the bound.
+    The table, once, from the binding itself: the median and the worst of one lap of 512 frames
+    after a short lead-in, at 1920 by 1080 and 3840 by 2160, at the three views, the lamps off and
+    on, with one lamp carried. The taking is measured in the same frame and no frame is left out.
+    The first laps, with the lamps' sums in one store, read a median of 3.67 ms and a worst of 3.99
+    at view 1 at the largest size, 3.16 and 3.49 at the door, and 2.66 and 3.10 at view 1 at 1920 by
+    1080, where the split takes 34 to 38.
 
     The sleep's rows: each cause and its reversal, a lamp moved, switched, recolored, given another
     reach, every lamp at once and a box put into the field, leaves no cell off the volume worked
@@ -791,13 +764,216 @@ changes.
     fail. One row at rest had one cell of light off by one once, on a form since replaced; five
     fresh starts with validation on read no cell off at 24 ways and at 96, and the row is kept.
 
-    With 64 glow lights moving, a pair is over the bound, so a host with that many sweeps one
-    cascade a frame; it is no row of the bound, which is Sponza at its three views with its lamps
-    off and on. In some stretches of frames a pass takes 1.7 to 3.5 times its rule. Over 8,192
-    frames the read slowed in 424, and a dispatch of fixed work beside it in the same 424, so that
-    cause lies outside the passes. The surfaces' light slowed in 54 frames in which the control kept
-    its time, so a second control goes before the light. A control that takes more than 1.2 times
-    its median has not kept its time.
+    The move, on 2026-12-23. The volume takes the field's corner for a cascade in the turn before
+    that cascade's own, and the plan holds the field's move of it back by a frame, a property of the
+    plan named `Held`. In every frame of a walk with shifts each cell's stops have the corner of its
+    light, a control without the holding fails, and after a held move only the cells that entered
+    are built.
+
+    A shift is named to the lamps' sums on both of its sides, one box a side, each two cells into
+    the window by one constant with its reason: the field's own reading takes the next cascade
+    within 1 to 1.5 cells of any side of a window, so the light about the slab that left changes
+    too. The walk past a step equals the volume worked whole, to the bit, in all four cascades, at
+    every step out and back. The entered slab alone leaves up to 6, 1,309 and 760 cells of the
+    second, third and fourth cascade apart on the way out and none on the way back, and the slab let
+    go alone the reverse. The 53 and 615 cells named here before came from a reading that gave the
+    boxes in world numbers and the lamps against the frame's origin, and are withdrawn. The walk is
+    equal to the bit without the two cells too, so no row shows them needed. They stay for the
+    reason above, and the constant's comment gives that reason and claims no row.
+
+    A move names 18 to 23 lamps, past the 16 places the binding keeps, so there every cell is
+    worked, which is right by construction. The 16 stays unless a move's frame is the walk's worst,
+    and the row keeps a count of 64, where it tests the rule. The door's row of told changes is
+    never apart in 32, and its 8 controls all differ. Every cell worked twice was once seen to
+    differ from itself in last places under a fixed list, the cause not found: a reading counts
+    where the two are equal and is taken again where they are not.
+
+    The fog takes the ambient lights alone in the binding's first run only. In the table and on the
+    sheet it reads the light volume or keeps what it reads today, and the report says which.
+
+    The binding's first run in the scratch copy is clean under validation, and by eye its pictures
+    lie near the split's, nothing measured yet. A pale wash came from its own fade to the light
+    beyond the volume, a cube about the eye, and is gone with the coarsest cascade's own box. Black
+    blocks along edges wait for the module's `lightOnto`, on its main at `b6ab844`, which gives a
+    share of 0 where every cell about a pixel is shut, and the taking takes a neighbor there.
+
+    Field, stops and light lie at one corner in every frame that draws, since `lightOnto` knows the
+    field's corner alone. `Held` keeps a cascade's move back until the frame of its own turn,
+    however late the build ends, a whole build's last part too, and a finer cascade waits until the
+    coarser one holds its new place. With that and the module's `71b769b` a row over 800 frames
+    counts no cell of the window and none a pixel takes whose stops or light belong to another
+    place, at budgets of 32,768, 20,000 and 2,100 triangles, and the control with free moves fails
+    at all three. At 2,100 the eye comes to lie up to 29 cells off the finest cascade's middle,
+    which is accepted, since that budget is not served. Where a shift's slab is not built within the
+    turn's frame the cascade moves with the slab empty and its walls are made again once it is
+    built. At the 32,768 served that is the usual case: 18 of 19 moves in the atrium, 17 of 20 in
+    the gallery and 17 of 22 at the door over walks of 512 frames, a slab open in a third to nearly
+    a half of the frames. It shows as flashes over most of the picture. Over 400 frames a view at
+    1920x1080, against the same walk with each slab built in its frame, the median frame has 0.104,
+    0.229 and 0.162 of the pixels off by over a tenth in the atrium, the gallery and at the door,
+    and the worst 0.813, 0.942 and 0.829, where two equal walks differ in 0.005. The sky's light
+    floods in through the slab, and it outlasts the slab. Item 348 mends it before the binding.
+
+    The coarsest cascade's sides stand 23 to 41 m from the eye and not 30 m, since the eye lies up
+    to 9 of its cells off the middle, and the split reached 63.5 m. The binding's own fade to the
+    sky's light before that side whitens the far wall of the atrium and the end wall of the gallery,
+    so it goes. A place past the window takes what `lightOnto` gives there, the light of the cell at
+    the edge: a wall that looks at the eye reads the light that comes to it from the room's side,
+    which the volume holds right. Only where that read gives a share of 0 and no neighbor has light
+    does the sky's light stand in. The report counts the pixels past the window at each of the three
+    views. A fade to the sky's light farther out comes only if a picture of open ground shows the
+    edge's cells drawn out over it. A fifth cascade is not built now, and the reach is weighed with
+    the sheet and the table.
+
+    `b37879c1`, on main and green on every platform: a plan whose budget ends just as a cascade
+    begins to shift does not mark the same shift again in the next update and build the whole
+    cascade, with a test in the scene field's shifts. The module's own plan gets the same mend in a
+    commit of its own.
+
+    Two faults put white into the door's view. In the first the read gives a share of 0 at a texel
+    and at all about it, 3,754 of 518,400 at the door, 3,122 in the gallery and 1,256 in the atrium,
+    and the sky's light stood in inside the window. Such a texel looks along eight ways at 1, 2, 4,
+    8 and 16 texels, 40 reads at any size of the picture, and takes the lit one whose place lies
+    nearest in the world among those that face its way, else the nearest in the world of the rest.
+    Where all are without light it stays dark and is counted: none at 1920x1080 in the three views,
+    and 0, 7 and 179 at 3840x2160, which is accepted. The white spots of all three views were this
+    fault, but for one in the atrium's alcove that takes its light from a texel of the second. In
+    the second the module's read lifts a point past a thin floor and reads the light under it,
+    0.0887 against 0.0019 at the door's foot. That is mended in the module (its item 75) before the
+    table and the sheet.
+
+    `A_Closed_Room_Of_Double_Sided_Sheets_Stays_Dark_Inside` reads 0.0705 of the open ground's light
+    at High with the sweep on, against its bound of 0.054, the same to the last digit with the first
+    mend in and at up to 12 times its frames, and 0.0602 from each point's own cascade alone. The
+    room's middle is lit, 0.017, 0.036 and 0.072 of the open room's light in the three finer
+    cascades, and in the row of cells on the ground every step through a sheet is open. That is the
+    field's, item 347, and the room has to pass at its bound with it.
+
+    A field of fewer than 4 cascades is swept over the cascades it has, with no least and no fall
+    back to the ambient lights, and `Fog_In_A_Sealed_Room` passes with its 3. A row that reads the
+    split's gather names the split as its mode.
+
+    Next, in this order: item 347; the empty slabs, item 348; what the first frame after a switch or
+    a long jump keeps of old light; the module's mend, and with it the lines of black specks on the
+    gallery's right wall, where the read settles on a dark cell, read again; the table; and the
+    sheet, which decides, the three views with the reference, the split and the sweep side by side
+    with difference panels, and a walk read for flicker. The sheet and the table are ruled on
+    together. A mend of the look that costs a few tenths of a millisecond is proposed and not held
+    back for the time.
+
+    In some stretches of frames a pass takes 1.7 to 3.5 times its rule, and a dispatch of fixed work
+    beside it in the same frames, so the cause lies outside the passes. It is not looked for.
+
+346. **The field's worst frame at a move of 16 cells.** After item 345's binding. A walk's worst
+    frame, 4.8 ms, builds whole one part of 81,967 triangles, over the budget of 32,768, into a slab
+    16 cells thick. Read first how many of them meet the slab, then whether a part over the budget
+    is cut into ranges with boxes of their own. Beside it, an eye that moves on and back while a
+    shift is under way.
+
+347. **The field keeps a sheet in the cells at its foot.** Found on 2026-12-23 with the sweep, and
+    in what ships today, since the split's rays read the same field. A cell as near a solid ground
+    as a double-sided sheet standing on it keeps the ground's code, which sorts first, and no plane
+    of the sheet, so a step or a ray in that row of cells passes the sheet. In the closed room 88 of
+    88, 40 of 40 and 16 of 16 straight steps through the sheets are open there in the three finer
+    cascades.
+
+    The module's `seamSheet` is written for this and its README asks a field's build to run it over
+    the resolved cells, as it runs the pinch. The engine runs the pinch alone. The mend is in
+    `field_resolve.slang`: a cell in front of a solid's face that keeps no plane of its own takes
+    the one `seamSheet` lends it from a cell beside it, read from the codes and the sheets' ways,
+    with no pass and no image more and its distance as it is. Keeping the sheet as the cell's second
+    plane does not do, since the read looks at the planes only where the blend of the first ones is
+    not zero, and in that row it is.
+
+    A commit of its own on main before the binding, with the row
+    `A_Double_Sided_Sheet_Standing_On_A_Solid_Ground_Is_Met_From_Both_Sides_Along_Its_Foot`, failing
+    before. The closed room reads 0.0001 at High with the sweep, from 0.0705 against its 0.054, and
+    at Low 0.004 with the split, from 0.041. The field's build takes 2.30 and 2.73 ms, from 2.29 and
+    2.71.
+
+    The split's views keep their distance to the traced reference but for the door with the lamps
+    off, 1.4% of its pixels moved by over a tenth, the distance 0.2949 from 0.2935 with plain
+    surfaces and 0.4233 from 0.4253 with the gloss. The top of the shutter behind the lantern goes
+    from 1.5 to 2.2 times its reference, and with the gloss from 0.9 to 1.3. It goes in with that,
+    the leak it shuts being far larger. The cause is not looked for in the split; the same place is
+    read again on the sweep's sheet.
+
+    `field_stamp.slang` needs nothing, since a cell loses a still sheet's plane only where a moving
+    box stands nearer to its middle. Where two sheets cross on the ground, one of the four cells
+    read has 4 of 9 steps toward z minus open and no light comes through, none are open in the
+    corners or at the walls, and nothing is built for it.
+
+348. **A shifted cascade moves with its build's last part.** Found on 2026-12-23 with the sweep, and
+    in what ships today, since the split reads the same field. A shift moves its cascade with its
+    first part and holds the cells it brings in empty until its last, up to 43 frames at the shipped
+    budget, and item 345 has what that looks like.
+
+    A whole build leaves the field as it was until its last part, its parts splatted into the
+    working buffers and the images written by the last part's resolve. A shift does the same: every
+    part is splatted for the new corner, and the last one moves the cells the cascade keeps,
+    resolves the slab and moves the corner. The slab emptied at the first part, `Unbuilt` and what
+    the shaders read of it go. Until then the eye lies further off the cascade's middle, some 2 m at
+    a walk. Cells that stop every step until they are built are out, a dark flash in place of a
+    light one. A room for the slab beside the field is taken only where the working buffers cannot
+    carry it.
+
+    The slab a shift resolves is one cell wider on the side of the cells kept. The seam and the
+    pinch read the cells beside a cell, and the outermost layer before a shift was resolved with
+    nothing past it, so that the foot of a sheet there would stay open after the shift. With a row,
+    a foot in the window's outermost layer keeping its sheet's plane once the cascade has moved past
+    it.
+
+    A commit of its own on main before the binding. A row over a walk in which no cell of the window
+    is unbuilt at 32,768 triangles, failing before. The same walk and table again, once more at
+    three times the speed with the eye's greatest distance off each cascade's middle and the share
+    of pixels past the finest window, and the split's walk before and after. The module's plan gets
+    the same in a commit of its own.
+
+349. **The rows that fail with the sweep on.** Written on 2026-12-23. 12 cases fail with it, the
+    same ones before and after item 347. After item 348, before the binding's table and sheet.
+
+    The split's own rules, whose rows name the split as their mode: the field held ahead of the eye,
+    each cascade about the eye or ahead of it, and the names of the split cascades' passes.
+
+    The carried lamp's light at High, 11.5 at frame 4 against 6.5, belongs to the reading of old
+    light after a switch or a long jump, a lap being 16 frames. It is read frame by frame against
+    the split's.
+
+    The wall above a threshold that reads a lamp under the floor, 9.0 against 2.4 at Medium and
+    High, is a leak. It is read again with the module's mend of the pushed point, and looked into
+    only if it stays.
+
+    Taken as real until read: the room drawn into a render texture, 211 88 88 against 154 66 66, and
+    the surface in the far cascade's band without a reading.
+
+    The small excesses, the emissive bar 1.92 against 1.8 at Low and High, the panel's floor 134.2
+    against 132.7 and the sunlit room's reflection 29.5 against 29.0, are each held against the
+    traced reference. A bound is raised only where the reference lies nearer to the new figure, and
+    the row's comment gives the reference's figure.
+
+350. **Rooms with a traced picture of their own.** Written on 2026-12-23. The open collection
+    gltf-research-scenes, release v1.4.0, holds the rooms the lighting papers use, as glTF with a
+    camera and a path-traced picture each. It is a second check of the look beside Sponza's three
+    views. Work on it starts after item 349, and items 347 to 349 and the binding do not wait on it.
+
+    Four rooms, each for one thing: cornell-box for the color a wall gives its neighbors, veach-ajar
+    for a room lit through a door ajar, living-room-2 for a white room lit from its windows,
+    staircase for thin rails and treads. The extended form is loaded, since the core form cuts a
+    light's strength to 1.
+
+    The four are fetched one by one at the release's tag, not as the whole archive, into the tools'
+    cache outside git. No file of theirs enters a repository. Each scene's license is read from its
+    own folder, and a sheet of a scene under CC-BY names its author and license in the caption.
+
+    First what the loader misses is named: the camera, the emissive strength, the glass. A gap that
+    changes the light gets an item of its own. Then the split and the sweep are read against the
+    engine's own traced reference at each scene's camera, 1920x1080, by the mean and by the picture.
+    The collection's pictures come from other renderers in relative light, so they serve the eye and
+    no figure is taken against them. The bar is item 345's: no room further from the reference than
+    the split, no new leak, flicker or grain.
+
+    The collection's landscape, 30,034 plants placed as instances, needs `EXT_mesh_gpu_instancing`,
+    which the importer does not read. It waits for the vegetation work.
 
 ## Verdicts
 
@@ -931,14 +1107,15 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
     camera's far plane at 4000 they fail whenever the sun stands behind the camera at mid height,
     and on every frame that captures a probe face.
 
-132. **Global illumination under 4 ms at every size, and nearer the reference than now.** The
-    direction of 2026-12-22, which ends the rule of no time bound (Decision 94). It counts all the
-    light that does not come straight from the sun or a plain lamp: the split's passes, whatever
-    replaces them, and the glow lights' light at the pixels. The bound holds at each window size
-    from 800 by 450 to 3840 by 2160 and in Sponza at its three views, the lamps off and on, on the
-    development machine. The look is judged against the traced reference: no picture further from it
-    than the split's at `7d58057`, the mean over the pictures nearer, and no new leak, flicker or
-    grain.
+132. **Global illumination that is fast at every size, and nearer the reference than now.** The
+    direction of 2026-12-22, said again on 2026-12-23: 4 ms a frame is the aim that says how fast is
+    meant, and no cap. A form is not made more complex to keep a rare frame under it, and no fault
+    of the look is left in for a few tenths of a millisecond. It counts all the light that does not
+    come straight from the sun or a plain lamp: the split's passes, whatever replaces them, and the
+    glow lights' light at the pixels. The aim holds at each window size from 800 by 450 to 3840 by
+    2160 and in Sponza at its three views, the lamps off and on, on the development machine. The
+    look is judged against the traced reference: no picture further from it than the split's at
+    `7d58057`, the mean over the pictures nearer, and no new leak, flicker or grain.
 
     The present passes cannot reach it by cuts. At 1920 by 1080 with the lamps on they take 77.2,
     67.5 and 71.5 ms at the three views, up to about 50 more in the pixels' glow lights, at the
@@ -957,12 +1134,9 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
     that equality is the test. So a still scene costs the pixels' read and little more, and a sun
     that moves costs the cascades swept in a frame and no more.
 
-    The time is not shared out beforehand: the bound is 4 ms for all of it in the worst frame, 3840
-    by 2160 included. Two cascades swept a frame with their surfaces' light read near 2.9 ms, which
-    leaves the pixels' read 1.1 at 3840 by 2160; where that does not hold, one cascade is swept a
-    frame. Until the sweep is ruled on, the split stays as it is: items 339 and 341 leave the list,
-    330 and 337 wait, no further cut of the split's passes is taken, and the pointer moves to
-    `58d3329`, whose light after a wall goes is no later than at `7d58057`.
+    One cascade is swept a frame. Until the sweep is ruled on, the split stays as it is: items 339
+    and 341 leave the list, 330 and 337 wait, no further cut of the split's passes is taken, and the
+    pointer moves to `58d3329`, whose light after a wall goes is no later than at `7d58057`.
 
     Simple code is the third bound: the method is to be easy to understand and to implement without
     losing a needed feature, the list standing in the module's item 75. The engine's side is the
@@ -974,3 +1148,50 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 ## Replies
 
 The replies up to 239 stand in REVIEW-ARCHIVE.md under Replies archived.
+
+240. On item 347, a double-sided sheet that stands on a solid ground stops the light along its foot.
+A cell as near the ground as the sheet keeps the ground's code and holds no plane of the sheet, so
+light went from one cell's middle to the next through the foot. `field_resolve.slang` gives such a
+cell the plane a cell beside it keeps, where that plane passes within half a cell of its middle,
+read by the module's `seamSheet`. The module's pointer stays at `cac1fc4`.
+
+The row `A_Double_Sided_Sheet_Standing_On_A_Solid_Ground_Is_Met_From_Both_Sides_Along_Its_Foot`
+fails without the plane and passes with it. The light inside a closed room of sheets on a solid
+ground, as a share of the open ground's, reads 0.003 at `High` with the plane and without, and 0.041
+without and 0.004 with it at `Low`. Under the sweep in the scratch copy the same room reads 0.0705
+without and 0.0001 with it.
+
+The mean distance from the traced reference, as a share of its light, over the whole picture at 1920
+by 1080, before and after.
+
+| view | lamps | diffuse alone, before | after | with gloss, before | after |
+| --- | --- | --- | --- | --- | --- |
+| view 1 | off | 0.1105 | 0.1105 | 0.1268 | 0.1268 |
+| view 1 | on | 0.4982 | 0.4981 | 0.4793 | 0.4793 |
+| door | off | 0.2880 | 0.2880 | 0.3951 | 0.3940 |
+| door | on | 0.5493 | 0.5493 | 0.5612 | 0.5612 |
+| gallery | off | 0.1677 | 0.1679 | 0.2223 | 0.2221 |
+| gallery | on | 0.6907 | 0.6907 | 0.6902 | 0.6906 |
+
+The change is seen about the door with the lamps off, and
+`.github/assets/readings/2026-12-23-sheet-foot-plain.webp` and `2026-12-23-sheet-foot-gloss.webp`
+show it beside the reference. About 7.5 percent of the crop's pixels move by over a tenth. With the
+gloss 24,257 of them come nearer the reference and 5,596 go farther, and with the diffuse share
+alone 17,013 and 12,447. The top of the shutter behind the lantern gets brighter, from 1.5 to 2.2
+times the reference with the diffuse share alone and from 0.9 to 1.3 with the gloss. Its cause is
+not looked for, and it is read again on the sweep's sheet.
+
+The field's build in `shaders_scene_field` takes 2.3 ms a frame in one run and 2.7 in the other,
+with the plane and without. The stamp needs no change. Where two sheets cross with no ground, one of
+the four cells about the crossing reads and nothing is built for it.
+
+Both suites ran whole in the main tree, and the norms with them. On the development GPU 2,496 pass,
+2 fail and 70 are skipped. On the desk's lavapipe in the Linux job's form 2,341 pass, 2 fail and 160
+are skipped. The two are the package's on both,
+`Every_Staged_File_Of_The_Shaders_Folder_Is_At_Its_Own_Path` and
+`Every_Entry_Point_Of_The_Built_In_Shaders_Is_Compiled_Into_The_Cache`, which read an old package on
+this machine. The sentences in RENDERING.md and three comment lines in the test's file were worded
+again after the suites began, and the norms and the documents' links ran once more on them.
+
+The review's working copy is carried as it stands, with the rulings on items 347, 348 and 349, the
+aim of 4 ms in place of the cap, and what they replace in the archive.
