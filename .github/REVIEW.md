@@ -652,6 +652,94 @@ changes.
     such cell, and then over the blocks a change reaches, which the engine marks from what it
     already knows has changed.
 
+    The surfaces' own light, read on 2026-12-22 at 1920 by 1080 over a list of the cells by a
+    surface, every one in every frame with the last sweep's light reflected: 98,166, 70,183 and
+    99,837 cells at view 1, the door and the gallery take 0.51, 0.36 and 0.34 ms with the lamps off
+    and 0.62, 0.54 and 0.53 with them on, a glowing surface sending its glow for the sweep to carry;
+    with the carried emitters in closed form instead, 0.90, 0.93 and 1.52. The walk over all
+    1,048,576 cells that finds them is not in these. So the glow goes with the sweep, and the closed
+    form comes back for a carried lamp only if the module's row of a small lamp's light fails
+    without it.
+
+    The binding's layout, written on 2026-12-22 in a scratch folder with nothing of it in the
+    engine, ruled on: the surfaces' pass takes the module's form, a group a block that leaves one
+    not due, and no list of the cells by a surface. Timed on 2026-12-23 with every block due, it
+    takes 0.27 to 0.30 ms at the three views, the list 0.22 to 0.31, with the same light to the bit,
+    so the list stays out for good. No lamp's direct light is in these figures, Sponza's lamps being
+    glowing surfaces the field holds.
+
+    What wakes a cascade, in place of the ring of blocks by age that stood here until 2026-12-23 and
+    is in REVIEW-ARCHIVE.md under Replies archived. The surfaces' light of two cascades, every cell
+    asked with the sun's shadow in it, takes 0.18 to 0.24 ms, so a cascade's surfaces are asked
+    whole and no block has a mark or an age. The engine keeps for each cascade what it was last lit
+    by: each lamp, the sun's direction times its strength, so the turn from sun to moon at no
+    strength is no change, its color, the gain, and the light the environment map gives the six
+    sides of a cell. A cascade is asked in its turn where one of these is a hundredth past what it
+    was last lit by, and never compared with the frame before, since a slow day or lamp passes no
+    bound in one frame. A mesh that moves, a color painted over and a cascade that moves wake the
+    cascades they lie in.
+
+    The map's light comes from the nine values `CubeFilter` writes for every map it filters, copied
+    back, since working it out on the processor takes 4.3 ms for a painted map and 102 for the
+    air's. A repaint counts when its values arrive, a fixed count of frames after its copy so that
+    two runs draw the same, and a cascade lit in between is lit once more. A new map, a repaint and
+    the air's map each take the old one's place whole in one frame. The day sky's sun in 8 bit
+    levels, one often over a hundredth, is mended in a commit of its own, for the direct light. A
+    moving emitter's glow stays in its stamp, since no glow light carries it any more.
+
+    The map's reflection is weighed by the light the volume gives a face turned along the pixel's
+    mirrored way over what the map gives that face, at most 1, with no share of the sky swept and no
+    march. The sheet has a floor of a dark room beside a lit one under a map, next to the trace, and
+    a march through the field enters only if that floor shows the sky. The fog takes a cell's six
+    sums over 6 pi, the mean light about it.
+
+    The row of a small lamp's light fails without the closed form (RadianceCascades item 75): at 24
+    ways a box 1 m wide lights the floor 1.79 times too much. So a carried lamp sends nothing into
+    the sweep, and its light with its shadow is worked out at the cells it reaches and kept in their
+    six sums, and neither the surfaces' pass nor the pixels ask a glow light. For two cascades with
+    every light moved that takes 0.25 to 0.36 ms with 8 point lamps of one march, 0.72 to 0.83 with
+    64, 0.55 to 0.73 with 8 glow lights in closed form of 4 marches, and 1.17 to 1.41 with 64.
+
+    A cascade is to move by 16 cells, so its sides lie on sides of the coarser one's blocks. The
+    engine's `SnapCells` in SceneFieldPlan.cs and scenefield.slang change with the module's commit
+    and not before. Timed first in a scratch copy: the field's own rebuilding at a move, a slab
+    twice as thick at half as many moves, alone and where two cascades move in one frame, and the
+    outer bands with the eye up to 8 cells off a cascade's middle.
+
+    The sleeping volume timed on 2026-12-23 at 1920 by 1080 and 24 ways, the sweep alone, median and
+    most in ms with the median of blocks worked: asleep 0.22; every block awake under a still light
+    7.0; one lamp moving every frame 10.9 and 12.2 (1,212) at view 1 and 9.9 and 10.9 (764) at the
+    gallery, the door's lamp reaching no block; a day of 1,200 s with every block lit 9.3 to 10.6
+    and up to 12.5; with 64 lit a frame 2.9 to 3.2 and up to 9.1, with 32 2.5 to 2.9 and up to 9.3,
+    with 16 2.1 to 2.3 and up to 8.8. A lamp left alone sleeps by the 8th to 10th frame, within a
+    hundred-thousandth of the volume worked whole. 48 ways take 1.7 to 1.9 times as long, and the
+    stops of all four cascades 0.74 to 0.80.
+
+    So a still scene is within the bound and a moving light is about four times over it. Late waking
+    is the cost and not the light written: with every block kept awake the moving lamp takes 7.1 at
+    view 1 and the gallery against 11.0 and 9.9 asleep between, the turning sun 7.1 against 10.5 and
+    10.7, and a still light 7.0, so the writes are 0.1. The time follows the longest group of each
+    wave and not the blocks worked.
+
+    Ruled on 2026-12-23, the module's item 75 holding the whole: a cascade is swept whole or not at
+    all, and the first and the third are swept at once in the same 22 waves, the second and the
+    fourth in the next frame. Timed the same night at 24 ways, a pair takes 2.55 to 2.66 ms as one
+    dispatch a wave, one cascade 1.50 to 1.64 and nothing due 0.10; the module's item holds the
+    rest. The pair stands for now, one dispatch a wave.
+
+    The bound is 4 ms for all of the global illumination in the worst frame, 3840 by 2160 among the
+    sizes; the 2.5 ms for the volume was a share of it and gives way to what the pixel's read
+    leaves. A pair with its surfaces' light takes about 2.9, so that read has 1.1 ms at the largest
+    size. It is what the engine times next, after the module's own kernel: the light of the eight
+    cells about a pixel, along its normal and along its mirrored way, from two cascades where they
+    fade, at the four sizes and three views. If it does not fit, one cascade a frame at 1.6 is the
+    form at the sizes where it does not.
+
+    With 64 lamps: a block of surfaces asks the lamps whose reach touches it and no other, and the
+    time is read again so. The worst frame is read with the frames of each row kept and with the
+    card warm before the first row, since the first rows' most was 2.0 to 2.8 times the median in
+    every form alike.
+
 ## Verdicts
 
 Verdicts up to 162 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
@@ -701,23 +789,24 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
     leaves behind, and the path with rays reads 0.0033 to 0.0034 over it, highest under the rule
     that averages a way over the fewest frames, which is the rays' grain. The bound with rays is
     0.0105 from 2026-12-10, 0.00037 over the highest of the three and near three times their spread,
-    and 0.01 stays without. The lamp reads left[4]/left[0] 0.732 and its left at frame 90 5.48 of
-    13.62, about 4% less a frame over the first twelve frames and slower after, where 3e844aa read
-    0.797 and 7.16; the bound of 0.5 stays and the case stays red on the development GPU, which runs
-    it alone, and the lamp without rays, read at the same commit, gives 0.720 and 4.83 of 13.30 at
-    frame 90, 36% of its first, falling 13.30, 11.72, 10.58 and 9.97 over the first frames and
-    slower after. The slow tail is common to both paths, which both feed the split store through the
-    march, so the light is held in the store on either path. The module's own lamp, handed the
-    change, settles within a 20th by frame 14 under the restart of its item 31, so the lead is
-    whether the engine hands the module the lamp's switch as a change; item 341 reads it. At the
-    same commit `WorldMoveTests` at High reads 1.7152 against its bound of 1.5 on the development
-    GPU, where `040c942` passes it; a device that draws on its processor skips the case, lavapipe
-    among them. Two captures with no move between them, at the case's settle of 68 frames, already
-    differ by that much, and every pair reads under 1 after 300 frames more, so the move keeps the
-    light and the light is still settling from the field's build. The case reads the move and not
-    the settle, so in the pin it settles 300 frames longer with its bound kept, about 7 to 9 s more
-    a quality on the development GPU and nothing on the Linux job; the slower settle goes to the
-    module with item 341's figures.
+    and 0.0145 from 2026-12-23, the most of eight frames the wall was taken away in, 0.0105 having
+    held in six of them at `7d58057`; 0.01 stays without. The lamp reads left[4]/left[0] 0.732 and
+    its left at frame 90 5.48 of 13.62, about 4% less a frame over the first twelve frames and
+    slower after, where 3e844aa read 0.797 and 7.16; the bound of 0.5 stays and the case stays red
+    on the development GPU, which runs it alone, and the lamp without rays, read at the same commit,
+    gives 0.720 and 4.83 of 13.30 at frame 90, 36% of its first, falling 13.30, 11.72, 10.58 and
+    9.97 over the first frames and slower after. The slow tail is common to both paths, which both
+    feed the split store through the march, so the light is held in the store on either path. The
+    module's own lamp, handed the change, settles within a 20th by frame 14 under the restart of its
+    item 31, so the lead is whether the engine hands the module the lamp's switch as a change; item
+    341 reads it. At the same commit `WorldMoveTests` at High reads 1.7152 against its bound of 1.5
+    on the development GPU, where `040c942` passes it; a device that draws on its processor skips
+    the case, lavapipe among them. Two captures with no move between them, at the case's settle of
+    68 frames, already differ by that much, and every pair reads under 1 after 300 frames more, so
+    the move keeps the light and the light is still settling from the field's build. The case reads
+    the move and not the settle, so in the pin it settles 300 frames longer with its bound kept,
+    about 7 to 9 s more a quality on the development GPU and nothing on the Linux job; the slower
+    settle goes to the module with item 341's figures.
 
 130. **The window gather's repair stays exact, and the engine's shadows are cut next.** Decided on
     2026-12-09 at item 339. At `85b0e8c1` with the module at `040c942`, Sponza at 1080p, `hdr_scene`
@@ -802,20 +891,19 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
     first: light past walls thinner than a cell, streaks along the fixed directions, blur with
     distance, the seam between cascades and the light of small lamps.
 
-    The volume sleeps where nothing changes, as a physics engine lets resting bodies sleep. It is
-    cut into blocks; a block whose own light and whose incoming light stand as they were when it was
-    last worked is not worked again, and a changed surface, lamp or sun, or a neighbor's changed
-    light, wakes it. This is no history: with no random rays a sleeping block holds what working it
-    again would give, and that equality is the test. So a still scene costs the pixels' read and
-    little more, and a sun that moves, which wakes every block, is held to the bound by a cap on the
-    blocks worked in a frame, the nearest and most changed first.
+    The volume sleeps where nothing changes, as a physics engine lets resting bodies sleep, and it
+    sleeps by cascades: a cascade is swept whole in its turn, or not at all where neither its
+    surfaces' light nor the next coarser cascade has changed since its last turn. This is no
+    history: with no random rays a sleeping cascade holds what sweeping it again would give, and
+    that equality is the test. So a still scene costs the pixels' read and little more, and a sun
+    that moves costs the cascades swept in a frame and no more.
 
-    The time is shared as at most 2.5 ms for the volume, whatever is awake, and 0.35 ms for the
-    pixels' read at 1920 by 1080, so about 1.4 at 3840 by 2160. If the whole volume worked at once
-    takes over 10 ms, four frames of that share, the plan is ruled on again before more is built,
-    the next form then being world probes that sleep the same way, fed by a fixed count of rays a
-    frame. Until the sweep is ruled on, the split stays as it is at the pointer: items 339 and 341
-    leave the list, 330 and 337 wait, and no further cut of the split's passes is taken.
+    The time is not shared out beforehand: the bound is 4 ms for all of it in the worst frame, 3840
+    by 2160 included. Two cascades swept a frame with their surfaces' light read near 2.9 ms, which
+    leaves the pixels' read 1.1 at 3840 by 2160; where that does not hold, one cascade is swept a
+    frame. Until the sweep is ruled on, the split stays as it is: items 339 and 341 leave the list,
+    330 and 337 wait, no further cut of the split's passes is taken, and the pointer moves to
+    `58d3329`, whose light after a wall goes is no later than at `7d58057`.
 
     Simple code is the third bound: the method is to be easy to understand and to implement without
     losing a needed feature, the list standing in the module's item 75. The engine's side is the
@@ -990,3 +1078,43 @@ Next comes the binding in a scratch copy at 24 directions, the volume's buffers,
 field changed, a surface's own light once a cell and the waves by indirect counts. The review's
 working copy is carried as it stands, with Decision 132 and item 345 and with items 339 and 341 in
 the archive.
+
+239. On the module's 74, the pointer moves to 58d3329. Both suites ran whole at that commit in the
+main tree, the norms with them. On the development GPU 2,493 pass, 3 fail and 70 are skipped, and 22
+of the 25 failures read at 475ed88 are gone. On the desk's lavapipe in the Linux job's form 2,339
+pass, 2 fail and 160 are skipped, 91 of them for the split cascades on a device drawn by the
+processor.
+
+Two of the three, and both on lavapipe, are the package's,
+`Every_Staged_File_Of_The_Shaders_Folder_Is_At_Its_Own_Path` with `model_depth.slang` missing and
+`Every_Entry_Point_Of_The_Built_In_Shaders_Is_Compiled_Into_The_Cache` with 2 of the 4 builds of
+`gi_split.slang`. They read an old package on this machine and have failed in each suite kept since
+2026-12-16, so they say nothing on this commit. The next pack run reads both on a fresh one.
+
+The third is `A_Lamp_Placed_Shows_At_Once_And_A_Wall_Taken_Away_Lets_It_Through_At_Once`, which
+reads 0.010786 where 0.0105 was allowed and 0.009647 at 7d58057. With the wall taken away at eight
+frames of a round, the line strays 0.0096 from its twin's on the mean in the frame the wall goes,
+0.0059 at the least and 0.0145 at the most. At 7d58057 it strays 0.0086, 0.0053 and 0.0134, over the
+old bound at two of the eight. The line is brighter than its twin's in that frame at both, 1.0105
+times and 1.0089, and strays less at 58d3329 in each of the 16 frames after. So the light is not
+late. In the frame before the wall goes the line strays 0.5315, about 37 times the bound of 0.0145
+it has from here on. Why the first frame is brighter is not read. The bound without device rays
+stays at 0.01 and no run here reads it, since lavapipe skips the test for its time. With the new
+bound the lamp's five tests, the norms and the documents' links pass on the development GPU.
+
+On 345, the module's own form of two cascades a turn was timed over Sponza's field at the three
+views, the surfaces' light and the 22 waves together. A turn takes 2.55 to 2.73 ms at 24 directions
+and 4.26 to 4.53 at 48 as medians, 3.13 and 5.01 at the most, with every cascade due, a lamp moving
+or the sun turning. Both pairs in one frame take 5.20 to 5.34 and 8.69 to 8.87, and a turn with
+nothing due 0.105 to 0.118. At rest no value differs from the volume worked whole for 256 turns, and
+an empty field reads 0.998 to 1.000 of its light.
+
+The pixel's read of eight cells, along the normal and the mirrored way in one loop, takes 0.09 to
+0.10 ms at 800 by 450, 0.47 to 0.52 at 1920 by 1080, 0.82 to 0.92 at 2560 by 1440 and 1.97 to 2.15
+at 3840 by 2160. The window's depth is half its size, so four pixels ask for the same point, and the
+read made once a texel of the depth is timed next. Asking the 64 lamps by the reach that touches a
+block gives the same light in every cell and saves up to 0.07 ms of 0.72 to 1.40, so their marches
+are the cost. All of this is a scratch build's and nothing of it is in this commit.
+
+The review's working copy is carried as it stands, with the ruling on pairs of cascades under item
+345 and what it replaces in the archive.

@@ -14949,6 +14949,51 @@ at `36cae0c2`.
 
 ## Replies archived
 
+### Item 345, its ring of blocks by age until 2026-12-23
+
+    What marks a block is compared with what the volume was last lit by, a lamp at a time, and not
+    with the frame before, since a day of 10 s or longer and a lamp under 0.6 units a second never
+    pass the bound in one frame and a sleeping block would keep the old light.
+
+    The sun, the sky and the gain go round the blocks by one rule. The ring keeps the sum of the
+    changes and what it was when each block was last lit, so a block's age is the change since then.
+    A frame lights the 2,048 times the oldest block's age over 16 hundredths, 32 at least, and stops
+    at a block already lit since the last change, so a sun at rest marks nothing after 64 frames. A
+    step of 5 hundredths then takes four frames of at most 640, a step of 16 or more all in its own
+    frame, and there is no cap and no second case. (Two forms before it, on the plain day sky's own
+    values: a round of 32 a frame with every block at once past a hundredth, and as many a frame as
+    its change is of a hundredth, which lit all 2,048 in one frame about 200 times in a day of 1,200
+    s. A cap of 256 held light up to 34 hundredths old on a day of 60 s.) The 16 is read against the
+    most blocks in a frame.
+
+    What the ring compares: the sun's direction times its strength, so the turn from sun to moon at
+    no strength is no change, its color, the gain, and the light the environment map gives the six
+    sides of a cell, each of its own strength or of a unit where that is less. The coarsest
+    cascade's side blocks wake along every octant when the round reaches them. The day sky's sun in
+    8 bit levels, one often over a hundredth, is mended in a commit of its own, for the direct
+    light.
+
+    The map's light comes from the nine values `CubeFilter` writes for every map it filters, copied
+    back, since working it out on the processor takes 4.3 ms for a painted map and 102 for the
+    air's. A repaint counts when its values arrive, a fixed count of frames after its copy so that
+    two runs draw the same, and a block lit in between is lit once more. A map put in another's
+    place counts as a step in the frame the volume reads it, and its values, when they come, are
+    taken as what the next change is compared with.
+
+    Read over the day's own values with the 16: at 1,200 s and 60 frames a second a frame lights 51
+    blocks on the mean and 774 at most under the painted sky, 41 and 343 under the air's, the oldest
+    5.6 and 2.6 hundredths behind; at 60 s and 30 frames all 2,048 in 8 frames of the day. The most
+    falls at dusk, where a repaint steps by 5 hundredths. With 32 in the 16's place and the color
+    unrounded the 774 are 398 and the oldest 5.9. The sweep's time at the most decides between the
+    two, against its 2.5 ms, since a change of 0.4% is over the bound of 3/4 of a step and wakes the
+    blocks it reaches.
+
+    Moving meshes mark the blocks of the plan's bricks, and colors painted over in place mark their
+    light. A moving emitter's glow stays in its stamp, since no glow light carries it any more. A
+    cascade that moves wakes the blocks the module names, those of the next coarser cascade along
+    the moved one's sides among them (RadianceCascades item 75), so the layout's row of the slab and
+    the blocks beside it is too few.
+
 Shared: a scene component or one of its fields keeps its saved levels across a rename by
 `[FormerName]`, after BevyCSharp's, a type's former name alone placed in its namespace and one with
 a dot taken as full, the registry answering by each former name after every current one, and the
