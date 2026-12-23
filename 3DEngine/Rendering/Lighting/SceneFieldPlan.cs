@@ -534,7 +534,8 @@ internal sealed partial class SceneFieldPlan
         for (int c = 0; c < Cascades; c++)
         {
             var around = OriginAround(c, eye);
-            if (_built[c] == around) continue;
+            // A shift begun with no budget left moves its cascade there when it goes on.
+            if (_built[c] == around || _job is { Shifting: true, ShiftAxis: >= 0 } shift && shift.Cascade == c && shift.Origin == around) continue;
             _dirty[c] = true;
             if (_built[c] is { } built && Vector3.Abs(around - built) is var apart && MathF.Max(apart.X, MathF.Max(apart.Y, apart.Z)) >= Resolution * CellOf(c))
                 (_jumped[c], _afterCut, _quietAfterCut) = (true, 0, 0);

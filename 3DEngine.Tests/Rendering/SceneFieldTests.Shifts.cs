@@ -66,6 +66,36 @@ public sealed partial class SceneFieldTests
         plan.Unbuilt.Should().BeNull("no cells wait once the slab is built");
     }
 
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void A_Shift_Begun_With_No_Budget_Left_Builds_Its_Slab_Alone_In_A_Later_Frame()
+    {
+        // Little more than one section a frame, so where the first cascade's slab ends, what is
+        // left of the budget holds no section of the second's.
+        var plan = new SceneFieldPlan(2, 0.25f, 2, triangleBudget: 1100, triangles: _ => SectionTriangles);
+        var drawn = AllSections();
+        var eye = new Vector3(0, 2, 0);
+        for (int frame = 0; frame < 4000 && !plan.Built; frame++) plan.Update(eye, drawn);
+        plan.Built.Should().BeTrue();
+
+        // Past one step of both cascades' grids along x.
+        eye = new Vector3(SceneFieldPlan.SnapCells * 0.25f * 1.25f, 2, 0);
+        var target = plan.OriginAround(1, eye);
+        plan.BuiltOrigin(1).Should().NotBe(target);
+        var (waited, slabs, whole) = (0, 0, 0);
+        for (int frame = 0; frame < 4000 && (frame == 0 || !plan.Built); frame++)
+        {
+            plan.Update(eye, drawn);
+            if (plan.BuiltOrigin(1) != target && plan.Waiting > 0 && plan.Unbuilt is null) waited++;
+            slabs += plan.Builds.Count(build => build.ShiftAxis >= 0);
+            whole += plan.Builds.Count(build => build.Cells is null && build.First);
+        }
+        plan.BuiltOrigin(1).Should().Be(target);
+        waited.Should().BeGreaterThan(0, "the second cascade's shift was begun in a frame with no budget left for it");
+        slabs.Should().Be(2, "each cascade shifts once");
+        whole.Should().Be(0, "a cascade that shifted holds the field at its new corner and is not built again");
+    }
+
     [NeedsVulkanTheory]
     [Trait("Category", "Render")]
     [InlineData(SceneFieldConfig.DefaultTriangleBudget)]
