@@ -1277,15 +1277,20 @@ to 0.026 arrives with no wall and a path-traced reference reads none behind one.
 to 0.8 over a floor lets none through. The faces of a box's edge, which meet square, are not taken
 for a wall. It took a
 cascade's build in `shaders_scene_field` from 0.44 ms to 0.46 on the GPU (`field.rebuild 4000`,
-Release). A cell outside every surface whose neighbors along two axes lie inside one while the cell
-across the diagonal from it lies outside, the pattern the cells about an edge two blocks meet along
-make and no single face makes, is held inside at its distance. Between the four cells about such an
+Release). A cell outside every surface whose neighbors along two axes lie inside one, while the cell
+across the diagonal from it lies outside and no nearer a surface, is held inside at its distance
+(`pinched` in the module's `rc_field_code.slang`). The cells about an edge two blocks meet along
+make that pattern. Between the four cells about such an
 edge the distance never fell below zero, so in the voxel game's room of stone whose wall steps a
 block over halfway, its halves meeting along one edge, a march from the floor east of the wall saw
 half of a glowstone west of it through the edge, and the floor about the edge's foot read 21 sRGB
 levels at 1280 by 720 at `High` with the screen's probes left out and 20 with them, where a
 path-traced reference reads none and the edge closed by a block 2 and 0; held inside, it reads 2 and
-0 (`GlobalIlluminationTests`). No view of the bounce rooms moves from its reference by 0.001 at 800
+0 (`GlobalIlluminationTests`). A room's corner makes the pattern too, and there the room's own cell
+stays open. The Cornell box, whose walls are single faces 2 units wide, reads 0.747 of a path
+trace's light by the split at `High` in cells of 0.25 and lies 0.210 of it away over blocks of 8 by
+8 pixels, and with the room's cell held it reads 0.651 and 0.309. No view of the bounce rooms moves
+from its reference by 0.001 at 800
 by 450 or at 160 by 90, and a cascade's build in `shaders_scene_field` takes 0.578 ms where 0.557 on
 the development machine's GPU (`field.rebuild 4000`). A second dispatch of the splat paints each
 cell the color and the emission of the triangle whose word it kept, the material's color times its

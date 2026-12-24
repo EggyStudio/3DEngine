@@ -7,6 +7,15 @@ batch.
 
 ## Items done
 
+359. **A camera whose file gives no aspect ratio is drawn too narrow.** Found on 2026-12-24 beside
+    item 350, by the engine's reading, and in what ships today. `ConvertCamera` in
+    AssimpModelReader.cs takes 16 to 9 where the file gives no aspect ratio and divides the angle by
+    it, so a glTF whose vertical angle is 35.98 degrees is drawn at 20.70. A glTF's `yfov` is the
+    vertical angle always. The mend is for glTF alone, and the rule stands for the other formats,
+    which item 361 reads. The row holds one glTF with a ratio and one without, the same angle in
+    both, and the one without fails before. It is a commit of its own. Done at `1448abfb`, pushed on
+    2026-12-24, its run green on every job.
+
 357. **A small lamp shines through a thin wall turned from the grid.** Found on 2026-12-24 beside
     item 349, in what ships today. A face that looks straight at a small lamp takes some of its
     light through a wall about a cell thick or less that stands turned to the grid. Done at
@@ -15128,6 +15137,31 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+246. A glTF's camera keeps its vertical angle where the file gives no aspect ratio (item 359), on
+7a0d234e. Assimp gives a camera's angle across, made from a glTF's `yfov` and its aspect. Where the
+file gives no aspect it hands the vertical angle over as it is, and the reader took it for the one
+across and narrowed it by 16 to 9. `AssimpModelReader` makes such an angle the one across at 16 to 9
+before the nodes are read, for .gltf and .glb alone, so the angle that comes out is the file's own.
+
+It goes by the format because the same two values mean something else elsewhere. A small file of
+each kind was written and read, all saying 0.8 radians.
+
+| file | Assimp's angle | its aspect | vertical angle read, 7a0d234e | should be |
+|---|---|---|---|---|
+| glTF, no aspect | 0.8000 | 0 | 0.4670 | 0.8 |
+| glTF, aspect 1.5 | 1.1304 | 1.5 | 0.8000 | 0.8 |
+| glTF, aspect 0.5 | 0.4167 | 0.5 | 0.8000 | 0.8 |
+| COLLADA, the angle across, no aspect | 0.8000 | 0 | 0.4670 | 0.4670 at 16 to 9 |
+
+One row reads a glTF with an aspect of 1.5 and one without. On the code before, the one without
+fails at 0.46697 and the other passes. The other formats' faults found beside it stand in item 361
+and are not touched. No document tells how a file's camera is read, so none changes.
+
+SUITES On the development GPU 2,509 rows pass, 2 fail and 70 are skipped, and on lavapipe 2,354
+pass, 2 fail and 160 are skipped. The two are the rows that read the built package, which fail until
+a fresh one is built. The norms and the document links pass. The review's working copy is carried as
+it stands, with items 350, 360 and 361 and the archived replies.
 
 245. A small lamp's light through a thin turned wall stays a known limit and the documents name it
 (item 357), on 6397daed. No code changes. `docs/global-illumination.md` says it where the cell's

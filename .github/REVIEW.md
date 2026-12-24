@@ -851,12 +851,12 @@ changes.
     the split, no new leak, flicker or grain.
 
     **Read on 2026-12-24, at cells of 0.25 and 0.125.** The first figure is the picture's light as a
-    share of the traced one's, the second its mean distance from it. Cornell box: the split 0.47 and
-    0.50, the sweep 0.943 and 0.786, the same at both cells. Veach-ajar: the split 0.74 and 0.29 at
-    0.25, 0.64 and 0.36 at 0.125, the sweep 0.917 and 0.310 at 0.25, and nearly black at 0.125,
-    where its lamp is longer than the 16 cells a lamp is carried over. Living room: the split 0.65
-    and 0.37, then 0.60 and 0.42, the sweep 0.988 and 0.332, then 0.946 and 0.354. Staircase: the
-    split 0.85 and 0.21, then 0.98 and 0.11, the sweep 1.224 and 0.334, then 1.351 and 0.440.
+    share of the traced one's, the second its mean distance from it. Cornell box: the split 0.651
+    and 0.309 at 0.25, the sweep 0.943 and 0.786, the same at both cells. Veach-ajar: the split 0.74
+    and 0.29 at 0.25, 0.64 and 0.36 at 0.125, the sweep 0.917 and 0.310 at 0.25, and nearly black at
+    0.125, where its lamp is longer than the 16 cells a lamp is carried over. Living room: the split
+    0.65 and 0.37, then 0.60 and 0.42, the sweep 0.988 and 0.332, then 0.946 and 0.354. Staircase:
+    the split 0.85 and 0.21, then 0.98 and 0.11, the sweep 1.224 and 0.334, then 1.351 and 0.440.
 
     **The bar is not met.** By the picture the sweep leaves black areas with hard edges on the
     Cornell box's back and side walls, a black strip down veach-ajar's door, black patches by the
@@ -868,10 +868,46 @@ changes.
     1.351. What stays black lies at the feet of the Cornell box's two boxes and in the room's
     corners.
 
-    Two places are read next with the pinch off, by field, stops, the six sums and what the pixel's
-    read returns: a hard edge between two patches of the Cornell box's back wall, and the
-    staircase's bright spot. The four rooms are read again at each hash of the module's corner rule.
-    No table is taken and no default changes before the black areas are gone.
+    **Read again on the module's `00f2c422`.** The large black areas are gone by the picture. The
+    first figure is again the light as a share of the trace's, the second the mean distance: Cornell
+    box 1.108 and 0.532 at both cells; veach-ajar 0.930 and 0.310 at 0.25, and still nearly black at
+    0.125 by its long lamp; living room 0.889 and 0.272, then 0.853 and 0.299; staircase 1.247 and
+    0.342, then 1.472 and 0.530. One frame differs from the next by nothing in any of them. The
+    split as it ships, on the same commit at 0.25: Cornell box 0.747 and 0.210, veach-ajar 0.739 and
+    0.289, living room 0.647 and 0.374, staircase 0.847 and 0.208. Of the four only the living room
+    lies nearer the trace than the split does, so the bar is not met yet.
+
+    **The Cornell box's walls are too bright by themselves.** Its left and back walls read about 1.4
+    of the trace whichever form a face reads its light by: 1.11 of the light and 0.53 of distance as
+    the module has it, 1.12 and 0.52 with the squares, 1.16 and 0.56 with the greater of squares and
+    flow for the pixel. The module finds the same in its own box, 1.03 to 1.83 by where the box lies
+    among the cells. One cause is that the light a surface sends of its own is worked out at the
+    middle of its cell, nearer the lamp than the surface is. In the module's box, with it worked out
+    at the surface, all light goes from 1.15 and 1.55 of the exact figure to 1.00 and 1.35. The six
+    sums a pixel reads stay at the middle, since the pixel's read already allows for it. So the room
+    is read with `ownLight` alone moved to the surface, off and on, at 0.25. Then the lamps' sums
+    alone and the rest alone are read at the tall box's front beside the trace.
+
+    **Where the finer cascade gives way.** All of this room lies past 2.6 from the eye, so cells of
+    0.25 and of 0.125 as the finest read the same there, 0.25 and 0.5. The blend to the coarser
+    cascade runs from 11 to 21 cells from the eye, and what a coarser cell reads beside a wall is
+    too bright. One read with the blend from 16 to 21 says what that is worth: the light, the
+    distance and the share of the picture that has any of the coarser cascade in it, before and
+    after. It is a reading alone, since the constant is the module's.
+
+    In a map of the places without light the way out for want of field takes 0.4 to 3.2 in a hundred
+    pixels, the way back 0.5 to 2.3 and the lack of an open cell under 0.2. The fill from the
+    neighbors hides nearly all of them.
+
+    Four things are left. Faces that stand turned got darker, and patches with hard edges stay on
+    the back walls: both are the module's item 85. The staircase's spot, 0.115 where the trace has
+    0.030, is the shadow of a carried lamp through an arch's wall 0.86 of a cell thick, which lets
+    about a quarter of the lamp by, and why is not read yet. By the picture it is a patch over the
+    upper part of the right wall, and at cells of 0.125, where the wall is 1.7 cells thick, it is
+    still there and lies farther up, so the wall's thinness alone does not explain it. And
+    veach-ajar at 0.125 waits for long emitters cut into pieces, which comes with the binding. The
+    rooms are read again at each hash of the module that changes the light. No table is taken and no
+    default changes before the picture meets the bar.
 
     The collection's landscape, 30,034 plants placed as instances, needs `EXT_mesh_gpu_instancing`,
     which the importer does not read. It waits for the vegetation work.
@@ -909,14 +945,6 @@ changes.
     field's builds are too dear, a store that holds the filled cells alone is put forward with its
     cost, and nothing of it is built before that.
 
-359. **A camera whose file gives no aspect ratio is drawn too narrow.** Found on 2026-12-24 beside
-    item 350, by the engine's reading, and in what ships today. `ConvertCamera` in
-    AssimpModelReader.cs takes 16 to 9 where the file gives no aspect ratio and divides the angle by
-    it, so a glTF whose vertical angle is 35.98 degrees is drawn at 20.70. A glTF's `yfov` is the
-    vertical angle always. The mend is for glTF alone, and the rule stands for the other formats,
-    which item 361 reads. The row holds one glTF with a ratio and one without, the same angle in
-    both, and the one without fails before. It is a commit of its own.
-
 360. **What a glTF's material says and the loader leaves out.** Found on 2026-12-24 beside item 350,
     and in what ships today. After the binding. Four gaps, none of which moves the four rooms' light
     much by the engine's reading. The clear coat's factor and roughness are not read, on 6 materials
@@ -933,6 +961,34 @@ changes.
     fault, 0.467. A glTF's orthographic camera is drawn as a perspective of 60 degrees across. The
     importer's library ends the process on a small 3ds Max file with a camera and no mesh, which a
     loader must answer with an error a game can catch. Each gets a row that fails before.
+
+362. **A lamp close under a floor lights the room above.** Found on 2026-12-24 beside item 345, and
+    in what ships today. In a closed room over a floor 0.6 of a cell thick, a lamp 0.8 under the
+    floor's top lights the walls and the ceiling above it: 47 of their cells send 1.4 to 2.3 where
+    they send 0.25 to 0.45 without it.
+
+    `directReflected` in gi.slang marches from a surface toward each lamp that casts shadows, and
+    ends the march two cells short of the lamp, so that the lamp's own fitting does not hide it.
+    With cells of 0.5 that is 1.0, and the floor lies within it. The cause is inferred from where
+    the marches end. A run with a shorter stretch decides it.
+
+    **Read on 2026-12-24 over 20 closed rooms** with a lamp under the floor, at cells of 0.5 on the
+    module's `00f2c422`. With two cells left out 10 are clean, with half a cell 16. Six floors that
+    were lit by cells are clean by it, their means from 0.260 to 0.554 back at 0.164 to 0.167. With
+    the stretch taken from the field, so that only a lamp a cell clear of every surface is marched
+    to, 10 are clean, no more than today. The four that stay have the floor's top half a cell up and
+    are 0.1, 0.2, 0.25 and 0.3 thick, with 17 to 43 places on the wall's foot at up to 3.8. That is
+    the pixel's read, a limit the module's README names.
+
+    **Ruled: half a cell is left out**, in place of two, if a lamp in its fitting still lights its
+    room by it, and else the shortest stretch by which it does. No row in main holds the fitting,
+    only the comment on `directReflected` gives it as the reason for the two cells, so the readings
+    cover fittings 0.1 to 0.8 wide in cells of 0.5 and 0.25 at stretches of 2, 1.5, 1, 0.75 and 0.5
+    cells. A lamp in the open less than a cell from a wall or a ceiling has to keep its light. The
+    stretch taken from the field, with its threshold at half a cell, goes in only where it does
+    better than the fixed half cell. It is a commit of its own, after the module's pointer and
+    before the binding, with three rows: a closed room with a lamp close under its floor, read with
+    the lamp and without, which fails before, a lamp close to a wall, and a lamp in its fitting.
 
 ## Verdicts
 
@@ -1114,29 +1170,42 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 245 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 246 stand in REVIEW-ARCHIVE.md under Replies archived.
 
-246. A glTF's camera keeps its vertical angle where the file gives no aspect ratio (item 359), on
-7a0d234e. Assimp gives a camera's angle across, made from a glTF's `yfov` and its aspect. Where the
-file gives no aspect it hands the vertical angle over as it is, and the reader took it for the one
-across and narrowed it by 16 to 9. `AssimpModelReader` makes such an angle the one across at 16 to 9
-before the nodes are read, for .gltf and .glb alone, so the angle that comes out is the file's own.
+247. The RadianceCascades module moves to its `00f2c422` and `field_resolve.slang` hands `pinched`
+the length of a cell (item 350). The rule that closes the edge two blocks meet along also closed the
+room's own cell beside every corner of a room, and with it a frame of dark along the walls. Of the
+two open cells about such an edge the nearer one alone is held inside, and both where they are as
+near.
 
-It goes by the format because the same two values mean something else elsewhere. A small file of
-each kind was written and read, all saying 0.8 radians.
+The four rooms of item 350 by main's split at High, at 1448abfb and with this commit. The light is a
+share of the path trace's, and the distance is the mean over blocks of 8 by 8 pixels.
 
-| file | Assimp's angle | its aspect | vertical angle read, 7a0d234e | should be |
-|---|---|---|---|---|
-| glTF, no aspect | 0.8000 | 0 | 0.4670 | 0.8 |
-| glTF, aspect 1.5 | 1.1304 | 1.5 | 0.8000 | 0.8 |
-| glTF, aspect 0.5 | 0.4167 | 0.5 | 0.8000 | 0.8 |
-| COLLADA, the angle across, no aspect | 0.8000 | 0 | 0.4670 | 0.4670 at 16 to 9 |
+| room | cells | light before | light after | distance before | distance after |
+|---|---|---|---|---|---|
+| Cornell box | 0.25 | 0.651 | 0.747 | 0.309 | 0.210 |
+| Cornell box | 0.125 | 0.649 | 0.746 | 0.311 | 0.211 |
+| living room | 0.25 | 0.644 | 0.647 | 0.376 | 0.374 |
+| living room | 0.125 | 0.596 | 0.597 | 0.421 | 0.420 |
+| staircase | 0.25 | 0.846 | 0.847 | 0.208 | 0.208 |
+| staircase | 0.125 | 0.980 | 0.980 | 0.112 | 0.112 |
+| veach-ajar | 0.25 | 0.739 | 0.739 | 0.289 | 0.289 |
+| veach-ajar | 0.125 | 0.643 | 0.643 | 0.363 | 0.363 |
 
-One row reads a glTF with an aspect of 1.5 and one without. On the code before, the one without
-fails at 0.46697 and the other passes. The other formats' faults found beside it stand in item 361
-and are not touched. No document tells how a file's camera is read, so none changes.
+Veach-ajar is the same to the bit at both cells and the staircase at 0.125. The sheet shows the
+other three rooms at 0.25, each beside its trace. Glass is drawn solid in all of them.
+
+The 20 closed rooms over a thin floor with a lamp under it, by the sweep in the scratch copy, are
+clean in 10 cases, the same ten as with the rule off, where the module at 01b5c852 left 2 clean. The
+ten that leak are the lamp's march of item 362 in six and the pixel's read by a floor whose top lies
+half a cell up in four.
+
+The field's resolve pass takes 0.084 ms in Sponza before and after, on the mean of six readings each
+at one clock. The scene behind the document's 0.578 against 0.557 ms was not read again, so that
+line stays. `RENDERING.md` says which cell is held and what the Cornell box reads with it and
+without.
 
 SUITES On the development GPU 2,509 rows pass, 2 fail and 70 are skipped, and on lavapipe 2,354
-pass, 2 fail and 160 are skipped. The two are the rows that read the built package, which fail until
-a fresh one is built. The norms and the document links pass. The review's working copy is carried as
-it stands, with items 350, 360 and 361 and the archived replies.
+pass, 2 fail and 160 are skipped. The two that fail are the rows that read the built package, which
+fail until a fresh one is built. The norms and the document links pass. The review's working copy is
+carried as it stands, with items 350 and 362, the archived replies and the devlog.

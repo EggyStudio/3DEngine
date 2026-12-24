@@ -166,7 +166,7 @@ void computeMain(uint3 thread : SV_DispatchThreadID)
     // one edge would see part of a lamp on the other side and light the floor about the edge, which
     // no light reaches (GlobalIlluminationTests).
     float d = distanceAt(id, size);
-    if (d > 0.0 && pinched(ResolvedCells(size), int3(id)))
+    if (d > 0.0 && pinched(ResolvedCells(size), int3(id), push.cascade.z))
         d = -d;
     uint3 at = uint3(id.xy, id.z + uint(push.cascade.x) * size);
     // A solid face as near a cell as a sheet keeps the cell, as the ground does all along the foot

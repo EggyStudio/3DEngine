@@ -8,12 +8,25 @@ of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
 ## 2026-12-24
 
+![](.github/assets/readings/2026-12-24-pin-room-corners.webp)
+Three rooms of the collection gltf-research-scenes at its v1.4.0, each at its own camera, drawn
+offscreen at 1920 by 1080 by the split at High in cells of 0.25 in a tree at the engine's 1448abfb
+with the RadianceCascades module at its 01b5c85 and at its 00f2c42, which leaves a room's own cell
+open beside its corner. In each row the path trace, before, after and after less before on white,
+red lighter and blue darker. The Cornell box sums to 0.651 of its trace before and 0.747 after and
+lies 0.309 and 0.210 of it away over blocks of 8 by 8 pixels, the living room to 0.644 and 0.647,
+0.376 and 0.374 away, and the staircase to 0.846 and 0.847, 0.208 away in both. The fourth room,
+veach-ajar, is the same in both to the bit and has no row. Glass is drawn solid. The Cornell box is
+under CC0. The living room is The White Room by Jay-Artist and the staircase The Wooden Staircase by
+Wig42, both under CC-BY 3.0.
+
 Done that day
 
 - Item 352 at `99d0ea08`. The sweep's finest cascade follows the eye.
 - Item 353 at `7369e0c0`. The raised budget makes long frames.
 - Item 357 at `7a0d234e`. A small lamp shines through a thin wall turned from the grid.
 - Item 358 at `6397daed`. A long jump along two axes builds slowly.
+- Item 359 at `1448abfb`. A camera whose file gives no aspect ratio is drawn too narrow.
 
 ## 2026-12-23
 
