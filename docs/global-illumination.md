@@ -125,8 +125,10 @@ cascades of a quarter reach 16 units across in the first and 128 in the last. Th
 detail global illumination sees, and it sets how far a small emissive surface lights, to where its
 light falls to a 300th of what it gives four cells from it, 8.7 units at a cell of an eighth and 17
 at a quarter, so a game's cell sets how far its torches light. A wall thinner than a cell is held
-about its middle so it still stops light, and an emissive strip thinner than a cell lends its light
-to the cells near it. A small emitter set among other meshes sends from the faces of its box that
+about its middle so it still stops light, but for a little of a small lamp's where it stands turned
+from the grid, as [Where it falls short](#where-it-falls-short) says, and an emissive strip thinner
+than a cell lends its light to the cells near it. A small emitter set among other meshes sends from
+the faces of its box that
 look into the open alone, the faces the meshes around it cover read closed from the field, so a game
 hands a lamp set into a wall as a whole block and it lights the room from its face that shows. The
 cascades lie around the camera, so a turn builds none of them, or around the point
@@ -473,7 +475,11 @@ mirror plane](materials-light-and-shadows.md#a-mirror-plane) says.
 - **Light through.** The split's rays end at leaves, a hedge or a net as at a solid surface, so the
   ground under them takes none of the light they let through.
 - **Thin things.** A closed mesh thinner than a cell is held about its middle, so a thin wall stops
-  light, but a gap thinner than a cell is closed to it. A double-sided face is held by its plane in
+  light, but for a little of a small lamp's where the wall stands turned from the grid. In cells of
+  a quarter, behind walls of 0.4, 0.8 and 1.2 cells turned by 9 and 17 degrees, a face ten units
+  from the lamp took at most 0.0125 of light where 0.024 to 0.026 arrives with no wall, and behind a
+  wall of 1.6 cells at most 0.0001. A gap thinner than a cell is closed to light.
+  A double-sided face is held by its plane in
   the cells it is nearest, so two of them two cells apart, as a field of crops, leave the gap
   between them open.
 

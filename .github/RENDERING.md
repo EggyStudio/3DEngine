@@ -1267,7 +1267,15 @@ the model pass's marches cost its scene pass 1.3 ms more in the voxel game's che
 at 1920 by 1080 with no sheet near. A closed wall thinner than a cell may have no cell's middle
 inside it either, and a cell in front of one face and less than a cell before another straight
 behind it that looks the other way takes the middle of the two, less half a cell, so the wall is
-held a cell thick. The faces of a box's edge, which meet square, are not taken for a wall. It took a
+held a cell thick. A wall turned from the grid still lets a little of a glow light through. Where it
+stands midway between two rows of cells the field reads about 0 inside it and never below, which the
+glow light's march takes for an edge grazed, and the way out along a point's normal leads through
+the wall where the point faces it. In cells of 0.25 at `High`, behind walls of 0.1 to 0.4 halfway to
+a lamp ten units off, turned by 9, 17 and 45 degrees, a face reads over 0.0004 at 51 of 108 places.
+The most is 0.0125 behind walls of 0.1 and 0.2, 0.008 behind 0.3 and 0.0001 behind 0.4, where 0.024
+to 0.026 arrives with no wall and a path-traced reference reads none behind one. A level slab of 0.1
+to 0.8 over a floor lets none through. The faces of a box's edge, which meet square, are not taken
+for a wall. It took a
 cascade's build in `shaders_scene_field` from 0.44 ms to 0.46 on the GPU (`field.rebuild 4000`,
 Release). A cell outside every surface whose neighbors along two axes lie inside one while the cell
 across the diagonal from it lies outside, the pattern the cells about an edge two blocks meet along

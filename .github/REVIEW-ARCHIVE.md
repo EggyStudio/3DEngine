@@ -7,6 +7,18 @@ batch.
 
 ## Items done
 
+358. **A long jump along two axes builds slowly.** Found on 2026-12-24 beside item 349, in what
+    ships today. A cascade is built whole from 64 cells moved, the axes summed, but the budget is
+    lifted from 64 cells along one axis alone. A jump that moves the finest cascade 2, 4 and 4 m
+    brings it in at frame 31 with the third still unmoved at 96; with one sum for both it is in at
+    frame 3 and all are at 21. The sum over the whole way left to go is out: on a slanted walk at
+    three times the speed the finest cascade falls behind a little each frame until its lag comes to
+    64 cells, and the lift then costs frames of 29 and 31 ms where 7369e0c0 takes 3 to 5. So the
+    mark of 7369e0c0 stays, and beside it a cascade to be built whole is marked where the eye's move
+    in one frame comes to 64 cells, the axes summed. On main with a unit row, the walks and turns
+    lifted in the same frames as at 7369e0c0. The module's plan takes it after. Done at `6397daed`,
+    pushed on 2026-12-24, its run green on every job.
+
 353. **The raised budget makes long frames.** Found on 2026-12-23 beside item 352, in the binding's
     copy. With 60 frames a second as the target the budget rises to between 250,000 and 345,000
     triangles, and single field frames take 10 to 22 ms where the raise means to take half the wait,
@@ -15063,6 +15075,40 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+244. A jump along more than one axis lifts the triangle budget as a cut does (item 358), on
+7369e0c0. A cascade that is not at its place is marked where the eye has gone past it by its whole
+box along one axis, as at 7369e0c0, or where it is to be built whole and the eye's way in this one
+frame is as long, the cells along the three axes added up. The mark and the refusal to shift ask one
+method, `GoesWhole`. The sum over the whole way left to go is out, since it lifts a slanted walk at
+three times the speed where 7369e0c0 does not.
+
+The plan was replayed on the processor over 63 walks, slanted walks and turns, with the field held
+ahead of the eye and about it, at two budgets. In all 126 it lifts and builds in the same frames as
+at 7369e0c0. The sum over the way left to go differs in 40 of them.
+
+The moves below were read in Sponza at 1920 by 1080 at Low. The frames run from the first cascade at
+its place to the last, and the times are the field's build on the development GPU.
+
+| move | field | frames until all are placed, 7369e0c0 | this commit | frames over 8 ms, 7369e0c0 | this commit | longest ms, 7369e0c0 | this commit |
+|---|---|---|---|---|---|---|---|
+| door to gallery, 2, 4 and 4 m | about the eye | 120 | 8 | 0 | 7 | 2.9 | 18.2 |
+| gallery to view 1 | about the eye | 41 | 2 | 0 | 2 | 1.7 | 19.0 |
+| gallery to view 1 | held ahead | 49 | 3 | 0 | 3 | 2.3 | 19.3 |
+| far end to gallery | held ahead | 105 | 8 | 0 | 7 | 2.9 | 22.0 |
+| far end to gallery, a cut to 7369e0c0 as well | about the eye | 8 | 8 | 8 | 8 | 24.7 | 24.6 |
+
+Two unit rows hold it. The jump of 24, 16 and 24 cells is built in its frame and fails on the code
+before, and one of 24, 16 and 16 keeps the budget. The same way made over 8 frames and gone on with
+for 24 leaves the finest cascade 88 cells behind and keeps the budget, where the sum over the way
+left to go spends 16 times it.
+
+SUITES On the development GPU 2,507 rows pass, 2 fail and 70 are skipped, and on lavapipe 2,352
+pass, 2 fail and 160 are skipped. The two are the rows that read the built package, which fail until
+a fresh one is built. The norms and the document links pass.
+
+Item 357 is not in this commit. The review's working copy is carried as it stands, with the rulings
+on items 349, 357 and 358 and the archived replies.
 
 243. On item 353, the triangle budget is raised to four times the budget given at most, where it was
 sixteen.

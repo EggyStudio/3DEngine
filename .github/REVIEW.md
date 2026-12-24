@@ -921,23 +921,18 @@ changes.
     sooner, through the wall's side. The one place left is the wall of 0.1 at 17 degrees, 4 to the
     side, its cause not found.
 
-    One more form is read, once: main's way out stays, and the check from the field's edge may only
-    darken, the lower share of the two taken. It goes to main if every lamp, room and reference row
-    holds with no bound raised, the 108 places read at most 0.0004 and a small margin with none but
-    the one named above left out, the three night views stand no further from the traced picture
-    than two runs differ, and the passes that march take no longer than two runs differ. If not, the
-    thin wall stays as a known limit with these figures, and no further form is tried.
+    The last form, main's way out with a check from the field's edge that may only darken, was read
+    and is out. It holds every row and leaves 107 of the 108 places at 0.00014 or less, and it takes
+    light that belongs there: up to 0.29 of it at the foot of a turned wall and 0.44 beside a post.
+    The door goes from 30 to 35 percent darker than the traced picture and the gallery from 28 to
+    39, and the scene's pass takes 3.6 to 4.1 ms longer in four of the views.
 
-358. **A long jump along two axes builds slowly.** Found on 2026-12-24 beside item 349, in what
-    ships today. A cascade is built whole from 64 cells moved, the axes summed, but the budget is
-    lifted from 64 cells along one axis alone. A jump that moves the finest cascade 2, 4 and 4 m
-    brings it in at frame 31 with the third still unmoved at 96; with one sum for both it is in at
-    frame 3 and all are at 21. The sum over the whole way left to go is out: on a slanted walk at
-    three times the speed the finest cascade falls behind a little each frame until its lag comes to
-    64 cells, and the lift then costs frames of 29 and 31 ms where 7369e0c0 takes 3 to 5. So the
-    mark of 7369e0c0 stays, and beside it a cascade to be built whole is marked where the eye's move
-    in one frame comes to 64 cells, the axes summed. On main with a unit row, the walks and turns
-    lifted in the same frames as at 7369e0c0. The module's plan takes it after.
+    So the thin wall stays a known limit, and no further form is tried. A wall thinner than a cell
+    and turned from the grid lets a small lamp's light through, at 51 of the 108 places more than
+    0.0004 and at most 0.0125, where 0.024 to 0.026 arrives with no wall. The documents say today
+    that such a wall stops the light, and a commit of their own names the limit in
+    docs/global-illumination.md, docs/materials-light-and-shadows.md and RENDERING.md. The item
+    closes with it.
 
 ## Verdicts
 
@@ -1119,38 +1114,53 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 243 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 244 stand in REVIEW-ARCHIVE.md under Replies archived.
 
-244. A jump along more than one axis lifts the triangle budget as a cut does (item 358), on
-7369e0c0. A cascade that is not at its place is marked where the eye has gone past it by its whole
-box along one axis, as at 7369e0c0, or where it is to be built whole and the eye's way in this one
-frame is as long, the cells along the three axes added up. The mark and the refusal to shift ask one
-method, `GoesWhole`. The sum over the whole way left to go is out, since it lifts a slanted walk at
-three times the speed where 7369e0c0 does not.
+245. A small lamp's light through a thin turned wall stays a known limit and the documents name it
+(item 357), on 6397daed. No code changes. `docs/global-illumination.md` says it where the cell's
+size is told and under Where it falls short, `docs/materials-light-and-shadows.md` where the field's
+cells are told, and RENDERING.md where the holding of a thin wall is told.
 
-The plan was replayed on the processor over 63 walks, slanted walks and turns, with the field held
-ahead of the eye and about it, at two budgets. In all 126 it lifts and builds in the same frames as
-at 7369e0c0. The sum over the way left to go differs in 40 of them.
+The wall was read at 108 places, a face ten units from a lamp a unit wide, the wall halfway, all
+turned by 9, 17 and 45 degrees, in cells of 0.25 at High. The trace reads none behind any of the
+walls, and 0.024 to 0.026 arrives with no wall.
 
-The moves below were read in Sponza at 1920 by 1080 at Low. The frames run from the first cascade at
-its place to the last, and the times are the field's build on the development GPU.
+| wall | cells | places over 0.0004 | most |
+|---|---|---|---|
+| 0.1 | 0.4 | 18 of 27 | 0.0121 |
+| 0.2 | 0.8 | 18 of 27 | 0.0125 |
+| 0.3 | 1.2 | 15 of 27 | 0.0079 |
+| 0.4 | 1.6 | 0 of 27 | 0.0001 |
 
-| move | field | frames until all are placed, 7369e0c0 | this commit | frames over 8 ms, 7369e0c0 | this commit | longest ms, 7369e0c0 | this commit |
-|---|---|---|---|---|---|---|---|
-| door to gallery, 2, 4 and 4 m | about the eye | 120 | 8 | 0 | 7 | 2.9 | 18.2 |
-| gallery to view 1 | about the eye | 41 | 2 | 0 | 2 | 1.7 | 19.0 |
-| gallery to view 1 | held ahead | 49 | 3 | 0 | 3 | 2.3 | 19.3 |
-| far end to gallery | held ahead | 105 | 8 | 0 | 7 | 2.9 | 22.0 |
-| far end to gallery, a cut to 7369e0c0 as well | about the eye | 8 | 8 | 8 | 8 | 24.7 | 24.6 |
+So the limit reaches past one cell, which the item's title does not say. A wall of a cell's
+thickness is not named as a way round it for that reason, and the documents give the 1.6 cells that
+were read. At 45 degrees the walls of 0.4 and 0.8 cells let at most 0.0002 through and the one of
+1.2 cells 0.0010. A finer cell was not read and is not named.
 
-Two unit rows hold it. The jump of 24, 16 and 24 cells is built in its frame and fails on the code
-before, and one of 24, 16 and 16 keeps the budget. The same way made over 8 frames and gone on with
-for 24 leaves the finest cascade 88 cells behind and keeps the budget, where the sum over the way
-left to go spends 16 times it.
+The last form, a check from the field's edge that may only darken, holds every lamp, room and
+reference row and leaves 107 of the 108 places at 0.00014 or less. It is out by the light it takes
+where the trace is lit and by its time. In the table a block is 4 by 4 pixels, and two runs of one
+form give the same light there to four decimals.
 
-SUITES On the development GPU 2,507 rows pass, 2 fail and 70 are skipped, and on lavapipe 2,352
-pass, 2 fail and 160 are skipped. The two are the rows that read the built package, which fail until
-a fresh one is built. The norms and the document links pass.
+| lamp | largest share of the light taken in a lit block |
+|---|---|
+| in the open, in a corner, at the foot of a wall along the grid | 0.007 |
+| at a wall's foot with a gap | 0.16 |
+| at the foot of a turned wall | 0.29 |
+| beside a post | 0.44 |
 
-Item 357 is not in this commit. The review's working copy is carried as it stands, with the rulings
-on items 349, 357 and 358 and the archived replies.
+The three night views at High, as shares of the traced light, and the time of the scene's pass in
+ms, two runs each.
+
+| view | light, today's march | with the form | pass, today's march | with the form |
+|---|---|---|---|---|
+| door | 0.70 | 0.65 | 13.2, 15.9 | 12.9, 12.7 |
+| gallery | 0.72 | 0.61 | 47.5, 51.1 | 53.0, 52.7 |
+| atrium | 1.11 | 1.02 | 51.1, 54.0 | 56.5, 56.7 |
+
+At Low the pass takes 47.3 and 51.0 against 53.0 and 52.9 in the gallery and 50.3 and 53.8 against
+56.2 and 56.0 in the atrium. Each pixel stands a little nearer the trace with the form in all three
+views, since it closes leaks as well, and the door and the gallery stand further from it as a whole.
+
+The norms and the document links pass. The suites were not run, as no code changes. The review's
+working copy is carried as it stands, with item 357 closed and item 358 and Reply 244 archived.
