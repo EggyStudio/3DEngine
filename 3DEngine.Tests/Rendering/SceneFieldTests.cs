@@ -29,22 +29,25 @@ public sealed partial class SceneFieldTests : IDisposable
     private static (SceneFieldPlan.Instance, bool) At(Vector3 position, ModelVertex[]? vertices = null) =>
         (new SceneFieldPlan.Instance(1, vertices ?? Cube, Matrix4x4.CreateTranslation(position), false), false);
 
-    [Fact]
+    [Theory]
     [Trait("Category", "Unit")]
-    public void A_Cascade_Lies_Around_The_Eye_And_Moves_Only_Past_Its_Grid()
+    [InlineData(8)]
+    [InlineData(16)]
+    public void A_Cascade_Lies_Around_The_Eye_And_Moves_Only_Past_Its_Grid(int snap)
     {
-        var plan = new SceneFieldPlan(2, 0.25f, 2);
-        plan.Update(new Vector3(0.1f, 2, 6), []);
+        var plan = new SceneFieldPlan(2, 0.25f, 2, snapCells: snap);
+        var step = snap * 0.25f;
+        plan.Update(new Vector3(0.05f, 1, 3) * step, []);
 
-        plan.BuiltOrigin(0).Should().Be(new Vector3(-8, -6, -2), "the corner is 32 cells of 0.25 short of the 2-unit grid point nearest the eye");
-        plan.BuiltOrigin(1).Should().Be(new Vector3(-16, -12, -8), "the second cascade's cells and grid are twice as wide");
+        plan.BuiltOrigin(0).Should().Be(new Vector3(0, 1, 3) * step - new Vector3(8), "the corner is 32 cells of 0.25 short of the grid point nearest the eye");
+        plan.BuiltOrigin(1).Should().Be(new Vector3(0, 1, 2) * (2 * step) - new Vector3(16), "the second cascade's cells and grid are twice as wide");
         plan.Builds.Select(build => build.Cascade).Should().Equal(0, 1);
 
-        plan.Update(new Vector3(0.9f, 2, 6), []);
+        plan.Update(new Vector3(0.45f, 1, 3) * step, []);
         plan.Builds.Should().BeEmpty("the grid point nearest the eye is the same");
-        plan.Update(new Vector3(1.1f, 2, 6), []);
-        plan.Builds.Select(build => build.Cascade).Should().Equal([0], "the first cascade's next grid point is nearer, the second's 4-unit one not");
-        plan.BuiltOrigin(0).Should().Be(new Vector3(-6, -6, -2));
+        plan.Update(new Vector3(0.55f, 1, 3) * step, []);
+        plan.Builds.Select(build => build.Cascade).Should().Equal([0], "the first cascade's next grid point is nearer, the second's, twice as far, not");
+        plan.BuiltOrigin(0).Should().Be(new Vector3(1, 1, 3) * step - new Vector3(8));
     }
 
     [Fact]

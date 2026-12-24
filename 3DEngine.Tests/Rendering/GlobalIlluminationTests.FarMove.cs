@@ -13,10 +13,10 @@ public sealed partial class GlobalIlluminationTests
     {
         // A block six units wide ten over open ground 46 units ahead along a walk, inside the far
         // cascade's band and past the counted cascades, seen from below. The eye walks toward it a
-        // twentieth of a unit a frame, and the far cascade's corner moves a snap of eight cells at
-        // once when the eye passes its grid, as wide as the band, so weighed in that grid the block's
-        // underside took the light past the probes in the frame before and the probes' in the frame
-        // of the move, half again as bright.
+        // twentieth of a unit a frame, and the far cascade's corner moves a snap of its cells at
+        // once when the eye passes its grid, the band's width at the least, so weighed in that grid
+        // the block's underside took the light past the probes in the frame before and the probes'
+        // in the frame of the move, half again as bright.
         var config = Config.Default.WithWindow("far move", 160, 96) with { Headless = true, Offscreen = true, Samples = 1, HeadlessFps = 0 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(2, 0.15f, 2, farCascade: 100);
@@ -55,7 +55,9 @@ public sealed partial class GlobalIlluminationTests
         var from = plan().BuiltOrigin(far);
         var before = Frame(0);
         var (moved, most) = (-1, 0.0);
-        for (int frame = 1; frame <= 300 && (moved < 0 || frame <= moved + 2); frame++)
+        // The far cascade moves half a snap along the walk, and the frames go on past it.
+        var frames = (int)(plan().SnapCells / 2 * plan().CellOf(far) / 0.05f) + 10;
+        for (int frame = 1; frame <= frames && (moved < 0 || frame <= moved + 2); frame++)
         {
             var now = Frame(frame * 0.05f);
             if (moved < 0 && plan().BuiltOrigin(far) != from) moved = frame;

@@ -145,7 +145,7 @@ game's does. `scenes_sponza` and `scenes_bistro` hold it three quarters of that 
 finer cascades hold what each view looks at as the camera turns, a turn building cascades as a walk
 does. A cascade that point has gone past the grid of keeps the cells it holds, moved on the GPU, and
 builds the slab of cells the move brings in alone, as a clipmap does, so a walk splats a fraction of
-what building each cascade again did. One the point went half its width past or more is built again
+what building each cascade again did. One the point went its whole width past or more is built again
 whole, as many cascades a frame as the budget says, the finest first, and where a mesh came or went
 only the cells within its band are built again, from the meshes near them, so a block broken in a
 world of large section meshes costs a few frames of the budget rather than the cascades around it. A

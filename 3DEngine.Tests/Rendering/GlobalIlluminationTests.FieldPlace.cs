@@ -19,10 +19,10 @@ public sealed partial class GlobalIlluminationTests
     [Trait("Category", "Render")]
     public void Each_Cascade_Lies_About_The_Eye_Or_Ahead_Along_The_Look_At_Two_Places_And_Two_Turns()
     {
-        // A cascade's middle stands on a grid of 8 of its cells, at the step nearest the point it
-        // lies about, so within 4 cells of that point along each axis. The point is the eye with
-        // no share ahead, and the eye plus that share of the finest cascade's width along the look
-        // with one, wherever the camera stands and whichever way it turns.
+        // A cascade's middle stands on a grid of SnapCells of its cells, at the step nearest the
+        // point it lies about, so within half of them of that point along each axis. The point is
+        // the eye with no share ahead, and the eye plus that share of the finest cascade's width
+        // along the look with one, wherever the camera stands and whichever way it turns.
         Open();
         SetGlobalIllumination(GlobalIllumination.Low);
         var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
@@ -43,7 +43,7 @@ public sealed partial class GlobalIlluminationTests
                         corner.Should().NotBeNull($"cascade {c} is built");
                         var middle = corner!.Value + new Vector3(SceneFieldPlan.Resolution / 2 * cell);
                         var off = Vector3.Abs(middle - point) / cell;
-                        MathF.Max(off.X, MathF.Max(off.Y, off.Z)).Should().BeLessThanOrEqualTo(SceneFieldPlan.SnapCells / 2 + 0.01f,
+                        MathF.Max(off.X, MathF.Max(off.Y, off.Z)).Should().BeLessThanOrEqualTo(plan.SnapCells / 2 + 0.01f,
                             $"cascade {c}'s middle {middle} stands within half the snap of {point}, {ahead} ahead, the eye at {eye} turned {degrees} degrees");
                     }
                 }

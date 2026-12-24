@@ -8,13 +8,15 @@ namespace Engine.Tests.Rendering;
 // budgets as the others are, and the probes' last cascade standing in it.
 public sealed partial class SceneFieldTests
 {
-    [Fact]
+    [Theory]
     [Trait("Category", "Unit")]
-    public void A_Far_Cascade_Reaches_Its_Distance_Ahead_In_Cells_Of_Its_Own_And_Is_Left_Out_Of_The_Count()
+    [InlineData(8)]
+    [InlineData(16)]
+    public void A_Far_Cascade_Reaches_Its_Distance_Ahead_In_Cells_Of_Its_Own_And_Is_Left_Out_Of_The_Count(int snap)
     {
         // Four cascades of half a block reaching 256 across, and a far cascade to 384 blocks.
         var cell = SceneFieldPlan.FarCellFor(384, 4, 0.5f);
-        var plan = new SceneFieldPlan(4, 0.5f, 1, farCell: cell);
+        var plan = new SceneFieldPlan(4, 0.5f, 1, farCell: cell, snapCells: snap);
         plan.Counted.Should().Be(4);
         plan.Cascades.Should().Be(5, "the far cascade comes after the counted ones");
         plan.HasFar.Should().BeTrue();
@@ -22,13 +24,14 @@ public sealed partial class SceneFieldTests
         plan.CellOf(4).Should().Be(cell);
         cell.Should().BeGreaterThan(plan.CellOf(3) * 2 - 1e-4f, "a far cascade is at least twice as coarse as the last");
 
-        // Each of its sides lies 28 to 36 of its cells from the eye whichever way the eye looks, its
-        // cells as fine as when its side ahead reached the 384 asked.
+        // Each of its sides lies half its cells from the eye, half a snap nearer or farther at the
+        // most, whichever way the eye looks, its cells as fine as when its side ahead reached the
+        // 384 asked.
         var eye = new Vector3(3, 70, -5);
         var origin = plan.OriginAround(4, eye);
         var width = SceneFieldPlan.Resolution * cell;
         foreach (var side in new[] { eye.X - origin.X, eye.Z - origin.Z, origin.X + width - eye.X, origin.Z + width - eye.Z })
-            (side / cell).Should().BeInRange(28, 36);
+            (side / cell).Should().BeInRange((SceneFieldPlan.Resolution - snap) / 2, (SceneFieldPlan.Resolution + snap) / 2);
         (0.85f * width).Should().BeGreaterThanOrEqualTo(384, "the cells are sized for the reach at 0.85 of the width at the least");
 
         // A reach no further than twice the last's cells reach takes twice its cells, and a reach

@@ -23,9 +23,10 @@ namespace Engine;
 /// which the info the passes read says.
 /// </para>
 /// <para>
-/// The eye so stands 28 to 36 cells from each side of each cascade, past the outer bands the passes
-/// fade across, from a cascade to the next and from the last to what lies past the field
-/// (<c>scenefield.slang</c>'s <c>bandHold</c>). A cascade lying a share of its width ahead of the
+/// The eye so stands half a cascade from each side of it, nearer or farther by half of
+/// <see cref="SnapCells"/> at the most, past the outer bands the passes fade across, from a cascade
+/// to the next and from the last to what lies past the field (<c>scenefield.slang</c>'s
+/// <c>bandHold</c>). A cascade lying a share of its width ahead of the
 /// eye the way it looks would cross to the other side with a turn and be built again whole, a large
 /// scene's triangles over many frames at the default budget, what stands behind lying outside the
 /// fine cascades meanwhile. A program whose camera looks on the scene from afar gives the point the
@@ -80,9 +81,6 @@ internal sealed partial class SceneFieldPlan
 
     /// <summary>The cells along each side of a brick a stamp writes.</summary>
     public const int BrickCells = 4;
-
-    /// <summary>How many of its cells a cascade's corner moves by at least.</summary>
-    public const int SnapCells = 8;
 
     /// <summary>
     /// A mesh drawn this frame, its id, the vertices it has, where it is drawn, whether it has an
@@ -252,9 +250,10 @@ internal sealed partial class SceneFieldPlan
     /// <param name="triangles">How many triangles a mesh has, a third of its vertices unless given.</param>
     /// <param name="farCell">The width of a cell of the far cascade after the others, or 0 for none.</param>
     /// <param name="carried">Whether global illumination carries an emissive mesh as a glow light, whose box is stamped with none of its emission.</param>
+    /// <param name="snapCells">How many of its cells a cascade's corner moves by at least.</param>
     public SceneFieldPlan(int cascades, float cellSize, int budget, Func<ModelVertex[], Box>? bounds = null, Func<ModelVertex[], Part[]?>? parts = null,
         Func<Instance, Vector3>? tint = null, int triangleBudget = SceneFieldConfig.DefaultTriangleBudget, Func<ModelVertex[], int>? triangles = null,
-        float farCell = 0, Func<Instance, bool>? carried = null)
+        float farCell = 0, Func<Instance, bool>? carried = null, int snapCells = 8)
     {
         _parts = parts ?? (_ => null);
         _tint = tint ?? (_ => Vector3.One);
@@ -263,6 +262,7 @@ internal sealed partial class SceneFieldPlan
         FarCell = farCell > 0 ? farCell : 0;
         Cascades = Counted + (FarCell > 0 ? 1 : 0);
         CellSize = cellSize;
+        SnapCells = snapCells;
         Budget = Math.Max(1, budget);
         TriangleBudget = BaseTriangleBudget = Math.Max(1, triangleBudget);
         _triangles = triangles ?? (vertices => vertices.Length / 3);
@@ -290,6 +290,9 @@ internal sealed partial class SceneFieldPlan
 
     /// <summary>The width of a cell of the finest cascade.</summary>
     public float CellSize { get; }
+
+    /// <summary>How many of its cells a cascade's corner moves by at least.</summary>
+    public int SnapCells { get; }
 
     /// <summary>How many cascades are built a frame at most.</summary>
     public int Budget { get; private set; }
@@ -333,10 +336,10 @@ internal sealed partial class SceneFieldPlan
     /// <paramref name="cellSize"/>, or 0 for a reach of none or past every finite distance.
     /// </summary>
     /// <remarks>
-    /// The cascade is the reach over 0.85 wide. Lying around the eye, its sides lie 28 to 36 of its
-    /// cells off, about half the reach, past which the passes take the light from beyond the field,
-    /// and a cascade wide enough to hold the whole reach around the eye would hold the scene in
-    /// cells nearly twice as wide.
+    /// The cascade is the reach over 0.85 wide. Lying around the eye, its sides lie half its width
+    /// off, half of <see cref="SnapCells"/> nearer or farther at the most, a little over half the
+    /// reach, past which the passes take the light from beyond the field, and a cascade wide enough
+    /// to hold the whole reach around the eye would hold the scene in cells nearly twice as wide.
     /// </remarks>
     /// <remarks>
     /// It is rounded up to a sixteenth of twice the last's cell, so a reach read from a camera's far

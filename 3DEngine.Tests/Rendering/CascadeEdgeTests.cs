@@ -165,8 +165,8 @@ public sealed partial class CascadeEdgeTests : IDisposable
     {
         // A pillar's face a block and a half before an eye standing near the last cascade's side
         // behind it holds the probes' light and hides the sky. The cascades lie around the eye,
-        // which stands 28 cells from a side at the nearest, where the face reads under 0.002 of the
-        // sky.
+        // which stands half a cascade less half a snap from a side at the nearest, where the face
+        // reads under 0.002 of the sky.
         var config = Config.Default.WithWindow("near the side", Width, Height) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(4, 0.25f, 2);
@@ -215,7 +215,7 @@ public sealed partial class CascadeEdgeTests : IDisposable
         var last = plan.Cascades - 1;
         float Behind(Vector3 eye) => (plan.OriginAround(last, eye).X + SceneFieldPlan.Resolution * plan.CellOf(last) - eye.X) / plan.CellOf(last);
         var place = Enumerable.Range(0, 64).Select(i => new Vector3(i * 0.25f, 1.6f, 0)).MinBy(Behind);
-        Behind(place).Should().BeGreaterThanOrEqualTo(28, "the cascades lie around the eye");
+        Behind(place).Should().BeGreaterThanOrEqualTo((SceneFieldPlan.Resolution - plan.SnapCells) / 2, "the cascades lie around the eye");
         var seen = Seen(place, closed: true, 24) / open;
         UnloadModel(block);
         seen.Should().BeLessThan(0.002, $"the pillar's face before the eye, {Behind(place):0.0} cells from the last cascade's side behind it, holds the probes' light and hides the sky");
