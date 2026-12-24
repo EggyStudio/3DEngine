@@ -48,7 +48,7 @@ public static partial class E3D
     /// as a world streamed in on a teleport or a first load, are built over several frames rather
     /// than stalling one, and a scene of fewer triangles builds as many cascades a frame as
     /// <paramref name="updateBudget"/> says. Where the frame waits for its target frame rate, the
-    /// triangle budget is raised so the builds take half the wait, up to sixteen times what is
+    /// triangle budget is raised so the builds take half the wait, up to four times what is
     /// given, and it falls back where the frame waits none, which <c>field.state</c> says. After a
     /// cut, the eye gone past a cascade's whole box, every cascade is built a frame at sixteen times
     /// the triangles, and the lift holds while the meshes the new view brings still arrive over the

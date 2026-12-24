@@ -922,28 +922,6 @@ changes.
     keeps the old color with them. After the binding: a row that recolors a mesh in the middle of
     such a build and reads the cells once it ends, failing before, then the mend.
 
-352. **The sweep's finest cascade follows the eye.** Found on 2026-12-23 with the walks of item 348.
-    At the door it falls behind from frame 224 on and ends 96 of its cells off, and at three times
-    the speed 148 to 160, where it stays within 13 with every slab built in its frame. The next work
-    after item 348's commit and before item 349. The cause is read on the processor in the plan's
-    turns, with a row that walks at three times the speed and bounds how far each cascade lies from
-    the eye, failing before. A mend in what the split runs too is a commit of its own on main, one
-    in the sweep's own turns comes with the binding. The rule that keeps a move back until its
-    cascade's turn may give way, so long as field, stops and light lie at one corner in every drawn
-    frame.
-
-    Ruled on 2026-12-23. The base budget stays at 32,768 triangles a frame. A cascade shifts where
-    its steps along the three axes together are short of its width, in place of half of it on each,
-    as a commit of its own on main: with the half, whole builds of a cascade where it already lies
-    take 0.32 to 0.70 of the triangles at three times the speed. The binding gets nothing beyond
-    that. Lifting the budget where the eye has left the finest cascade makes field frames of 20 ms,
-    and with 60 frames a second as the target no frame but 4 at the door leaves the eye outside it.
-
-    The commit also takes the mark a jump leaves, one a cascade, cleared when the cascade is built
-    or found where it belongs, with its row, so that an eye that crosses a step and comes back while
-    another cascade's slab is built leaves no whole build behind. The module's plan gets both as its
-    item 79 once this commit is green.
-
 353. **The raised budget makes long frames.** Found on 2026-12-23 beside item 352, in the binding's
     copy. With 60 frames a second as the target the budget rises to between 250,000 and 345,000
     triangles, and single field frames take 10 to 22 ms where the raise means to take half the wait,
@@ -955,6 +933,21 @@ changes.
     both taken over the 30 frames the triangles are counted over. The fourth is the one expected,
     and the cap goes in only where long frames remain with it. Each form gives its longest field
     frame and the count of those over 8 ms.
+
+    Read on 2026-12-24 on main's plan with the illumination on, the raise hardly comes: the
+    illumination leaves no wait to take from, and the budget stays at its base in every form but for
+    one walk, where the longest field frame takes 5.9 ms. The half bound has 62 of 846 field frames
+    over 8 ms, the longest 29.9, and the sum bound none, the longest 4.5. So main needs no cap. The
+    three forms of the raise, all with the sum bound, are timed where there is a wait: on main's
+    plan with the illumination off, and on the binding's plan. One form is taken for both.
+
+    Ruled on 2026-12-24: the cap at 4 alone, the lift after a jump kept at 16 with a constant of its
+    own. Over 6,576 field frames on the two plans the cap leaves 14 over 8 ms and the cap with the
+    same 30 frames 19, which the walks cannot tell apart, so the sums over the same frames and the
+    last frame's value in the profile stay out for the simpler code. A cap at 3 lets the builds fall
+    behind at three times the speed, and the lift that follows takes 26.4 ms. The frames left over 8
+    ms are all at the door, where the shifts of two cascades may end in one frame, and are not
+    looked into. The module's plan takes the cap with its item 79.
 
 354. **A mannequin made from its measures.** Noted on 2026-12-23 and parked: no one starts it until
     it is asked for. `GenMeshMannequin` beside `GenMeshSphere` generates a standing figure from
@@ -1163,53 +1156,63 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 241 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 242 stand in REVIEW-ARCHIVE.md under Replies archived.
 
-242. On item 352, a cascade shifts where its steps along the three axes together are short of its
-width, in place of half its width on each axis. From there on the slabs, one an axis, hold as many
-cells as the whole cascade. The comments on `ShiftOf`, on `Start` and on the plan and the sentence
-in RENDERING.md say so.
+243. On item 353, the triangle budget is raised to four times the budget given at most, where it was
+sixteen.
 
-A cascade lying its whole box from its place lifts the builds to 16 times their budget, and its mark
-was taken back by a whole build alone. Where the eye went that far and came back before the
-cascade's turn, the cascade shifted, the mark stayed, and each later frame built with the lifted
-budget until that cascade was next built whole. `Update` sets the mark anew each frame from where
-each cascade lies, so it says what holds in that frame. The whole build that follows a step and a
-return while another cascade's slab is built is another mark, and its mend stays with the binding.
+The raise sets the budget each 30 frames from the triangles of those frames and from the running
+means of the wait and of the field's time, in which a frame weighs a sixtieth. After a quiet stretch
+the mean of the time stands far under what the triangles cost, and the budget went up too far. Six
+forms were read. One sums the wait and the field's time over the same 30 frames as the triangles, in
+place of the running means.
 
-Four rows are new. The first cascade moved by 32 cells along x and 24 along z shifts, and moved by
-32 along both it is built whole. The first of the two fails before, the second passes with either
-bound. A corner moves by steps of eight cells, so the row takes 24 and not 31. A walk at three times
-the speed beside heavy meshes builds no cascade whole, where it built 3 before. An eye that jumps
-away, comes back and rests leaves the builds at their budget of 1,024 triangles, where a frame spent
-15,744 before, with either bound.
+Read on the development GPU at 1920 by 1080 with 60 frames a second as the target, from view 1, the
+gallery and the door, twice each. That makes 2,442 frames a form at a walk and 846 at three times
+the speed. Main's plan is read with global illumination off, since with it on the frame at this size
+waits for nothing and the budget stays at 32,768 in every form. The sweep's plan is read in its
+scratch copy with its light on. All of them have the bound of item 352. Each place gives the longest
+time the field took of the GPU in a frame, in milliseconds, and the frames over 8. The form with the
+cap alone was read in both runs.
 
-The split's walks at three times the speed, each set against the same walk with every slab built in
-its frame, at the default budget and 1920 by 1080. The share is of the pixels off by over a tenth,
-for two equal walks each.
+| form | main, a walk | main, fast | sweep, a walk | sweep, fast | highest budget |
+| --- | --- | --- | --- | --- | --- |
+| as it is | 10.1, 5 | 13.9, 48 | 13.6, 21 | 21.7, 75 | 321,650 |
+| cap at 4 | 9.8, 1 | 10.8, 2 | 9.7, 4 | 9.8, 7 | 131,072 |
+| cap at 4, second run | 8.7, 2 | 14.3, 3 | 8.3, 1 | 9.8, 8 | 131,072 |
+| same frames | 10.7, 7 | 10.9, 8 | 11.3, 11 | 14.3, 21 | 218,692 |
+| same frames, cap at 4 | 10.1, 2 | 10.2, 5 | 9.7, 4 | 9.7, 8 | 131,072 |
+| same frames, cap at 3 | 7.1, 0 | 9.8, 2 | 7.3, 0 | 26.4, 5 | 98,304 |
 
-| walk | median share, half | together | worst share, half | together |
-| --- | --- | --- | --- | --- |
-| view 1 | 0.0087, 0.0092 | 0.0085, 0.0094 | 0.066, 0.059 | 0.061, 0.063 |
-| gallery | 0.0296, 0.0372 | 0.0340, 0.0382 | 0.293, 0.295 | 0.309, 0.284 |
-| door | 0.0806, 0.0908 | 0.0859, 0.0891 | 0.794, 0.847 | 0.837, 0.851 |
-| aslant over the floor | 0.0130, 0.0195 | 0.0149, 0.0190 | 0.964, 0.968 | 0.967, 0.969 |
+As it is, 149 of the 6,576 frames on the two plans take the field over 8 ms, and with the cap 14 in
+each run, all at the door. The longest are 21.7 as it is and 10.8 and 14.3 with the cap. With the
+cap the running means and the same frames cannot be told apart, 14 frames over 8 ms and 19, so the
+means stay, by the ruling. In the frames left a triangle costs 1.7 to 3.9 times the mean of its
+walk, and the raise goes by the mean. The most is in frames in which the shifts of two cascades end
+together, where 86,424 triangles counted by their shares are 565,098 splatted.
 
-These walks were taken before the mark's mend. They do not reach it, by reading, since the eye goes
-one way and never comes back to a cascade it has left.
+A cap at 3 fails on the sweep's plan at three times the speed. Its builds fall behind there, the eye
+stands outside the finest cascade in 100 frames, and the lift that follows takes 26.4 ms. With a cap
+at 4 the eye stands outside in one frame of the second run and in none of the first.
 
-The field's time on the GPU over the walks at view 1, the gallery and the door, twice each, 846
-frames for each bound. With half the width a cascade falls its whole width behind and lifts the
-budget, 62 frames take the field over 8 ms and the longest 29.9. With the axes together none does
-and the longest takes 4.5. The eye stands outside the finest cascade in 78 frames where it was 94.
-At a walk the two bounds are alike, the longest 4.5 ms and the finest cascade never left.
+One row holds the cap.
+`The_Triangle_Budget_Is_Raised_Where_The_Frame_Has_Room_And_Falls_Back_Where_It_Has_None` reads the
+highest budget as four times the budget given, 16,384, where the code before reaches 65,536. The
+lift after a jump stays at sixteen times and has a constant of its own, `CutRaise`. Lowered to four
+in a scratch copy it fails two rows, the one that holds the lift while the meshes of a new view
+arrive and the one that builds the cascades a cut went past in its frame.
 
-Both suites ran whole in the main tree, and the norms with them. On the development GPU 2,504 pass,
-2 fail and 70 are skipped. On the desk's lavapipe in the Linux job's form 2,349 pass, 2 fail and 160
-are skipped. The two are the package's on both, as in reply 241. Three comments in
-`SceneFieldStages` that called a cell's code a word were worded again after the suites began, and
-the build, the norms and the plan's rows ran once more on them.
+The documentation of `SetSceneField`, docs/global-illumination.md and RENDERING.md say four times
+for the raise. The page under docs gave the frames a jump between two views of Sponza takes, read
+with a raise of up to sixteen times, and that clause is out. The reading of 2026-11-01 in
+RENDERING.md, a budget of 298,756 after a jump between views, is kept and says that it was read with
+a raise of up to sixteen times.
 
-The review's working copy is carried as it stands, with Decision 133, the ruling on item 353, items
-355 and 356, the devlog's entries of 2026-12-23, and item 348, Verdict 163 and reply 241 in the
-archive.
+Both suites ran whole on this form. On the development GPU 2,504 rows pass, 2 fail and 70 are
+skipped, and on lavapipe 2,349 pass, 2 fail and 160 are skipped, the counts of the commit before it.
+The two on each are the rows of `PackageContentsTests`, which read an old package until the pack
+workflow builds a fresh one.
+
+The review's working copy is carried as it stands, with the ruling in item 353, item 352 and reply
+242 moved to the archive, the Done lines of seven items there set at their items' ends, and the
+lists of the items done on six days in DEVLOG.md.

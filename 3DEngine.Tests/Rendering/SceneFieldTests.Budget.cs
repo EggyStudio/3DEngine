@@ -237,8 +237,8 @@ public sealed partial class SceneFieldTests
             plan.Update(eye, drawn);
             budgets.Add(plan.TriangleBudget);
         }
-        budgets.Max().Should().BeGreaterThan(budget, "the frame has room");
-        budgets.Should().OnlyContain(raised => raised >= budget && raised <= budget * SceneFieldPlan.MostRaise);
+        budgets.Max().Should().Be(4 * budget, "the frame has room for more, and the raise ends at four times the budget given");
+        budgets.Should().OnlyContain(raised => raised >= budget);
         budgets.Zip(budgets.Skip(1)).Should().OnlyContain(pair => pair.Second <= pair.First * 2, "the budget at most doubles a step");
 
         // The frame waits none, and the budget halves back to the base.

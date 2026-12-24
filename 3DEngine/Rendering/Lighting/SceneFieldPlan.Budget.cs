@@ -4,8 +4,22 @@ namespace Engine;
 // so the field builds faster in a frame that waits and as the budget says in one that does not.
 internal sealed partial class SceneFieldPlan
 {
-    /// <summary>The most the triangle budget is raised to, as a multiple of <see cref="BaseTriangleBudget"/>.</summary>
-    public const int MostRaise = 16;
+    /// <summary>
+    /// The most the triangle budget is raised to where the frame has room, as a multiple of
+    /// <see cref="BaseTriangleBudget"/>.
+    /// </summary>
+    /// <remarks>
+    /// The raise goes by what a triangle costs on the mean, and the triangles of one frame may cost
+    /// two to four times that, so a budget that takes half the wait on the mean may take all of it
+    /// in one frame. At a lower multiple the builds fall behind an eye that moves fast.
+    /// </remarks>
+    public const int MostRaise = 4;
+
+    /// <summary>
+    /// The triangles a frame builds while a cut lifts the budgets, as a multiple of
+    /// <see cref="BaseTriangleBudget"/>.
+    /// </summary>
+    public const int CutRaise = 16;
 
     /// <summary>
     /// The frames running that bring no mesh and leave nothing to build after which the lift a cut

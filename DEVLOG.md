@@ -6,6 +6,12 @@ under `.github/assets/readings` as WebP files named by their day, each on the da
 the notes written beside them as Markdown files named the same way. A line under Done names the item
 of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
+## 2026-12-24
+
+Done that day
+
+- Item 352 at `99d0ea08`. The sweep's finest cascade follows the eye.
+
 ## 2026-12-23
 
 ![](.github/assets/readings/2026-12-23-sheet-foot-gloss.webp)
@@ -26,6 +32,10 @@ module at its cac1fc4 in both. The crop sums to 0.9110 of the reference before a
 lies 0.2935 and 0.2949 of it away, and 7.5 percent of its pixels moved by over a tenth, 17,013
 nearer the reference and 12,447 farther. The top of the shutter behind the lantern reads 1.5 times
 the reference before and 2.2 after.
+
+Done that day
+
+- Item 348 at `ccbe5f88`. A shifted cascade moves with its build's last part.
 
 ## 2026-12-20
 
@@ -228,6 +238,10 @@ split's two traces are built without the glow lights' closed form for a frame wh
 to one, the views read against their path-traced references, beside the light after over before and
 a second run before over its first in red and blue.
 
+Done that day
+
+- Item 336 at `a74a59ba`. The module's pools sized by the views' asks, taken in the hand.
+
 ## 2026-12-05
 
 ![](.github/assets/readings/2026-12-05-gather-window-faces.webp)
@@ -265,6 +279,7 @@ each view under the rows.
 
 Done that day
 
+- Item 334 at `1d4e288a`. The gather tells a wall's point from the floor's at a corner.
 - Item 335 at `a334e925`. The light cascade 2's refused takes cost at High.
 
 ## 2026-12-04
@@ -318,6 +333,12 @@ within that face's band, the room's light over the open ground's as its test rea
 read against their path-traced references, beside 4902be5's light over 2c46a72's and a second run at
 2c46a72 over its first in red and blue, with the frame's time at each view under the rows.
 
+Done that day
+
+- Item 322 at `f0e3dfae`. The glow lights' light carried by the split cascades at their hits.
+- Item 332 at `555638b2`. The pin to the module's hit light from the means.
+- Item 333 at `db9dd680`. The pin to the module's leaving crossing.
+
 ## 2026-12-03
 
 ![](.github/assets/readings/2026-12-03-item-327-views-close.webp)
@@ -335,6 +356,11 @@ frames with 8 waited between them lit by the RadianceCascades module's split cas
 bc9f9eba with the module at 1903758 and at item 331's pin move with the module at 589a4bc, the rooms
 read against their path-traced references, beside the move's light over the pin's and a second run
 at the pin over its first in red and blue.
+
+Done that day
+
+- Item 331 at `cec1dbc4`. The engine takes the module's seated start and its 64-way finest as one
+  pin move.
 
 ## 2026-12-02
 

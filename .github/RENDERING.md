@@ -4215,12 +4215,13 @@ splat its largest mesh, the frame then at 19.3 ms, 4.4 of them the field's on th
 triangles go to the GPU the first time and 0.9 on the GPU. Built again with the triangles there, a
 frame of builds cost the field 0.7 ms on the CPU and 0.8 on the GPU. Where the frame waits for its
 target frame rate, the budget is raised every 30 frames so the builds take half the wait, at what
-the field's triangles cost of its time over the frames before, up to sixteen times the budget given
-and at most twice the budget before, and halved back where the frame waits none
+the field's triangles cost of its time over the frames before, up to four times the budget given and
+at most twice the budget before, and halved back where the frame waits none
 (`SceneFieldPlan.Raise`), which `field.state` says. Sponza's first build then ends some 310 frames
-in, its frames having little room, and a jump between its views, the lion's and the atrium's,
-builds the field again in 5 to 15 frames where in 20 to 25, the budget raised to 298,756 at most. A
-walk's shifts finish within their frames at the budget given, and the walk splats as before.
+in, its frames having little room, and a jump between its views, the lion's and the atrium's, builds
+the field again in 5 to 15 frames where in 20 to 25, read with a raise of up to sixteen times, which
+put the budget at 298,756 at most. A walk's shifts finish within their frames at the budget given,
+and the walk splats as before.
 
 **The far end of Sponza's atrium, read on 2026-11-01.** From the nave view at 13:00 the main door's
 vestibule lies in the last cascade alone, whose probes stand eight units apart, and of the eight

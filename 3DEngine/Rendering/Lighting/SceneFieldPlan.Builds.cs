@@ -95,7 +95,7 @@ internal sealed partial class SceneFieldPlan
     // meshes it was last built with until the build ends, and the still meshes it has not splatted
     // are stamped as boxes meanwhile, as any mesh that settled into a cascade not built since is.
     // While a cascade the eye went past by its whole box waits for its build, as after a cut, the
-    // frame builds every cascade and the most triangles the budget is raised to, since until then
+    // frame builds every cascade and CutRaise times the base budget's triangles, since until then
     // the view lies in coarser cascades that hold none of the walls around it, the sky reaches it
     // through them, and the probes ease the right light in over a cycle once it comes. The lift
     // holds on after them while what the cut brought in still arrives, since a program may mesh its
@@ -107,7 +107,7 @@ internal sealed partial class SceneFieldPlan
         (Splatted, Spent) = (0, 0);
         var rebuilt = new bool[Cascades];
         var lifted = Array.IndexOf(_jumped, true) >= 0 || _afterCut >= 0;
-        var (cascades, triangles) = lifted ? (Cascades, Math.Max(TriangleBudget, BaseTriangleBudget * MostRaise)) : (Budget, TriangleBudget);
+        var (cascades, triangles) = lifted ? (Cascades, Math.Max(TriangleBudget, BaseTriangleBudget * CutRaise)) : (Budget, TriangleBudget);
         while (cascades > 0 && triangles > 0)
         {
             // A finer cascade gone dirty or changed comes first, and the coarser build in progress

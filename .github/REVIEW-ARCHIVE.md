@@ -7,10 +7,34 @@ batch.
 
 ## Items done
 
+352. **The sweep's finest cascade follows the eye.** Found on 2026-12-23 with the walks of item 348.
+    At the door it falls behind from frame 224 on and ends 96 of its cells off, and at three times
+    the speed 148 to 160, where it stays within 13 with every slab built in its frame. The next work
+    after item 348's commit and before item 349. The cause is read on the processor in the plan's
+    turns, with a row that walks at three times the speed and bounds how far each cascade lies from
+    the eye, failing before. A mend in what the split runs too is a commit of its own on main, one
+    in the sweep's own turns comes with the binding. The rule that keeps a move back until its
+    cascade's turn may give way, so long as field, stops and light lie at one corner in every drawn
+    frame. Done at `99d0ea08`, pushed on 2026-12-24, its run green on every job.
+
+    Ruled on 2026-12-23. The base budget stays at 32,768 triangles a frame. A cascade shifts where
+    its steps along the three axes together are short of its width, in place of half of it on each,
+    as a commit of its own on main: with the half, whole builds of a cascade where it already lies
+    take 0.32 to 0.70 of the triangles at three times the speed. The binding gets nothing beyond
+    that. Lifting the budget where the eye has left the finest cascade makes field frames of 20 ms,
+    and with 60 frames a second as the target no frame but 4 at the door leaves the eye outside it.
+
+    The commit also takes the mark a jump leaves, the one that lifts the budget, one a cascade and
+    set anew each frame from where the cascade lies, with its row. The whole build left behind by an
+    eye that crosses a step and comes back while another cascade's slab is built comes from another
+    mark, the one that has a cascade built whole, and its mend and row come with the binding. The
+    module's plan gets the bound and the jump's mark as its item 79 once this commit is green.
+
 348. **A shifted cascade moves with its build's last part.** Found on 2026-12-23 with the sweep, and
     in what ships today, since the split reads the same field. A shift moves its cascade with its
     first part and holds the cells it brings in empty until its last, up to 43 frames at the shipped
-    budget, and item 345 has what that looks like.
+    budget, and item 345 has what that looks like. Done at `ccbe5f88`, pushed on 2026-12-23, its run
+    green on every job.
 
     A whole build leaves the field as it was until its last part, its parts splatted into the
     working buffers and the images written by the last part's resolve. A shift does the same: every
@@ -43,8 +67,6 @@ batch.
     falls from 0.104 to 0.004, 0.229 to 0.049 and 0.162 to 0.029. The door's frames 48 to 90, where
     most of the split's pixels are off before and after, are not looked into, since the sweep's
     worst frame there is 0.129.
-
-    Done at `ccbe5f88`, pushed on 2026-12-23, its run green on every job.
 
 347. **The field keeps a sheet in the cells at its foot.** Found on 2026-12-23 with the sweep, and
     in what ships today, since the split's rays read the same field. A cell as near a solid ground
@@ -10846,18 +10868,18 @@ here, and the copy of the player's save is let go, made again on request. The lo
     probes keep the carried mark so nothing is taken twice; the reference's first-bounce leave-out
     goes for the split's reading. Two things for the module, a carried emitter is at most twice the
     finest spacing, so the finest cascade's rays (22 to 24) set its noise, and with rays every
-    emitter lights, Bistro's 130 and not its 64 brightest.
-
-    Done at `f0e3dfae`, its run green on every job but macos (1), which fails 30 tests on the compile of verdict 152 and nothing of the item's. The glow lights gain the setting gi.march, on by default on
-    every device, whose off has the split's rays take a carried emitter's own light where they trace
-    the window's meshes; the march stays the default since, carried, a probe meets an emitter no
-    wider than twice its spacing along few rays, so the five lamps' floor reads 1.123 of its
-    reference at High against 0.970 marched, the strip room's light moves on 6,464 of 57,600 pixels
-    past a fiftieth against a bound of 80, and the bounce rooms' view 9 reads 0.0897 against 0.086,
-    which the module's item on small emitters' sampling takes up; the carry becomes the default in a
-    commit of its own when that lands and the two read inside their bounds. Bistro's global
-    illumination passes read 228 ms carried against 362 marched at 1920 by 1080, the carry's worth.
-    The sheet `2026-12-04-glow-carried-at-hits.webp`.
+    emitter lights, Bistro's 130 and not its 64 brightest. Done at `f0e3dfae`, its run green on
+    every job but macos (1), which fails 30 tests on the compile of verdict 152 and nothing of the
+    item's. The glow lights gain the setting gi.march, on by default on every device, whose off has
+    the split's rays take a carried emitter's own light where they trace the window's meshes; the
+    march stays the default since, carried, a probe meets an emitter no wider than twice its spacing
+    along few rays, so the five lamps' floor reads 1.123 of its reference at High against 0.970
+    marched, the strip room's light moves on 6,464 of 57,600 pixels past a fiftieth against a bound
+    of 80, and the bounce rooms' view 9 reads 0.0897 against 0.086, which the module's item on small
+    emitters' sampling takes up; the carry becomes the default in a commit of its own when that
+    lands and the two read inside their bounds. Bistro's global illumination passes read 228 ms
+    carried against 362 marched at 1920 by 1080, the carry's worth. The sheet
+    `2026-12-04-glow-carried-at-hits.webp`.
 
 327. **The grid's layout goes.** Decision 127's removal, sized in reply 162 on 2026-11-29, built
     after the pin to the module's item 32. The grid's probes, their traces and merges, their
@@ -10898,7 +10920,18 @@ here, and the copy of the player's save is let go, made again on request. The lo
     against 1.5). The module's ladder reads the seated start as a step through, its leak halved and
     its mean 0.078 against 0.065, that the 64-way finest completes at 0.058, so the engine does not
     carry the middle state; item 327's close stays at `1903758` with the pin step skipped for a day,
-    and the engine moves to the module's 64-way commit in one move under this item.
+    and the engine moves to the module's 64-way commit in one move under this item. Done at
+    `cec1dbc4`, the pin from `1903758` to `589a4bc` with the hosts' rule, the three-part light and
+    the unlit calls, its run red on the runners without rays and mended in `f81a5ebd`, green but for
+    the compile of verdict 152. Of the 18 readings six pass and the sunlit room's hold lifts; twelve
+    stay held under the module's open faults, nine under the horizon ways, one under the grazing
+    face, the lamp brought in under the bounce lag and the far room under the store's pace. The
+    merge pass reads 3.35, 2.71 and 3.42 ms against 5.92, 4.65 and 5.99 at `c15e295`, the trace
+    37.6, 36.9 and 33.4 against 74.1, 71.1 and 67.3, the frame 74.0, 64.5 and 73.4 against 127.4,
+    113.2 and 126.8; the store 549,493,540 bytes. The door's left wall reads 0.647 against the pin's
+    1.025, the seated start taking the doorway's leak and the wall to 0.826 and the 64 ways weighing
+    the grazing ways at their own cosine taking it to 0.647, the module's horizon ways. The sheet
+    `2026-12-03-item-331-pin-move.webp`.
 
     The device's leaving rays skip the primitive they leave and start at a TMin of the band,
     `MarchHit` times the field's cell along the way, not a thousandth, since a thousandth lies under
@@ -10944,17 +10977,6 @@ here, and the copy of the player's save is let go, made again on request. The lo
     the wall, the module's item 44; the trace's share of the doubling is the module's item 46, the
     hit's light read at the finest's own 32 ways. The move waits on item 44's shape.
 
-    Done at `cec1dbc4`, the pin from `1903758` to `589a4bc` with the hosts' rule, the three-part
-    light and the unlit calls, its run red on the runners without rays and mended in `f81a5ebd`, green but for the compile of verdict 152. Of the 18 readings six pass and the sunlit room's
-    hold lifts; twelve stay held under the module's open faults, nine under the horizon ways, one
-    under the grazing face, the lamp brought in under the bounce lag and the far room under the
-    store's pace. The merge pass reads 3.35, 2.71 and 3.42 ms against 5.92, 4.65 and 5.99 at
-    `c15e295`, the trace 37.6, 36.9 and 33.4 against 74.1, 71.1 and 67.3, the frame 74.0, 64.5 and
-    73.4 against 127.4, 113.2 and 126.8; the store 549,493,540 bytes. The door's left wall reads
-    0.647 against the pin's 1.025, the seated start taking the doorway's leak and the wall to 0.826
-    and the 64 ways weighing the grazing ways at their own cosine taking it to 0.647, the module's
-    horizon ways. The sheet `2026-12-03-item-331-pin-move.webp`.
-
 332. **The pin to the module's hit light from the means.** The pin moves from `589a4bc` to the
     module's `0364ff3`, where the finest probes keep 160 float4 a probe, their 128 merged ways and
     then the mean of each own way's four children, and a ray's hit reads those 32 means weighed by
@@ -10963,16 +10985,15 @@ here, and the copy of the player's save is let go, made again on request. The lo
     finest's merged light, and keep `splitMergedWays` where they loop the ways. The sheet reads
     Sponza's three views and the door frame's time against the pin before, and the 64 held cases are
     read again against the baseline of the item before, each hold lifted where its case is met
-    twice. After the module's run on `0364ff3` is green.
-
-    Done at `555638b2`, its run red on macos (1) alone on a lifted hold, verdict 156. The pin at `0364ff3`; six held cases met twice and lifted
-    (the threshold at Medium, the mirror room's three places, the world step at High, the lamp
-    carried away at High), 58 held; the three views within 0.015 of the pin at their median, the
-    left wall 0.65 to 0.67; the door frame 58.01 to 27.13 ms, its trace 32.22 to 9.99 and its seeds
-    14.56 to 4.54, the store larger by 8,388,608 bytes; the world step's theory skipped where the
-    split is drawn on the CPU; the sheet `2026-12-04-item-332-pin-move.webp`. The next pin, to the
-    module's `2c46a72`, is a commit of its own read the same way with the sheets' room and the three
-    views.
+    twice. After the module's run on `0364ff3` is green. Done at `555638b2`, its run red on macos
+    (1) alone on a lifted hold, verdict 156. The pin at `0364ff3`; six held cases met twice and
+    lifted (the threshold at Medium, the mirror room's three places, the world step at High, the
+    lamp carried away at High), 58 held; the three views within 0.015 of the pin at their median,
+    the left wall 0.65 to 0.67; the door frame 58.01 to 27.13 ms, its trace 32.22 to 9.99 and its
+    seeds 14.56 to 4.54, the store larger by 8,388,608 bytes; the world step's theory skipped where
+    the split is drawn on the CPU; the sheet `2026-12-04-item-332-pin-move.webp`. The next pin, to
+    the module's `2c46a72`, is a commit of its own read the same way with the sheets' room and the
+    three views.
 
     The second pin, to the module's `2c46a72`, at `9fda05c3`, green on every job; the item is
     closed. The hosts bind each cell's sheet way (4 bytes a cell, filled at a build's first part and
@@ -10983,14 +11004,13 @@ here, and the copy of the player's save is let go, made again on request. The lo
 
 333. **The pin to the module's leaving crossing.** The pin moves from `2c46a72` to the module's
     `4902be5`, where a ray leaving a face ends where its step crosses the plane a cell keeps of
-    another sheet within that face's band, no store or layout change.
-
-    Done at `db9dd680`, green on every job; the item is closed. The sheets' room at Low 0.0398 against 0.0449, darker where
-    it moves; High 0.0042 at both; Sponza's three views within 0.01 of the pin before at their
-    median and under a second run's spread, the door's lamp block 1.69 against 1.09 the small
-    emitter's run-to-run noise; the frames within 0.4 ms and the store unchanged; the 99 held cases
-    giving the outcomes they gave; the idle allocation test of verdict 157 passing in both suites;
-    the sheet `2026-12-04-pin-leaving-crossing.webp`.
+    another sheet within that face's band, no store or layout change. Done at `db9dd680`, green on
+    every job; the item is closed. The sheets' room at Low 0.0398 against 0.0449, darker where it
+    moves; High 0.0042 at both; Sponza's three views within 0.01 of the pin before at their median
+    and under a second run's spread, the door's lamp block 1.69 against 1.09 the small emitter's
+    run-to-run noise; the frames within 0.4 ms and the store unchanged; the 99 held cases giving the
+    outcomes they gave; the idle allocation test of verdict 157 passing in both suites; the sheet
+    `2026-12-04-pin-leaving-crossing.webp`.
 
 334. **The gather tells a wall's point from the floor's at a corner.** Where a floor meets a wall,
     the gather takes its point at the half-size depth texel and its distance test accepts a wall
@@ -10998,16 +11018,15 @@ here, and the copy of the player's save is let go, made again on request. The lo
     wall's gather (0.0074 against 0.0049) and 50 of the wall's 213 take the floor's and read darker;
     no probe lends the line. A test of the normal beside the distance tells the faces apart. Read on
     the corner's case with its reference and on the three views, the sheet the corner before and
-    after with the difference panel; the hold on the corner lifted if it is met twice.
-
-    Done at `1d4e288a`, green on every job; the item is closed. The gather writes its point's normal beside its depth, and
-    the window takes the own or nearest texel that lies on the plane and faces within 60 degrees of
-    the pixel's face before the distance-only choice; the corner's line reads 6 percent under the
-    faces beside with 0 of 101 points over 20 percent, against 9 percent over with 42 before, in two
-    runs, so its hold is lifted; the floor's first 80th 0.0044 against the reference's 0.0035;
-    Sponza's three views within 0.011 of before at their median; the frames within 0.25 ms; the
-    corner's case skipped on the CPU device past half the bound; the sheet `2026-12-05-gather-
-    window-faces.webp`.
+    after with the difference panel; the hold on the corner lifted if it is met twice. Done at
+    `1d4e288a`, green on every job; the item is closed. The gather writes its point's normal beside
+    its depth, and the window takes the own or nearest texel that lies on the plane and faces within
+    60 degrees of the pixel's face before the distance-only choice; the corner's line reads 6
+    percent under the faces beside with 0 of 101 points over 20 percent, against 9 percent over with
+    42 before, in two runs, so its hold is lifted; the floor's first 80th 0.0044 against the
+    reference's 0.0035; Sponza's three views within 0.011 of before at their median; the frames
+    within 0.25 ms; the corner's case skipped on the CPU device past half the bound; the sheet
+    `2026-12-05-gather- window-faces.webp`.
 
 335. **The light cascade 2's refused takes cost at High.** Written on 2026-12-05 from reply 198,
     where at the pin to the module's `e716ed5` cascade 2's pool of 2,312 refuses 257.5 takes a frame
@@ -11034,15 +11053,13 @@ here, and the copy of the player's save is let go, made again on request. The lo
     against a second run, with the frame's time and the store's bytes beside, and no cascade
     refusing past its first frames at the three views or through the world move. The store's growth,
     to about 790 MB at High against 566,270,756 bytes, stands under the direction that sets no
-    budget.
-
-    Done at `a74a59ba`, green on every job on 2026-12-06 after its checkout was run again; the item is
-    closed. The pools are sized from the views' asks over every reading plus a quarter, the store's
-    light and sums cut at one cascade into ten storage bindings, the push block grown from 64 to 80
-    bytes; the store reads 785,090,824 bytes at High, the door's left wall 0.8982 and 0.9013 of its
-    reference in two runs against 0.8475 at the pin before, the frames up to 2.47 ms longer under the
-    direction that sets no budget; the door's speck, which moves between runs at one commit, read
-    under item 337.
+    budget. Done at `a74a59ba`, green on every job on 2026-12-06 after its checkout was run again;
+    the item is closed. The pools are sized from the views' asks over every reading plus a quarter,
+    the store's light and sums cut at one cascade into ten storage bindings, the push block grown
+    from 64 to 80 bytes; the store reads 785,090,824 bytes at High, the door's left wall 0.8982 and
+    0.9013 of its reference in two runs against 0.8475 at the pin before, the frames up to 2.47 ms
+    longer under the direction that sets no budget; the door's speck, which moves between runs at
+    one commit, read under item 337.
 
 340. **The development machine's parts out of every file and the newest sheet (Decision 128).**
     Written on 2026-12-07. Every file outside the review's own that names the development GPU or
@@ -15018,6 +15035,55 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+242. On item 352, a cascade shifts where its steps along the three axes together are short of its
+width, in place of half its width on each axis. From there on the slabs, one an axis, hold as many
+cells as the whole cascade. The comments on `ShiftOf`, on `Start` and on the plan and the sentence
+in RENDERING.md say so.
+
+A cascade lying its whole box from its place lifts the builds to 16 times their budget, and its mark
+was taken back by a whole build alone. Where the eye went that far and came back before the
+cascade's turn, the cascade shifted, the mark stayed, and each later frame built with the lifted
+budget until that cascade was next built whole. `Update` sets the mark anew each frame from where
+each cascade lies, so it says what holds in that frame. The whole build that follows a step and a
+return while another cascade's slab is built is another mark, and its mend stays with the binding.
+
+Four rows are new. The first cascade moved by 32 cells along x and 24 along z shifts, and moved by
+32 along both it is built whole. The first of the two fails before, the second passes with either
+bound. A corner moves by steps of eight cells, so the row takes 24 and not 31. A walk at three times
+the speed beside heavy meshes builds no cascade whole, where it built 3 before. An eye that jumps
+away, comes back and rests leaves the builds at their budget of 1,024 triangles, where a frame spent
+15,744 before, with either bound.
+
+The split's walks at three times the speed, each set against the same walk with every slab built in
+its frame, at the default budget and 1920 by 1080. The share is of the pixels off by over a tenth,
+for two equal walks each.
+
+| walk | median share, half | together | worst share, half | together |
+| --- | --- | --- | --- | --- |
+| view 1 | 0.0087, 0.0092 | 0.0085, 0.0094 | 0.066, 0.059 | 0.061, 0.063 |
+| gallery | 0.0296, 0.0372 | 0.0340, 0.0382 | 0.293, 0.295 | 0.309, 0.284 |
+| door | 0.0806, 0.0908 | 0.0859, 0.0891 | 0.794, 0.847 | 0.837, 0.851 |
+| aslant over the floor | 0.0130, 0.0195 | 0.0149, 0.0190 | 0.964, 0.968 | 0.967, 0.969 |
+
+These walks were taken before the mark's mend. They do not reach it, by reading, since the eye goes
+one way and never comes back to a cascade it has left.
+
+The field's time on the GPU over the walks at view 1, the gallery and the door, twice each, 846
+frames for each bound. With half the width a cascade falls its whole width behind and lifts the
+budget, 62 frames take the field over 8 ms and the longest 29.9. With the axes together none does
+and the longest takes 4.5. The eye stands outside the finest cascade in 78 frames where it was 94.
+At a walk the two bounds are alike, the longest 4.5 ms and the finest cascade never left.
+
+Both suites ran whole in the main tree, and the norms with them. On the development GPU 2,504 pass,
+2 fail and 70 are skipped. On the desk's lavapipe in the Linux job's form 2,349 pass, 2 fail and 160
+are skipped. The two are the package's on both, as in reply 241. Three comments in
+`SceneFieldStages` that called a cell's code a word were worded again after the suites began, and
+the build, the norms and the plan's rows ran once more on them.
+
+The review's working copy is carried as it stands, with Decision 133, the ruling on item 353, items
+355 and 356, the devlog's entries of 2026-12-23, and item 348, Verdict 163 and reply 241 in the
+archive.
 
 241. On item 348, a shifted cascade moves with its build's last part. The slab's parts are splatted
 for the new corner into the buffers a whole build uses, the passes read the cascade where it lay
