@@ -6,6 +6,27 @@ under `.github/assets/readings` as WebP files named by their day, each on the da
 the notes written beside them as Markdown files named the same way. A line under Done names the item
 of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
+## 2026-12-23
+
+![](.github/assets/readings/2026-12-23-sheet-foot-gloss.webp)
+The same crop drawn by the same two trees with every face's gloss reflecting the indirect light too,
+the panels as in 2026-12-23-sheet-foot-plain.webp and the reference traced with the gloss. The crop
+sums to 0.6125 of the reference before and 0.6194 after and lies 0.4253 and 0.4233 of it away, and
+7.6 percent of its pixels moved by over a tenth, 24,257 nearer the reference and 5,596 farther. The
+top of the shutter behind the lantern reads 0.9 times the reference before and 1.3 after.
+
+![](.github/assets/readings/2026-12-23-sheet-foot-plain.webp)
+The door of Sponza with the lamps off, a crop of 700 by 560 from 1920 by 1080, each face reflecting
+the indirect light by its diffuse share alone. Above the traced reference at a thousand paths a
+pixel and the split's light before and after a double-sided sheet's plane is kept along its foot on
+a solid ground, below each of the two less the reference on white, red too bright and blue too dark,
+full at half the brightness only 2 percent of the reference passes. Drawn on the development GPU in
+a tree at the engine's b37879c1 and in the same tree with the plane kept, the RadianceCascades
+module at its cac1fc4 in both. The crop sums to 0.9110 of the reference before and 0.9211 after and
+lies 0.2935 and 0.2949 of it away, and 7.5 percent of its pixels moved by over a tenth, 17,013
+nearer the reference and 12,447 farther. The top of the shutter behind the lantern reads 1.5 times
+the reference before and 2.2 after.
+
 ## 2026-12-20
 
 ![](.github/assets/readings/2026-12-20-pin-lamp-carried.webp)

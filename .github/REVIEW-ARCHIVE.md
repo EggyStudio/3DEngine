@@ -7,6 +7,45 @@ batch.
 
 ## Items done
 
+348. **A shifted cascade moves with its build's last part.** Found on 2026-12-23 with the sweep, and
+    in what ships today, since the split reads the same field. A shift moves its cascade with its
+    first part and holds the cells it brings in empty until its last, up to 43 frames at the shipped
+    budget, and item 345 has what that looks like.
+
+    A whole build leaves the field as it was until its last part, its parts splatted into the
+    working buffers and the images written by the last part's resolve. A shift does the same: every
+    part is splatted for the new corner, and the last one moves the cells the cascade keeps,
+    resolves the slab and moves the corner. The slab emptied at the first part, `Unbuilt` and what
+    the shaders read of it go. Until then the eye lies further off the cascade's middle, some 2 m at
+    a walk. Cells that stop every step until they are built are out, a dark flash in place of a
+    light one. A room for the slab beside the field is taken only where the working buffers cannot
+    carry it.
+
+    The slab a shift resolves is one cell wider on the side of the cells kept. The seam and the
+    pinch read the cells beside a cell, and the outermost layer before a shift was resolved with
+    nothing past it, so that the foot of a sheet there would stay open after the shift. With a row,
+    a foot in the window's outermost layer keeping its sheet's plane once the cascade has moved past
+    it.
+
+    A commit of its own on main before the binding. A row over a walk in which no cell of the window
+    is unbuilt at 32,768 triangles, failing before. The same walk and table again, once more at
+    three times the speed with the eye's greatest distance off each cascade's middle and the share
+    of pixels past the finest window, and the split's walk before and after. The module's plan gets
+    the same in a commit of its own.
+
+    The mark for a further move can be left over when the eye crosses a step and comes back while
+    another cascade's slab is built, and the cascade is then built whole for nothing. It costs a
+    build and no wrong picture. Its mend and row come with the binding, not in this commit.
+
+    Ruled in on 2026-12-23. The split's worst share and step after it are no worse at the three
+    views, and its mean share goes from 0.2097 to 0.2129 at the door and from 0.0357 to 0.0377 at
+    the gallery, less than two equal walks differ by at view 1, 0.0066. The sweep's median share off
+    falls from 0.104 to 0.004, 0.229 to 0.049 and 0.162 to 0.029. The door's frames 48 to 90, where
+    most of the split's pixels are off before and after, are not looked into, since the sweep's
+    worst frame there is 0.129.
+
+    Done at `ccbe5f88`, pushed on 2026-12-23, its run green on every job.
+
 347. **The field keeps a sheet in the cells at its foot.** Found on 2026-12-23 with the sweep, and
     in what ships today, since the split's rays read the same field. A cell as near a solid ground
     as a double-sided sheet standing on it keeps the ground's code, which sorts first, and no plane
@@ -13805,6 +13844,16 @@ at `36cae0c2`.
     million under `SplitHolds.FarStore` with the bound at 16, and its run 48726031196 is green in
     every job. The store's light far from the origin stays with the module as its item 59.
 
+163. **The build on `ed5c9a4e` is red on macos (1) alone, at the row of a sheet's foot.** Read at
+    21:43 on 2026-12-23. The sheet at -3, which stands with its ground on the cells' faces, is met
+    by nothing in the foot's cell. By reading, that cell can lack a plane only where the module's
+    `seamSheet` lent none. The sheet passes there at half a cell from the middle to the bit, and the
+    test `abs(offset) <= 0.5` has no margin, so a device that rounds the root or the way up by one
+    step leaves the row open. A sheet on the cells' faces is a common placing, so it is a leak on
+    that device and the row keeps its placing. The mend is the module's item 78. The pointer takes
+    it with item 348's commit, and the row is read green on macOS there. Tally 34. Settled on the
+    run of `ccbe5f88`, where the row passes on macOS.
+
 ## Decisions
 
 1. **Commits stay local.** The owner pushes `main` by hand, and the working session commits and does
@@ -14969,6 +15018,53 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+241. On item 348, a shifted cascade moves with its build's last part. The slab's parts are splatted
+for the new corner into the buffers a whole build uses, the passes read the cascade where it lay
+until the last part, and that part moves the cells kept, resolves the slab and moves the corner. The
+cells that waited, `Unbuilt` and what the shaders read of it are gone. The slab is resolved with the
+layer of kept cells beside it, and the module's pointer is at `01b5c85`, which holds its item 78.
+
+The row over a walk in which no cascade moves before its slab is built fails on the code before and
+passes. So does the row of a sheet's foot in the outermost cells, which fails with a slab without
+the layer beside it. The row of a sheet's foot from item 347 has its second direction, the sheet
+facing along z. On lavapipe that one fails with the module before its item 78 and passes with it,
+and on the development GPU both pass with either.
+
+Each walk is set against the same walk with every slab built in its frame, at the default budget and
+1920 by 1080, before and after. The share is of the pixels off by over a tenth, and the step is the
+share whose difference moved by over a tenth from one frame to the next.
+
+| walk | mean share, before | after | worst share, before | after | worst step, before | after |
+| --- | --- | --- | --- | --- | --- | --- |
+| view 1 | 0.0070 | 0.0067 | 0.069 | 0.071 | 0.069 | 0.070 |
+| door | 0.2097 | 0.2129 | 0.908 | 0.910 | 0.568 | 0.567 |
+| gallery | 0.0357 | 0.0377 | 0.320 | 0.296 | 0.322 | 0.285 |
+| view 1, three times the speed | 0.0044 | 0.0035 | 0.041 | 0.019 | 0.060 | 0.038 |
+| door, three times the speed | 0.0232 | 0.0196 | 0.355 | 0.328 | 0.065 | 0.066 |
+| gallery, three times the speed | 0.0097 | 0.0099 | 0.044 | 0.045 | 0.152 | 0.153 |
+
+Two equal walks at view 1 differ by 0.0066 in the mean. Under the sweep in the scratch copy the
+median share falls from 0.104 to 0.004 at view 1, from 0.162 to 0.029 at the door and from 0.229 to
+0.049 at the gallery.
+
+A mesh recolored in place while a build in parts holds it keeps its old colors in the cells already
+splatted until something builds those cells again or the mesh is recolored once more, by reading
+alone.
+
+Both suites ran whole in the main tree with the module at `71b769b`, and the norms with them. On the
+development GPU 2,499 pass, 2 fail and 70 are skipped. On the desk's lavapipe in the Linux job's
+form 2,344 pass, 2 fail and 160 are skipped. The two are the package's on both,
+`Every_Staged_File_Of_The_Shaders_Folder_Is_At_Its_Own_Path` and
+`Every_Entry_Point_Of_The_Built_In_Shaders_Is_Compiled_Into_The_Cache`, which read an old package on
+this machine. With the pointer moved, `SceneFieldTests`, `CascadeEdgeTests` and
+`GlobalIlluminationTests` ran again in a scratch copy of the committed tree, the second direction of
+the foot's row with them, under validation. On the development GPU 161 pass and 29 are skipped, on
+lavapipe 89 pass and 88 are skipped, and none fails. The documents came after the suites, and the
+norms and the documents' links ran once more on them.
+
+The review's working copy is carried as it stands, with Verdict 163, the rulings on items 348 and
+352, items 351 to 354, and item 347 and reply 240 in the archive.
 
 240. On item 347, a double-sided sheet that stands on a solid ground stops the light along its foot.
 A cell as near the ground as the sheet keeps the ground's code and holds no plane of the sheet, so

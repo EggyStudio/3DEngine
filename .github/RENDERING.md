@@ -1162,9 +1162,10 @@ where 1.762, within the runs' spread of 0.018 (`./e3d command profile` over 300 
 `gi.compare`, `CascadeEdgeTests`).
 
 A cascade's corner lies on a grid of eight of its cells, so it moves only when the eye has gone that
-far, and where it moves by less than half its width it shifts, the cells it keeps moved on the GPU
-and the slab it brings in built alone (`SceneFieldPlan.Shifts.cs`), and farther it is built again,
-as many a frame as the budget allows, the finest first (`SceneFieldPlan`). A shift moves its
+far, and where it moves by fewer cells than it is wide, those along the three axes taken together,
+it shifts, the cells it keeps moved on the GPU and the slab it brings in built alone
+(`SceneFieldPlan.Shifts.cs`), and farther it is built again, as many a frame as the budget allows,
+the finest first (`SceneFieldPlan`). A shift moves its
 cascade with its build's last part, the slab splatted for the new corner until then into the
 buffers a build works in, so the passes read the cascade where it was, and whole, until every cell
 of the slab is built. The slab is built with the layer of kept cells beside it, which lay outermost

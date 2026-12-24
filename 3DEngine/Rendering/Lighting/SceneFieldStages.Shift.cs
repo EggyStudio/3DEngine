@@ -11,12 +11,12 @@ internal sealed unsafe partial class SceneFieldStages
 
     // Records cascade `cascade` moved `cells` of its cells along `axis`, 0 for x, 1 for y and 2 for
     // z, as a cascade whose corner went that far keeps the cells it held, or nothing where `cells`
-    // is 0. Its still distances, colors, faces and emission, its second planes and its kept words
-    // move, and the field the passes read is made the still field again, the shapes stamped in it
-    // gone until the frame stamps them again. The cells the shift brings in hold what those places
-    // held before it, which the resolve that follows turns into the meshes there. Each image goes
-    // through a buffer, since a copy within an image may not overlap itself, its cells laid out as
-    // the copy packs them.
+    // is 0. Its still distances, colors, faces and emission, its second planes and the kept cells'
+    // codes move, and the field the passes read is made the still field again, the shapes stamped
+    // in it gone until the frame stamps them again. The cells the shift brings in hold what those
+    // places held before it, which the resolve that follows turns into the meshes there. Each image
+    // goes through a buffer, since a copy within an image may not overlap itself, its cells laid
+    // out as the copy packs them.
     private void RecordSceneFieldShift(ICommandBuffer commandBuffer, GpuSceneField field, int cascade, int axis, int cells)
     {
         if (commandBuffer is not VulkanCommandBuffer vkCmd || cells == 0) return;
@@ -51,8 +51,8 @@ internal sealed unsafe partial class SceneFieldStages
             Settle();
         }
 
-        // The kept words, a uint a cell, the cascade's whole run into the buffer, then each run of
-        // cells along x kept back to its new place.
+        // The kept cells' codes, a uint a cell, the cascade's whole run into the buffer, then each
+        // run of cells along x kept back to its new place.
         if (field.KeptCells is { } keptCells)
         {
             var kept = ((VulkanBuffer)keptCells).Buffer;

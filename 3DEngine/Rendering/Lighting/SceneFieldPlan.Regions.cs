@@ -30,9 +30,9 @@ internal sealed partial class SceneFieldPlan
         return -1;
     }
 
-    // The build of a cascade, a shift where the eye moved it by whole cells and less than half its
-    // width, the whole of it where the eye moved it farther, it was never built or a rebuild was
-    // asked, the region that changed within it taken in, and its region alone otherwise.
+    // The build of a cascade, a shift where the eye moved it by fewer cells than it is wide
+    // (ShiftOf), the whole of it where the eye moved it farther, it was never built or a rebuild
+    // was asked, the region that changed within it taken in, and its region alone otherwise.
     private Job Start(int cascade, Vector3 eye)
     {
         // A cascade the eye moved by whole cells shifts, what changed within it built after as its

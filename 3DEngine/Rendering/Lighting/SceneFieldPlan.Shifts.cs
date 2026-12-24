@@ -26,15 +26,16 @@ internal sealed partial class SceneFieldPlan
 
     // The shift of cascade `cascade` toward `target`, its corner moved along the first axis that
     // differs and the slab it brings in built alone, or null where it is to be built whole: never
-    // built, a still mesh came or went within it, a rebuild was asked, or the corner moved half the
-    // cascade or more, past which the kept cells are fewer than the slab's.
+    // built, a still mesh came or went within it, a rebuild was asked, or the corner moved by as
+    // many cells as the cascade is wide, those along the three axes taken together, from where on
+    // the slabs, one an axis, hold as many cells as the whole cascade.
     private Job? ShiftOf(int cascade, Vector3 target)
     {
         if (_forced || _built[cascade] is not { } built || _changed[cascade] is not null) return null;
         var cell = CellOf(cascade);
         var moved = (target - built) / cell;
         int[] cells = [(int)MathF.Round(moved.X), (int)MathF.Round(moved.Y), (int)MathF.Round(moved.Z)];
-        if (cells.Any(along => Math.Abs(along) >= Resolution / 2)) return null;
+        if (cells.Sum(Math.Abs) >= Resolution) return null;
         var axis = Array.FindIndex(cells, along => along != 0);
         if (axis < 0) return null;
         var by = cells[axis];

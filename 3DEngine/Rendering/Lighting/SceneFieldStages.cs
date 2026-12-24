@@ -461,9 +461,9 @@ internal sealed unsafe partial class SceneFieldStages(GraphicsDevice device) : I
                 VkPipelineStageFlags2.ComputeShader, VkAccessFlags2.ShaderRead);
         }
 
-        // The last part turns the words into the cascade's distances, and keeps them for a mesh
-        // painted again in a later frame, since the next build fills these with its own. A shift
-        // moves the cells its cascade keeps first, which leaves the words of the slab as splatted.
+        // The last part turns the cells' codes into the cascade's distances, and keeps them for a
+        // mesh painted again in a later frame, since the next build fills these with its own. A
+        // shift moves the cells its cascade keeps first, which leaves the slab's codes as splatted.
         if (last)
         {
             RecordSceneFieldShift(commandBuffer, field, cascade, shiftAxis, shiftCells);
