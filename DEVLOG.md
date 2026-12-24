@@ -12,6 +12,7 @@ Done that day
 
 - Item 352 at `99d0ea08`. The sweep's finest cascade follows the eye.
 - Item 353 at `7369e0c0`. The raised budget makes long frames.
+- Item 357 at `7a0d234e`. A small lamp shines through a thin wall turned from the grid.
 - Item 358 at `6397daed`. A long jump along two axes builds slowly.
 
 ## 2026-12-23

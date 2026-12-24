@@ -165,6 +165,25 @@ public sealed class AssimpModelReaderTests : IDisposable
     }
 
     [Theory]
+    [InlineData(null)]
+    [InlineData(1.5f)]
+    public void A_Gltf_Camera_Keeps_Its_Vertical_Angle_Whether_Or_Not_It_Gives_An_Aspect(float? aspect)
+    {
+        // A glTF's yfov is the vertical angle, and its aspect may be left out.
+        var gltf = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "resources", "arm.gltf")))!.AsObject();
+        var lens = new JsonObject { ["yfov"] = 0.8f, ["znear"] = 0.1f, ["zfar"] = 100f };
+        if (aspect is { } wide) lens["aspectRatio"] = wide;
+        gltf["cameras"] = new JsonArray(new JsonObject { ["type"] = "perspective", ["perspective"] = lens });
+        gltf["nodes"]!.AsArray().Add(new JsonObject { ["camera"] = 0 });
+        gltf["scenes"]![0]!["nodes"]!.AsArray().Add(gltf["nodes"]!.AsArray().Count - 1);
+        File.WriteAllText(_folder.File("eye.gltf"), gltf.ToJsonString());
+
+        var camera = new AssimpModelReader().ReadFile(_folder.File("eye.gltf"), new SceneImportSettings())
+            .Traverse().SelectMany(n => n.Components).OfType<SceneCameraPayload>().Should().ContainSingle().Subject;
+        camera.VerticalFovRadians.Should().BeApproximately(0.8f, 1e-4f);
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task A_Reader_That_Throws_Inside_Assimp_Fails_The_Load_With_The_Files_Name(bool whileReading)

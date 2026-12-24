@@ -185,6 +185,12 @@ internal sealed partial class AssimpModelReader : ISceneReader
             ? BuildSkeletons(aScene)
             : new Dictionary<string, SceneSkeletonPayload>(StringComparer.Ordinal);
 
+        // A glTF says its camera's vertical angle, and where it gives no aspect Assimp hands that
+        // one over as the horizontal angle, so it is made the horizontal one of the aspect taken.
+        if (System.IO.Path.GetExtension(context.Path.Path).ToLowerInvariant() is ".gltf" or ".glb")
+            foreach (var camera in aScene.Cameras.Where(c => c.AspectRatio <= 0f))
+                camera.FieldOfview = 2f * MathF.Atan(MathF.Tan(camera.FieldOfview * 0.5f) * UnsaidAspect);
+
         // Convert nodes recursively.
         var rootNode = ConvertNode(aScene.RootNode, "/", aScene, meshes, materials, skeletons, settings, ct);
         if (rootNode is not null)
@@ -349,6 +355,9 @@ internal sealed partial class AssimpModelReader : ISceneReader
 
     // -- Cameras / lights
 
+    // A camera's width over its height where its file does not say.
+    private const float UnsaidAspect = 16f / 9f;
+
     private static SceneCameraPayload ConvertCamera(A.Camera c)
     {
         // Assimp gives a camera's HorizontalFOV in radians, its aspect and its clip planes.
@@ -356,7 +365,7 @@ internal sealed partial class AssimpModelReader : ISceneReader
         // through the existing UsdPreviewSurface-shaped fields.
         const float ReferenceVertAperture = 15.2908f; // 35mm Academy
         float hfov = c.FieldOfview > 0f ? c.FieldOfview : MathF.PI / 3f;
-        float aspect = c.AspectRatio > 0f ? c.AspectRatio : 16f / 9f;
+        float aspect = c.AspectRatio > 0f ? c.AspectRatio : UnsaidAspect;
         float vfov = 2f * MathF.Atan(MathF.Tan(hfov * 0.5f) / aspect);
         float focalLength = ReferenceVertAperture / (2f * MathF.Tan(vfov * 0.5f));
         return new SceneCameraPayload

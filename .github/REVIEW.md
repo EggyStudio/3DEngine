@@ -779,6 +779,10 @@ changes.
     In some stretches of frames a pass takes 1.7 to 3.5 times its rule, and a dispatch of fixed work
     beside it in the same frames, so the cause lies outside the passes. It is not looked for.
 
+    The module's `pinched` takes the cell's length as a third argument from its next commit on (its
+    item 82), so the call in `field_resolve.slang` passes it in the same commit that moves the
+    module to it.
+
 346. **The field's worst frame at a move of 16 cells.** After item 345's binding. A walk's worst
     frame, 4.8 ms, builds whole one part of 81,967 triangles, over the budget of 32,768, into a slab
     16 cells thick. Read first how many of them meet the slab, then whether a part over the budget
@@ -846,6 +850,29 @@ changes.
     no figure is taken against them. The bar is item 345's: no room further from the reference than
     the split, no new leak, flicker or grain.
 
+    **Read on 2026-12-24, at cells of 0.25 and 0.125.** The first figure is the picture's light as a
+    share of the traced one's, the second its mean distance from it. Cornell box: the split 0.47 and
+    0.50, the sweep 0.943 and 0.786, the same at both cells. Veach-ajar: the split 0.74 and 0.29 at
+    0.25, 0.64 and 0.36 at 0.125, the sweep 0.917 and 0.310 at 0.25, and nearly black at 0.125,
+    where its lamp is longer than the 16 cells a lamp is carried over. Living room: the split 0.65
+    and 0.37, then 0.60 and 0.42, the sweep 0.988 and 0.332, then 0.946 and 0.354. Staircase: the
+    split 0.85 and 0.21, then 0.98 and 0.11, the sweep 1.224 and 0.334, then 1.351 and 0.440.
+
+    **The bar is not met.** By the picture the sweep leaves black areas with hard edges on the
+    Cornell box's back and side walls, a black strip down veach-ajar's door, black patches by the
+    living room's lamp, and a bright spot on the staircase's right wall. The split has none of
+    these. With `pinched` off the large black areas go by the picture, and the share of the
+    picture's blocks under two thirds of the trace falls from 0.172 to 0.054 in the Cornell box and
+    from 0.179 to 0.075 in veach-ajar, so they are the module's corner rule, its item 82. The
+    brightness is not: the Cornell box then reads 1.264 and the staircase is unchanged at 1.223 and
+    1.351. What stays black lies at the feet of the Cornell box's two boxes and in the room's
+    corners.
+
+    Two places are read next with the pinch off, by field, stops, the six sums and what the pixel's
+    read returns: a hard edge between two patches of the Cornell box's back wall, and the
+    staircase's bright spot. The four rooms are read again at each hash of the module's corner rule.
+    No table is taken and no default changes before the black areas are gone.
+
     The collection's landscape, 30,034 plants placed as instances, needs `EXT_mesh_gpu_instancing`,
     which the importer does not read. It waits for the vegetation work.
 
@@ -882,57 +909,30 @@ changes.
     field's builds are too dear, a store that holds the filled cells alone is put forward with its
     cost, and nothing of it is built before that.
 
-357. **A small lamp shines through a wall thinner than a cell.** Found on 2026-12-24 beside
-    item 349, in what ships today. A face that looks straight at a small lamp takes some of its
-    light through a wall thinner than a cell that stands turned to the grid.
+359. **A camera whose file gives no aspect ratio is drawn too narrow.** Found on 2026-12-24 beside
+    item 350, by the engine's reading, and in what ships today. `ConvertCamera` in
+    AssimpModelReader.cs takes 16 to 9 where the file gives no aspect ratio and divides the angle by
+    it, so a glTF whose vertical angle is 35.98 degrees is drawn at 20.70. A glTF's `yfov` is the
+    vertical angle always. The mend is for glTF alone, and the rule stands for the other formats,
+    which item 361 reads. The row holds one glTF with a ratio and one without, the same angle in
+    both, and the one without fails before. It is a commit of its own.
 
-    Read at 7369e0c0 at High in cells of 0.25, the lamp a cube 1 wide, ten units before the face,
-    the wall halfway, turned by 17 degrees with the face and the lamp. At three places of the face:
+360. **What a glTF's material says and the loader leaves out.** Found on 2026-12-24 beside item 350,
+    and in what ships today. After the binding. Four gaps, none of which moves the four rooms' light
+    much by the engine's reading. The clear coat's factor and roughness are not read, on 6 materials
+    of the staircase and 11 of the living room. The specular factor is not read, so a material that
+    asks for 0 gets the fixed 0.04. Transmission and refraction are not read, so glass is drawn
+    solid and throws a whole shadow. Materials equal to another are merged into it, 24 of them in
+    the four rooms, and their names are gone, so a game cannot find one by its name or change it
+    alone. Each gap gets a row that fails before.
 
-    | wall | cells | frame | traced |
-    |---|---|---|---|
-    | none | 0 | 0.0259, 0.0254, 0.0259 | 0.0257, 0.0281, 0.0298 |
-    | 0.1 | 0.4 | 0.0022, 0.0005, 0.0062 | 0 |
-    | 0.2 | 0.8 | 0.0015, 0.0003, 0.0035 | 0 |
-    | 0.4 to 0.8 | 1.6 to 3.2 | 0 | 0 |
-
-    A wall turned by 45 degrees, read from 0.2 to 0.6 thick, lets nothing through, and neither does
-    a level slab over a floor from 0.1 to 0.8 thick.
-
-    Read again at 108 places, walls of 0.1 to 0.4 turned by 9, 17 and 45 degrees and nine places of
-    the face from -4 to 4, the light with no wall about 0.026 and the trace 0:
-
-    | the march | places over 0.0004 | most |
-    |---|---|---|
-    | 7369e0c0 | 51 | 0.0125 |
-    | a step across the way, where the normal lies along it | 40 | 0.0124 |
-    | a step across the way at every face | 14 | 0.0124 |
-    | the wall found from the field's edge, a step across the way | 1 | 0.0026 |
-    | the same, a step along the wall's face | 1 | 0.0019 |
-
-    So at worst about half the lamp's light comes through. Two causes: a wall under a cell thick
-    that stands midway between two rows of cells is held at about 0 and never below, and the march
-    takes 0 for an edge grazed and gives half the light; and the step out of a wall along the face's
-    normal leads through the wall's thickness.
-
-    None of these goes to main. With the wall found from the field's edge
-    `The_Floor_Behind_The_Wall_Stays_In_Its_Shadow` fails, one or two of its five places at 0.0031
-    and 0.0039, over a fiftieth of the line's peak. The cause is inferred: the new way out ends
-    sooner, through the wall's side. The one place left is the wall of 0.1 at 17 degrees, 4 to the
-    side, its cause not found.
-
-    The last form, main's way out with a check from the field's edge that may only darken, was read
-    and is out. It holds every row and leaves 107 of the 108 places at 0.00014 or less, and it takes
-    light that belongs there: up to 0.29 of it at the foot of a turned wall and 0.44 beside a post.
-    The door goes from 30 to 35 percent darker than the traced picture and the gallery from 28 to
-    39, and the scene's pass takes 3.6 to 4.1 ms longer in four of the views.
-
-    So the thin wall stays a known limit, and no further form is tried. A wall thinner than a cell
-    and turned from the grid lets a small lamp's light through, at 51 of the 108 places more than
-    0.0004 and at most 0.0125, where 0.024 to 0.026 arrives with no wall. The documents say today
-    that such a wall stops the light, and a commit of their own names the limit in
-    docs/global-illumination.md, docs/materials-light-and-shadows.md and RENDERING.md. The item
-    closes with it.
+361. **The other formats' cameras.** Found on 2026-12-24 beside item 359. After the binding. An FBX
+    camera comes with half its angle, 0.4 for 0.8, with a ratio and without. That was read on a file
+    written by hand, so a file an exporter wrote is read first. Collada with a vertical angle alone
+    gives 0.0137 for 0.8, and with both angles and no ratio 0.597. Irrlicht with no ratio has glTF's
+    fault, 0.467. A glTF's orthographic camera is drawn as a perspective of 60 degrees across. The
+    importer's library ends the process on a small 3ds Max file with a camera and no mesh, which a
+    loader must answer with an error a game can catch. Each gets a row that fails before.
 
 ## Verdicts
 
@@ -1114,53 +1114,29 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 244 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 245 stand in REVIEW-ARCHIVE.md under Replies archived.
 
-245. A small lamp's light through a thin turned wall stays a known limit and the documents name it
-(item 357), on 6397daed. No code changes. `docs/global-illumination.md` says it where the cell's
-size is told and under Where it falls short, `docs/materials-light-and-shadows.md` where the field's
-cells are told, and RENDERING.md where the holding of a thin wall is told.
+246. A glTF's camera keeps its vertical angle where the file gives no aspect ratio (item 359), on
+7a0d234e. Assimp gives a camera's angle across, made from a glTF's `yfov` and its aspect. Where the
+file gives no aspect it hands the vertical angle over as it is, and the reader took it for the one
+across and narrowed it by 16 to 9. `AssimpModelReader` makes such an angle the one across at 16 to 9
+before the nodes are read, for .gltf and .glb alone, so the angle that comes out is the file's own.
 
-The wall was read at 108 places, a face ten units from a lamp a unit wide, the wall halfway, all
-turned by 9, 17 and 45 degrees, in cells of 0.25 at High. The trace reads none behind any of the
-walls, and 0.024 to 0.026 arrives with no wall.
+It goes by the format because the same two values mean something else elsewhere. A small file of
+each kind was written and read, all saying 0.8 radians.
 
-| wall | cells | places over 0.0004 | most |
-|---|---|---|---|
-| 0.1 | 0.4 | 18 of 27 | 0.0121 |
-| 0.2 | 0.8 | 18 of 27 | 0.0125 |
-| 0.3 | 1.2 | 15 of 27 | 0.0079 |
-| 0.4 | 1.6 | 0 of 27 | 0.0001 |
-
-So the limit reaches past one cell, which the item's title does not say. A wall of a cell's
-thickness is not named as a way round it for that reason, and the documents give the 1.6 cells that
-were read. At 45 degrees the walls of 0.4 and 0.8 cells let at most 0.0002 through and the one of
-1.2 cells 0.0010. A finer cell was not read and is not named.
-
-The last form, a check from the field's edge that may only darken, holds every lamp, room and
-reference row and leaves 107 of the 108 places at 0.00014 or less. It is out by the light it takes
-where the trace is lit and by its time. In the table a block is 4 by 4 pixels, and two runs of one
-form give the same light there to four decimals.
-
-| lamp | largest share of the light taken in a lit block |
-|---|---|
-| in the open, in a corner, at the foot of a wall along the grid | 0.007 |
-| at a wall's foot with a gap | 0.16 |
-| at the foot of a turned wall | 0.29 |
-| beside a post | 0.44 |
-
-The three night views at High, as shares of the traced light, and the time of the scene's pass in
-ms, two runs each.
-
-| view | light, today's march | with the form | pass, today's march | with the form |
+| file | Assimp's angle | its aspect | vertical angle read, 7a0d234e | should be |
 |---|---|---|---|---|
-| door | 0.70 | 0.65 | 13.2, 15.9 | 12.9, 12.7 |
-| gallery | 0.72 | 0.61 | 47.5, 51.1 | 53.0, 52.7 |
-| atrium | 1.11 | 1.02 | 51.1, 54.0 | 56.5, 56.7 |
+| glTF, no aspect | 0.8000 | 0 | 0.4670 | 0.8 |
+| glTF, aspect 1.5 | 1.1304 | 1.5 | 0.8000 | 0.8 |
+| glTF, aspect 0.5 | 0.4167 | 0.5 | 0.8000 | 0.8 |
+| COLLADA, the angle across, no aspect | 0.8000 | 0 | 0.4670 | 0.4670 at 16 to 9 |
 
-At Low the pass takes 47.3 and 51.0 against 53.0 and 52.9 in the gallery and 50.3 and 53.8 against
-56.2 and 56.0 in the atrium. Each pixel stands a little nearer the trace with the form in all three
-views, since it closes leaks as well, and the door and the gallery stand further from it as a whole.
+One row reads a glTF with an aspect of 1.5 and one without. On the code before, the one without
+fails at 0.46697 and the other passes. The other formats' faults found beside it stand in item 361
+and are not touched. No document tells how a file's camera is read, so none changes.
 
-The norms and the document links pass. The suites were not run, as no code changes. The review's
-working copy is carried as it stands, with item 357 closed and item 358 and Reply 244 archived.
+SUITES On the development GPU 2,509 rows pass, 2 fail and 70 are skipped, and on lavapipe 2,354
+pass, 2 fail and 160 are skipped. The two are the rows that read the built package, which fail until
+a fresh one is built. The norms and the document links pass. The review's working copy is carried as
+it stands, with items 350, 360 and 361 and the archived replies.

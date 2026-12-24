@@ -7,6 +7,59 @@ batch.
 
 ## Items done
 
+357. **A small lamp shines through a thin wall turned from the grid.** Found on 2026-12-24 beside
+    item 349, in what ships today. A face that looks straight at a small lamp takes some of its
+    light through a wall about a cell thick or less that stands turned to the grid. Done at
+    `7a0d234e`, pushed on 2026-12-24, its run green on every job.
+
+    Read at 7369e0c0 at High in cells of 0.25, the lamp a cube 1 wide, ten units before the face,
+    the wall halfway, turned by 17 degrees with the face and the lamp. At three places of the face:
+
+    | wall | cells | frame | traced |
+    |---|---|---|---|
+    | none | 0 | 0.0259, 0.0254, 0.0259 | 0.0257, 0.0281, 0.0298 |
+    | 0.1 | 0.4 | 0.0022, 0.0005, 0.0062 | 0 |
+    | 0.2 | 0.8 | 0.0015, 0.0003, 0.0035 | 0 |
+    | 0.4 to 0.8 | 1.6 to 3.2 | 0 | 0 |
+
+    A wall turned by 45 degrees, read from 0.2 to 0.6 thick, lets nothing through, and neither does
+    a level slab over a floor from 0.1 to 0.8 thick.
+
+    Read again at 108 places, walls of 0.1 to 0.4 turned by 9, 17 and 45 degrees and nine places of
+    the face from -4 to 4, the light with no wall about 0.026 and the trace 0:
+
+    | the march | places over 0.0004 | most |
+    |---|---|---|
+    | 7369e0c0 | 51 | 0.0125 |
+    | a step across the way, where the normal lies along it | 40 | 0.0124 |
+    | a step across the way at every face | 14 | 0.0124 |
+    | the wall found from the field's edge, a step across the way | 1 | 0.0026 |
+    | the same, a step along the wall's face | 1 | 0.0019 |
+
+    So at worst about half the lamp's light comes through. Two causes: a wall under a cell thick
+    that stands midway between two rows of cells is held at about 0 and never below, and the march
+    takes 0 for an edge grazed and gives half the light; and the step out of a wall along the face's
+    normal leads through the wall's thickness.
+
+    None of these goes to main. With the wall found from the field's edge
+    `The_Floor_Behind_The_Wall_Stays_In_Its_Shadow` fails, one or two of its five places at 0.0031
+    and 0.0039, over a fiftieth of the line's peak. The cause is inferred: the new way out ends
+    sooner, through the wall's side. The one place left is the wall of 0.1 at 17 degrees, 4 to the
+    side, its cause not found.
+
+    The last form, main's way out with a check from the field's edge that may only darken, was read
+    and is out. It holds every row and leaves 107 of the 108 places at 0.00014 or less, and it takes
+    light that belongs there: up to 0.29 of it at the foot of a turned wall and 0.44 beside a post.
+    The door goes from 30 to 35 percent darker than the traced picture and the gallery from 28 to
+    39, and the scene's pass takes 3.6 to 4.1 ms longer in four of the views.
+
+    So the thin wall stays a known limit, and no further form is tried. A wall up to about a cell
+    thick and turned from the grid lets a small lamp's light through, at 51 of the 108 places more
+    than 0.0004 and at most 0.0125, where 0.024 to 0.026 arrives with no wall. It reaches past one
+    cell: at 1.2 cells 15 of 27 places take some, at most 0.0079, and at 1.6 cells none does. A
+    commit of its own names the limit in docs/global-illumination.md,
+    docs/materials-light-and-shadows.md and RENDERING.md, and the item closes with it.
+
 358. **A long jump along two axes builds slowly.** Found on 2026-12-24 beside item 349, in what
     ships today. A cascade is built whole from 64 cells moved, the axes summed, but the budget is
     lifted from 64 cells along one axis alone. A jump that moves the finest cascade 2, 4 and 4 m
@@ -15075,6 +15128,55 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+245. A small lamp's light through a thin turned wall stays a known limit and the documents name it
+(item 357), on 6397daed. No code changes. `docs/global-illumination.md` says it where the cell's
+size is told and under Where it falls short, `docs/materials-light-and-shadows.md` where the field's
+cells are told, and RENDERING.md where the holding of a thin wall is told.
+
+The wall was read at 108 places, a face ten units from a lamp a unit wide, the wall halfway, all
+turned by 9, 17 and 45 degrees, in cells of 0.25 at High. The trace reads none behind any of the
+walls, and 0.024 to 0.026 arrives with no wall.
+
+| wall | cells | places over 0.0004 | most |
+|---|---|---|---|
+| 0.1 | 0.4 | 18 of 27 | 0.0121 |
+| 0.2 | 0.8 | 18 of 27 | 0.0125 |
+| 0.3 | 1.2 | 15 of 27 | 0.0079 |
+| 0.4 | 1.6 | 0 of 27 | 0.0001 |
+
+So the limit reaches past one cell, which the item's title does not say. A wall of a cell's
+thickness is not named as a way round it for that reason, and the documents give the 1.6 cells that
+were read. At 45 degrees the walls of 0.4 and 0.8 cells let at most 0.0002 through and the one of
+1.2 cells 0.0010. A finer cell was not read and is not named.
+
+The last form, a check from the field's edge that may only darken, holds every lamp, room and
+reference row and leaves 107 of the 108 places at 0.00014 or less. It is out by the light it takes
+where the trace is lit and by its time. In the table a block is 4 by 4 pixels, and two runs of one
+form give the same light there to four decimals.
+
+| lamp | largest share of the light taken in a lit block |
+|---|---|
+| in the open, in a corner, at the foot of a wall along the grid | 0.007 |
+| at a wall's foot with a gap | 0.16 |
+| at the foot of a turned wall | 0.29 |
+| beside a post | 0.44 |
+
+The three night views at High, as shares of the traced light, and the time of the scene's pass in
+ms, two runs each.
+
+| view | light, today's march | with the form | pass, today's march | with the form |
+|---|---|---|---|---|
+| door | 0.70 | 0.65 | 13.2, 15.9 | 12.9, 12.7 |
+| gallery | 0.72 | 0.61 | 47.5, 51.1 | 53.0, 52.7 |
+| atrium | 1.11 | 1.02 | 51.1, 54.0 | 56.5, 56.7 |
+
+At Low the pass takes 47.3 and 51.0 against 53.0 and 52.9 in the gallery and 50.3 and 53.8 against
+56.2 and 56.0 in the atrium. Each pixel stands a little nearer the trace with the form in all three
+views, since it closes leaks as well, and the door and the gallery stand further from it as a whole.
+
+The norms and the document links pass. The suites were not run, as no code changes. The review's
+working copy is carried as it stands, with item 357 closed and item 358 and Reply 244 archived.
 
 244. A jump along more than one axis lifts the triangle budget as a cut does (item 358), on
 7369e0c0. A cascade that is not at its place is marked where the eye has gone past it by its whole
