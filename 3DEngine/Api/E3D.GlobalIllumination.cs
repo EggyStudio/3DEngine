@@ -50,7 +50,8 @@ public static partial class E3D
     /// <paramref name="updateBudget"/> says. Where the frame waits for its target frame rate, the
     /// triangle budget is raised so the builds take half the wait, up to four times what is
     /// given, and it falls back where the frame waits none, which <c>field.state</c> says. After a
-    /// cut, the eye gone past a cascade's whole box, every cascade is built a frame at sixteen times
+    /// cut, the eye gone past a cascade's whole box, or in one frame as far as a cascade is wide
+    /// with its way along the three axes added up, every cascade is built a frame at sixteen times
     /// the triangles, and the lift holds while the meshes the new view brings still arrive over the
     /// frames after it and are built in, until 30 frames running bring none and leave nothing to
     /// build, or 300 frames after the cut. Called again with the same cascades, cell and far

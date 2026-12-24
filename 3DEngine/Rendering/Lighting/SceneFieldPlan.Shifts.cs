@@ -24,18 +24,26 @@ internal sealed partial class SceneFieldPlan
     // Whether Rebuild marked every cascade to be built whole this frame.
     private bool _forced;
 
+    // Whether a cascade whose corner moves from one place to another is built whole rather than
+    // shifted, the corner moved by as many cells as the cascade is wide, those along the three axes
+    // taken together, from where on the slabs, one an axis, hold as many cells as the whole
+    // cascade.
+    private bool GoesWhole(int cascade, Vector3 from, Vector3 to)
+    {
+        var moved = Vector3.Abs(to - from) / CellOf(cascade);
+        return MathF.Round(moved.X) + MathF.Round(moved.Y) + MathF.Round(moved.Z) >= Resolution;
+    }
+
     // The shift of cascade `cascade` toward `target`, its corner moved along the first axis that
     // differs and the slab it brings in built alone, or null where it is to be built whole: never
-    // built, a still mesh came or went within it, a rebuild was asked, or the corner moved by as
-    // many cells as the cascade is wide, those along the three axes taken together, from where on
-    // the slabs, one an axis, hold as many cells as the whole cascade.
+    // built, a still mesh came or went within it, a rebuild was asked, or the corner moved too far
+    // (GoesWhole).
     private Job? ShiftOf(int cascade, Vector3 target)
     {
-        if (_forced || _built[cascade] is not { } built || _changed[cascade] is not null) return null;
+        if (_forced || _built[cascade] is not { } built || _changed[cascade] is not null || GoesWhole(cascade, built, target)) return null;
         var cell = CellOf(cascade);
         var moved = (target - built) / cell;
         int[] cells = [(int)MathF.Round(moved.X), (int)MathF.Round(moved.Y), (int)MathF.Round(moved.Z)];
-        if (cells.Sum(Math.Abs) >= Resolution) return null;
         var axis = Array.FindIndex(cells, along => along != 0);
         if (axis < 0) return null;
         var by = cells[axis];

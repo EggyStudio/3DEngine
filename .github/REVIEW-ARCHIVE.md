@@ -7,6 +7,34 @@ batch.
 
 ## Items done
 
+353. **The raised budget makes long frames.** Found on 2026-12-23 beside item 352, in the binding's
+    copy. With 60 frames a second as the target the budget rises to between 250,000 and 345,000
+    triangles, and single field frames take 10 to 22 ms where the raise means to take half the wait,
+    some 5.5 ms. After item 352's commit: the same timing on main, why the budget lands so high, and
+    the walk with the raise held to 4 times the base, the lift after a jump kept at 16. Done at
+    `7369e0c0`, pushed on 2026-12-24, its run green on every job.
+
+    Ruled on 2026-12-23. Four forms are timed on main's plan: the half bound, the sum bound, the sum
+    bound with the raise capped at 4 times, and the sum bound with the field's time and the wait
+    both taken over the 30 frames the triangles are counted over. The fourth is the one expected,
+    and the cap goes in only where long frames remain with it. Each form gives its longest field
+    frame and the count of those over 8 ms.
+
+    Read on 2026-12-24 on main's plan with the illumination on, the raise hardly comes: the
+    illumination leaves no wait to take from, and the budget stays at its base in every form but for
+    one walk, where the longest field frame takes 5.9 ms. The half bound has 62 of 846 field frames
+    over 8 ms, the longest 29.9, and the sum bound none, the longest 4.5. So main needs no cap. The
+    three forms of the raise, all with the sum bound, are timed where there is a wait: on main's
+    plan with the illumination off, and on the binding's plan. One form is taken for both.
+
+    Ruled on 2026-12-24: the cap at 4 alone, the lift after a jump kept at 16 with a constant of its
+    own. Over 6,576 field frames on the two plans the cap leaves 14 over 8 ms and the cap with the
+    same 30 frames 19, which the walks cannot tell apart, so the sums over the same frames and the
+    last frame's value in the profile stay out for the simpler code. A cap at 3 lets the builds fall
+    behind at three times the speed, and the lift that follows takes 26.4 ms. The frames left over 8
+    ms are all at the door, where the shifts of two cascades may end in one frame, and are not
+    looked into. The module's plan takes the cap with its item 79.
+
 352. **The sweep's finest cascade follows the eye.** Found on 2026-12-23 with the walks of item 348.
     At the door it falls behind from frame 224 on and ends 96 of its cells off, and at three times
     the speed 148 to 160, where it stays within 13 with every slab built in its frame. The next work
@@ -15036,6 +15064,65 @@ at `36cae0c2`.
 
 ## Replies archived
 
+243. On item 353, the triangle budget is raised to four times the budget given at most, where it was
+sixteen.
+
+The raise sets the budget each 30 frames from the triangles of those frames and from the running
+means of the wait and of the field's time, in which a frame weighs a sixtieth. After a quiet stretch
+the mean of the time stands far under what the triangles cost, and the budget went up too far. Six
+forms were read. One sums the wait and the field's time over the same 30 frames as the triangles, in
+place of the running means.
+
+Read on the development GPU at 1920 by 1080 with 60 frames a second as the target, from view 1, the
+gallery and the door, twice each. That makes 2,442 frames a form at a walk and 846 at three times
+the speed. Main's plan is read with global illumination off, since with it on the frame at this size
+waits for nothing and the budget stays at 32,768 in every form. The sweep's plan is read in its
+scratch copy with its light on. All of them have the bound of item 352. Each place gives the longest
+time the field took of the GPU in a frame, in milliseconds, and the frames over 8. The form with the
+cap alone was read in both runs.
+
+| form | main, a walk | main, fast | sweep, a walk | sweep, fast | highest budget |
+| --- | --- | --- | --- | --- | --- |
+| as it is | 10.1, 5 | 13.9, 48 | 13.6, 21 | 21.7, 75 | 321,650 |
+| cap at 4 | 9.8, 1 | 10.8, 2 | 9.7, 4 | 9.8, 7 | 131,072 |
+| cap at 4, second run | 8.7, 2 | 14.3, 3 | 8.3, 1 | 9.8, 8 | 131,072 |
+| same frames | 10.7, 7 | 10.9, 8 | 11.3, 11 | 14.3, 21 | 218,692 |
+| same frames, cap at 4 | 10.1, 2 | 10.2, 5 | 9.7, 4 | 9.7, 8 | 131,072 |
+| same frames, cap at 3 | 7.1, 0 | 9.8, 2 | 7.3, 0 | 26.4, 5 | 98,304 |
+
+As it is, 149 of the 6,576 frames on the two plans take the field over 8 ms, and with the cap 14 in
+each run, all at the door. The longest are 21.7 as it is and 10.8 and 14.3 with the cap. With the
+cap the running means and the same frames cannot be told apart, 14 frames over 8 ms and 19, so the
+means stay, by the ruling. In the frames left a triangle costs 1.7 to 3.9 times the mean of its
+walk, and the raise goes by the mean. The most is in frames in which the shifts of two cascades end
+together, where 86,424 triangles counted by their shares are 565,098 splatted.
+
+A cap at 3 fails on the sweep's plan at three times the speed. Its builds fall behind there, the eye
+stands outside the finest cascade in 100 frames, and the lift that follows takes 26.4 ms. With a cap
+at 4 the eye stands outside in one frame of the second run and in none of the first.
+
+One row holds the cap.
+`The_Triangle_Budget_Is_Raised_Where_The_Frame_Has_Room_And_Falls_Back_Where_It_Has_None` reads the
+highest budget as four times the budget given, 16,384, where the code before reaches 65,536. The
+lift after a jump stays at sixteen times and has a constant of its own, `CutRaise`. Lowered to four
+in a scratch copy it fails two rows, the one that holds the lift while the meshes of a new view
+arrive and the one that builds the cascades a cut went past in its frame.
+
+The documentation of `SetSceneField`, docs/global-illumination.md and RENDERING.md say four times
+for the raise. The page under docs gave the frames a jump between two views of Sponza takes, read
+with a raise of up to sixteen times, and that clause is out. The reading of 2026-11-01 in
+RENDERING.md, a budget of 298,756 after a jump between views, is kept and says that it was read with
+a raise of up to sixteen times.
+
+Both suites ran whole on this form. On the development GPU 2,504 rows pass, 2 fail and 70 are
+skipped, and on lavapipe 2,349 pass, 2 fail and 160 are skipped, the counts of the commit before it.
+The two on each are the rows of `PackageContentsTests`, which read an old package until the pack
+workflow builds a fresh one.
+
+The review's working copy is carried as it stands, with the ruling in item 353, item 352 and reply
+242 moved to the archive, the Done lines of seven items there set at their items' ends, and the
+lists of the items done on six days in DEVLOG.md.
+
 242. On item 352, a cascade shifts where its steps along the three axes together are short of its
 width, in place of half its width on each axis. From there on the slabs, one an axis, hold as many
 cells as the whole cascade. The comments on `ShiftOf`, on `Start` and on the plan and the sentence
@@ -27062,6 +27149,97 @@ The review's working copy is carried as it stands, with the ruling on pairs of c
     views, so it is work and not the card, and the marches of those turns are counted next.
 
 ## Items closed, parked or shortened
+
+318. **The engine hands the split module its interface.** The direction of 2026-11-26 (Decision
+    125), the engine's whole work. The module's rc_split.slang (its commit b3862c6 and after)
+    declares what a host hands, the visible points with depth, normal and seenAt, the eye and the
+    frame count, the rays' hits over a ray part and the field's march, the store's unsigned buffers
+    with an atomic add and compare-exchange, and the store's light. The engine implements each over
+    its own images, its ray queries and the field's march, and buffers with 32-bit atomics, behind
+    the module's layout selector so the dense grid stays until the split reads nearer; the module's
+    Reply under its item 18 maps each declaration onto the engine's files. First the hand compiles
+    and the module's CPU ladder figures are reproduced on the device for the corridor, then the
+    door's mark is read once on it. A commit a part, each with its figures; no screen layer of any
+    kind in this work. Its record of the first three parts to 2026-11-26 at 15:00 stands in REVIEW-
+    ARCHIVE.md under Items closed, parked or shortened; in sum, the hand compiles and reproduces the
+    module's CPU corridor on the device, the split layout runs over the window behind gi.layout, the
+    door misses its mark at the 3c43c5e and 0d3f67d pins, the split's rays take 54 ms of a 72 ms
+    frame at 1080p for a query a part, the split store is held until the field plan is whole, and
+    the sheet of the three views reads with the screen's probes off. Next the pin to bc1e297 with
+    the hand's change and the reread of the door, the room and the three views. At the bc1e297 pin
+    on 2026-11-26 at 15:3x the hand builds at four uints an entry, but at Low 280 of the closed
+    room's 15,360 pixels gather none, the ceiling nearest the eye and the low side walls at level 2,
+    their probes standing and asked, while at High none go dark; with the sight weight out none go
+    dark, so the sight marches through the field at Low see none of them. Ruled the engine's march
+    first, its sight marches beginning past the field's band as the rays do, the remainder to the
+    module as the coarsest level's fallback with the count; the table copies' bound to 118 as
+    measured. The engine's march already starts every march one field cell along, sight marches
+    included; a two-cell start cleared the 280 by making the sight not look within half a metre at
+    every level, and was not taken. Ruled, one cell kept, the 280 handed to the module as the
+    coarsest level's fallback, the pin held until its commit. By Decision 126 a commit of its own,
+    ahead of the pin, turns gi.screen and every other screen layer off by default, the GI tests, the
+    reference rooms and the examples' captures following, and every reading from then on is taken
+    with no screen layer. Read on the bc1e297 pin with the screen's probes off, uncommitted, split
+    against the grid and the 0d3f67d pin. View 1 reads 1.065 against 1.027 and 1.091, its shade
+    1.331 against 1.150 and 1.456, the far doorway 5.26 against 1.81 and 2.31; the door's left wall
+    1.455 against 1.161 and 1.587, its top right 3.03 against 4.50 and 6.45 and bottom right 4.19
+    against 4.91 and 11.78, settled 1.577 against 1.231 and 1.677; the gallery 1.031 and its near
+    wall 1.039 against 1.655 and 1.016. The specks stay, pixels under a fifth of the grid's, 1,482
+    on the door's lower wall, 5,287 on the gallery's columns and right wall and 2,188 in view 1
+    along the far arcade; with the sight weight off they fall in two views and rise on the door,
+    whose right parts then read 45.8 and 79.3, so the sight holds back the door's leak and the
+    specks lie where a point sees no probe, the room's fault at every level and not the coarsest
+    alone. Handed to the module with the counts. The pin to the module's 10c530a is committed at
+    bbd0a74f on 2026-11-27 at 20:47, reply 152, held until 0ec5c7a1's run ends and the machine is
+    free. The hand follows 10c530a (slots, cascades and the finest spacing pushed, the table cleared
+    with the frame, 8-uint entries, repeat 512 of the coarsest spacing), the device store matching
+    the CPU, copies 118 to 102. No screen layer. The door wall 1.37 of the reference (grid 1.23, the
+    screen layer's 1.68), three of six parts further; view 1 1.01, its shade 1.10 and doorway 1.41
+    (grid 1.81); the gallery's near wall 0.96 (grid 1.66). The specks under a fifth of the reference
+    1,857, 1,595 and 4,274 against the grid's 548, 865 and 1,106, on the door's pillar and the
+    gallery's column and wall, and a green ledge at the door. The floor at Low 0.9873 with its cause
+    unfound. Bistro's scene pass 185 ms at 1080p with no screen layer against 31 with it, Sponza
+    unchanged, the cause unchecked and read as its own step after the pin. Review, the specks and
+    the green ledge are the module's, points that see no probe and a corner probe's light carried in
+    from the wrong side, and go to it with the counts; the walk's figures at the engine's
+    configuration are the module's 0.076, then 0.009 under its item 21. The pin moves to the
+    module's 1dc336e at 959a187e on 2026-11-28, pushed at 03:2x, reply 154, its run read next tick.
+    The light is two buffers, own and merged, each within lavapipe's 2^27 binding range where the
+    whole 138.8 MB was not, a unit test holding the bound; splitGatherCause is pass 8 behind a
+    reading flag with its command-line switch. Door wall 1.33 (grid 1.23), three of six parts
+    further, bottom right 6.04 against 5.84; the views within 0.01 of the last pin; the split trace
+    pass at 1080p 30.4 ms on Sponza and 41.1 on the Bistro against 46.7 and 59.7 with a query a part
+    and 54.6 at the first pin. The specks by cause over three frames, none fresh and none gathering
+    nothing, every probe older than 376 frames; 98, 81 and 76 percent of view 1's, the door's and
+    the gallery's specks meet no cause, the share lent from behind the plane falls on 19 and 24
+    percent of the door's and the gallery's against 1.6 and 1.0 of other lit pixels. Review, the
+    specks are not item 23's; their pixels have old, lit probes and read dark anyway, so the next
+    reading is at the pixel, the eight probes' values and weights at one speck pixel beside its lit
+    neighbor, handed to the module with the counts.  The pin to the module's 4527b67 is committed at
+    52aa46fb on 2026-11-28 (reply 156), the rule off by default behind gi.split_agree, the corridor
+    walk under the split 1.01 at worst and 0.98 at its 99th part against the grid's 1.65 and 1.51,
+    the lamp within 0.05 by frame 14 with the rule on, the views 1.03, 1.18 and 1.00 and the door
+    1.23, split_trace 41.4 ms on Bistro. Its push waits for the module's run on 4527b67 to go green.
+    319. **A dimming light's first bounce eases evenly over the cycle.** Found on 2026-11-26 when
+    the screen layers went off (Decision 126). In the dimming room at High the view's mean steps
+    within each 16-frame cycle of the world probes, the largest fall 0.61 levels against a typical
+    0.097 and a rise of 0.38, 0.64 with the again pass off, where the screen's probes hid it at
+    0.17; the test's bound sits 15% over the figure. The world probes' first bounce is not eased
+    evenly across the cycle's frames. Read on the split layout at the pin first, since the dense
+    grid's passes are not chased (Decision 10); the mend where it is the engine's, in the module
+    where it is the kernels', the bound returned to the typical step.  The pin's run was red in two
+    Windows halves (Verdict 144). The split is the default layout at 75847d10 on 2026-11-28
+    (Decision 127, reply 157), pinned to the module's bf355c1, pushed at 18:58: the changed boxes
+    given on their change frame, the sheets retaken as the split against the reference with the
+    difference panels (the door wall 1.24 settled, the views 1.03, 1.18 and 1.00), 51 cases of 31
+    tests held on the grid under five named causes until item 27's pin, 88 split tests skipping on a
+    CPU device, the suite 2,609 green on the desk in 30 minutes. Its run was red on the CPU devices
+    (Verdict 145), mended at 13df9598, green on every job on 2026-11-29. 320. **A lamp flush in a
+    wall lights the ledge's front as the trace does.** Found the same way. In the east wall's lamp
+    room at High the ledge's front reads 1.421 of the reference bounced once, the floor 0.944, where
+    the bound was 0.95 to 1.18; the test's bound sits 15% over the figure. Read on the split layout
+    at the pin first; the mend where the surplus is found, the glow light's faces or the probes'
+    places by the ledge.
 
 ### Item 347, the split's views and what needs nothing, until 2026-12-23
 

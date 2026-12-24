@@ -3595,10 +3595,12 @@ took the door to its settled light at the seventy-seventh frame, a settling of t
 screen's probes changed nothing, and the screen's first whole cycle eased from itself took it to the
 seventy-second. Each frame now takes every cascade and
 the triangle budget at its most raise while a cascade the eye went past by its whole box waits for
-its build (`SceneFieldPlan.Builds.cs`), and the door reads 2.6 in the cut's frame and its settled
-light from the fourth on, with no rise. Sponza's slowest frame in the 40 after a cut takes 25 to 40
-ms where 15 to 18, the field's build up to 22 ms of the development GPU on powersave-bazzite,
-for the frames the build lasts; a walk's shifts keep the budget (`SceneFieldTests`). A far cascade
+its build, or where the eye goes in one frame, its way along the three axes added up, as far as a
+cascade is wide (`SceneFieldPlan.Builds.cs`), and the door reads 2.6 in the cut's frame and its
+settled light from the fourth on, with no rise. Sponza's slowest frame in the 40 after a cut takes
+25 to 40 ms where 15 to 18, the field's build up to 22 ms of the development GPU on
+powersave-bazzite, for the frames the build lasts; a walk's shifts keep the budget
+(`SceneFieldTests`). A far cascade
 moved by a snap keeps the budget too, so its probes' own light after the move stands as 245 left it.
 
 **The vestibule's end wall, read on 2026-11-07.** In the door view at 8:00 at High the wall facing

@@ -204,9 +204,9 @@ internal sealed partial class SceneFieldPlan
     private readonly Vector3?[] _built;
     private readonly long[] _builtFrame;
     private readonly bool[] _dirty;
-    // The cascades that lie their whole box or more from their place about the eye this frame, as a
-    // cut leaves them, each until its whole build ends, which the builds' budgets are lifted for
-    // (Splat).
+    // The cascades the builds' budgets are lifted for this frame (Splat), those the eye has gone
+    // past by their whole box since they were last built, and those to be built whole (GoesWhole)
+    // for the way the eye went in this frame alone, as a cut takes it.
     private readonly bool[] _jumped;
     // The box around the meshes that came or went within each cascade since it was last built.
     private readonly Box?[] _changed;
@@ -387,6 +387,7 @@ internal sealed partial class SceneFieldPlan
     public void Update(Vector3 eye, IReadOnlyList<(Instance Instance, bool Skinned)> drawn)
     {
         _frame++;
+        var eyeBefore = Eye;
         Eye = eye;
         Builds.Clear();
         Shapes.Clear();
@@ -540,7 +541,13 @@ internal sealed partial class SceneFieldPlan
             // A shift under way moves its cascade there with its last part.
             if (_built[c] == around || _job is { ShiftAxis: >= 0 } shift && shift.Cascade == c && shift.Origin == around) continue;
             _dirty[c] = true;
-            if (_built[c] is { } built && Vector3.Abs(around - built) is var apart && MathF.Max(apart.X, MathF.Max(apart.Y, apart.Z)) >= Resolution * CellOf(c))
+            if (_built[c] is not { } built) continue;
+            // A cascade that follows a fast walk late may be as many cells from its place along the
+            // three axes together as one a cut leaves, and catches up under the plain budgets, so
+            // short of its whole box along one axis the way of this frame alone is asked.
+            var apart = Vector3.Abs(around - built);
+            var past = MathF.Max(apart.X, MathF.Max(apart.Y, apart.Z)) >= Resolution * CellOf(c);
+            if (past || GoesWhole(c, built, around) && GoesWhole(c, OriginAround(c, eyeBefore), around))
                 (_jumped[c], _afterCut, _quietAfterCut) = (true, 0, 0);
         }
         var rebuilt = Splat(eye);

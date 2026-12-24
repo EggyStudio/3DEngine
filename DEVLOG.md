@@ -11,6 +11,7 @@ of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 Done that day
 
 - Item 352 at `99d0ea08`. The sweep's finest cascade follows the eye.
+- Item 353 at `7369e0c0`. The raised budget makes long frames.
 
 ## 2026-12-23
 

@@ -286,4 +286,61 @@ public sealed partial class SceneFieldTests
             plan.Spent.Should().BeLessThanOrEqualTo(budget, "a walk's shifts keep the budget");
         }
     }
+
+    [Theory]
+    [Trait("Category", "Unit")]
+    [InlineData(6, true)]
+    [InlineData(4, false)]
+    public void A_Move_In_One_Frame_Too_Far_To_Shift_Lifts_The_Budget_As_A_Cut_Does_And_A_Shorter_One_Keeps_It(float along, bool lifts)
+    {
+        // The finest cascade is 64 cells of 0.25 wide. A move of 24, 16 and 24 cells along the
+        // three axes comes to 64, so the cascade is built whole, though along no axis has the eye
+        // left it by its width. Under the budget that build takes many frames, and the view lies in
+        // the coarser cascades meanwhile. A snap less along one axis, the cascade shifts there.
+        const int budget = 16_384;
+        var plan = new SceneFieldPlan(4, 0.25f, 4, triangleBudget: budget, triangles: _ => SectionTriangles);
+        var eye = new Vector3(0, 2, 0);
+        var drawn = AllSections();
+        for (int frame = 0; frame < 400 && !plan.Built; frame++)
+            plan.Update(eye, drawn);
+        plan.Built.Should().BeTrue("the sections are built before the move");
+
+        eye += new Vector3(6, 4, along);
+        plan.Update(eye, drawn);
+        if (lifts)
+            plan.BuiltOrigin(0).Should().Be(plan.OriginAround(0, eye), "a cascade built whole for the eye's move is built in its frame");
+        else
+            for (int frame = 0; frame < 400 && !plan.Built; frame++)
+            {
+                plan.Spent.Should().BeLessThanOrEqualTo(budget, "a cascade that shifts keeps the budget");
+                plan.Update(eye, drawn);
+            }
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void A_Cascade_That_Falls_As_Far_Behind_A_Walk_As_A_Cut_Takes_It_Keeps_The_Budget()
+    {
+        // The way that lifts the budget where it is made in one frame, made in 8 and gone on with
+        // for 24, under a budget the finest cascade falls behind at. It comes to lie 64 cells and
+        // more from its place along the three axes together, and never its whole width along one.
+        const int budget = 4096;
+        var plan = new SceneFieldPlan(4, 0.25f, 4, triangleBudget: budget, triangles: _ => SectionTriangles);
+        var eye = new Vector3(0, 2, 0);
+        var drawn = AllSections();
+        for (int frame = 0; frame < 4000 && !plan.Built; frame++)
+            plan.Update(eye, drawn);
+        plan.Built.Should().BeTrue("the sections are built before the walk");
+
+        var most = 0f;
+        for (int frame = 0; frame < 24; frame++)
+        {
+            eye += new Vector3(6, 4, 6) / 8;
+            plan.Update(eye, drawn);
+            plan.Spent.Should().BeLessThanOrEqualTo(budget, "a cascade that follows a walk late keeps the budget");
+            var behind = Vector3.Abs(plan.OriginAround(0, eye) - plan.BuiltOrigin(0)!.Value) / plan.CellOf(0);
+            most = MathF.Max(most, behind.X + behind.Y + behind.Z);
+        }
+        most.Should().BeGreaterThanOrEqualTo(SceneFieldPlan.Resolution, "the finest cascade falls as far behind as a cut takes it");
+    }
 }
