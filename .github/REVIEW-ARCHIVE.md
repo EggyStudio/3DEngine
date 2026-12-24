@@ -15138,6 +15138,44 @@ at `36cae0c2`.
 
 ## Replies archived
 
+247. The RadianceCascades module moves to its `00f2c422` and `field_resolve.slang` hands `pinched`
+the length of a cell (item 350). The rule that closes the edge two blocks meet along also closed the
+room's own cell beside every corner of a room, and with it a frame of dark along the walls. Of the
+two open cells about such an edge the nearer one alone is held inside, and both where they are as
+near.
+
+The four rooms of item 350 by main's split at High, at 1448abfb and with this commit. The light is a
+share of the path trace's, and the distance is the mean over blocks of 8 by 8 pixels.
+
+| room | cells | light before | light after | distance before | distance after |
+|---|---|---|---|---|---|
+| Cornell box | 0.25 | 0.651 | 0.747 | 0.309 | 0.210 |
+| Cornell box | 0.125 | 0.649 | 0.746 | 0.311 | 0.211 |
+| living room | 0.25 | 0.644 | 0.647 | 0.376 | 0.374 |
+| living room | 0.125 | 0.596 | 0.597 | 0.421 | 0.420 |
+| staircase | 0.25 | 0.846 | 0.847 | 0.208 | 0.208 |
+| staircase | 0.125 | 0.980 | 0.980 | 0.112 | 0.112 |
+| veach-ajar | 0.25 | 0.739 | 0.739 | 0.289 | 0.289 |
+| veach-ajar | 0.125 | 0.643 | 0.643 | 0.363 | 0.363 |
+
+Veach-ajar is the same to the bit at both cells and the staircase at 0.125. The sheet shows the
+other three rooms at 0.25, each beside its trace. Glass is drawn solid in all of them.
+
+The 20 closed rooms over a thin floor with a lamp under it, by the sweep in the scratch copy, are
+clean in 10 cases, the same ten as with the rule off, where the module at 01b5c852 left 2 clean. The
+ten that leak are the lamp's march of item 362 in six and the pixel's read by a floor whose top lies
+half a cell up in four.
+
+The field's resolve pass takes 0.084 ms in Sponza before and after, on the mean of six readings each
+at one clock. The scene behind the document's 0.578 against 0.557 ms was not read again, so that
+line stays. `RENDERING.md` says which cell is held and what the Cornell box reads with it and
+without.
+
+SUITES On the development GPU 2,509 rows pass, 2 fail and 70 are skipped, and on lavapipe 2,354
+pass, 2 fail and 160 are skipped. The two that fail are the rows that read the built package, which
+fail until a fresh one is built. The norms and the document links pass. The review's working copy is
+carried as it stands, with items 350 and 362, the archived replies and the devlog.
+
 246. A glTF's camera keeps its vertical angle where the file gives no aspect ratio (item 359), on
 7a0d234e. Assimp gives a camera's angle across, made from a glTF's `yfov` and its aspect. Where the
 file gives no aspect it hands the vertical angle over as it is, and the reader took it for the one
@@ -27332,6 +27370,264 @@ The review's working copy is carried as it stands, with the ruling on pairs of c
 
 ## Items closed, parked or shortened
 
+363. **A lamp shines through a thin wall crossed at a slant.** Found on 2026-12-24 beside item 350,
+    in what ships today. In the staircase at cells of 0.25 a wall 0.216 thick, 0.86 of a cell, is
+    crossed by the way to a carried lamp at a slant of 0.56. The share of the lamp let by is 0.361
+    before the way out is read and 0.229 after it, where it should be 0, and the spot behind the
+    wall reads 3.88 of the trace. The step across the way toward the nearest face leaves the wall
+    mostly through its thickness, 0.185 long.
+
+    The mend read in the scratch tree: where the way goes in by one face and out by the one across
+    from it, the way out is read along the wall alone. The staircase goes from 1.247 and 0.342 to
+    1.163 and 0.273, its spot from 3.88 to 0.83. That is one room and one view.
+
+    Item 357 read five forms for thin walls and put them all out, the last because it took light
+    that belongs there. This one acts only on a way that crosses a wall from face to face, so it
+    gets one read against what put the others out, at main's own tree and at High:
+
+    - every row of item 357 holds, `The_Floor_Behind_The_Wall_Stays_In_Its_Shadow` among them;
+    - no more than main's 51 of the 108 places are over 0.0004, and none is over 0.0125;
+    - at the foot of a turned wall, beside a post, at the door and in the gallery no place loses
+      more than 0.02 of its light against main, unless the trace lies nearer to the lower figure;
+    - the scene's pass takes at most 0.3 ms longer in any of the views item 357 timed.
+
+    If one of the four fails, the mend is out, the staircase's spot joins item 357's known limit and
+    no further form is tried. If all hold, it goes in as a commit of its own, after item 362's and
+    before the binding, so that the binding's sheet changes by the sweep alone. Its row: a wall 0.2
+    thick crossed at a slant of 0.56, a lamp under 2.0 long behind it, the front dark, at cells of
+    0.25 and 0.125, failing before at 0.25. The limit's words in docs/global-illumination.md,
+    docs/materials-light-and-shadows.md and RENDERING.md follow what the 108 places read then.
+
+    **Closed on 2026-12-24, the mend is out.** Two of its four conditions fail. The rows hold, 153
+    passed and 52 skipped, and 9 of the 108 places are over 0.0004 where main has 69, none over
+    0.0125. But beside a post one block goes from 0.0452 to 0.0442 with the trace at 0.0477, 0.024
+    of its light, and the scene's pass takes 0.8 ms more at the door and 3.0 to 3.8 more in the
+    gallery and at the first view at High, 0.6 to 3.8 at Low.
+
+    The staircase by the split gains nothing from it, 0.328 without and 0.330 with it at cells of
+    0.25, 0.111 and 0.112 at 0.125. The spot joins item 357's limit, a thin wall crossed at a slant,
+    which the documents name in the commit after item 362's. No further form is tried.
+
+264. **The engine draws against the eye, and can be told the world moved.** Decision 110 on
+    2026-11-12. One render origin a frame, the window camera's eye rounded to 16 units, every place
+    taken against it on the CPU in doubles; the plan and its parts, with part 8's Reply, stand in
+    REVIEW-ARCHIVE.md under Items closed, parked or shortened, and the item as it stood until 00:15
+    on 2026-11-14, with every read of the game's on the local packages, is in REVIEW-ARCHIVE.md
+    under Items closed, parked or shortened. Its done parts, 1 to 9 with their commits, what was
+    decided on the way and the game's read of part 7 stand in REVIEW-ARCHIVE.md under Items closed,
+    parked or shortened, as they stood until 2026-12-10.
+    To come, what a draw of the game's sections pays since the origin,
+    which the game's sampled profile put under ModelRenderer.Draw as binding, 0.25 ms on its 659
+    draws, the sections being mesh entities each of its own mesh with a shader that keeps positions;
+    two probes of the engine's read level, so it is found on a probe built as that room is or in the
+    game itself, and mended in a commit of its own. Part 7, MoveWorld, against the game's figures on
+    6.2.60 recorded at 03:03 on 2026-11-14, the frame of a step of the game's origin at 228 to 250
+    ms where a flight crossing none peaks near 40, every section's mesh uploaded again, the field
+    holding again after 14 to 26 frames, and its contract, the call made with the step before
+    anything moves, every mesh at its matrix plus the step the same still mesh, so the step's frame
+    costs what any other does and the field and the light change by nothing. Part 8, the ambient
+    occlusion by place, with the field's build in doubles, the splat's rows against the cascade's
+    corner and the plan's snap, the grids' phase, the ball put back in the fog room, a tied cell of
+    the field's color pass broken by a rule with a test that two runs read alike, and what the
+    independent read names of the field, its way ahead, moving meshes' stamps and the far cascade's
+    size. Part 9, the rest of that read,
+    ~/.cache/claude-reviewer/audits-2026-11-13/engine-origin-gaps.md, 17 findings, four checked by
+    the review, the field's way ahead taken through a world-size inverse, a frame with no window
+    camera keeping the origin at the world's, the penumbra's grain hashing a world point, an
+    immediate shape's corners built in world floats, with the mirrored view, the reflection probes'
+    gather and the others it names; first a Reply saying of each whether it holds, each mend with a
+    test that fails first, one far scene at 1,140,736 plus 0.3 with a parented pair, a mirror plane,
+    a reflection probe, shadow softness, the field ahead and a moving lamp, and the standing far
+    tests moved off the eighths. The game reads again after part 8, the indirect light with its
+    origin off against on; on 264.6 with the camera's target on the grid it reads 0.12, 0.24, 0.35
+    and 2.71 percent of pixels at High at 4,432 to 1,140,000 and 6.24 at Low at the last, one wall
+    under a roof brighter with the origin off, the figure part 8 has to beat, and the game saw the
+    mirror slide by 2.5 pixels and the penumbra's grain stand in stripes there, part 9's, and
+    rehearsed its pin on 6.2.60-local.264.6 at 00:33 on 2026-11-14, the play, the built room at
+    three qualities and two sizes, the picking and the lens passes, with the game's origin on
+    nothing past the sun's shadow edges, 0.28 percent of pixels at the most, and with it off at
+    1,140,000 the mottle, the streaked fog and the banded blur of 6.2.60 gone. What 264 costs a
+    frame, read by the game and recorded at 01:57 on 2026-11-14, on 6.2.60-local.264.6 against
+    6.2.60, three runs each under the exclusive lock. The immediate list's upload goes from 0.02 ms
+    to 2.8 to 3.5 ms a frame, the game's sections reaching the engine through it, with the model
+    batches +0.5 to +0.9 ms and the scene's CPU +0.3; the built room at Low gains 0.72 ms on its
+    median and the flights about 8 ms on their 99th part, High in the room unchanged. Mended at
+    `010671f7`, no frame reading mapped memory back, and read again by the game on
+    6.2.60-local.264.8 at 06:14, the immediate upload and the model batches at 6.2.60's figures and
+    the built room's median at Low 5.99 to 6.01 against 6.00 to 6.02. Read once more on
+    6.2.60-local.264.9 at 11:08, the frames level with 6.2.60 or under it and the window's depth and
+    the shadows within 0.02 ms; the scene's CPU stage stays +0.26 to +0.31 ms in the game where the
+    engine's probe reads level, the GPU taking it up, and the game's coder sampled the process on
+    both builds, all the growth in the driver's own time under the set binds and the indexed draws
+    with their counts equal. The engine's coder bisected it to `80fe61d2`, part 3, the commit before
+    it reading 0.43 ms and it 0.66 to 0.68. Reported at 18:39 on 2026-11-14, 264.9 with
+    RenderOrigin.Override set to the world's origin stays at 0.665 and 0.637 against 0.691 and 0.639
+    plain, so the cost is code part 3 added that runs whatever the origin's value; builds of
+    `a0af50a3`, `80fe61d2` and `0567d8f4` with counters in the device's record wrappers read the set
+    binds, the layouts, the pushes, the pipelines and the draws over 600 frames of the game, alike
+    counts naming the driver's state and unlike ones the commit's calls. Read at 19:03, the counts
+    are alike, part 3 making about 3 percent fewer calls of the same kinds in the same proportions,
+    512.1 set binds a frame against 528.6, 1,036.2 indexed draws against 1,069.6 and 380.8 pipelines
+    against 393.1, `0567d8f4` the same with its pushes at 35.9 where 380.8, so each call costs the
+    driver more. Reported at 19:22, the draw list's lock is ruled out, the game's draws recorded on
+    the scene pass's own thread with that thread's lock time level, 4,206 ms of 20 s on 6.2.60 and
+    4,096 on 264.9, NoteEye 8.7 of it and the view memo 15, and `0567d8f4` with no eye noted reads
+    0.816 and 0.740 ms against 0.669 and 0.779 as it stands and 0.503 and 0.461 on `a0af50a3`. Next
+    the render thread's native stacks sampled 400 times on `a0af50a3` and on `80fe61d2`, where in
+    the driver the added time falls and whether it waits there. The review's panel of six readers,
+    at ~/.cache/claude-reviewer/audits-2026-11-14/driver-cost-panel.md and sent at 19:28, leaves the
+    CPU's own state, `80fe61d2` itself with the override handing the driver `a0af50a3`'s calls and
+    arguments but for the low bits of the pushed view; so that build read with the override, every
+    timing pinned to the P-cores' threads 0 to 15 of the development CPU, both builds with
+    DOTNET_EnableAVX=0 for the wide registers left dirty at the driver's entry, and the draw loop's
+    compiled code compared, five runs each by turns on builds without counters. Two rounds read by
+    22:24 in the game's room at Low, capped at 100 and pinned to the P-cores, cpu.hdr_scene 0.420
+    and 0.458 ms on 6.2.60 and 0.761 and 0.790 on 264.9 with the wide registers, 0.444 and 0.434
+    against 0.426 and 0.434 with DOTNET_EnableAVX=0, `80fe61d2` 0.715 and 0.803 with the override at
+    zero. So the cost is the CPU's state around the driver's calls and no call or argument, the wide
+    registers' upper halves left dirty on the render thread before the driver's SSE code with no
+    vzeroupper between, by the coder's reading the 64-byte structs copied by value per instance and
+    per batch since part 3. The session's five rounds, ended at 23:04, find the same dirty state
+    taxing the depth and the shadows on 6.2.60 itself, every CPU pass summed 2.470 ms there and
+    2.145 with the wide registers off; its mend is item 276. Each part is reported with
+    RenderOriginTests on the three devices and the Windows part its tests join.
+
+350, shortened a third time on 2026-12-24. How the black reads go wrong and the first ruling:
+
+    **In the Cornell box the fill finds a read and the read is black**, at 626 of the 631 texels
+    with a surface on the way back and at 133 of the 197 with no clear cell. Of its 771 dark reads
+    710 have a cell of their own that holds no light, and 703 have two of the eight cells open. In
+    the living room 691 of the 1,135 texels with no clear cell lie past the fill's reach of 32
+    pixels, half of all of them a cell or more from a read that is lit. So a fill that only reaches
+    farther mends neither. The bright square on the tall box's side is no fault of the fill either,
+    since 2,328 of its 3,584 pixels are reads with w of 1, at 2.92 of the trace.
+
+    **The pushes carry the point out of the room**, at every one of the Cornell box's 772 dark
+    reads. No surface lies between it and its cell's middle, so the first guess was wrong. A way
+    back that looked to 0.5 of a cell off the face, not 0.6, would find 462 of them and lose 176
+    good reads of 285,440, and in the living room 92 of 307 and lose 10,765 of 490,263. Looking
+    nearer finds 3 more in the first and loses 3,726. At 182 the way back meets nothing at all. The
+    bright square's 582 texels keep their point in the room, but two pushes carry it half a unit
+    along the gap into the light.
+
+    **A walk along the lift and the pushes is out too.** It catches 53 in 100 of the Cornell box's
+    dark reads and 68 of the living room's, all of the bright square, and shuts 4.7 and 3.8 in 100
+    of the good reads. The box's other 366 meet nothing, since its walls are single faces and no
+    cell keeps a plane of theirs: 246 lie in gaps of 0.6 of a cell between a box and a side wall,
+    and 120 on the line where a side wall meets the ceiling. The module has read two ways through
+    since, the point pushed back behind its own face and the point lifted past a wall and pushed on.
+
+    **Some normals at edges are wrong.** 143 of the 772 dark reads and 69 of the 307 have a normal
+    more than 26 degrees off the model's, and 1,661 of 285,814 lit ones. `depthNormal` takes the
+    nearer neighbor on each axis by itself, so one step can lie on the wall and the other on the
+    ceiling. The binding's kernel tries the one of the four corners whose normal lies nearest the
+    given one.
+
+    **Ruled on the signs, 2026-12-24.** The fill stays as it is and the blend keeps its start at 16.
+    A point whose pushes end behind its own face is shut. That catches 69 of 772 and 32 of 307 dark
+    reads and 390 of the living room's 602 short ones, loses 7 of 246,155 and 415 of 457,425 good
+    reads, brings no room further from the trace and takes 3,365 black pixels from the living room.
+    The open share is out, since it gives veach-ajar 4,000 black pixels more, and a push along the
+    normal by itself is out at 21 and 17 in 100 good reads.
+
+    A push along the normal by more than 0.7, from a place where the field is under 0, catches 371
+    of the 461 dark reads in the Cornell box's two gaps and loses 0.8 and 1.0 in 100 good ones. It
+    is tried in the pictures with the first and goes in where no room gets further from the trace
+    and none gains black. No sign tells the bright square yet. Two pushes that run against each
+    other are counted for it once, and without a result it is a limit named in the docs.
+
+    The normal picked by the given one leaves none of the 143 wrong ones and 20 of the 69, yet three
+    rooms get 0.002 to 0.005 further from the trace and veach-ajar gains 289 black pixels. It is not
+    taken before the cause is read. After both, the counts are taken again and the living room's
+    places with no clear cell are ruled on, with 60 texels by (0.3, 2.2, 2.7) that are dark well
+    clear of any surface. None of these mends moves the Cornell box's 0.350, so the distance is read
+    by cascade in the four rooms next.
+
+    602 of the living room's lit texels, about 2,400 pixels in 94 patches, are far short of a trace
+    that is the room's own middle, 305 of them on the wall by the standing lamp. Their cells about
+    the point are open by 0.05 in the middle, where all lit reads have 0.63, and the light is
+    divided by that share. 574 of them were pushed.
+
+350, shortened on 2026-12-24. Its first reading and the plan of the reads after it:
+
+    **Read on 2026-12-24, at cells of 0.25 and 0.125.** The first figure is the picture's light as a
+    share of the traced one's, the second its mean distance from it. Cornell box: the split 0.651
+    and 0.309 at 0.25, the sweep 0.943 and 0.786, the same at both cells. Veach-ajar: the split 0.74
+    and 0.29 at 0.25, 0.64 and 0.36 at 0.125, the sweep 0.917 and 0.310 at 0.25, and nearly black at
+    0.125, where its lamp is longer than the 16 cells a lamp is carried over. Living room: the split
+    0.65 and 0.37, then 0.60 and 0.42, the sweep 0.988 and 0.332, then 0.946 and 0.354. Staircase:
+    the split 0.85 and 0.21, then 0.98 and 0.11, the sweep 1.224 and 0.334, then 1.351 and 0.440.
+
+    **The bar is not met.** By the picture the sweep leaves black areas with hard edges on the
+    Cornell box's back and side walls, a black strip down veach-ajar's door, black patches by the
+    living room's lamp, and a bright spot on the staircase's right wall. The split has none of
+    these. With `pinched` off the large black areas go by the picture, and the share of the
+    picture's blocks under two thirds of the trace falls from 0.172 to 0.054 in the Cornell box and
+    from 0.179 to 0.075 in veach-ajar, so they are the module's corner rule, its item 82. The
+    brightness is not: the Cornell box then reads 1.264 and the staircase is unchanged at 1.223 and
+    1.351. What stays black lies at the feet of the Cornell box's two boxes and in the room's
+    corners.
+
+    **The Cornell box's walls are too bright by themselves.** Its left and back walls read about 1.4
+    of the trace whichever form a face reads its light by: 1.11 of the light and 0.53 of distance as
+    the module has it, 1.12 and 0.52 with the squares, 1.16 and 0.56 with the greater of squares and
+    flow for the pixel. The module finds the same in its own box, 1.03 to 1.83 by where the box lies
+    among the cells. One cause is that the light a surface sends of its own is worked out at the
+    middle of its cell, nearer the lamp than the surface is. In the module's box, with it worked out
+    at the surface, all light goes from 1.15 and 1.55 of the exact figure to 1.00 and 1.35. The six
+    sums a pixel reads stay at the middle, since the pixel's read already allows for it. So the room
+    is read with `ownLight` alone moved to the surface, off and on, at 0.25. Then the lamps' sums
+    alone and the rest alone are read at the tall box's front beside the trace.
+
+    **Where the finer cascade gives way.** All of this room lies past 2.6 from the eye, so cells of
+    0.25 and of 0.125 as the finest read the same there, 0.25 and 0.5. The blend to the coarser
+    cascade runs from 11 to 21 cells from the eye, and what a coarser cell reads beside a wall is
+    too bright. One read with the blend from 16 to 21 says what that is worth: the light, the
+    distance and the share of the picture that has any of the coarser cascade in it, before and
+    after. It is a reading alone, since the constant is the module's.
+
+350, shortened again on 2026-12-24. Its readings before the module's `76ddfe37`:
+
+    **Read again on the module's `00f2c422`.** The large black areas are gone by the picture. The
+    first figure is again the light as a share of the trace's, the second the mean distance: Cornell
+    box 1.108 and 0.532 at both cells; veach-ajar 0.930 and 0.310 at 0.25, and still nearly black at
+    0.125 by its long lamp; living room 0.889 and 0.272, then 0.853 and 0.299; staircase 1.247 and
+    0.342, then 1.472 and 0.530. One frame differs from the next by nothing in any of them. The
+    split as it ships, on the same commit at 0.25: Cornell box 0.747 and 0.210, veach-ajar 0.739 and
+    0.289, living room 0.647 and 0.374, staircase 0.847 and 0.208. Of the four only the living room
+    lies nearer the trace than the split does, so the bar is not met yet.
+
+    **The Cornell box's walls were too bright by the light a surface sends of its own**, worked out
+    at the middle of its cell and so nearer the lamp than the surface is. Read at 0.25 with it
+    worked out at the surface and the pixel's read of the module's `39e08cc5`, the box goes from
+    1.159 and 0.557 to 0.978 and 0.428, and veach-ajar from 0.927 and 0.321 to 0.974 and 0.301. The
+    box's back wall goes from 1.420 to 1.220, its left wall from 1.452 to 1.307 and the tall box's
+    front at the top from 0.449 to 0.404. The module has it at `76ddfe37`.
+
+    **Where the finer cascade gives way.** With the blend to the coarser cascade from 16 to 21 cells
+    from the eye in place of 11 to 21, the box reads 0.803 and 0.350, the largest gain in distance
+    so far, and its back wall goes from 1.220 to 0.644. By the coarser cells' part there, 0.46, they
+    alone would read the wall at about 1.9, which is inferred. The box stands 5.8 to 7.8 from the
+    eye, so it is 4 cells of 0.5 across and 2 of 1.0. That is one room without a walk.
+
+    **Ruled: the four rooms are read on `76ddfe37` with the blend from 11 and from 16.** The
+    module's constant goes to 16 if the four lie nearer the trace by it on the mean, none lies
+    farther by more than 0.01, and no band goes over the walls on the binding's walk.
+
+    **Ruled: the Cornell box is read from its opening too**, with the eye in the plane of the
+    opening and cells of 0.125 as the finest, beside a trace of its own and the split there. The
+    room is 16 cells deep then. That tells a room too small for its cells from a fault of the
+    sweep's own. The bar at the scene's own camera stands as it is.
+
+    **The tall box's front** is short in both parts of its light, 0.35 to 0.41 of the trace's
+    straight light and 0.44 to 0.58 of its bounced light, so the lamp's march alone does not explain
+    it. It is looked into further only if it is as short from the opening. **The field's lead**
+    moves the sweep by nothing and the split by 0.014, and is closed.
+
+    In a map of the places without light the way out for want of field takes 0.4 to 3.2 in a hundred
+    pixels, the way back 0.5 to 2.3 and the lack of an open cell under 0.2. The fill from the
+    neighbors hides nearly all of them.
+
 318. **The engine hands the split module its interface.** The direction of 2026-11-26 (Decision
     125), the engine's whole work. The module's rc_split.slang (its commit b3862c6 and after)
     declares what a host hands, the visible points with depth, normal and seenAt, the eye and the
@@ -29567,7 +29863,6 @@ scattering and what follows it, and item 7 for a wait.
 
     Parked on 2026-12-22 by Decision 132 before its ask went to the module; it comes back only if
     the split layout stays.
-
 
 ## Head records
 

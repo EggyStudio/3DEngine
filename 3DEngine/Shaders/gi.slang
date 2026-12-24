@@ -220,13 +220,16 @@ public float3 ggxReflected(float3 n, float3 v, float3 l, float3 f0, float roughn
 // falling off as the model pass has it. The sun is found through shadows where they hold p and
 // through the field elsewhere, and a lamp that casts shadows through the field, so a lamp the field
 // hides lights none of a glossy hit either. A lamp's march goes toward the lamp from a cell and a
-// half off the surface, looking from its first step and stopping two cells short of the lamp so its
-// own fitting does not hide it. Kept two cells clear at its start as well, as seesThrough keeps
-// both its ends, the march would begin a unit past its point in cells of half a unit and pass over
-// a wall that near the surface, so a lamp outside a closed room of walls 0.3 thick would light the
-// floor inside along the wall's foot. The lamps are read in one loop with one march of the field
-// and one reflection in it, since each place a ray's hit is lit holds a copy of the whole. The sun
-// is read before the loop, with its own march and reflection, so the loop holds no device ray.
+// half off the surface, looking from its first step. It stops half a cell or a quarter of a unit
+// short of the lamp, whichever is more, so the lamp's own fitting does not hide it. The quarter
+// is one length in all cells up to half a unit, so a fitting does not go dark as the eye comes
+// near, and any farther short the march would pass over a floor the lamp hangs close under and
+// light the room above. Kept two cells clear at its start, as seesThrough keeps both its ends, the
+// march would begin a unit past its point in cells of half a unit and pass over a wall that near
+// the surface, so a lamp outside a closed room of walls 0.3 thick would light the floor inside
+// along the wall's foot. The lamps are read in one loop with one march of the field and one
+// reflection in it, since each place a ray's hit is lit holds a copy of the whole. The sun is read
+// before the loop, with its own march and reflection, so the loop holds no device ray.
 public float3 directReflected<V : IVolume, Shadows : IHitShadows>(V field, SceneFieldInfo info, GiLights lights, float3 p, float3 n,
     float3 v, float3 diffuse, float3 f0, float roughness, float widen, Shadows shadows)
 {
@@ -268,8 +271,9 @@ public float3 directReflected<V : IVolume, Shadows : IHitShadows>(V field, Scene
             result *= smoothstep(light.cone.y, max(light.cone.x, light.cone.y + 1e-4), dot(-l, light.directionAndRange.xyz));
         float3 along = light.positionAndKind.xyz - from;
         float apart = length(along);
-        if (light.colorAndShadow.w >= 0.5 && result > 0.0 && apart > cell * 2.0
-            && traceField(field, info, from, along / apart, 0.0, apart - cell * 2.0) >= 0.0)
+        float reach = apart - max(cell * 0.5, 0.25);
+        if (light.colorAndShadow.w >= 0.5 && result > 0.0 && reach > 0.0
+            && traceField(field, info, from, along / apart, 0.0, reach) >= 0.0)
             continue;
         float3 fresnel;
         float3 specular = ggxReflected(n, v, l, f0, roughness, widen, fresnel);

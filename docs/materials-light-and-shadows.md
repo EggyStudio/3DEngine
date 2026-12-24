@@ -503,6 +503,10 @@ Vector3 lampAt = default;
 DrawSphere(lampAt, 0.12f, new Color(255, 230, 190));
 ```
 
+With global illumination on, the light such a lamp sends round a room passes a closed model around
+it that is up to about 0.4 of a unit wide, and one 0.6 wide or wider hides most of it or all, as
+[Where it falls short](global-illumination.md#where-it-falls-short) says.
+
 ## Light from a sky
 
 `SetEnvironmentMap` lights models from every side by a sky image, so a smooth surface reflects the

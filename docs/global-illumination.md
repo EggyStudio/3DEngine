@@ -482,6 +482,11 @@ mirror plane](materials-light-and-shadows.md#a-mirror-plane) says.
   A double-sided face is held by its plane in
   the cells it is nearest, so two of them two cells apart, as a field of crops, leave the gap
   between them open.
+- **A lamp in a wide closed fitting.** The indirect light of a lamp that casts shadows looks past
+  what stands within a quarter of a unit of the lamp, or half a cell where that is more, so a small
+  fitting drawn as a model does not hide it. In a closed fitting 0.6 of a unit wide the room keeps
+  a quarter of the lamp's indirect light in cells of a half and none in cells of a quarter, and in
+  one 0.8 wide none in either. A lamp that casts no shadows keeps it all.
 
 The terms of the method that stand unmended, each with its cause, the room and the figure that
 show it and the forms read against it, are under Where the method stops in

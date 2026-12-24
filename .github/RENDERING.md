@@ -1430,7 +1430,13 @@ still, since a render target draws its own shadow into the same map before its s
 trace.
 
 The march toward a lamp from a hit (`hiddenLampLight`) starts a cell and a half off the surface and
-looks from its first step, stopping two cells short of the lamp so its own fitting does not hide it.
+looks from its first step, stopping half a cell or 0.25 of a unit short of the lamp, whichever is
+more, so its own fitting does not hide it. Stopped two cells short, it passed over a floor the lamp
+hangs close under, and of 16 closed rooms in cells of 0.5 with a lamp 0.7 under the floor the worst
+read 2.365 of its light without the lamp at `High`, where it reads 0.999. In cells of 0.25 a lamp in
+the middle of a closed cube keeps 0.989 of its indirect light where the cube is 0.3 wide, 0.949
+where it is 0.4 and none where it is 0.6, and in cells of 0.5 it keeps 0.948, 0.877 and 0.225
+(`GlobalIlluminationTests.LampEnds.cs`).
 Kept two cells clear at its start as well, as `seesThrough` keeps both its ends, it began a unit
 past its point in cells of half a unit and passed over a wall that near, so with a lamp outside a
 closed room of walls 0.3 thick, 0.7 from the wall's middle, the hits of a probe inside brought 0.110
