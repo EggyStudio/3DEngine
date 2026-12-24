@@ -1203,3 +1203,21 @@ development GPU alone and are among the skipped on lavapipe. The two that fail a
 read the built package, which fail until a fresh one is built. The norms and the document links
 pass. The review's working copy is carried as it stands, with items 264, 350, 362 and 363 and the
 archived reply 247.
+
+249. The RadianceCascades module moves from its `00f2c422` to its `76ddfe37`. Of the module's
+shaders main draws with, `rc_field_code.slang` alone changes, and in comments alone, so the split
+draws the same picture. That is read from the diff and not from a run of both. The rest is the sweep
+in `rc_sweep.slang`, which main does not draw, with its tests and documents.
+
+Item 363's limit stands in the documents. `docs/global-illumination.md` says under where it falls
+short that more of a lamp's light comes through where the way to the lamp crosses a thin wall at a
+slant, and names a spot behind a wall about 0.2 thick in cells of 0.25 that took 0.229 of the lamp's
+light. `docs/materials-light-and-shadows.md` points there. `RENDERING.md` says where the march
+leaves the wall and what the way out read along the wall alone would cost.
+
+The rows that ran on this commit alone are the norms and document links, 21 passed, and on the
+development GPU under validation every row whose name holds `GlobalIllumination`, `Glow`,
+`BounceRooms`, `SceneField` or `CascadeEdge`, 229 passed, none failed and 55 skipped. The full
+suites run once, on the commit after it, which mends a needless whole build of a cascade. The
+review's working copy is carried as it stands, with no edit of the reviewer's since the commit
+before.

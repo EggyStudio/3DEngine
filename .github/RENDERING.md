@@ -1273,7 +1273,11 @@ glow light's march takes for an edge grazed, and the way out along a point's nor
 the wall where the point faces it. In cells of 0.25 at `High`, behind walls of 0.1 to 0.4 halfway to
 a lamp ten units off, turned by 9, 17 and 45 degrees, a face reads over 0.0004 at 51 of 108 places.
 The most is 0.0125 behind walls of 0.1 and 0.2, 0.008 behind 0.3 and 0.0001 behind 0.4, where 0.024
-to 0.026 arrives with no wall and a path-traced reference reads none behind one. A level slab of 0.1
+to 0.026 arrives with no wall and a path-traced reference reads none behind one. Where the way to
+the lamp crosses a wall 0.216 thick at a slant, the march lets 0.229 of the lamp by, since the step
+across the way toward the nearest face leaves the wall mostly through its thickness, 0.185 long. The
+way out read along the wall alone stops it and takes the scene's pass up to 3.8 ms longer, so the
+march keeps the shorter step. A level slab of 0.1
 to 0.8 over a floor lets none through. The faces of a box's edge, which meet square, are not taken
 for a wall. It took a
 cascade's build in `shaders_scene_field` from 0.44 ms to 0.46 on the GPU (`field.rebuild 4000`,

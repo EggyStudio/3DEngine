@@ -478,7 +478,9 @@ mirror plane](materials-light-and-shadows.md#a-mirror-plane) says.
   light, but for a little of a small lamp's where the wall stands turned from the grid. In cells of
   a quarter, behind walls of 0.4, 0.8 and 1.2 cells turned by 9 and 17 degrees, a face ten units
   from the lamp took at most 0.0125 of light where 0.024 to 0.026 arrives with no wall, and behind a
-  wall of 1.6 cells at most 0.0001. A gap thinner than a cell is closed to light.
+  wall of 1.6 cells at most 0.0001. More comes through where the way to a lamp crosses such a wall
+  at a slant. Behind one about 0.2 of a unit thick, in cells of a quarter, a spot took 0.229 of the
+  lamp's light where it should take none. A gap thinner than a cell is closed to light.
   A double-sided face is held by its plane in
   the cells it is nearest, so two of them two cells apart, as a field of crops, leave the gap
   between them open.

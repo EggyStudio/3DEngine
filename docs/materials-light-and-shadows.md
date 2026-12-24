@@ -627,8 +627,9 @@ four cascades of 0.25 reach 16 units across in the first and 128 in the last. A 
 as a model from an OBJ file is, has no inside and is held half a cell thick on either side, and a
 closed wall thinner than a cell, which may have no cell's middle inside it, is held the same about
 its middle, so a wall or a floor thinner than a cell still stops what is traced through the field,
-but for a little of a small lamp's light where a wall stands turned from the grid, as [Where global
-illumination falls short](global-illumination.md#where-it-falls-short) says.
+but for some of a small lamp's light where a wall stands turned from the grid or the light crosses
+it at a slant, as [Where global illumination falls
+short](global-illumination.md#where-it-falls-short) says.
 An emissive mesh thinner than a cell, as a strip on a wall, lends its light to the cells near it, a
 share as large as the part of a cell it covers, so it lights its room through global illumination.
 An open mesh, as a ground plane, is inside only below its faces and not past its rim. A mesh drawn
