@@ -3,11 +3,14 @@
 // file built with one name or none. SWEEP_WALLS and SWEEP_STOPS read which steps between the cells
 // of the turn's cascade a surface stops, SWEEP_LAMPS works out the light the lamps bring straight
 // to its cells, SWEEP_SEND the light its surfaces send and SWEEP_WAVE a wave of the light carried,
-// and the plain build adds up what a pixel reads.
+// and the plain build adds up what a pixel reads. SWEEP_READ reads that at each texel of a view's
+// depth, and SWEEP_FILL gives a texel whose read found no light that of one near it.
 import scenefield;
 import gi;
 import probelight;
+import screenmarch;
 import rc_sweep;
+import swept;
 
 struct SweepPush
 {
@@ -19,15 +22,12 @@ struct SweepPush
 
 struct SweepFrame
 {
-    // The least corner of each cascade counted in its cells from the world's origin, and as it lay
-    // in the turn it had before.
-    int4 corner[4];
-    int4 before[4];
-    // Where its light lies against the frame's origin, at the corner before where the first one's w
-    // says that it moves in the next turn, and the width of a cell in w.
-    float4 lies[4];
+    SweptCells cells;
     // The places the lamps' light is worked again within, how far from each in w.
     float4 places[16];
+    // xyz: the frame's origin in the numbers the cells are counted by, less whole widths of the
+    // coarsest cascade, after which every cell is kept where it was. w: unused.
+    float4 origin;
 };
 
 [[vk::push_constant]]
@@ -68,12 +68,25 @@ RWStructuredBuffer<uint> lampSums;
 [[vk::binding(15, 0)]]
 SamplerCube environment;
 
+// A view's depth with its surfaces' normals and its camera, and what it reads of the light, a texel
+// for each of the depth's (surfaceGathered and surfaceSkies in lightset.slang).
+[[vk::binding(16, 0)]]
+Sampler2D depth;
+[[vk::binding(17, 0)]]
+Texture2D<float4> surfaceNormals;
+[[vk::binding(18, 0)]]
+ConstantBuffer<ScreenView> view;
+[[vk::binding(19, 0)]] [format("rgba16f")]
+RWTexture2D<float4> gathered;
+[[vk::binding(20, 0)]] [format("rgba8")]
+RWTexture2D<float4> skyShares;
+
 // Where a cell counted from its cascade's corner is kept, its place in the world wrapped at the
 // cascade's side as the module keeps it (cellIndex).
 int keptAt(int cascade, int3 cell)
 {
     int size = push.pass.size;
-    cell = (frame.corner[cascade].xyz + cell) & (size - 1);
+    cell = (frame.cells.corner[cascade].xyz + cell) & (size - 1);
     return ((cascade * size + cell.z) * size + cell.y) * size + cell.x;
 }
 
@@ -85,15 +98,15 @@ int besideAt(int at)
 }
 
 // The light from beyond the field along a way, the environment map's mean over about as wide a cone
-// as one way of the sweep stands for, or the ambient lights' where there is no map.
-float3 skyFrom(float3 toward)
+// as a texel of a map with that many to a face's side, or the ambient lights' where there is no
+// map.
+float3 skyFrom(float3 toward, int texels)
 {
     if (lights.sky.w <= 0.5)
         return lights.sky.rgb;
     uint width, height, levels;
     environment.GetDimensions(0, width, height, levels);
-    // Four texels a face's side, 96 of them all around, as many as the ways.
-    float lod = clamp(log2(float(width) / 4.0), 0.0, float(levels) - 1.0);
+    float lod = clamp(log2(float(width) / float(texels)), 0.0, float(levels) - 1.0);
     return environment.SampleLevel(toward, lod).rgb * lights.sky.rgb;
 }
 
@@ -116,11 +129,12 @@ struct SceneVolume : ISweepVolume
         total[at] = straight == 0u ? light : packLight(lightOf(light) + lightOf(straight));
     }
 
-    float3 entering(float3 way, int3 cell) { return skyFrom(-way); }
+    // Four texels a face's side, 96 of them all around, as many as the ways.
+    float3 entering(float3 way, int3 cell) { return skyFrom(-way, 4); }
     uint movedAt(int cascade) { return moved[cascade].load(); }
     void keepMoved(int cascade, uint turn) { moved[cascade].store(turn); }
-    int3 cornerOf(int cascade) { return frame.corner[cascade].xyz; }
-    int3 cornerBefore(int cascade) { return frame.before[cascade].xyz; }
+    int3 cornerOf(int cascade) { return frame.cells.corner[cascade].xyz; }
+    int3 cornerBefore(int cascade) { return frame.cells.before[cascade].xyz; }
 }
 
 FieldOf<SheetVolume> fieldRead() { return FieldOf<SheetVolume>(SheetVolume(sceneField, fieldSecond), fieldInfo); }
@@ -176,8 +190,8 @@ float3 acrossWay(float3 way)
 void run(int3 cell, int3 block, int lane)
 {
     int cascade = push.pass.cascade;
-    int3 been = cell + frame.corner[cascade].xyz - frame.before[cascade].xyz;
-    float4 lies = frame.lies[cascade];
+    int3 been = cell + frame.cells.corner[cascade].xyz - frame.cells.before[cascade].xyz;
+    float4 lies = frame.cells.lies[cascade];
     float3 p = lies.xyz + (float3(cell) + 0.5) * lies.w;
     bool again = push.places < 0 || any(been < 0) || any(been >= push.pass.size);
     for (int i = 0; i < push.places && !again; i++)
@@ -216,6 +230,138 @@ void run(int3 cell, int3 block, int lane)
         lampSums[6 * at + f] = packLight(sums[f]);
     lampSums[besideAt(at)] = packLight(sends ? lightOnFace(over, under, normal) : float3(0.0));
 }
+#elif defined(SWEEP_READ) || defined(SWEEP_FILL)
+static const int GroupX = 8, GroupY = 8, GroupZ = 1;
+
+// What a texel holds until SWEEP_FILL where its read found no light, the least half float.
+static const float Unlit = -65504.0;
+
+// The point at uv of the depth d as its way from the eye.
+float3 fromEyeAt(float2 uv, float d)
+{
+    float4 way = mul(view.inverseFromEye, float4(uv * 2.0 - 1.0, d, 1.0));
+    return way.xyz / way.w;
+}
+
+#if defined(SWEEP_READ)
+// The field in the numbers the volume's cells are counted by, which the module finds a cell's place
+// from.
+struct CountedField : IFieldVolume
+{
+    FieldOf<SheetVolume> field;
+    float3 origin;
+    int cascadeOf(float3 p, float margin) { return field.cascadeOf(p - origin, margin); }
+    float4 cornerAndCell(int cascade)
+    {
+        float4 corner = field.cornerAndCell(cascade);
+        return float4(corner.xyz + origin, corner.w);
+    }
+    int size() { return field.size(); }
+    float4 cellAt(int cascade, int3 at) { return field.cellAt(cascade, at); }
+    float4 between(int cascade, float3 at) { return field.between(cascade, at); }
+    float3 secondAt(int cascade, int3 at) { return field.secondAt(cascade, at); }
+}
+
+// The normal of the surface the depth holds at uv toward the eye, from the nearer of the texels on
+// either side along each axis, the texel inside alone at the depth's edge.
+float3 depthNormal(float2 uv, float3 fromEye)
+{
+    float2 texel = 1.0 / view.sizes.xy;
+    float3 right = fromEyeAt(uv + float2(texel.x, 0), depth.SampleLevel(uv + float2(texel.x, 0), 0).r) - fromEye;
+    float3 left = fromEye - fromEyeAt(uv - float2(texel.x, 0), depth.SampleLevel(uv - float2(texel.x, 0), 0).r);
+    float3 down = fromEyeAt(uv + float2(0, texel.y), depth.SampleLevel(uv + float2(0, texel.y), 0).r) - fromEye;
+    float3 up = fromEye - fromEyeAt(uv - float2(0, texel.y), depth.SampleLevel(uv - float2(0, texel.y), 0).r);
+    float3 across = uv.x + texel.x > 1.0 ? left : uv.x - texel.x < 0.0 || dot(right, right) < dot(left, left) ? right : left;
+    float3 along = uv.y + texel.y > 1.0 ? up : uv.y - texel.y < 0.0 || dot(down, down) < dot(up, up) ? down : up;
+    float3 n = surfaceNormal(cross(across, along), -fromEye);
+    return dot(n, -fromEye) < 0.0 ? -n : n;
+}
+
+// The light a texel's point takes about its shaded normal, read on its face's side, and about the
+// way its view is mirrored along, by which the environment's reflection is weighed.
+void run(int3 cell, int3 block, int lane)
+{
+    int2 texel = cell.xy;
+    if (any(float2(texel) >= view.sizes.xy))
+        return;
+    float2 uv = (float2(texel) + 0.5) / view.sizes.xy;
+    float d = depth.SampleLevel(uv, 0).r;
+    gathered[texel] = float4(-1.0);
+    skyShares[texel] = float4(1.0, 0.5, 0.5, 0.5);
+    if (d >= 1.0)
+        return;
+    float3 fromEye = fromEyeAt(uv, d);
+    float3 face = depthNormal(uv, fromEye);
+    float4 given = surfaceNormals.Load(int3(texel, 0));
+    float3 n = given.w > 0.5 ? normalize(given.xyz) : face;
+    float3 mirrored = reflect(normalize(fromEye), n);
+    SceneVolume volume;
+    CountedField field = { fieldRead(), frame.origin.xyz };
+    float3 place = view.eye.xyz + fromEye + frame.origin.xyz;
+    float2x4 light = lightAlongBoth(field, volume, push.pass, fieldInfo.eye.xyz + frame.origin.xyz, place, face, float2x3(n, mirrored));
+    // How much of the light from beyond the field comes along the mirrored way.
+    const float3 seen = float3(0.2126, 0.7152, 0.0722);
+    float sky = saturate(dot(light[1].xyz / Pi, seen) / max(dot(skyFrom(mirrored, 2), seen), 1e-6));
+    gathered[texel] = float4(light[0].w > 0.0 ? light[0].xyz / Pi : float3(Unlit), length(fromEye));
+    skyShares[texel] = float4(sky, n * 0.5 + 0.5);
+}
+#else
+// The point a texel's middle shows as its way from the eye.
+float3 fromEyeOf(int2 texel)
+{
+    float2 uv = (float2(texel) + 0.5) / view.sizes.xy;
+    return fromEyeAt(uv, depth.SampleLevel(uv, 0).r);
+}
+
+// A texel without light looks along eight ways at 1, 2, 4, 8 and 16 texels and takes the light of
+// the point nearest to its own in the world among those lit that face within 60 degrees of its way,
+// else among all those lit, else stays dark. The light from beyond the field never stands in, since
+// it is wrong by the whole room. Wave 0 keeps what a texel takes below 0, where no other reads it
+// for a lit one, and wave 1 turns it over.
+void run(int3 cell, int3 block, int lane)
+{
+    int2 size = int2(view.sizes.xy), texel = cell.xy;
+    if (any(texel >= size))
+        return;
+    float4 own = gathered[texel];
+    if (own.x >= 0.0 || own.a < 0.0)
+        return;
+    if (push.pass.wave == 1)
+    {
+        gathered[texel] = float4(own.x > Unlit ? -own.rgb : float3(0.0), own.a);
+        return;
+    }
+    float3 place = fromEyeOf(texel), n = skyShares[texel].gba * 2.0 - 1.0;
+    float facingFar = 1e30, litFar = 1e30;
+    float3 facing = float3(0.0), lit = float3(0.0);
+    for (int step = 1; step <= 16; step *= 2)
+        for (int way = 0; way < 8; way++)
+        {
+            int at = way < 4 ? way : way + 1;
+            int2 there = texel + step * (int2(at % 3, at / 3) - 1);
+            if (any(there < int2(0)) || any(there >= size))
+                continue;
+            float3 light = gathered[there].rgb;
+            if (light.x < 0.0)
+                continue;
+            float3 off = fromEyeOf(there) - place;
+            float far = dot(off, off);
+            if (far < facingFar && dot(skyShares[there].gba * 2.0 - 1.0, n) >= 0.5)
+            {
+                facingFar = far;
+                facing = light;
+            }
+            if (far < litFar)
+            {
+                litFar = far;
+                lit = light;
+            }
+        }
+    // At least the least half float held whole, so that what is dark stays below 0 too.
+    if (litFar < 1e30)
+        gathered[texel] = float4(-max(facingFar < 1e30 ? facing : lit, float3(1.0 / 16384.0)), own.a);
+}
+#endif
 #else
 static const int GroupX = 64, GroupY = 1, GroupZ = 1;
 

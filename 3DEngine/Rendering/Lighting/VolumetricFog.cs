@@ -135,23 +135,27 @@ internal sealed class VolumetricFogRenderer : IDisposable
             Tiles = new Vector4(0, 0, scale.X, scale.Y),
         };
         var (shadowView, shadowSampler) = Sun(renderWorld, device, settings, ref uniforms);
-        // The cells read the split cascades' store where the window's frame of them ran, and the
-        // ambient lights alone while it waits for the field, as the window's pixels take the light
-        // from beyond the probes alone then.
+        // The cells read the split cascades' store where the window's frame of them ran, or the
+        // light swept through the field's cells where the views do, and the ambient lights alone
+        // while either waits for the field, as the window's pixels take the light from beyond the
+        // probes alone then.
         var passes = renderWorld.TryGet<IIlluminationPasses>();
-        var store = renderWorld.TryGet<IlluminationBinding>() is not null && passes?.SplitReach(renderWorld, device) > 0 ? passes.StoreRead : null;
+        var bound = renderWorld.TryGet<IlluminationBinding>() is not null;
+        var store = bound && passes?.SplitReach(renderWorld, device) > 0 ? passes.StoreRead : null;
+        var swept = bound ? passes?.SweptRead : null;
         if (store is { } read)
         {
             uniforms.Store = new Vector4(read.Slots, read.Spacing, read.Cascades, 1);
             uniforms.StoreEye = new Vector4(read.Eye, 0);
             uniforms.StoreOrigin = new Vector4(read.Origin, 0);
         }
+        if (swept is { } volume) uniforms.Store = new Vector4(volume.Size, 0, volume.Cascades, 2);
         // Where the store holds none of a cell, or light does not bounce, the ambient lights.
         foreach (var light in renderWorld.TryGet<RenderLights>()?.All ?? [])
             if (light.Kind == LightKind.Ambient) uniforms.Ambient += new Vector4(light.EmittedColor, 0);
         uniforms = Placed(uniforms, renderWorld.TryGet<RenderOrigin>());
         _retired.Add((_frame, FogStages.Of(device).RecordFog(renderContext.CommandBuffer, sized.Fog, MemoryMarshal.AsBytes(new ReadOnlySpan<Uniforms>(in uniforms)),
-            shadowView, shadowSampler, store)));
+            shadowView, shadowSampler, store, swept)));
         _push = new DecodePush { InverseViewProjection = shown, Eye = new Vector4(eye, 1), Slices = new Vector4(start, far, scale.X, scale.Y) };
     }
 

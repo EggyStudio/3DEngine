@@ -71,7 +71,9 @@ public struct Lighting
     // which a pixel's place in the screen's images is taken back by (screenPlace).
     public float4 ambientOcclusion;
     // 1 in x when the view's light from all around is indirect light, the split cascades' gather
-    // (surfaceGathered), in every view where global illumination is on. yzw: unused.
+    // (surfaceGathered), in every view where global illumination is on. y: 1 where that is the
+    // light swept through the scene field's cells instead (lightSwept), and zw: the view's pixels
+    // across and down there.
     public float4 indirect;
     // x: the switches a reading sets, 1 where every surface is drawn white, the light alone
     // (gi.albedo off), 2 where the reflection of the indirect light is left out (gi.specular off)
@@ -115,6 +117,10 @@ public float3 placeOf(float3 world)
 
 [[vk::binding(0, 1)]]
 public ConstantBuffer<Lighting> lighting;
+
+// Whether the view's pixels take the light swept through the scene field's cells (gi_sweep.slang)
+// in place of the split cascades' gather. It holds the glow lights' own light with it.
+public bool lightSwept() { return lighting.indirect.y > 0.0; }
 
 // The depths the shadowed light sees, or a white texture, which reads as nothing in shadow.
 [[vk::binding(1, 1)]]

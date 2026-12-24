@@ -121,7 +121,8 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
     /// <paramref name="camera"/> that its occlusion was worked out from (<see
     /// cref="AmbientOcclusionRenderer.DrawTarget"/>), after this frame's window's gather and ahead
     /// of its pass, its points asking for probes and tracing their rays in the window's frame after
-    /// (<see cref="IIlluminationPasses.GatherView"/>).
+    /// (<see cref="IIlluminationPasses.GatherView"/>), or reads the swept light at that depth where
+    /// the window's frame does.
     /// </summary>
     public void DrawTarget(RenderContext renderContext, RenderWorld renderWorld, int id, Extent2D size, Matrix4x4 camera)
     {
@@ -131,7 +132,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
             || !Matrix4x4.Invert(camera, out _)) return;
         var targets = renderWorld.TryGet<TargetIllumination>();
         if (targets is null) renderWorld.Set(targets = new TargetIllumination());
-        var surface = HoldSplitView(renderContext, renderWorld, device, id, depth, size, camera, gather: true);
+        var surface = HoldView(renderContext, renderWorld, device, id, depth, size, camera, gather: true);
         targets.ByTarget[id] = new IlluminationBinding(_lights, field.Field, depth, GlowLights: _glowMarched, Surface: surface);
     }
 

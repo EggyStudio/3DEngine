@@ -16,7 +16,7 @@ namespace Engine.Tests.Rendering;
 /// </remarks>
 [Collection("E3D")]
 [Trait("Category", "Render")]
-public sealed class SweptLightTests(ITestOutputHelper output) : IDisposable
+public sealed partial class SweptLightTests(ITestOutputHelper output) : IDisposable
 {
     private const int Cascades = 2, Size = SceneFieldPlan.Resolution;
     private const float Cell = 0.25f;
@@ -37,17 +37,19 @@ public sealed class SweptLightTests(ITestOutputHelper output) : IDisposable
         SetSceneField(Cascades, Cell, 4);
         SetGlobalIllumination(GlobalIllumination.High);
         SetAmbientLight(Color.Black, 0);
-        GetApp().World.Resource<GlobalIlluminationSettings>().SweptLight = swept;
+        SetSweptLight(swept);
         return LoadModelFromMesh(GenMeshCube(1, 1, 1));
     }
 
     private static GlobalIlluminationRenderer Renderer => GetApp().World.Resource<Engine.Renderer>().RenderWorld.TryGet<GlobalIlluminationRenderer>()!;
 
-    private static void Frame(Vector3 eye, Action draw)
+    private static void Frame(Vector3 eye, Action draw) => Frame(new Camera3D(eye, eye - Vector3.UnitZ, Vector3.UnitY, 60), draw);
+
+    private static void Frame(Camera3D camera, Action draw)
     {
         BeginDrawing();
         ClearBackground(Color.Black);
-        BeginMode3D(new Camera3D(eye, eye - Vector3.UnitZ, Vector3.UnitY, 60));
+        BeginMode3D(camera);
         draw();
         EndMode3D();
         EndDrawing();
@@ -70,7 +72,8 @@ public sealed class SweptLightTests(ITestOutputHelper output) : IDisposable
         return named;
     }
 
-    private static readonly string[] SweepPasses = ["gi_sweep_walls", "gi_sweep_lamps", "gi_sweep_send", "gi_sweep_waves", "gi_sweep_sums"];
+    private static readonly string[] SweepPasses = ["gi_sweep_walls", "gi_sweep_lamps", "gi_sweep_send", "gi_sweep_waves", "gi_sweep_sums",
+        "gi_sweep_read"];
 
     // The frames after a change of method whose times are of frames recorded before it.
     private const int InFlight = 6;
@@ -84,7 +87,8 @@ public sealed class SweptLightTests(ITestOutputHelper output) : IDisposable
         Passes(block, 40).Should().BeEquivalentTo(SweepPasses, "the sweep's passes run and none of the split's");
         Renderer.Sweep.Should().NotBeNull("the volume is held");
         Renderer.Split.Should().BeNull("the split's store is not made");
-        Renderer.Surface.Should().BeNull("nor the images its gather writes");
+        (Renderer.Surface!.Width, Renderer.Surface.Height, Renderer.Surface.Corners is null).Should().Be((48, 32, true),
+            "nor what its gather keeps, the window reading the volume at each texel of its depth");
         Renderer.Rays.Should().BeNull("nor the scene its rays are traced through");
         var plan = GetApp().World.Resource<Engine.Renderer>().RenderWorld.TryGet<SceneFieldRenderer>()!.Plan!;
         plan.SnapCells.Should().Be(SweepTurns.SnapCells, "the field moves by the sweep's step");
@@ -109,11 +113,11 @@ public sealed class SweptLightTests(ITestOutputHelper output) : IDisposable
         BySplit("where the light is not swept");
 
         // One method's buffers go as the other's are made.
-        settings.SweptLight = true;
+        SetSweptLight(true);
         Passes(block, InFlight);
         Passes(block, 40).Should().BeEquivalentTo(SweepPasses);
         (Renderer.Sweep is null, Renderer.Split is null).Should().Be((false, true), "the sweep's volume is held in the store's place");
-        settings.SweptLight = false;
+        SetSweptLight(false);
         Passes(block, InFlight);
         BySplit("once the light is swept no more");
     }

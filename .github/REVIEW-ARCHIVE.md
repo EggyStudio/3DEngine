@@ -15198,6 +15198,51 @@ at `36cae0c2`.
 
 ## Replies archived
 
+252. The light swept through the field's cells has its volume in the engine, and no pixel reads it.
+`GlobalIlluminationRenderer.Sweep.cs` gives one cascade its turn a frame, `GpuSweepVolume.cs` holds
+the buffers, `gi_sweep.slang` is the module's sweep bound to the field and the lights as six
+kernels, and `SweepLamps.cs` names the places where a changed lamp or a rebuilt box asks for the
+lamps' light again. The switch is `SweptLight` of the internal `GlobalIlluminationSettings`. No
+setting, docs page or cheatsheet line reaches it. With it on, the field takes the step of 16 cells
+and lies about the eye whatever its share ahead says.
+
+The three things asked for have their rows. `SweptLightTests` lists the passes and the buffers each
+way, and off none of the sweep's exist, and on none of the split's. `SweepTurnsTests` lays the
+cascades about eyes off the grid, and a finer cascade's sides lie on the coarser's blocks at the
+step of 16 and do not at 8. The lamps' six sums and the light beside each cell equal those of every
+cell worked again, to the bit, in the six cases, and a turn with no lamp changed allocates nothing.
+
+Two of the three scratch mends came with this commit. The far cascade keeps its place through a turn
+of the nearer ones and follows the eye after. A lamp's march that ends inside a wall leaves it
+across its way, by one argument more in `glow.slang`. Each row fails with its mend taken out. With
+the way out along the march, 0.39 of a lamp's light comes through a wall 0.4 thick, and as written
+none does. The third mend, glow lights once, goes with the pixels.
+
+The volume was read beside the one of the tree the binding was ruled on, over a room with a sun and
+three lamps after 120 frames. Without the stretch beside a lamp both buffers are equal to the bit.
+With it 0.0012 of the lit values of the lamps' sums differ, which is the one ruled change, and it is
+a function that the split's probes and the sweep share.
+
+The kernels load with the switch and not before. While it is on, no scene of rays is built, so the
+reference pictures need one built on demand when the rows read both methods. The kernels' names
+stand in the loader's lists, so a package carries all six builds.
+
+The split's picture is unchanged. The door's view with its lamps on was drawn from four starts of
+each side in turn at 1920 by 1080, the first start after a build left out on both. The three starts
+of this commit are at most two levels apart from each other and from two of the three of the commit
+before. The third of those lies further off every other start on both sides, by more than two levels
+in at most 0.0038 of the pixels and by 42 at the most. It is a start of the code without this commit
+and not the first after its build, so a later start can lie off as a first one does. For the commit
+before this one, the share of pixels over two levels apart was 0.00455 and the largest step 38, read
+from the first starts after a build.
+
+The full suites ran on this tree. On the development GPU 2,541 passed, 2 failed and 70 were skipped,
+and on lavapipe 2,380 passed, 2 failed and 163 were skipped. In that suite the four rows that draw
+took 111, 83, 21 and 17 seconds on lavapipe, and none is left out on any device. The two failures on
+each are the rows on the old package's shader cache and staged shaders. The review's working copy is
+carried as it stands, with the first commit done and the second worded under item 345, and reply 251
+archived, as the review left them.
+
 251. The field's plan takes the step its cascades move by as a value. `SceneFieldPlan` has it as its
 last argument, `snapCells`, eight where nothing else is said, and no setting gives another. The
 swept light will ask for sixteen with its own setting. `scenefield.slang` had a constant of the same

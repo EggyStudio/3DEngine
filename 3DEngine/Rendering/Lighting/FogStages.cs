@@ -70,9 +70,9 @@ internal sealed unsafe class FogStages(GraphicsDevice device) : IDisposable
     // drawn, so an app with none compiles none.
     private byte[][]? _fogSpirv;
 
-    // The buffer bound in place of the split cascades' store where the cells do not read it, made
-    // the first time it stands in.
-    private IBuffer? _noStore;
+    // The buffers bound in place of the split cascades' store and of the swept light where the
+    // cells do not read them, made the first time they stand in.
+    private IBuffer? _noStore, _noCells;
 
     /// <summary>Whether the fog's shaders have been given.</summary>
     public bool CanDrawFog => _fogSpirv is not null;
@@ -92,7 +92,8 @@ internal sealed unsafe class FogStages(GraphicsDevice device) : IDisposable
         {
             if (_fogStages[FogIntegrateStage].Pipeline.Handle != 0 || _fogSpirv is not { } spirv) return _fogStages;
             _fogStages[FogScatterStage] = device.MakeComputeStage(spirv[0], [VkDescriptorType.StorageImage, VkDescriptorType.CombinedImageSampler,
-                VkDescriptorType.UniformBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer], 4);
+                VkDescriptorType.UniformBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer,
+                VkDescriptorType.UniformBuffer, VkDescriptorType.StorageBuffer], 4);
             _fogStages[FogIntegrateStage] = device.MakeComputeStage(spirv[1], [VkDescriptorType.SampledImage, VkDescriptorType.StorageImage,
                 VkDescriptorType.UniformBuffer], 4);
             return _fogStages;
@@ -154,12 +155,12 @@ internal sealed unsafe class FogStages(GraphicsDevice device) : IDisposable
     /// <summary>
     /// Records the fog's two passes into <paramref name="commandBuffer"/> outside any render pass,
     /// its numbers written first, each cell lit from <paramref name="shadowMap"/> and the split
-    /// cascades' <paramref name="store"/> where it is given, and the cells summed from the eye,
-    /// left for the decode pass to read. The sets it took are let go when the run it answers is
-    /// disposed, once no frame in flight reads them.
+    /// cascades' <paramref name="store"/> or the <paramref name="swept"/> light where it is given,
+    /// and the cells summed from the eye, left for the decode pass to read. The sets it took are
+    /// let go when the run it answers is disposed, once no frame in flight reads them.
     /// </summary>
     public IDisposable RecordFog(ICommandBuffer commandBuffer, GpuFog fog, ReadOnlySpan<byte> uniforms, IImageView shadowMap, ISampler shadowSampler,
-        SplitStoreRead? store = null)
+        SplitStoreRead? store = null, SweptLightRead? swept = null)
     {
         if (commandBuffer is not VulkanCommandBuffer vkCmd) throw new ArgumentException("Command buffer was not created by this device.", nameof(commandBuffer));
         var stages = Stages;
@@ -208,14 +209,16 @@ internal sealed unsafe class FogStages(GraphicsDevice device) : IDisposable
         Image(scatter, 0, VkDescriptorType.StorageImage, fog.ScatteredView, null, VkImageLayout.General);
         Image(scatter, 1, VkDescriptorType.CombinedImageSampler, shadowMap, shadowSampler, VkImageLayout.ShaderReadOnlyOptimal);
         Buffer(scatter, 2, fog.Uniforms);
-        // Where the cells do not read the split cascades' store, a buffer of none stands in for it,
-        // which the numbers say is not read.
+        // Where the cells do not read the split cascades' store or the swept light, a buffer of
+        // none stands in for each, which the numbers say is not read.
         var noStore = _noStore ??= device.CreateBuffer(new BufferDesc(16, BufferUsage.Storage));
         Buffer(scatter, 3, store?.Uints ?? noStore, VkDescriptorType.StorageBuffer);
         Buffer(scatter, 4, store?.Light ?? noStore, VkDescriptorType.StorageBuffer);
         Buffer(scatter, 5, store?.Merged ?? noStore, VkDescriptorType.StorageBuffer);
-        // The cells written again only once the frame before's sum has read them, and the store
-        // read once the window's frame of the split cascades has written it earlier in the frame.
+        Buffer(scatter, 6, swept?.Cells ?? (_noCells ??= device.CreateBuffer(new BufferDesc(SweptLightRead.CellsBytes, BufferUsage.Uniform))));
+        Buffer(scatter, 7, swept?.Total ?? noStore, VkDescriptorType.StorageBuffer);
+        // The cells written again only once the frame before's sum has read them, and the store or
+        // the swept light read once the window's frame of it has written it earlier in the frame.
         device.MemoryBarrier(cmd, readers, VkAccessFlags2.ShaderRead | VkAccessFlags2.ShaderWrite, readers,
             VkAccessFlags2.ShaderRead | VkAccessFlags2.ShaderWrite);
         Dispatch(FogScatterStage, scatter, (fog.Across + 3) / 4, (fog.Down + 3) / 4, (VolumetricFogRenderer.Slices + 3) / 4);
@@ -260,6 +263,7 @@ internal sealed unsafe class FogStages(GraphicsDevice device) : IDisposable
         Array.Clear(_fogStages);
         _fogSpirv = null;
         _noStore?.Dispose();
-        _noStore = null;
+        _noCells?.Dispose();
+        (_noStore, _noCells) = (null, null);
     }
 }

@@ -41,7 +41,8 @@ public struct FogUniforms
     public float4 tiles;
     // x: the most probes of the split cascades' finest cascade. y: that cascade's spacing. z: the
     // count of their cascades. w: 1 where the cells read the split cascades' store for the light
-    // from all around.
+    // from all around, and 2 where they read the light swept through the scene field's cells
+    // (swept.slang), x then its cells a side and z the count of its cascades.
     public float4 store;
     // xyz: the window's eye in the store's places, about which it holds its probes. w: unused.
     public float4 storeEye;

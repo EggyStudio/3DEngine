@@ -310,7 +310,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
         run.Buffer(set, (uint)(meshes ? RaySceneFirst + 8 : RaySceneFirst + 5), VkDescriptorType.StorageBuffer, store.LightPast);
         run.Buffer(set, (uint)(meshes ? RaySceneFirst + 9 : RaySceneFirst + 6), VkDescriptorType.StorageBuffer, store.CoarsePast);
         // The view's own corners, since the ask and the trace run over each view's points in turn.
-        run.Buffer(set, (uint)(meshes ? RaySceneFirst + 10 : RaySceneFirst + 7), VkDescriptorType.StorageBuffer, surface.Corners);
+        run.Buffer(set, (uint)(meshes ? RaySceneFirst + 10 : RaySceneFirst + 7), VkDescriptorType.StorageBuffer, surface.Corners!);
         return set;
     }
 }

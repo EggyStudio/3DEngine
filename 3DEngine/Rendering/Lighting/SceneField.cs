@@ -29,7 +29,8 @@ internal sealed class SceneFieldSettings
     public Vector3? Center { get; set; }
 
     /// <summary>How far ahead of the window's eye along its view the cascades lie where no center
-    /// is given, in widths of the finest cascade, 0 unless set.</summary>
+    /// is given, in widths of the finest cascade, 0 unless set. Where the light is swept through
+    /// their cells they lie about the eye whatever it is.</summary>
     public float Ahead { get; set; }
 
     /// <summary>The milliseconds a frame waited for the target frame rate, averaged, which the

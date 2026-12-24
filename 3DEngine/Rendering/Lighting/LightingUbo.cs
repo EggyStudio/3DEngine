@@ -87,8 +87,9 @@ internal struct LightingUbo
 
     /// <summary>
     /// x: 1 when the view's light from all around is indirect light, the split cascades' gather
-    /// bound beside the buffer, the window's, a render target's and a probe capture's alike. yzw:
-    /// unused.
+    /// bound beside the buffer, the window's, a render target's and a probe capture's alike. y: 1
+    /// where that is the light swept through the scene field's cells instead, a texel for each of
+    /// the view's depth's, and zw: the view's pixels across and down there.
     /// </summary>
     public Vector4 Indirect;
 

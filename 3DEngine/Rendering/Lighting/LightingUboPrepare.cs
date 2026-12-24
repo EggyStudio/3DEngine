@@ -81,11 +81,15 @@ internal sealed class LightingUboPrepare : IPrepareSystem
             windowUbo.AmbientOcclusion.Z = moved.Jitter.M41 * shown.Extent.Width / 2;
             windowUbo.AmbientOcclusion.W = moved.Jitter.M42 * shown.Extent.Height / 2;
         }
-        // And its light from all around the indirect light the split cascades gather.
-        if (Illumination.BouncesIn(renderWorld))
+        // And its light from all around the indirect light the split cascades gather, or the light
+        // swept through the field's cells once its volume holds any, read by each view's pixels.
+        var bounces = Illumination.BouncesIn(renderWorld);
+        var swept = bounces && renderWorld.TryGet<IIlluminationPasses>()?.ReadsSwept(renderWorld, renderContext.Device) == true;
+        System.Numerics.Vector4 Indirect(Extent2D? pixels) => swept && pixels is { } of ? new(1, 1, of.Width, of.Height) : new(bounces ? 1 : 0, 0, 0, 0);
+        windowUbo.Indirect = Indirect(renderWorld.TryGet<SwapchainTarget>()?.Extent);
+        if (bounces)
         {
             var settings = renderWorld.TryGet<GlobalIlluminationSettings>()!;
-            windowUbo.Indirect = new System.Numerics.Vector4(1, 0, 0, 0);
             // The switches a reading sets, and 128 where the window's pixels take the light the
             // split cascades gather at their points.
             windowUbo.Switches.X = (settings.AlbedoOff ? 1 : 0) + (settings.SpecularOff ? 2 : 0) + 128 + settings.Term * 256;
@@ -125,9 +129,9 @@ internal sealed class LightingUboPrepare : IPrepareSystem
         // of its own depth (ModelRenderer.CaptureProbes), none while the store waits for the field.
         // The view mirrored in a plane takes this buffer with no gather of its own, and so the
         // light from beyond the probes alone.
-        capture.Indirect = windowUbo.Indirect;
+        capture.Indirect = Indirect(new Extent2D(ModelRenderer.ProbeFaceSize, ModelRenderer.ProbeFaceSize));
         capture.Split = windowUbo.Split;
-        if (windowUbo.Split.X > 0) capture.Switches.X = 128;
+        if (swept || windowUbo.Split.X > 0) capture.Switches.X = 128;
         if (renderWorld.TryGet<BoundProbes>() is { } boundForCapture)
             for (int i = 0; i < boundForCapture.Slots.Count; i++)
                 if (boundForCapture.Slots[i].Captured != boundForCapture.Slots[i].Wanted) capture.Probes[i].CenterAndIntensity.W = 0;
@@ -149,7 +153,7 @@ internal sealed class LightingUboPrepare : IPrepareSystem
                 // And the indirect light, and where it draws through a camera of its own the
                 // window's switches, its pixels reading the split's gather of its own depth
                 // (IIlluminationPasses.GatherView).
-                targetUbo.Indirect = windowUbo.Indirect;
+                targetUbo.Indirect = Indirect(renderWorld.TryGet<GpuTextures>()?.TargetFor(target)?.Extent);
                 targetUbo.Split = windowUbo.Split;
                 if (windowUbo.Indirect.X > 0 && draws.ViewProjectionOf(target) is not null)
                     targetUbo.Switches = windowUbo.Switches;

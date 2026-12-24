@@ -162,6 +162,10 @@ public static partial class E3D
             field.Cascades = 4;
     }
 
+    // Has the light swept through the scene field's cells in place of the split cascades, or not.
+    internal static void SetSweptLight(bool on) =>
+        World.GetOrInsertResource(static () => new GlobalIlluminationSettings()).SweptLight = on;
+
     /// <summary>
     /// Takes the light reaching the surfaces global illumination's rays meet from all around times
     /// <paramref name="gain"/>, 1 by default, so each bounce past the first sends on more or less

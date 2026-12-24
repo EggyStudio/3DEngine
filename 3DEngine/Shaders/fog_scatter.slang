@@ -7,6 +7,7 @@
 // fog_integrate.slang to sum from the eye.
 import fog;
 import gi_split_store;
+import swept;
 
 [[vk::binding(0, 0)]] [format("rgba16f")]
 RWTexture3D<float4> scattered;
@@ -29,6 +30,14 @@ RWStructuredBuffer<float4> storeOwn;
 
 [[vk::binding(5, 0)]]
 RWStructuredBuffer<float4> storeMerged;
+
+// Where the light swept through the field's cells lies and its six sums a cell, as the window's
+// frame of it left them, read where fog.store.w is 2.
+[[vk::binding(6, 0)]]
+ConstantBuffer<SweptCells> sweptCells;
+
+[[vk::binding(7, 0)]]
+StructuredBuffer<uint> sweptTotal;
 
 // The share of the sun that reaches p, from the first of the sun's cascades that holds it, its
 // depth and the eight around it compared, or all of it past the cascades.
@@ -146,7 +155,13 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     // of the light up and down of the split cascades' finest probes, each the light toward a side
     // over pi, where the store holds the cell.
     float3 around = fog.ambient.rgb;
-    if (fog.store.w > 0.5)
+    if (fog.store.w > 1.5)
+    {
+        float3 swept;
+        if (sweptAirAt(sweptTotal, sweptCells, int(fog.store.z), int(fog.store.x), p, swept))
+            around = swept;
+    }
+    else if (fog.store.w > 0.5)
     {
         SplitStore shape = { uint(fog.store.x), fog.store.y, uint(fog.store.z) };
         SplitFrame at = { fog.storeEye.xyz, 0u };

@@ -341,8 +341,8 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
     // The share of the sky the store lets through along the way the point the gather read
     // reflects the eye's, 1 where the pixel takes no gather.
     float skyAlong = 1.0;
-    bool split = (switches & 128u) != 0u && lighting.split.x > 0.0;
-    if (Bouncing && split)
+    bool gathers = (switches & 128u) != 0u && (lightSwept() || lighting.split.x > 0.0);
+    if (Bouncing && gathers)
     {
         float sky;
         float3 world = surfaceGatheredAt(input, sky);
@@ -359,16 +359,17 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
     // light from beyond the probes, which past it takes its place whole (splitHold). Where global
     // illumination is on that light is a sky over a ground (distantAround), the environment's and
     // the ambient lights' light from above and the ground's under it, which the directional lights
-    // add their share of.
+    // add their share of. The light swept through the field's cells has no such end.
     bool distant = Bouncing && lighting.indirect.x > 0.0;
-    float held = bounces ? splitHold(input.place - lighting.split.yzw, lighting.split.x) : 0.0;
+    float held = !bounces ? 0.0 : lightSwept() ? 1.0 : splitHold(input.place - lighting.split.yzw, lighting.split.x);
     if (bounces)
         light.diffuse += termTaken(only, 1u) * occlusion * diffuseColor * bouncedHere * held;
     // The glow lights' light straight to the surface, marched to their faces' halves at each pixel
     // (glowLights). The build for a frame with no glow lights leaves it out (Glowing in lights).
     // A helper lane leaves it out too (helperLane). A wave runs until its longest march ends, so a
     // helper's marches cost its drawn lanes, and nothing after the sum takes a derivative of it.
-    if (Glowing && lighting.indirect.x > 0.0 && !helperLane())
+    // The swept light holds the glow lights' with it, so a pixel that took it marches to none.
+    if (Glowing && lighting.indirect.x > 0.0 && !(bounces && lightSwept()) && !helperLane())
         light.diffuse += termTaken(only, 2u) * diffuseColor * glowLightsPlaced(input.place, n, true);
 
     float3 specularShare = ambientReflected(f0, roughness, nv);

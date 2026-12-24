@@ -278,9 +278,11 @@ internal sealed class Renderer : IDisposable
 
     /// <summary>
     /// The names the kernels of the light swept through the field are built with, its passes in
-    /// their order, the last of none adding up what a pixel reads (<c>gi_sweep.slang</c>).
+    /// their order, the one of none adding up what a pixel reads and the two past it reading that
+    /// for a view (<c>gi_sweep.slang</c>).
     /// </summary>
-    internal static readonly string[][] SweepKernels = [["SWEEP_WALLS"], ["SWEEP_STOPS"], ["SWEEP_LAMPS"], ["SWEEP_SEND"], ["SWEEP_WAVE"], []];
+    internal static readonly string[][] SweepKernels = [["SWEEP_WALLS"], ["SWEEP_STOPS"], ["SWEEP_LAMPS"], ["SWEEP_SEND"], ["SWEEP_WAVE"], [],
+        ["SWEEP_READ"], ["SWEEP_FILL"]];
 
     /// <summary>
     /// The names each of the split cascades' kernels is built with beside those of its build, the

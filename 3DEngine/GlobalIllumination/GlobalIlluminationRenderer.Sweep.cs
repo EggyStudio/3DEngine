@@ -15,6 +15,9 @@ internal sealed partial class GlobalIlluminationRenderer
     private const int LitFrame = 13;
 
     private GpuSweepVolume? _sweep;
+
+    // The frame whose turn the views read after, and what the turn read of it.
+    private (long Frame, GlobalIlluminationStages.SweepScene Scene)? _sweptRan;
     private SweepTurns _turns = new();
     private readonly SweepLamps _sweepLamps = new();
     // The lamps' numbers of the frame in the world's own, and the sun, the sky and the point and
@@ -44,6 +47,17 @@ internal sealed partial class GlobalIlluminationRenderer
     /// <inheritdoc />
     public int? SweptSnap(RenderWorld renderWorld, IGraphicsDevice device) =>
         device is GraphicsDevice made && Sweeps(renderWorld, made) ? SweepTurns.SnapCells : null;
+
+    /// <inheritdoc />
+    public bool ReadsSwept(RenderWorld renderWorld, IGraphicsDevice device) =>
+        device is GraphicsDevice made && _sweep is not null && _turns.Holding && Sweeps(renderWorld, made);
+
+    /// <inheritdoc />
+    public SweptLightRead? SweptRead =>
+        GathersSwept && _sweep is { } sweep ? new SweptLightRead(sweep.Total, sweep.Frame, sweep.Shape.Size, sweep.Shape.Cascades) : null;
+
+    // Whether the frame's views read the swept light, its turn recorded.
+    private bool GathersSwept => _sweptRan?.Frame == _frame && _sweep is not null;
 
     // Notes the lights before they are placed against the frame's origin, and the boxes the frame
     // built the field again in.
@@ -110,11 +124,29 @@ internal sealed partial class GlobalIlluminationRenderer
         Array.Clear(_fieldLay);
     }
 
-    // Records the frame's turn of the swept light, once the field was whole.
+    // Records the frame's turn of the swept light, once the field was whole, and the window's read
+    // of it, where the window has a depth.
     private void RunSweep(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, GpuSceneField field, IImageView environment,
         ISampler environmentSampler)
     {
-        if (renderWorld.TryGet<SceneFieldRenderer>()?.Plan is not { } plan) return;
+        // What the lighting's numbers were told ahead of the frame's turn.
+        var reads = ReadsSwept(renderWorld, device);
+        var scene = new GlobalIlluminationStages.SweepScene(_lights!, field, environment, environmentSampler);
+        if (TakeTurn(renderContext, renderWorld, device, scene) && reads)
+        {
+            _sweptRan = (_frame, scene);
+            if (WindowGather(renderContext, renderWorld, device, swept: true) is { } window)
+                _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordSweptView(renderContext.CommandBuffer, _sweep!, scene, window, "gi_sweep_read")));
+            return;
+        }
+        if (_surface is not null) _retired.Add((_frame, _surface));
+        _surface = null;
+    }
+
+    // Takes and records the frame's turn, or answers false where the volume waits for the field.
+    private bool TakeTurn(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, in GlobalIlluminationStages.SweepScene scene)
+    {
+        if (renderWorld.TryGet<SceneFieldRenderer>()?.Plan is not { } plan) return false;
         var cascades = Math.Min(plan.Counted, SweepTurns.Round);
         if (_turns.Shape.Cascades != cascades)
         {
@@ -122,7 +154,7 @@ internal sealed partial class GlobalIlluminationRenderer
             _turns = new SweepTurns(cascades);
         }
         var moved = renderWorld.TryGet<WorldMoved>()?.Total ?? default;
-        if (!_turns.Ready(plan, moved)) return;
+        if (!_turns.Ready(plan, moved)) return false;
         _sweep ??= GpuSweepVolume.Create(device, _turns.Shape);
         _turns.Take(plan, moved);
         if (_turns.Begins) ForgetLamps();
@@ -131,16 +163,16 @@ internal sealed partial class GlobalIlluminationRenderer
         if (_turns.Works)
         {
             count = _sweepLamps.Turn(_turns.Cascade, _lampsNow.AsSpan(0, _lampsCount * SweepLamps.Lamp), places);
-            if (count != 0 || LitAnew(_litBy[_turns.Cascade]) || !ReferenceEquals(environment, _litSky)) _turns.Change();
-            _litSky = environment;
+            if (count != 0 || LitAnew(_litBy[_turns.Cascade]) || !ReferenceEquals(scene.Environment, _litSky)) _turns.Change();
+            _litSky = scene.Environment;
             if (_turns.Lights) _litNow.CopyTo(_litBy[_turns.Cascade], 0);
         }
         Span<byte> frame = stackalloc byte[SweepTurns.FrameBytes];
         frame.Clear();
         _turns.Write(frame, renderWorld.TryGet<RenderOrigin>(), moved, places[..Math.Max(count, 0)]);
-        _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordSweep(renderContext.CommandBuffer, _sweep,
-            new GlobalIlluminationStages.SweepScene(_lights!, field, environment, environmentSampler), _turns, frame, count)));
+        _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordSweep(renderContext.CommandBuffer, _sweep, scene, _turns, frame, count)));
         _turns.End();
+        return true;
     }
 
     // Whether a light, the sun or the sky lies a hundredth past what a cascade was last lit by, a

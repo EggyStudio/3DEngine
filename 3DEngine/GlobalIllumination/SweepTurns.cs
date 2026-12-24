@@ -35,10 +35,10 @@ internal sealed class SweepTurns
     private const int Ways = 96;
 
     /// <summary>
-    /// The bytes of the frame's numbers, <c>SweepFrame</c> of <c>gi_sweep.slang</c>, three vectors
-    /// a cascade and the places after them.
+    /// The bytes of the frame's numbers, <c>SweepFrame</c> of <c>gi_sweep.slang</c>, where the
+    /// cells lie, the places after them and the frame's origin.
     /// </summary>
-    public const int FrameBytes = (3 * Round + SweepLamps.Most) * 16;
+    public const int FrameBytes = SweptLightRead.CellsBytes + (SweepLamps.Most + 1) * 16;
 
     /// <summary>The volume's shape, as many cascades as the field's.</summary>
     public SweepShape Shape { get; }
@@ -154,8 +154,9 @@ internal sealed class SweepTurns
 
     /// <summary>
     /// Writes the frame's numbers, each cascade's corners and where it lies against the frame's
-    /// origin, given in the numbers of the world as the program has moved it, and the places the
-    /// lamps' light is worked again within.
+    /// origin, given in the numbers of the world as the program has moved it, the places the
+    /// lamps' light is worked again within, and that origin in the numbers the cells are counted
+    /// by.
     /// </summary>
     public void Write(Span<byte> bytes, RenderOrigin origin, WorldStep moved, ReadOnlySpan<Vector4> places)
     {
@@ -179,7 +180,15 @@ internal sealed class SweepTurns
         }
         var kept = MemoryMarshal.Cast<float, Vector4>(floats[first..]);
         for (int i = 0; i < places.Length; i++) kept[i] = origin.Against(places[i]);
+        // Less whole widths of the coarsest cascade, so the numbers stay as small as the volume and
+        // each cell is kept where it was.
+        var wide = (double)_cell * (1 << (Shape.Cascades - 1)) * Shape.Size;
+        float Counted(double at) => (float)(at - Math.Floor(at / wide) * wide);
+        kept[SweepLamps.Most] = new Vector4(Counted(origin.X - moved.X + _from.X), Counted(origin.Y - moved.Y + _from.Y), Counted(origin.Z - moved.Z + _from.Z), 0);
     }
+
+    /// <summary>Whether the volume was begun, and so holds light from its first turn on.</summary>
+    public bool Holding => _begun;
 
     // Begins the volume where the field lies, once every cascade of it is built.
     private bool Begin(SceneFieldPlan plan, WorldStep moved)

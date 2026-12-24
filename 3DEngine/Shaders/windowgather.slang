@@ -1,6 +1,8 @@
 // The light the RadianceCascades module's gather took at the point of the view's depth a
 // fragment's pixel shows, the window's, a render target's or a probe's face's, as the model pass
-// reads it (surfaceGatheredAt in modelpass.slang).
+// reads it (surfaceGatheredAt in modelpass.slang). The split's gather holds a texel for each of the
+// view's pixels, and the light swept through the field's cells one for each of the depth's texels
+// (lightSwept in lightset.slang), which every pixel whose middle falls in it reads.
 module windowgather;
 
 import lightset;
@@ -39,13 +41,16 @@ public float3 windowGathered(ModelVertexOutput input, float2 place, out float sk
     uint width, height, across, down;
     surfaceGathered.GetDimensions(width, height);
     reflectDepth.GetDimensions(across, down);
-    int2 at = clamp(int2(place), int2(0), int2(int(width), int(height)) - 1);
-    float4 own = surfaceGathered.Load(int3(at, 0));
-    float4 skies = surfaceSkies.Load(int3(at, 0));
-    sky = skies.r;
+    bool swept = lightSwept();
+    float2 pixels = swept ? lighting.indirect.zw : float2(float(width), float(height));
+    int2 at = clamp(int2(place), int2(0), int2(pixels) - 1);
     // The depth's texels to a pixel along each axis, and the texel the pixel's middle falls in.
-    float2 scale = float2(float(across), float(down)) / float2(float(width), float(height));
+    float2 scale = float2(float(across), float(down)) / pixels;
     int2 texel = int2(floor((float2(at) + 0.5) * scale));
+    int2 held = swept ? min(texel, int2(int(width), int(height)) - 1) : at;
+    float4 own = surfaceGathered.Load(int3(held, 0));
+    float4 skies = surfaceSkies.Load(int3(held, 0));
+    sky = skies.r;
     float3 acrossOne = worldAcross(input), downOne = worldDown(input);
     // The normal of the fragment's face toward the eye, from its plane's ways across the pixel.
     float3 face = cross(acrossOne, downOne);
@@ -61,7 +66,7 @@ public float3 windowGathered(ModelVertexOutput input, float2 place, out float sk
         for (int x = -1; x <= 1; x++)
         {
             float2 middle = (float2(texel + int2(x, y)) + 0.5) / scale;
-            int2 there = int2(floor(middle));
+            int2 there = swept ? texel + int2(x, y) : int2(floor(middle));
             if ((x == 0 && y == 0) || any(there < int2(0)) || there.x >= int(width) || there.y >= int(height))
                 continue;
             float4 gathered = surfaceGathered.Load(int3(there, 0));
@@ -103,8 +108,10 @@ public float3 windowGatheredNear(float2 place, out float sky)
     uint width, height, across, down;
     surfaceGathered.GetDimensions(width, height);
     reflectDepth.GetDimensions(across, down);
-    int2 at = clamp(int2(place), int2(0), int2(int(width), int(height)) - 1);
-    float2 scale = float2(float(across), float(down)) / float2(float(width), float(height));
+    bool swept = lightSwept();
+    float2 pixels = swept ? lighting.indirect.zw : float2(float(width), float(height));
+    int2 at = clamp(int2(place), int2(0), int2(pixels) - 1);
+    float2 scale = float2(float(across), float(down)) / pixels;
     int2 texel = int2(floor((float2(at) + 0.5) * scale));
     float nearest = 1e9;
     float3 found = float3(-1.0);
@@ -113,7 +120,7 @@ public float3 windowGatheredNear(float2 place, out float sky)
         for (int x = -1; x <= 1; x++)
         {
             float2 middle = (float2(texel + int2(x, y)) + 0.5) / scale;
-            int2 there = int2(floor(middle));
+            int2 there = swept ? texel + int2(x, y) : int2(floor(middle));
             if ((x == 0 && y == 0) || any(there < int2(0)) || there.x >= int(width) || there.y >= int(height))
                 continue;
             float4 gathered = surfaceGathered.Load(int3(there, 0));

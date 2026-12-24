@@ -43,8 +43,8 @@ internal sealed class GlobalIlluminationSettings
 
     /// <summary>
     /// Whether the light is swept through the scene field's cells in place of the split cascades,
-    /// on a device that makes its kernels. The volume it is held in is worked and no pixel reads
-    /// it, so the views take the light from beyond the field alone, and no program reaches it.
+    /// on a device that makes its kernels, each view and the fog then reading it from the volume it
+    /// is held in. No program reaches it.
     /// </summary>
     public bool SweptLight { get; set; }
 
