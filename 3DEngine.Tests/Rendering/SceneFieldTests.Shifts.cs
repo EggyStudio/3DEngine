@@ -183,6 +183,39 @@ public sealed partial class SceneFieldTests
         most.Should().BeLessThanOrEqualTo(SectionTriangles, "the lift a jump gives the budget ends once each cascade lies about the eye");
     }
 
+    [Theory]
+    [Trait("Category", "Unit")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_Cascade_The_Eye_Comes_Back_To_Before_Its_Build_Is_Built_Only_Where_A_Rebuild_Was_Asked(bool asked)
+    {
+        // A section a frame, and the eye moved a snap of the last cascade's grid for one frame. The
+        // first cascade's slab holds more than a section, so the last still waits for its build
+        // when the eye is back where it lies.
+        var plan = new SceneFieldPlan(2, 0.25f, 2, triangleBudget: SectionTriangles, triangles: _ => SectionTriangles);
+        var drawn = AllSections();
+        var eye = new Vector3(0, 2, 0);
+        for (int frame = 0; frame < 4000 && !plan.Built; frame++) plan.Update(eye, drawn);
+        plan.Built.Should().BeTrue();
+        var before = plan.BuiltOrigin(1);
+
+        if (asked) plan.Rebuild(1);
+        plan.Update(new Vector3(4, 2, 0), drawn);
+        plan.Builds.Should().OnlyContain(build => build.Cascade == 0, "the first cascade is built first");
+        plan.OriginAround(1, new Vector3(4, 2, 0)).Should().NotBe(before!.Value, "the eye left the last cascade's place");
+
+        var sections = 0;
+        for (int frame = 0; frame < 4000 && (frame == 0 || !plan.Built); frame++)
+        {
+            plan.Update(eye, drawn);
+            sections += plan.Builds.Where(build => build.Cascade == 1).Sum(build => build.Instances.Length);
+        }
+        plan.Built.Should().BeTrue();
+        plan.BuiltOrigin(1).Should().Be(before, "the last cascade lies around the eye again");
+        if (asked) sections.Should().BeGreaterThan(0, "the rebuild that was asked is built");
+        else sections.Should().Be(0, "the last cascade holds all that a build there would give it");
+    }
+
     [Fact]
     [Trait("Category", "Unit")]
     public void A_Shift_Begun_With_No_Budget_Left_Builds_Its_Slab_Alone_In_A_Later_Frame()

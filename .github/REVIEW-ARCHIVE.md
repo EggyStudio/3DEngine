@@ -7,6 +7,66 @@ batch.
 
 ## Items done
 
+362. **A lamp close under a floor lights the room above.** Found on 2026-12-24 beside item 345, and
+    in what ships today. In a closed room over a floor 0.6 of a cell thick, a lamp 0.8 under the
+    floor's top lights the walls and the ceiling above it: 47 of their cells send 1.4 to 2.3 where
+    they send 0.25 to 0.45 without it. Done at `cb4d3eb2`, pushed on 2026-12-24, its run green on
+    every job.
+
+    `directReflected` in gi.slang marches from a surface toward each lamp that casts shadows, and
+    ends the march two cells short of the lamp, so that the lamp's own fitting does not hide it.
+    With cells of 0.5 that is 1.0, and the floor lies within it. The cause is inferred from where
+    the marches end. A run with a shorter stretch decides it.
+
+    **Read on 2026-12-24 over 20 closed rooms** with a lamp under the floor, at cells of 0.5 on the
+    module's `00f2c422`. With two cells left out 10 are clean, with half a cell 16. Six floors that
+    were lit by cells are clean by it, their means from 0.260 to 0.554 back at 0.164 to 0.167. With
+    the stretch taken from the field, so that only a lamp a cell clear of every surface is marched
+    to, 10 are clean, no more than today. The four that stay have the floor's top half a cell up and
+    are 0.1, 0.2, 0.25 and 0.3 thick, with 17 to 43 places on the wall's foot at up to 3.8. That is
+    the pixel's read, a limit the module's README names.
+
+    **Fittings, ceilings, walls and floors read on 2026-12-24** on main's split at High, as the
+    bounced light with the lamp's shadows over the same without them, at 2, 1, 0.75 and 0.5 cells
+    left out. The fitting is a closed cube with the lamp at its middle. A lamp 0.05 to 0.45 under a
+    ceiling keeps its light at every stretch and both cells, and so does one that close to a wall
+    with cells of 0.25.
+
+    | Case                  | Cells | 2 (today) | 1     | 0.75  | 0.5   |
+    |-----------------------|-------|-----------|-------|-------|-------|
+    | Fitting 0.3 wide      | 0.25  | 0.989     | 0.989 | 0.989 | 0.770 |
+    | Fitting 0.4 wide      | 0.25  | 0.988     | 0.949 | 0.436 | 0.003 |
+    | Fitting 0.6 wide      | 0.25  | 0.989     | 0.000 | 0.000 | 0.000 |
+    | Fitting 0.3 wide      | 0.5   | 0.948     | 0.948 | 0.948 | 0.948 |
+    | Fitting 0.4 wide      | 0.5   | 0.948     | 0.948 | 0.948 | 0.877 |
+    | Fitting 0.6 wide      | 0.5   | 0.947     | 0.947 | 0.871 | 0.225 |
+    | Fitting 0.8 wide      | 0.5   | 0.943     | 0.874 | 0.176 | 0.000 |
+    | Lamp 0.05 from a wall | 0.5   | 0.954     | 0.925 | 0.908 | 0.877 |
+
+    Over 32 floors with the lamp 0.7 under them, the light above with the lamp over the light
+    without it is 2.365 at the worst at High today and 0.999 at every shorter stretch. At Medium it
+    is 2.890 today and 2.668 at every shorter one, both on one floor 0.1 thick with its top at
+    0.125, and 1.070 on the next. That floor and the four above are the pixel's read, not the lamp's
+    march, and are no part of this commit.
+
+    **Ruled: the march ends short of the lamp by half a cell or by 0.25 of a unit, whichever is
+    more**, in place of two cells. A stretch counted in cells alone changes a fitting with the eye's
+    distance: by one cell a lamp in a fitting 0.6 wide lights its room at cells of 0.5 and not at
+    0.25, so its light goes out as the eye comes near. A fitting and a lamp's distance under its
+    ceiling are lengths of the world. By the table a fitting up to 0.3 wide then keeps its light at
+    each size of cell, one of 0.4 keeps 0.949 and 0.877 of it, and a lamp close to a wall keeps
+    0.877 at the least. A lamp passes light through only where the floor's far side is nearer to it
+    than the stretch. A closed fitting 0.6 wide or more goes dark, a limit the docs name where they
+    describe a lamp's shadows.
+
+    Read before the commit, by the new form: the threshold rows, `A_Lamp_That_Casts_Shadows_Sends`,
+    a fitting 0.3 wide at cells of 0.125, and a lamp 0.1 and 0.3 under a floor 0.2 thick at cells of
+    0.25 and 0.5. The sweep's 20 floors stand as read, since at cells of 0.5 the form is half a
+    cell. The binding's six sums a cell take the same stretch from the same function. It is a commit
+    of its own, after the module's pointer and before the binding, with three rows: a closed room
+    with a lamp close under its floor, read with the lamp and without, which fails before, a lamp
+    close to a wall, and a lamp in a fitting 0.3 wide at cells of 0.25 and 0.5.
+
 359. **A camera whose file gives no aspect ratio is drawn too narrow.** Found on 2026-12-24 beside
     item 350, by the engine's reading, and in what ships today. `ConvertCamera` in
     AssimpModelReader.cs takes 16 to 9 where the file gives no aspect ratio and divides the angle by
@@ -15137,6 +15197,46 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+248. Item 362 is mended. The march toward a lamp that casts shadows, in `directReflected` of
+`gi.slang`, ends short of the lamp by half a cell or 0.25 of a unit, whichever is more, where it
+ended two cells short. A lamp close under a closed room's floor lights none of the room above it.
+
+The rows stand in `GlobalIlluminationTests.LampEnds.cs`, each at `High` and at cells of 0.25 and
+0.5. A closed room on a floor 0.2 thick is read with a bright lamp 0.1 under the floor and without
+it. With two cells left out the first is 6.50 times the second at cells of 0.25 and 10.18 times at
+0.5, and the row holds it under 1.1. The other two read the light the room sends round, with the
+lamp casting shadows over casting none, and hold it over 0.8. One lamp is 0.05 from a wall, the
+other in the middle of a closed cube 0.3 wide. Both pass before the change too, since they guard the
+shorter stretch.
+
+What the form reads, from the scratch readings before the commit.
+
+| Case | Cells of 0.25 | Cells of 0.5 |
+|------|---------------|--------------|
+| Lamp 0.05 from a wall | 0.991 | 0.877 |
+| Closed cube 0.3 wide | 0.989 | 0.948 |
+| Closed cube 0.4 wide | 0.949 | 0.877 |
+| Closed cube 0.6 wide | 0.000 | 0.225 |
+| Room over a lamp 0.1 or 0.3 under a floor 0.2 thick, `High` | 0.999 | 0.999 |
+| The same at `Medium`, the most | 1.080 | 1.047 |
+
+The sheet `.github/assets/readings/2026-12-24-lamp-under-floor.webp` shows the room at cells of 0.5
+without the lamp and with it before and after. The picture reads 9.23 times the light without the
+lamp before and 1.0006 times after.
+
+The threshold rows and `A_Lamp_That_Casts_Shadows_Sends` hold. The limit stands in
+`docs/global-illumination.md` under where it falls short, a closed fitting 0.6 wide or wider, and
+`docs/materials-light-and-shadows.md` points to it where it tells how a lamp is drawn.
+`RENDERING.md` says where the march ends and why. The binding's six sums take the stretch from one
+function with this loop when it comes.
+
+SUITES On the development GPU 2,515 rows pass, 2 fail and 70 are skipped, and on lavapipe 2,354
+pass, 2 fail and 163 are skipped. The three new rows need ray queries, so they ran on the
+development GPU alone and are among the skipped on lavapipe. The two that fail are the rows that
+read the built package, which fail until a fresh one is built. The norms and the document links
+pass. The review's working copy is carried as it stands, with items 264, 350, 362 and 363 and the
+archived reply 247.
 
 247. The RadianceCascades module moves to its `00f2c422` and `field_resolve.slang` hands `pinched`
 the length of a cell (item 350). The rule that closes the edge two blocks meet along also closed the

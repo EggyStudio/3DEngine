@@ -69,7 +69,7 @@ internal sealed partial class SceneFieldPlan
             _regions[c] = With(_regions[c], job.Changed);
         else
         {
-            _dirty[c] = true;
+            (_dirty[c], _strayed[c]) = (true, false);
             _changed[c] = With(_changed[c], job.Changed);
         }
     }
@@ -127,5 +127,28 @@ internal sealed partial class SceneFieldPlan
         if (!quiet || !_quiet) _splattedSinceChange += Splatted;
         if (!quiet || !_quiet) LastChange = (_changedAt, quiet ? _frame : -1, _splattedSinceChange);
         _quiet = quiet;
+    }
+
+    // A still mesh that left, its cascades made dirty to be built again without it.
+    private void Leave(Instance instance)
+    {
+        MarkAround(_still[instance].Bounds, Follow(instance, _still[instance].Bounds, came: false));
+        _still.Remove(instance);
+        _pending.Remove(instance);
+        _replacing.Remove(instance);
+        _movedIn.Remove(instance);
+        _builtIn.Remove(instance);
+    }
+
+    // A mesh drawn the same for SettleFrames frames running, which the cascades around it are built
+    // again with and which, where it moved before it settled, is stamped until they have been.
+    private void Settle(Instance instance, bool moved)
+    {
+        var bounds = _bounds(instance.Vertices).Transformed(instance.World);
+        _still[instance] = (bounds, _frame);
+        _pending.Add(instance);
+        _builtIn.Remove(instance);
+        if (moved) _movedIn.Add(instance);
+        MarkAround(bounds, Follow(instance, bounds, came: true));
     }
 }

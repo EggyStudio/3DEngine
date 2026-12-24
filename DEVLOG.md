@@ -20,6 +20,15 @@ veach-ajar, is the same in both to the bit and has no row. Glass is drawn solid.
 under CC0. The living room is The White Room by Jay-Artist and the staircase The Wooden Staircase by
 Wig42, both under CC-BY 3.0.
 
+![](.github/assets/readings/2026-12-24-lamp-under-floor.webp)
+The closed room of the row for a lamp close under a floor, its floor 0.2 thick with a bright lamp
+that casts shadows 0.1 under it and a dim lamp inside, drawn offscreen at 1280 by 720 at High in
+cells of 0.5 in a tree at the engine's 8aea26ae and in the same tree with the march toward a lamp
+ending half a cell or 0.25 of a unit short of it, whichever is more. The room without the lamp, with
+it before and with it after at one exposure, then after less before on white, red lighter and blue
+darker, full where the light is gone. The picture reads 9.23 times the light without the lamp before
+and 1.0006 times after, and no pixel after is over a hundredth off the room without the lamp.
+
 Done that day
 
 - Item 352 at `99d0ea08`. The sweep's finest cascade follows the eye.
@@ -27,6 +36,7 @@ Done that day
 - Item 357 at `7a0d234e`. A small lamp shines through a thin wall turned from the grid.
 - Item 358 at `6397daed`. A long jump along two axes builds slowly.
 - Item 359 at `1448abfb`. A camera whose file gives no aspect ratio is drawn too narrow.
+- Item 362 at `cb4d3eb2`. A lamp close under a floor lights the room above.
 
 ## 2026-12-23
 

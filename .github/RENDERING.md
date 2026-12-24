@@ -1168,7 +1168,9 @@ it shifts, the cells it keeps moved on the GPU and the slab it brings in built a
 the finest first (`SceneFieldPlan`). A shift moves its
 cascade with its build's last part, the slab splatted for the new corner until then into the
 buffers a build works in, so the passes read the cascade where it was, and whole, until every cell
-of the slab is built. The slab is built with the layer of kept cells beside it, which lay outermost
+of the slab is built. Where the eye comes back before a cascade's build began, the cascade lies
+where it should and nothing is built (`SceneFieldPlan`). The slab is built with the layer of kept
+cells beside it, which lay outermost
 with no cell past it, where a sheet's plane is found from the cells beside one. Where a still mesh
 came into it or left, the cells within the band of the box around what came or went are built again
 alone, from the still meshes within the band of those cells and of a cell around them, which a

@@ -204,6 +204,8 @@ internal sealed partial class SceneFieldPlan
     private readonly Vector3?[] _built;
     private readonly long[] _builtFrame;
     private readonly bool[] _dirty;
+    // Those of them the eye's move alone marked, which need no build where it comes back first.
+    private readonly bool[] _strayed;
     // The cascades the builds' budgets are lifted for this frame (Splat), those the eye has gone
     // past by their whole box since they were last built, and those to be built whole (GoesWhole)
     // for the way the eye went in this frame alone, as a cut takes it.
@@ -268,6 +270,7 @@ internal sealed partial class SceneFieldPlan
         _built = new Vector3?[Cascades];
         _builtFrame = new long[Cascades];
         _dirty = Enumerable.Repeat(true, Cascades).ToArray();
+        _strayed = new bool[Cascades];
         _jumped = new bool[Cascades];
         _changed = new Box?[Cascades];
         _regions = new Box?[Cascades];
@@ -533,13 +536,19 @@ internal sealed partial class SceneFieldPlan
         {
             _rebuildFrames--;
             Array.Fill(_dirty, true);
+            Array.Clear(_strayed);
         }
         for (int c = 0; c < Cascades; c++)
         {
             _jumped[c] = false;
             var around = OriginAround(c, eye);
             // A shift under way moves its cascade there with its last part.
-            if (_built[c] == around || _job is { ShiftAxis: >= 0 } shift && shift.Cascade == c && shift.Origin == around) continue;
+            if (_built[c] == around || _job is { ShiftAxis: >= 0 } shift && shift.Cascade == c && shift.Origin == around)
+            {
+                if (_strayed[c]) (_dirty[c], _strayed[c]) = (false, false);
+                continue;
+            }
+            _strayed[c] |= !_dirty[c];
             _dirty[c] = true;
             if (_built[c] is not { } built) continue;
             // A cascade that follows a fast walk late may be as many cells from its place along the
@@ -681,17 +690,6 @@ internal sealed partial class SceneFieldPlan
             HashCode.Combine(RuntimeHelpers.GetHashCode(instance.Vertices), instance.World.M41, instance.World.M42, instance.World.M43);
     }
 
-    // A still mesh that left, its cascades made dirty to be built again without it.
-    private void Leave(Instance instance)
-    {
-        MarkAround(_still[instance].Bounds, Follow(instance, _still[instance].Bounds, came: false));
-        _still.Remove(instance);
-        _pending.Remove(instance);
-        _replacing.Remove(instance);
-        _movedIn.Remove(instance);
-        _builtIn.Remove(instance);
-    }
-
     // Whether a mesh of other vertices drawn through a still mesh's matrix, unsettled, lies where it was.
     private bool ReplacedBy(Instance still, List<Instance> unsettled)
     {
@@ -716,18 +714,6 @@ internal sealed partial class SceneFieldPlan
     private bool Replacing(Instance instance, Instance still) =>
         instance.World == still.World && !ReferenceEquals(instance.Vertices, still.Vertices)
         && _bounds(instance.Vertices).Transformed(instance.World).Overlaps(_still[still].Bounds);
-
-    // A mesh drawn the same for SettleFrames frames running, which the cascades around it are built
-    // again with and which, where it moved before it settled, is stamped until they have been.
-    private void Settle(Instance instance, bool moved)
-    {
-        var bounds = _bounds(instance.Vertices).Transformed(instance.World);
-        _still[instance] = (bounds, _frame);
-        _pending.Add(instance);
-        _builtIn.Remove(instance);
-        if (moved) _movedIn.Add(instance);
-        MarkAround(bounds, Follow(instance, bounds, came: true));
-    }
 
     // Whether this frame draws the meshes the frame before did, in the same order, each by its
     // instance, or moved, as its instance drawn through another matrix that the frame before drew
