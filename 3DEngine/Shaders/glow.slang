@@ -233,6 +233,22 @@ public float3 glowLightPoint(GlowLight light, float3 x, float3 n, float margin)
     return light.glowAndShare.rgb * (sum * inverse * inverse / distance2 * glowShare(light));
 }
 
+// The light a glow light within a cell of p sends it facing n, unhidden, its mean over a square a
+// cell wide about p on its plane, at the middles of the square's four quarters, since a light
+// thinner than a cell lights what stands against it within a few hundredths of a unit of its box, a
+// patch one point meets and the next misses. None where p lies on the light's own surface.
+public float3 glowLightBeside(GlowLight light, float3 p, float3 n, float cell)
+{
+    float margin = cell * 0.5;
+    if (glowLightOn(light, p, n, margin))
+        return float3(0.0);
+    float3 along = normalize(abs(n.y) < 0.9 ? cross(n, float3(0.0, 1.0, 0.0)) : cross(n, float3(1.0, 0.0, 0.0)));
+    float3 across = cross(n, along);
+    float q = cell * 0.25;
+    return (glowLightIrradiance(light, p + (along + across) * q, n, margin) + glowLightIrradiance(light, p + (along - across) * q, n, margin)
+        + glowLightIrradiance(light, p - (along + across) * q, n, margin) + glowLightIrradiance(light, p - (along - across) * q, n, margin)) * 0.25;
+}
+
 // How far along the way from `from` its line enters a glow light's box, 0 where it starts inside.
 public float glowLightEntry(GlowLight light, float3 from, float3 way)
 {
@@ -384,14 +400,15 @@ float glowLightAcross(GlowLight light, float3 across, uint faces)
 // falls, and the floor's light around a lamp falls in dark rings. Between two steps the way's
 // nearest pass is found as a sphere tracer's is, from the two distances, so the share does not step
 // with them. Inside a surface the share is half and less by how far under its edge the way passes,
-// read by stepping out along p's normal, since the distance to its nearest face reads no deeper
-// than half a thin wall and lets light through one. That is read once, after the march, at the step
-// that lay deepest inside, since read at each step, a loop inside the march's own, it lost the
-// device where the rays of global illumination met a closed room's walls with a lamp inside, an MMU
-// fault through the constant cache with no read out of range. The cone is kept within the step's
-// height over p's plane, below which glowLightIrradiance cuts the box's light. Where nothing stands
-// nearer, or the field does not hold p, all of it.
-float glowMarch<V : IVolume>(V field, SceneFieldInfo info, GlowLight light, float3 p, float3 n, float cell, float3 target, float radius, float lift)
+// read by stepping out along `leave`, p's normal at a surface, since the distance to its nearest
+// face reads no deeper than half a thin wall and lets light through one. That is read once, after
+// the march, at the step that lay deepest inside, since read at each step, a loop inside the
+// march's own, it lost the device where the rays of global illumination met a closed room's walls
+// with a lamp inside, an MMU fault through the constant cache with no read out of range. The cone
+// is kept within the step's height over p's plane, below which glowLightIrradiance cuts the box's
+// light. Where nothing stands nearer, or the field does not hold p, all of it.
+float glowMarch<V : IVolume>(V field, SceneFieldInfo info, GlowLight light, float3 p, float3 n, float cell, float3 target, float radius, float lift,
+    float3 leave)
 {
     float3 from = p + n * (cell * lift);
     float3 toward = target - from;
@@ -473,8 +490,8 @@ float glowMarch<V : IVolume>(V field, SceneFieldInfo info, GlowLight light, floa
         before = max(d, 1e-4);
         t += max(d, step * 0.5);
     }
-    // Inside one, half and less by how far under its edge the way passes, stepped out along p's
-    // normal and, where the field's slope there leans across the way, across it toward the nearest
+    // Inside one, half and less by how far under its edge the way passes, stepped out along `leave`
+    // and, where the field's slope there leans across the way, across it toward the nearest
     // face, the nearer way out kept. Along p's normal alone, a march passing a little inside the
     // side of a block floating over the floor steps up through the whole block, and the floor under
     // it takes too little of the light. Each way out ends where it left the surface, the step that
@@ -491,7 +508,7 @@ float glowMarch<V : IVolume>(V field, SceneFieldInfo info, GlowLight light, floa
             fieldDistanceIn(field, info, deepIn, deepAt + float3(0, 0, e)) - fieldDistanceIn(field, info, deepIn, deepAt - float3(0, 0, e)));
         float3 across = slope - way * dot(slope, way);
         float acrossLength = length(across);
-        float3 aside = acrossLength > 0.5 * length(slope) && acrossLength > 1e-6 ? across / acrossLength : n;
+        float3 aside = acrossLength > 0.5 * length(slope) && acrossLength > 1e-6 ? across / acrossLength : leave;
         float under = 0.0, beside = 0.0;
         bool outUnder = false, outBeside = false;
         [loop]
@@ -499,7 +516,7 @@ float glowMarch<V : IVolume>(V field, SceneFieldInfo info, GlowLight light, floa
         {
             if (!outUnder)
             {
-                float inside = fieldDistanceIn(field, info, deepIn, deepAt + n * under);
+                float inside = fieldDistanceIn(field, info, deepIn, deepAt + leave * under);
                 if (inside >= 0.0)
                 {
                     outUnder = true;
@@ -564,8 +581,9 @@ public float3 glowLightAimed(GlowLight light, float3 from)
 // most squarely where not every face emits (glowLightAimed), the cone as wide as its faces that
 // emit toward p across the way toward each surface the march passes (glowMarch), which a probe's
 // ray's hit takes, the light that bounces on asking less than the shadows near the eye. Where the
-// field does not hold p, all of it.
-public float glowLightSeen<V : IVolume>(V field, SceneFieldInfo info, GlowLight light, float3 p, float3 n, float cell)
+// field does not hold p, all of it. A march that ends up inside a surface steps out of it along
+// `leave`, n at a surface.
+public float glowLightSeen<V : IVolume>(V field, SceneFieldInfo info, GlowLight light, float3 p, float3 n, float cell, float3 leave)
 {
     if (cell <= 0.0)
         return 1.0;
@@ -575,7 +593,7 @@ public float glowLightSeen<V : IVolume>(V field, SceneFieldInfo info, GlowLight 
     float entry = glowLightEntry(light, from, toward / total);
     if (entry <= cell * 2.0)
         return 1.0;
-    float seen = glowMarch(field, info, light, p, n, cell, from + toward / total * entry, -1.0, 0.5);
+    float seen = glowMarch(field, info, light, p, n, cell, from + toward / total * entry, -1.0, 0.5, leave);
     return lerp(1.0, seen, fieldHold(info, p));
 }
 
@@ -676,7 +694,7 @@ public float glowLightShown<V : IVolume>(V field, SceneFieldInfo info, GlowLight
             if (given[half] <= 0.0 || given[half] < least)
                 continue;
             lit += given[half];
-            seen += given[half] * glowMarch(field, info, light, p, n, cell, face + rise * (half == 0 ? 0.5 : -0.5), radius, 0.1);
+            seen += given[half] * glowMarch(field, info, light, p, n, cell, face + rise * (half == 0 ? 0.5 : -0.5), radius, 0.1, n);
         }
     }
     return lit > 0.0 ? lerp(1.0, seen / lit, fieldHold(info, p)) : 1.0;

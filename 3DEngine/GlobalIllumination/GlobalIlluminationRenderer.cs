@@ -81,7 +81,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         if (!BouncesIn(renderWorld) || renderContext.Device is not GraphicsDevice device || !GlobalIlluminationStages.Of(device).CanBounceLight
             || renderWorld.TryGet<SceneFieldBinding>() is not { On: true } field)
         {
-            Release();
+            Release(renderWorld.TryGet<SceneFieldRenderer>()?.Plan);
             renderWorld.Remove<IlluminationBinding>();
             return;
         }
@@ -96,6 +96,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         // Whether the sun, the sky or a light differs from the frame before's by more than a
         // hundredth, which lets the store's light about it go.
         NoteLights(lights);
+        if (Sweeps(renderWorld, device)) NoteSwept(lights, plan);
         _fieldRebuilt = 0;
         foreach (var build in plan?.Builds ?? [])
             if (build.Changed is { } changed)
@@ -144,6 +145,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
     {
         _fieldChanged = new SceneFieldPlan.Box(step.Moved(_fieldChanged.Min), step.Moved(_fieldChanged.Max));
         MoveLightSignature(step);
+        ForgetLamps();
         _glowPlaces.Move(step);
         foreach (var state in _splitViews.Values)
         {
@@ -318,13 +320,15 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         return bytes;
     }
 
-    // Lets the lights, the ray scene and the split cascades go, once no frame in flight reads them.
-    private void Release()
+    // Lets the lights, the ray scene, the split cascades and the swept light go, once no frame in
+    // flight reads them.
+    private void Release(SceneFieldPlan? plan)
     {
         if (_lights is not null) _retired.Add((_frame, _lights));
         if (_rays is not null) _retired.Add((_frame, _rays));
         if (_surface is not null) _retired.Add((_frame, _surface));
         RetireSplit();
+        RetireSweep(plan);
         (_lights, _rays, _surface) = (null, null, null);
     }
 
@@ -337,6 +341,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         _rays?.Dispose();
         _surface?.Dispose();
         _split?.Dispose();
+        _sweep?.Dispose();
         foreach (var state in _splitViews.Values) state.Dispose();
         _black?.Dispose();
     }

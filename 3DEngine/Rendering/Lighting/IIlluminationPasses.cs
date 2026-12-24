@@ -24,6 +24,13 @@ internal interface IIlluminationPasses
     float SplitReach(RenderWorld renderWorld, IGraphicsDevice device);
 
     /// <summary>
+    /// How many of its cells a cascade of the scene's field moves by at least where the light is
+    /// swept through them, the field then lying about the eye whatever share ahead a program asks
+    /// for, or null where the split cascades give the light.
+    /// </summary>
+    int? SweptSnap(RenderWorld renderWorld, IGraphicsDevice device);
+
+    /// <summary>
     /// Gathers the pixels of render target <paramref name="id"/> ahead of its pass from the split
     /// cascades' store where the window's frame of them ran (<see cref="GatherView"/>).
     /// </summary>

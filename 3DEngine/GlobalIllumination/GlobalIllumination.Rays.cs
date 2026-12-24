@@ -7,10 +7,11 @@ internal sealed partial class GlobalIlluminationRenderer
 
     // Whether the split cascades' rays meet the window's meshes through the device's ray tracing,
     // at the top quality where the device traces rays, the split's build that traces them was made
-    // and gi.rays leaves them on, where elsewhere they march the scene field.
+    // and gi.rays leaves them on, where elsewhere they march the scene field. The light swept
+    // through the field meets no mesh.
     private static bool TracesMeshes(RenderWorld renderWorld, GraphicsDevice device) =>
         renderWorld.TryGet<GlobalIlluminationSettings>() is { Quality: GlobalIllumination.High, RaysOff: false } && device.CanQueryRays
-        && GlobalIlluminationStages.Of(device).SplitTracesRays;
+        && GlobalIlluminationStages.Of(device).SplitTracesRays && !Sweeps(renderWorld, device);
 
     // The window's meshes for the device's ray tracing, which the split cascades' rays meet the
     // meshes through, at the top quality where the device traces rays and the split's build that

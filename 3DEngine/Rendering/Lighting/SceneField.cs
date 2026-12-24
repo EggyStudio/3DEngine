@@ -86,7 +86,7 @@ internal sealed partial class SceneFieldRenderer : IDisposable
         return _offBinding!;
     }
     private SceneFieldPlan? _plan;
-    private (int Cascades, float CellSize, int Budget, int Triangles, float FarCell) _made;
+    private (int Cascades, float CellSize, int Budget, int Triangles, float FarCell, int SnapCells) _made;
     private readonly List<(long Frame, IDisposable Disposable)> _retired = [];
     private long _frame;
 
@@ -288,16 +288,21 @@ internal sealed partial class SceneFieldRenderer : IDisposable
         var farCell = settings.FarCascade <= 0 ? 0
             : view is null ? _made.FarCell
             : SceneFieldPlan.FarCellFor(MathF.Min(settings.FarCascade, FarPlane(view)), counted, settings.CellSize);
-        var wanted = (counted, settings.CellSize, Math.Max(1, settings.UpdateBudget), Math.Max(1, settings.TriangleBudget), farCell);
+        // Light swept through the field's cells asks for a step of its own, and for the field about
+        // the eye, since a turn in place then moves no cascade.
+        var swept = renderWorld.TryGet<IIlluminationPasses>()?.SweptSnap(renderWorld, device);
+        var snapCells = swept ?? SceneFieldPlan.LeastSnap;
+        var wanted = (counted, settings.CellSize, Math.Max(1, settings.UpdateBudget), Math.Max(1, settings.TriangleBudget), farCell, snapCells);
         // Left off, where its pool did not fit, until the settings change.
         if (_short && _made == wanted)
         {
             renderWorld.Set(Off(device));
             return;
         }
-        // The field is made again where its cascades, its cell or its far cascade change, and kept
-        // where a budget alone does, which the plan takes as it stands.
-        if (_field is not null && _made != wanted && (_made.Cascades, _made.CellSize, _made.FarCell) == (wanted.counted, wanted.CellSize, wanted.farCell))
+        // The field is made again where its cascades, its cell, its far cascade or its step change,
+        // and kept where a budget alone does, which the plan takes as it stands.
+        if (_field is not null && _made != wanted
+            && (_made.Cascades, _made.CellSize, _made.FarCell, _made.SnapCells) == (wanted.counted, wanted.CellSize, wanted.farCell, wanted.snapCells))
         {
             _plan!.SetBudgets(wanted.Item3, wanted.Item4);
             _made = wanted;
@@ -312,7 +317,7 @@ internal sealed partial class SceneFieldRenderer : IDisposable
             // frame.
             var cellSize = wanted.CellSize;
             _plan = new SceneFieldPlan(wanted.counted, wanted.CellSize, wanted.Item3, BoundsOf, PartsOf, TintOf, wanted.Item4, TrianglesOf, farCell,
-                instance => Carried(instance, cellSize));
+                instance => Carried(instance, cellSize), snapCells);
             var making = Stopwatch.GetTimestamp();
             _field = SceneFieldStages.Of(device).CreateSceneField(_plan.Cascades, SceneFieldPlan.Resolution);
             Logger.Info($"The scene's distance field made, {_plan.Cascades} cascades of {SceneFieldPlan.Resolution} cells a side, "
@@ -328,7 +333,7 @@ internal sealed partial class SceneFieldRenderer : IDisposable
         Gather(renderWorld, windowDraws, device);
         var plan = _plan!;
         plan.Raise(settings?.RoomMs ?? 0, settings?.FieldMs ?? 0);
-        plan.Update(settings?.Center ?? AheadOf(view, settings?.Ahead ?? 0, plan.CellSize), _drawn);
+        plan.Update(settings?.Center ?? AheadOf(view, swept is null ? settings?.Ahead ?? 0 : 0, plan.CellSize), _drawn);
         try
         {
             Record(renderContext, device, plan, renderWorld.TryGet<RenderOrigin>());

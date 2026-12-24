@@ -36,6 +36,41 @@ internal sealed partial class SceneFieldPlan
 
     private Job? _job;
 
+    /// <summary>
+    /// The one cascade of the finest <c>Of</c> that may move this frame and the place it moves to,
+    /// null for it to stay too, or null of all where each cascade moves as the eye does. The light
+    /// swept through the field says it, a cascade moving in the frame of its own turn alone. The
+    /// cascades past those have no turn and move as the eye does.
+    /// </summary>
+    public (int Cascade, Vector3? Place, int Of)? Turn { get; set; }
+
+    /// <summary>
+    /// Where a cascade can move to next frame, the place its build waits at its end to move it to,
+    /// or null for none.
+    /// </summary>
+    public Vector3? NextPlaceOf(int cascade) => _job is { Restart: false } job && job.Cascade == cascade && (job.Cells is null || job.ShiftAxis >= 0)
+        && job.Next == job.Left.Count && job.Origin != _built[cascade] ? job.Origin : null;
+
+    // Where a cascade is to lie, around the eye or where its turn has it go. Where it moves by
+    // turns it stays until the next coarser one holds its place around the eye, since it takes the
+    // light at its sides from there.
+    private Vector3 PlaceOf(int cascade, Vector3 eye)
+    {
+        if (Turn is not { } turn || cascade >= turn.Of) return OriginAround(cascade, eye);
+        if (turn.Cascade == cascade && turn.Place is { } told) return told;
+        var around = OriginAround(cascade, eye);
+        if (cascade + 1 == turn.Of || _built[cascade] is not { } built) return around;
+        if (_built[cascade + 1] is not { } coarser) return built;
+        var (within, about) = (CascadeBox(cascade, around), CascadeBox(cascade + 1, coarser));
+        var spare = Vector3.Min(within.Min - about.Min, about.Max - within.Max);
+        return MathF.Min(spare.X, MathF.Min(spare.Y, spare.Z)) >= -0.5f * CellOf(cascade) ? around : built;
+    }
+
+    // Whether a build whose meshes are all splatted may end this frame, one that moves its cascade
+    // in that cascade's turn alone and any other at once.
+    private bool Ends(Job job) => job.Cells is not null && job.ShiftAxis < 0 || Turn is not { } turn || job.Cascade >= turn.Of
+        || job.Origin == _built[job.Cascade] || turn.Cascade == job.Cascade && turn.Place == job.Origin;
+
     /// <summary>The triangles of the meshes the build in progress splats over its frames, or none.</summary>
     public int BuildingTriangles => _job?.Triangles ?? 0;
 
@@ -114,14 +149,14 @@ internal sealed partial class SceneFieldPlan
             // starts again after it, what changed within it kept for that build. A region's build
             // whose cascade the eye has moved is put off too, for the cascade's whole build. A
             // shift's goes on to its end, a slab's meshes being few.
-            if (_job is { ShiftAxis: < 0 } running && (NextCascade() is >= 0 and var finer && finer < running.Cascade || running.Cells is not null && _dirty[running.Cascade]))
+            if (_job is { ShiftAxis: < 0 } running && (NextCascade(eye) is >= 0 and var finer && finer < running.Cascade || running.Cells is not null && _dirty[running.Cascade]))
             {
                 Shelve(running);
                 _job = null;
             }
             if (_job is null)
             {
-                var next = NextCascade();
+                var next = NextCascade(eye);
                 if (next < 0) break;
                 _job = Start(next, eye);
             }
@@ -134,9 +169,9 @@ internal sealed partial class SceneFieldPlan
             {
                 if (job.Restart) Gather(job, eye);
             }
-            else if (job.Restart || job.Origin != OriginAround(c, eye))
+            else if (job.Restart || job.Origin != PlaceOf(c, eye))
             {
-                job.Origin = OriginAround(c, eye);
+                job.Origin = PlaceOf(c, eye);
                 job.Reach = CascadeBox(c, job.Origin).Grown(Band * CellOf(c));
                 Gather(job, eye);
             }
@@ -154,7 +189,7 @@ internal sealed partial class SceneFieldPlan
                 Spent += cost;
                 Splatted += _triangles(instance.Vertices);
             }
-            var last = job.Next == job.Left.Count;
+            var last = job.Next == job.Left.Count && Ends(job);
             if (batch.Count == 0 && !last) break;
             Builds.Add(new Build(c, job.Origin, CellOf(c), [.. batch], last ? job.Changed : null, !job.Started, last, job.Cells,
                 last ? job.ShiftAxis : -1, last ? job.ShiftCells : 0));

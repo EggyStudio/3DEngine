@@ -15198,6 +15198,90 @@ at `36cae0c2`.
 
 ## Replies archived
 
+251. The field's plan takes the step its cascades move by as a value. `SceneFieldPlan` has it as its
+last argument, `snapCells`, eight where nothing else is said, and no setting gives another. The
+swept light will ask for sixteen with its own setting. `scenefield.slang` had a constant of the same
+name that nothing read, and it is gone. The comment of `bandHold` and the plan's own remarks tell a
+side's distance by the step in place of 28 to 36 cells.
+
+The plan's own rows run at both steps. They are the place about the eye, the far cascade's sides,
+the slab of a shift, the slab built over frames, the walk at the default budget, the steps along two
+axes, the shift begun with no budget left, and the fast walk. The fast walk is held at 24 units a
+second at eight cells and at 16.8 at sixteen, which is the fastest at each that leaves the finest
+cascade no whole width behind. The rows that draw read the step of the plan that runs, which is
+eight.
+
+Walks through Sponza were read at both steps before the step was ruled. Along the nave 97 frames
+hold a build at sixteen against 145 at eight, and on the slant 175 against 214. The worst frame of
+the field's build on the GPU is 4.83 ms at sixteen against 3.80 at eight along the nave, and 4.81
+against 4.83 on the slant.
+
+The picture is unchanged, so there is no sheet. The door's view was drawn with its lamps on at 1920
+by 1080 from four separate starts of main and four of this commit, taken in turn with the same
+commands. The last three of each lie at most 1 level of 255 apart, and pairs of one from each are
+equal to the bit. The first start after each build lies further off, main's with 0.0043 of its
+pixels over 2 levels from main's own later ones and the commit's with 0.0010 from its own. What
+makes a first start differ was not looked for.
+
+The split shows a hard line at the finest cascade's top at eight cells too, from other places than
+the door's own. From the eye `(12, 3.3, 0.6)` looking to `(20.74, -1.39, -0.63)` at 72 degrees, half
+a unit under the door's view, with the lamps on at 1920 by 1080, the back wall steps by 30.7 levels
+of 255 from one row of pixels to the next. The top of the finest cascade lies 5.6 of its cells over
+that eye. `bandHold` keeps its band six cells clear of the eye, so none is left there and the light
+steps at the side. That cause is read from the code and not tested. It is a limit of the split as it
+stands, and the view joins the sheet of the binding as one more pair.
+
+`docs/global-illumination.md` said that a cascade is built again whole once the eye's point went
+half its width past, and it is the whole width.
+
+The full suites ran on this tree. On the development GPU 2,526 passed, 2 failed and 70 were skipped,
+and on lavapipe 2,365 passed, 2 failed and 163 were skipped. The failures are the two rows of
+`PackageContentsTests` that read the old package. The review's working copy is carried as it stands,
+with the step by method and the first commit under item 345 as the review left them.
+
+250. A cascade is built again no more where the eye comes back before its build began. A step of the
+eye over the grid marks a cascade to be built around its new place. Where the eye stepped back while
+that build waited its turn, the mark stood, and the cascade was built whole where it already lay.
+`SceneFieldPlan` keeps which marks the eye's move alone made and takes back those alone, so a
+rebuild asked for by anything else stands.
+
+The row `A_Cascade_The_Eye_Comes_Back_To_Before_Its_Build_Is_Built_Only_Where_A_Rebuild_Was_Asked`
+builds a section a frame and counts the sections built once the eye is back. Without the mend 100
+are built, and with it none. Its second case asks for a rebuild in between and passes both ways.
+`RENDERING.md` says in a sentence that nothing is built there. The picture is the same, so there is
+no sheet.
+
+The suites found `SceneFieldPlan.cs` at 805 lines, past the 800 of N 1.3. `Leave` and `Settle` moved
+whole to `SceneFieldPlan.Regions.cs`, which holds what a still mesh builds again by coming or going,
+with no change to them, and the file is at 782 lines.
+
+The full suites ran ahead of that move, on item 362's commit, the pointer's and this mend together.
+On the development GPU 2,516 passed, 3 failed and 70 were skipped, and on lavapipe 2,355 passed, 3
+failed and 163 were skipped. The failures are N 1.3, which the move mends, and the two rows of
+`PackageContentsTests` that read the old package. After the move the build, the norms with the
+document links, and the scene field's rows on the development GPU under validation ran, 21 and 86
+passed, none failed and 4 skipped. The review's working copy is carried as it stands, with the
+devlog's lines, the commits of the binding under item 345, and item 362 and reply 248 in the archive
+as the review left them.
+
+249. The RadianceCascades module moves from its `00f2c422` to its `76ddfe37`. Of the module's
+shaders main draws with, `rc_field_code.slang` alone changes, and in comments alone, so the split
+draws the same picture. That is read from the diff and not from a run of both. The rest is the sweep
+in `rc_sweep.slang`, which main does not draw, with its tests and documents.
+
+Item 363's limit stands in the documents. `docs/global-illumination.md` says under where it falls
+short that more of a lamp's light comes through where the way to the lamp crosses a thin wall at a
+slant, and names a spot behind a wall about 0.2 thick in cells of 0.25 that took 0.229 of the lamp's
+light. `docs/materials-light-and-shadows.md` points there. `RENDERING.md` says where the march
+leaves the wall and what the way out read along the wall alone would cost.
+
+The rows that ran on this commit alone are the norms and document links, 21 passed, and on the
+development GPU under validation every row whose name holds `GlobalIllumination`, `Glow`,
+`BounceRooms`, `SceneField` or `CascadeEdge`, 229 passed, none failed and 55 skipped. The full
+suites run once, on the commit after it, which mends a needless whole build of a cascade. The
+review's working copy is carried as it stands, with no edit of the reviewer's since the commit
+before.
+
 248. Item 362 is mended. The march toward a lamp that casts shadows, in `directReflected` of
 `gi.slang`, ends short of the lamp by half a cell or 0.25 of a unit, whichever is more, where it
 ended two cells short. A lamp close under a closed room's floor lights none of the room above it.

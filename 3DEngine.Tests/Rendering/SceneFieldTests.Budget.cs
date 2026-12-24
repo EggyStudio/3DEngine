@@ -19,7 +19,7 @@ public sealed partial class SceneFieldTests
 
     private static Vector3 SectionAt(int i) => new((i % 25 - 12) * 4, 0, (i / 25 - 10) * 4);
 
-    private static List<(SceneFieldPlan.Instance, bool)> AllSections() =>
+    internal static List<(SceneFieldPlan.Instance, bool)> AllSections() =>
         [.. Enumerable.Range(0, Sections).Select(i => (new SceneFieldPlan.Instance(1, Section, Matrix4x4.CreateTranslation(SectionAt(i)), false), false))];
 
     // Runs a plan until it has settled the sections and built every cascade with them, and answers

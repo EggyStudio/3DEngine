@@ -63,6 +63,8 @@ internal sealed partial class SceneFieldPlan
             for (int i = 0; i < job.Took.Count; i++) job.Took[i] = MovedInstance(job.Took[i]);
         }
 
+        // The place told for the turn was one of the world before the step, so its cascade stays.
+        if (Turn is { } turn) Turn = turn with { Place = null };
         var rebuilt = 0;
         for (int c = 0; c < Cascades; c++)
         {

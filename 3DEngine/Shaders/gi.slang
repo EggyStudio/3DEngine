@@ -320,17 +320,16 @@ public float3 glowLightsAt<V : IVolume>(V field, SceneFieldInfo info, GiLights l
 
 // The same at a probe's ray's hit, the ray along `way`, a light the ray passed through right before
 // it met the field giving the hit none of its light (glowLightPassed). A hit within a cell of a
-// light's box takes the light as its mean over a square a cell wide about the hit on its plane, at
-// the middles of the square's four quarters, since a light thinner than a cell lights the wall it
-// stands against within a few hundredths of a unit of its box, a patch one probe's ray meets and
-// the next probe's misses. Taken at a cell's distance from the box instead, the hit would lose the
-// strip's light on its own wall, which is light the wall receives. A hit's way of none takes
-// none of that. At a hit, a light farther
-// than eight of its box's half diagonals takes each face it lights the hit from as one point
-// (glowLightFaces), where the pieces are up to twelve, since every probe's ray takes every light
-// at its hit. Its rough form is the model pass's scale for a share, not a value, so a hit does not
-// take it. A hit finds how much it sees of a light's middle alone, through shadows where they give
-// it and otherwise by one march, as a probe's ray's hit reads it, and takes no halves.
+// light's box takes the light as its mean over a square a cell wide about it (glowLightBeside),
+// since one probe's ray meets the patch a light thinner than a cell lights beside it and the next
+// probe's misses it. Taken at a cell's distance from the box instead, the hit would lose the
+// strip's light on its own wall, which is light the wall receives. A hit's way of none takes none
+// of that. At a hit, a light farther than eight of its box's half diagonals takes each face it
+// lights the hit from as one point (glowLightFaces), where the pieces are up to twelve, since every
+// probe's ray takes every light at its hit. Its rough form is the model pass's scale for a share,
+// not a value, so a hit does not take it. A hit finds how much it sees of a light's middle alone,
+// through shadows where they give it and otherwise by one march, as a probe's ray's hit reads it,
+// and takes no halves.
 public float3 glowLightsAt<V : IVolume, Shadows : IHitShadows>(V field, SceneFieldInfo info, GiLights lights, float3 p, float3 n, int marches,
     float3 way, Shadows shadows)
 {
@@ -384,15 +383,7 @@ float3 glowLightsFrom<V : IVolume, let Hit : bool, Shadows : IHitShadows>(V fiel
         if (Hit && pointed * 32.0 <= largest && lights.counts.w < 0.5)
             arrived = point;
         else if (dot(way, way) > 0.0 && cell > 0.0 && glowLightDistance(light, p) < cell)
-        {
-            if (glowLightOn(light, p, n, margin))
-                continue;
-            float3 along = normalize(abs(n.y) < 0.9 ? cross(n, float3(0.0, 1.0, 0.0)) : cross(n, float3(1.0, 0.0, 0.0)));
-            float3 across = cross(n, along);
-            float q = cell * 0.25;
-            arrived = (glowLightIrradiance(light, p + (along + across) * q, n, margin) + glowLightIrradiance(light, p + (along - across) * q, n, margin)
-                + glowLightIrradiance(light, p - (along + across) * q, n, margin) + glowLightIrradiance(light, p - (along - across) * q, n, margin)) * (0.25 * faded);
-        }
+            arrived = glowLightBeside(light, p, n, cell) * faded;
         else if (Hit && glowLightFar(light, p))
             arrived = glowLightFaces(light, p, n, margin) * faded;
         else
@@ -447,7 +438,7 @@ float3 glowLightsFrom<V : IVolume, let Hit : bool, Shadows : IHitShadows>(V fiel
             float seen = Hit ? shadows.glowSeen(light, p, n, cell) : -1.0;
             if (seen < 0.0)
                 seen = !Hit && halves && k < 4 ? glowLightShown(field, info, light, p, n, cell, luminance(kept[k]) / max(marched, 1e-20))
-                    : glowLightSeen(field, info, light, p, n, cell);
+                    : glowLightSeen(field, info, light, p, n, cell, n);
             sum += kept[k] * seen;
         }
     return sum;

@@ -406,6 +406,20 @@ public partial class SlangCompilerTests : IDisposable
             new SlangLoader(_folder.Path, shaders).Compile(source, "gi_split.slang", defines).Stages.Keys.Should().Equal([ShaderStage.Compute], string.Join(' ', defines));
     }
 
+    [NeedsSlangFact]
+    public void The_Swept_Lights_Kernels_Are_Each_Built_Alone_And_Compile()
+    {
+        // Each pass of the light swept through the field is a kernel of its own, so none of its
+        // builds holds two of their names.
+        var shaders = Path.Combine(AppContext.BaseDirectory, "source", "shaders");
+        var source = File.ReadAllText(Path.Combine(shaders, "gi_sweep.slang"));
+        SlangLoader.EntryPoints(source).Should().ContainSingle();
+        SlangLoader.BuildsOf(source, shaders).Where(build => build.Any(name => name.StartsWith("SWEEP_", StringComparison.Ordinal))).Select(build => string.Join(' ', build))
+            .Should().Equal(Engine.Renderer.SweepKernels.Where(kernel => kernel.Length > 0).Select(kernel => kernel.Single()));
+        foreach (var defines in Engine.Renderer.SweepKernels)
+            new SlangLoader(_folder.Path, shaders).Compile(source, "gi_sweep.slang", defines).Stages.Keys.Should().Equal([ShaderStage.Compute], string.Join(' ', defines));
+    }
+
     [Fact]
     public void Layouts_Merge_By_Binding_The_First_Giving_The_Kind_And_Each_Its_Stages()
     {

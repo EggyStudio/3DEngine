@@ -22,11 +22,16 @@ internal sealed partial class SceneFieldPlan
     }
 
     // The finest cascade to be built whole or to have a region built, or -1 for none.
-    private int NextCascade()
+    private int NextCascade(Vector3 eye)
     {
         for (int c = 0; c < Cascades; c++)
+        {
+            // A coarser cascade that moved this frame may hold the place a finer one was marked for
+            // no more, and that one stays then.
+            if (_strayed[c] && _built[c] == PlaceOf(c, eye)) (_dirty[c], _strayed[c]) = (false, false);
             if (_dirty[c] || _regions[c] is not null)
                 return c;
+        }
         return -1;
     }
 
@@ -37,7 +42,7 @@ internal sealed partial class SceneFieldPlan
     {
         // A cascade the eye moved by whole cells shifts, what changed within it built after as its
         // region, which the shift leaves where it lies in the world.
-        if (_dirty[cascade] && ShiftOf(cascade, OriginAround(cascade, eye)) is { } shift)
+        if (_dirty[cascade] && ShiftOf(cascade, PlaceOf(cascade, eye)) is { } shift)
         {
             _dirty[cascade] = false;
             Gather(shift, eye);
@@ -46,7 +51,7 @@ internal sealed partial class SceneFieldPlan
         Job job;
         if (_dirty[cascade] || _built[cascade] is not { } origin || _regions[cascade] is not { } region)
         {
-            var at = OriginAround(cascade, eye);
+            var at = PlaceOf(cascade, eye);
             var reach = CascadeBox(cascade, at).Grown(Band * CellOf(cascade));
             job = new Job { Cascade = cascade, Origin = at, Reach = reach, Changed = _built[cascade] is null ? reach : With(_changed[cascade], _regions[cascade]) };
         }

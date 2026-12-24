@@ -253,7 +253,7 @@ internal sealed partial class SceneFieldPlan
     /// <param name="snapCells">How many of its cells a cascade's corner moves by at least.</param>
     public SceneFieldPlan(int cascades, float cellSize, int budget, Func<ModelVertex[], Box>? bounds = null, Func<ModelVertex[], Part[]?>? parts = null,
         Func<Instance, Vector3>? tint = null, int triangleBudget = SceneFieldConfig.DefaultTriangleBudget, Func<ModelVertex[], int>? triangles = null,
-        float farCell = 0, Func<Instance, bool>? carried = null, int snapCells = 8)
+        float farCell = 0, Func<Instance, bool>? carried = null, int snapCells = LeastSnap)
     {
         _parts = parts ?? (_ => null);
         _tint = tint ?? (_ => Vector3.One);
@@ -293,6 +293,9 @@ internal sealed partial class SceneFieldPlan
 
     /// <summary>How many of its cells a cascade's corner moves by at least.</summary>
     public int SnapCells { get; }
+
+    /// <summary>The <see cref="SnapCells"/> of a plan given none.</summary>
+    public const int LeastSnap = 8;
 
     /// <summary>How many cascades are built a frame at most.</summary>
     public int Budget { get; private set; }
@@ -544,7 +547,7 @@ internal sealed partial class SceneFieldPlan
         for (int c = 0; c < Cascades; c++)
         {
             _jumped[c] = false;
-            var around = OriginAround(c, eye);
+            var around = PlaceOf(c, eye);
             // A shift under way moves its cascade there with its last part.
             if (_built[c] == around || _job is { ShiftAxis: >= 0 } shift && shift.Cascade == c && shift.Origin == around)
             {

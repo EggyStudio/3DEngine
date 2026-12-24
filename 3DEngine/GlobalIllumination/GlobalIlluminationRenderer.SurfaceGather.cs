@@ -149,6 +149,17 @@ internal sealed partial class GlobalIlluminationRenderer
     private void GatherSurfaces(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, GpuSceneField field, IImageView environment,
         ISampler environmentSampler)
     {
+        // The light swept through the field takes the split's place, and no view gathers it, so
+        // every view takes the light from beyond the field alone.
+        if (Sweeps(renderWorld, device))
+        {
+            if (_surface is not null) _retired.Add((_frame, _surface));
+            _surface = null;
+            RetireSplit();
+            RunSweep(renderContext, renderWorld, device, field, environment, environmentSampler);
+            return;
+        }
+        RetireSweep(renderWorld.TryGet<SceneFieldRenderer>()?.Plan);
         var settings = renderWorld.TryGet<GlobalIlluminationSettings>()!;
         // A way of the split's keeps the mean of its rays, and a ray marched through a field that
         // does not yet hold the scene meets none of it, so the store is made once the field is

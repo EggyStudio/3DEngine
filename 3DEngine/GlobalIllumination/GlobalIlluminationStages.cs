@@ -5,9 +5,10 @@ using static Engine.GraphicsDevice;
 namespace Engine;
 
 /// <summary>
-/// Global illumination's compute stages on the device, the glow lights' faces and the split
-/// cascades, and the passes that run them, with the reads a test or a command takes of an image
-/// they leave in the general layout (GlobalIlluminationStages.Readback.cs), a part the device keeps
+/// Global illumination's compute stages on the device, the glow lights' faces, the split cascades
+/// and the light swept through the field, and the passes that run them, with the reads a test or a
+/// command takes of an image they leave in the general layout
+/// (GlobalIlluminationStages.Readback.cs), a part the device keeps
 /// (<see cref="GraphicsDevice.Part{T}"/>) and lets go with itself.
 /// </summary>
 internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice device) : IDisposable
@@ -19,7 +20,7 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
     // build with the device's rays, each build's from its first stage on in the order of
     // Renderer.SplitKernels.
     private const int GlowFacesStage = 0, SplitStage = 1, RaySplitStage = SplitStage + SplitKernelCount;
-    private readonly ComputeStage[] _giStages = new ComputeStage[RaySplitStage + SplitKernelCount];
+    private readonly ComputeStage[] _giStages = new ComputeStage[SweepStage + SweepKernelCount];
 
     // The split's kernels by their place in Renderer.SplitKernels, the traces without the glow
     // lights after the whole ones.
@@ -142,11 +143,16 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
     /// in their order, and <paramref name="raySplit"/>, the same kernels each built with
     /// <c>RAY_QUERY</c> too, whose rays meet the meshes through the device's rays. A build is made
     /// where each of its kernels is given, and the pipelines the first time a frame asks for them.
+    /// <paramref name="sweep"/> loads the kernels of <c>gi_sweep.slang</c>, which sweep the light
+    /// through the field, each built with its names of <see cref="Renderer.SweepKernels"/>, and is
+    /// asked the first time a frame sweeps the light.
     /// </summary>
-    public void InitializeGlobalIllumination(byte[]? glowFaces = null, IReadOnlyList<byte[]?>? split = null, IReadOnlyList<byte[]?>? raySplit = null)
+    public void InitializeGlobalIllumination(byte[]? glowFaces = null, IReadOnlyList<byte[]?>? split = null, IReadOnlyList<byte[]?>? raySplit = null,
+        Func<IReadOnlyList<byte[]?>>? sweep = null)
     {
         if (!device.IsInitialized || CanBounceLight) return;
         _giSpirv = [glowFaces ?? [], .. Kernels(split), .. Kernels(raySplit)];
+        _sweepKernels = sweep;
     }
 
     // A build's kernels as given, one not given left empty.
@@ -230,6 +236,6 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
             device.Api.vkDestroyDescriptorSetLayout(setLayout);
         }
         Array.Clear(_giStages);
-        (_giSpirv, _stagesMade) = (null, false);
+        (_giSpirv, _stagesMade, _sweepKernels) = (null, false, null);
     }
 }

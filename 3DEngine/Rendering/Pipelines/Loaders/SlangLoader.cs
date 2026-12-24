@@ -87,21 +87,24 @@ internal sealed partial class SlangLoader : IAssetLoader<ShaderProgram>
     /// two kernels' builds for a frame whose hits take none in closed form, <c>NO_BOUNCE</c>
     /// for its build for a frame without global illumination, which leaves it and the glow lights
     /// out, and <c>NO_LIGHT_THROUGH</c> for the probes' trace's build for a frame where no surface
-    /// lets light through, which leaves the crossing of such a surface out, and
+    /// lets light through, which leaves the crossing of such a surface out,
     /// <c>EIGHT_OCCLUDERS</c> for the circular occluders' main pass at eight points a pixel where
-    /// its plain build reads sixteen.
+    /// its plain build reads sixteen, and <c>SWEEP_WALLS</c>, <c>SWEEP_STOPS</c>,
+    /// <c>SWEEP_LAMPS</c>, <c>SWEEP_SEND</c> and <c>SWEEP_WAVE</c> for the kernels of the light
+    /// swept through the field (<see cref="Renderer.SweepKernels"/>).
     /// </summary>
     /// <remarks>
     /// A build's names are given in this order, since the cache keys a build by them as given.
     /// </remarks>
-    internal static readonly string[] Variants = ["RAY_QUERY", "SEEN_HITS", "SEED_HITS", "NO_GLOW_LIGHTS", "NO_BOUNCE", "NO_LIGHT_THROUGH", "EIGHT_OCCLUDERS"];
+    internal static readonly string[] Variants = ["RAY_QUERY", "SEEN_HITS", "SEED_HITS", "NO_GLOW_LIGHTS", "NO_BOUNCE", "NO_LIGHT_THROUGH", "EIGHT_OCCLUDERS",
+        "SWEEP_WALLS", "SWEEP_STOPS", "SWEEP_LAMPS", "SWEEP_SEND", "SWEEP_WAVE"];
 
     /// <summary>
     /// The <see cref="Variants"/> built alone and never with another, since each leaves out all
     /// the others would change, as the model pass traces rays and marches to the glow lights only
-    /// where global illumination is on.
+    /// where global illumination is on, or is a kernel that holds one pass.
     /// </summary>
-    internal static readonly string[] Alone = ["NO_BOUNCE"];
+    internal static readonly string[] Alone = ["NO_BOUNCE", "SWEEP_WALLS", "SWEEP_STOPS", "SWEEP_LAMPS", "SWEEP_SEND", "SWEEP_WAVE"];
 
     /// <summary>
     /// The <see cref="Variants"/> of which a build holds one at most, each the kernel of a part of

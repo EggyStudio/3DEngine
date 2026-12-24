@@ -42,6 +42,13 @@ internal sealed class GlobalIlluminationSettings
     public int ReservedRayCorners { get; set; }
 
     /// <summary>
+    /// Whether the light is swept through the scene field's cells in place of the split cascades,
+    /// on a device that makes its kernels. The volume it is held in is worked and no pixel reads
+    /// it, so the views take the light from beyond the field alone, and no program reaches it.
+    /// </summary>
+    public bool SweptLight { get; set; }
+
+    /// <summary>
     /// Whether the split cascades read each pixel's gather by its causes after gathering it
     /// (<see cref="GpuSurfaceGather.Causes"/>), which <c>gi.split_cause</c> sets for the frames it
     /// reads.

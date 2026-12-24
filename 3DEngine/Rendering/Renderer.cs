@@ -272,8 +272,15 @@ internal sealed class Renderer : IDisposable
         return [("model.slang", ["NO_GLOW_LIGHTS"]), ("model_streams.slang", ["NO_GLOW_LIGHTS"]),
             ("model.slang", ["NO_BOUNCE"]), ("model_streams.slang", ["NO_BOUNCE"]),
             .. traces.SelectMany(build => SplitKernels.Select(kernel => ("gi_split.slang", (string[])[.. build, .. kernel]))),
+            .. SweepKernels.Select(kernel => ("gi_sweep.slang", kernel)),
             ("ao_cortao_main.slang", [CircularOccluders.EightOccluders])];
     }
+
+    /// <summary>
+    /// The names the kernels of the light swept through the field are built with, its passes in
+    /// their order, the last of none adding up what a pixel reads (<c>gi_sweep.slang</c>).
+    /// </summary>
+    internal static readonly string[][] SweepKernels = [["SWEEP_WALLS"], ["SWEEP_STOPS"], ["SWEEP_LAMPS"], ["SWEEP_SEND"], ["SWEEP_WAVE"], []];
 
     /// <summary>
     /// The names each of the split cascades' kernels is built with beside those of its build, the

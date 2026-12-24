@@ -692,18 +692,24 @@ changes.
 
     **The commits of the binding, ruled on 2026-12-24.** Six, in this order, with the split as the
     default through all of them. (1) The field's step is a value of its plan, 8 cells where nothing
-    else is said, with the plan's own rows at 8 and 16 and no picture changed. (2) The swept volume,
-    read by no pixel, with an internal switch and its rows. (3) The pixels read it, and
-    `SetSweptLight` is internal and picks the step of 16 and a field about the eye. This waits for
-    the module's items 87 and 88 and for a timing of the read at full size against half size with
-    its search: where full size costs no more, the join of about 100 lines is not brought over. (4)
-    Emitters longer than 16 cells are cut into carried pieces, the setting asked in one condition.
-    (5) The rows on leaks, closed rooms, thresholds and moving lamps read both methods, the sunlit
-    room at a bound of 1.2 and the rows read at frame 18 with 16 frames more. The whole list of rows
-    runs once under the sweep, its failures by name beside item 349's. (6) The table and the sheet,
-    ruled on together: the three views with the reference, the split and the sweep and their
-    difference panels, the rooms, the door from the eye that shows the split's edge, and a walk read
-    for flicker.
+    else is said, with the plan's own rows at 8 and 16 and no picture changed. This one stands on
+    main as `785a7b74`, green on every job. (2) The swept volume, read by no pixel, with an internal
+    switch and its rows. The switch picks the step of 16 and a field about the eye, since the volume
+    is worked in blocks of 8 cells and a block of the coarser cascade is 16 cells of the finer, so
+    at a step of 8 a finer cascade's side can lie inside a coarser block. A row holds that at a
+    place of the eye off the grid. With the switch on the pixels have the light from beyond the
+    field alone, so no setting and no document names it. (3) The pixels read it, and `SetSweptLight`
+    is internal and sets that switch. This waits for a timing of the read at full size against half
+    size with its search: where full size costs no more, the join of about 100 lines is not brought
+    over. The submodule moves with it to the module's last green commit. (4) Emitters longer than 16
+    cells are cut into carried pieces, the setting asked in one condition. (5) The rows on leaks,
+    closed rooms, thresholds and moving lamps read both methods, the sunlit room at a bound of 1.2
+    and the rows read at frame 18 with 16 frames more. The whole list of rows runs once under the
+    sweep, its failures by name beside item 349's. (6) The table and the sheet, ruled on together:
+    the three views with the reference, the split and the sweep and their difference panels, the
+    rooms, the door from the eye that shows the split's edge, and a walk read for flicker. A
+    comparison of pictures leaves out the first start after each build on both sides, since it lies
+    further off than the later ones do from each other.
 
     What holds for all six. With the setting on none of the split's passes run and none of its
     stores are made, and with it off none of the sweep's, one row each way. No scratch probe comes
@@ -1113,88 +1119,49 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 248 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 251 stand in REVIEW-ARCHIVE.md under Replies archived.
 
-249. The RadianceCascades module moves from its `00f2c422` to its `76ddfe37`. Of the module's
-shaders main draws with, `rc_field_code.slang` alone changes, and in comments alone, so the split
-draws the same picture. That is read from the diff and not from a run of both. The rest is the sweep
-in `rc_sweep.slang`, which main does not draw, with its tests and documents.
+252. The light swept through the field's cells has its volume in the engine, and no pixel reads it.
+`GlobalIlluminationRenderer.Sweep.cs` gives one cascade its turn a frame, `GpuSweepVolume.cs` holds
+the buffers, `gi_sweep.slang` is the module's sweep bound to the field and the lights as six
+kernels, and `SweepLamps.cs` names the places where a changed lamp or a rebuilt box asks for the
+lamps' light again. The switch is `SweptLight` of the internal `GlobalIlluminationSettings`. No
+setting, docs page or cheatsheet line reaches it. With it on, the field takes the step of 16 cells
+and lies about the eye whatever its share ahead says.
 
-Item 363's limit stands in the documents. `docs/global-illumination.md` says under where it falls
-short that more of a lamp's light comes through where the way to the lamp crosses a thin wall at a
-slant, and names a spot behind a wall about 0.2 thick in cells of 0.25 that took 0.229 of the lamp's
-light. `docs/materials-light-and-shadows.md` points there. `RENDERING.md` says where the march
-leaves the wall and what the way out read along the wall alone would cost.
+The three things asked for have their rows. `SweptLightTests` lists the passes and the buffers each
+way, and off none of the sweep's exist, and on none of the split's. `SweepTurnsTests` lays the
+cascades about eyes off the grid, and a finer cascade's sides lie on the coarser's blocks at the
+step of 16 and do not at 8. The lamps' six sums and the light beside each cell equal those of every
+cell worked again, to the bit, in the six cases, and a turn with no lamp changed allocates nothing.
 
-The rows that ran on this commit alone are the norms and document links, 21 passed, and on the
-development GPU under validation every row whose name holds `GlobalIllumination`, `Glow`,
-`BounceRooms`, `SceneField` or `CascadeEdge`, 229 passed, none failed and 55 skipped. The full
-suites run once, on the commit after it, which mends a needless whole build of a cascade. The
-review's working copy is carried as it stands, with no edit of the reviewer's since the commit
-before.
+Two of the three scratch mends came with this commit. The far cascade keeps its place through a turn
+of the nearer ones and follows the eye after. A lamp's march that ends inside a wall leaves it
+across its way, by one argument more in `glow.slang`. Each row fails with its mend taken out. With
+the way out along the march, 0.39 of a lamp's light comes through a wall 0.4 thick, and as written
+none does. The third mend, glow lights once, goes with the pixels.
 
-250. A cascade is built again no more where the eye comes back before its build began. A step of the
-eye over the grid marks a cascade to be built around its new place. Where the eye stepped back while
-that build waited its turn, the mark stood, and the cascade was built whole where it already lay.
-`SceneFieldPlan` keeps which marks the eye's move alone made and takes back those alone, so a
-rebuild asked for by anything else stands.
+The volume was read beside the one of the tree the binding was ruled on, over a room with a sun and
+three lamps after 120 frames. Without the stretch beside a lamp both buffers are equal to the bit.
+With it 0.0012 of the lit values of the lamps' sums differ, which is the one ruled change, and it is
+a function that the split's probes and the sweep share.
 
-The row `A_Cascade_The_Eye_Comes_Back_To_Before_Its_Build_Is_Built_Only_Where_A_Rebuild_Was_Asked`
-builds a section a frame and counts the sections built once the eye is back. Without the mend 100
-are built, and with it none. Its second case asks for a rebuild in between and passes both ways.
-`RENDERING.md` says in a sentence that nothing is built there. The picture is the same, so there is
-no sheet.
+The kernels load with the switch and not before. While it is on, no scene of rays is built, so the
+reference pictures need one built on demand when the rows read both methods. The kernels' names
+stand in the loader's lists, so a package carries all six builds.
 
-The suites found `SceneFieldPlan.cs` at 805 lines, past the 800 of N 1.3. `Leave` and `Settle` moved
-whole to `SceneFieldPlan.Regions.cs`, which holds what a still mesh builds again by coming or going,
-with no change to them, and the file is at 782 lines.
+The split's picture is unchanged. The door's view with its lamps on was drawn from four starts of
+each side in turn at 1920 by 1080, the first start after a build left out on both. The three starts
+of this commit are at most two levels apart from each other and from two of the three of the commit
+before. The third of those lies further off every other start on both sides, by more than two levels
+in at most 0.0038 of the pixels and by 42 at the most. It is a start of the code without this commit
+and not the first after its build, so a later start can lie off as a first one does. For the commit
+before this one, the share of pixels over two levels apart was 0.00455 and the largest step 38, read
+from the first starts after a build.
 
-The full suites ran ahead of that move, on item 362's commit, the pointer's and this mend together.
-On the development GPU 2,516 passed, 3 failed and 70 were skipped, and on lavapipe 2,355 passed, 3
-failed and 163 were skipped. The failures are N 1.3, which the move mends, and the two rows of
-`PackageContentsTests` that read the old package. After the move the build, the norms with the
-document links, and the scene field's rows on the development GPU under validation ran, 21 and 86
-passed, none failed and 4 skipped. The review's working copy is carried as it stands, with the
-devlog's lines, the commits of the binding under item 345, and item 362 and reply 248 in the archive
-as the review left them.
-
-251. The field's plan takes the step its cascades move by as a value. `SceneFieldPlan` has it as its
-last argument, `snapCells`, eight where nothing else is said, and no setting gives another. The
-swept light will ask for sixteen with its own setting. `scenefield.slang` had a constant of the same
-name that nothing read, and it is gone. The comment of `bandHold` and the plan's own remarks tell a
-side's distance by the step in place of 28 to 36 cells.
-
-The plan's own rows run at both steps. They are the place about the eye, the far cascade's sides,
-the slab of a shift, the slab built over frames, the walk at the default budget, the steps along two
-axes, the shift begun with no budget left, and the fast walk. The fast walk is held at 24 units a
-second at eight cells and at 16.8 at sixteen, which is the fastest at each that leaves the finest
-cascade no whole width behind. The rows that draw read the step of the plan that runs, which is
-eight.
-
-Walks through Sponza were read at both steps before the step was ruled. Along the nave 97 frames
-hold a build at sixteen against 145 at eight, and on the slant 175 against 214. The worst frame of
-the field's build on the GPU is 4.83 ms at sixteen against 3.80 at eight along the nave, and 4.81
-against 4.83 on the slant.
-
-The picture is unchanged, so there is no sheet. The door's view was drawn with its lamps on at 1920
-by 1080 from four separate starts of main and four of this commit, taken in turn with the same
-commands. The last three of each lie at most 1 level of 255 apart, and pairs of one from each are
-equal to the bit. The first start after each build lies further off, main's with 0.0043 of its
-pixels over 2 levels from main's own later ones and the commit's with 0.0010 from its own. What
-makes a first start differ was not looked for.
-
-The split shows a hard line at the finest cascade's top at eight cells too, from other places than
-the door's own. From the eye `(12, 3.3, 0.6)` looking to `(20.74, -1.39, -0.63)` at 72 degrees, half
-a unit under the door's view, with the lamps on at 1920 by 1080, the back wall steps by 30.7 levels
-of 255 from one row of pixels to the next. The top of the finest cascade lies 5.6 of its cells over
-that eye. `bandHold` keeps its band six cells clear of the eye, so none is left there and the light
-steps at the side. That cause is read from the code and not tested. It is a limit of the split as it
-stands, and the view joins the sheet of the binding as one more pair.
-
-`docs/global-illumination.md` said that a cascade is built again whole once the eye's point went
-half its width past, and it is the whole width.
-
-The full suites ran on this tree. On the development GPU 2,526 passed, 2 failed and 70 were skipped,
-and on lavapipe 2,365 passed, 2 failed and 163 were skipped. The failures are the two rows of
-`PackageContentsTests` that read the old package. The review's working copy is carried as it stands,
-with the step by method and the first commit under item 345 as the review left them.
+The full suites ran on this tree. On the development GPU 2,541 passed, 2 failed and 70 were skipped,
+and on lavapipe 2,380 passed, 2 failed and 163 were skipped. In that suite the four rows that draw
+took 111, 83, 21 and 17 seconds on lavapipe, and none is left out on any device. The two failures on
+each are the rows on the old package's shader cache and staged shaders. The review's working copy is
+carried as it stands, with the first commit done and the second worded under item 345, and reply 251
+archived, as the review left them.

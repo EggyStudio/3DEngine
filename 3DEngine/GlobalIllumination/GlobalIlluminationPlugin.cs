@@ -57,7 +57,10 @@ internal sealed class GlobalIlluminationPlugin : IPlugin
                     device.CanQueryRays
                         ? [.. Renderer.SplitKernels.Select(kernel =>
                             Renderer.Build("gi_split.slang", ["RAY_QUERY", .. kernel], "The split cascades' rays are traced through the field alone")?.Compute)]
-                        : null);
+                        : null,
+                    () => [.. Renderer.SweepKernels.Select(kernel => kernel.Length == 0
+                        ? server.LoadSync<ShaderProgram>("shaders/gi_sweep.slang").Compute
+                        : Renderer.Build("gi_sweep.slang", kernel, "The light is not swept through the field")?.Compute)]);
             _illumination = new GlobalIlluminationRenderer();
             renderer.RenderWorld.Set(_illumination);
             renderer.RenderWorld.Set<IIlluminationPasses>(_illumination);
