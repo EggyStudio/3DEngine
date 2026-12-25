@@ -295,9 +295,9 @@ sun's shadow, through the shadow map, falls as before.
 ## The qualities and what they cost
 
 The qualities differ in what the split's rays are traced through. `Low` and `Medium` march them
-through the scene's distance field alone, and `High`, on a GPU that traces rays itself, traces what
-the field misses, past its cascades or thinner than its cells, against the meshes' own triangles,
-which `./e3d command gi.rays off` turns off and `gi.rays on` back on.
+through the scene's distance field, and `High`, on a GPU that traces rays itself, traces them
+against the meshes' own triangles and marches none through the field, which
+`./e3d command gi.rays off` turns off and `gi.rays on` back on.
 
 ### Intel's Sponza at 1920 by 1080 at `High` with `gi.rays on`
 
@@ -319,7 +319,7 @@ of its stages.
 
 | Pass | What it runs | First view | Door | Gallery | Table 2's stage, ms |
 |---|---|---|---|---|---|
-| `gi_split_trace` | The seen points' rays, marched through the field or traced by the GPU where the field misses them, each hit lit by the sun, the lamps, the glow lights and the probes about it | 54.79 ± 0.15 | 40.41 ± 0.20 | 46.06 | Generate rays 0.4, Trace rays 1.3 |
+| `gi_split_trace` | The seen points' rays, traced against the meshes' triangles by the GPU, or marched through the field without its rays, each hit lit by the sun, the lamps, the glow lights and the probes about it | 54.79 ± 0.15 | 40.41 ± 0.20 | 46.06 | Generate rays 0.4, Trace rays 1.3 |
 | `gi_split_gather` | Each pixel's light gathered from the finest probes' tables of 130 normals, with the sky's share along its mirror way | 5.23 | 4.84 | 4.46 | Shade pixels 2.5 |
 | `gi_split_merge` | Each cascade's light merged into the one below, the coarsest first | 6.65 | 6.38 | 7.26 | Merge 1.0 |
 | `gi_split_facings` | Each finest probe's light facing 72 normals for the hits and 130 for the gather, kept from its merged light | 3.09 | 2.86 | 3.06 |  |
@@ -524,7 +524,7 @@ boxes leave parts of global illumination out. The same is in a running program t
 | `gi.march <on\|off>` | The setting, on unless set off, that has each pixel march to the glow lights and a split ray's hit take them by their faces, where off has the split's rays take the carried emitters' own light where they meet the window's meshes |
 | `gi.split_agree <on\|off>` | The setting, off unless set, that has each way of the split cascades' probes let the light it keeps go and start again from the frame once its frames lie past that light by their spread |
 | `field.march <x> <y> <z> [dx] [dy] [dz] [sun]` | Marches the scene's distance field from a point along a way, or toward the sun, as the passes march it, and says where it met a surface, in which cascade and cell, and each step, with `sun` marching on from that surface toward the sun as a split ray's hit does |
-| `gi.rays <on\|off>` | The setting of whether `High` traces what the field misses through the GPU's own rays |
+| `gi.rays <on\|off>` | The setting of whether `High` traces the split's rays through the GPU's own, against the meshes' triangles in place of the field |
 | `gi.reference <png> <samples> [bounces] [specular\|gloss]` | Path traces the window's picture through the GPU's rays, as the reference global illumination is measured by, `-1` bounces for as many as a path takes, `specular` for the first face's reflection of the indirect light and `gloss` for every face's |
 | `gi.compare <png>` | The window's light against that reference, region by region, with a picture of the difference |
 | `gi.split_cause <path>` | What each pixel's gather is read by, into two PFMs beside the path, its probes' weights by the share they let through toward its point and by their trilinear weights alone with the share of the first lent from behind its plane, and the frames since its youngest probe was taken, with how many of the pixels seen gather nothing, take the trilinear weights alone, hold a probe younger than 16 frames or are lent half or more from behind their plane |

@@ -208,9 +208,15 @@ public sealed class SweepTurnsTests
         turns.Ready(plan, default).Should().BeTrue();
         // The turns begun, and what the runtime makes at a method's first runs made with them.
         Frames(200);
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        Frames(200);
-        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        // The least of a few rounds, since a background collection that another test's threads
+        // bring on adds the unused rest of this thread's allocation buffer to its count.
+        var allocated = long.MaxValue;
+        for (int round = 0; round < 5; round++)
+        {
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            Frames(200);
+            allocated = Math.Min(allocated, GC.GetAllocatedBytesForCurrentThread() - before);
+        }
         allocated.Should().Be(0, "a turn compares the lamps in place");
 
         void Frames(int count)

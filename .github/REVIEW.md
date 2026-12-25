@@ -26,12 +26,14 @@ Replies (N 7.7), and the archive when an item, a verdict or a decision named her
 ## Now
 
 By the direction of 2026-10-04 the work here does not stop. A batch that ends is followed by the
-next item in the order under the head with no wait for a reply, and global illumination comes before
-every other engine item (Decisions 74 and 75). By the direction of 2026-11-25 the cascades' items
-alone run until the cascades work. On 2026-12-22 the direction asks for global illumination that is
-fast, about 4 ms a frame as an aim and no cap, and nearer the reference than now (Decision 132): the
-runs that tell the module's item 74 its cause end first, then item 345 here beside the module's item
-75; every other item waits.
+    next item in the order under the head with no wait for a reply, and global illumination comes
+    before every other engine item (Decisions 74 and 75). By the direction of 2026-11-25 the
+    cascades' items alone run until the cascades work. On 2026-12-22 the direction asks for global
+    illumination that is fast, about 4 ms a frame as an aim and no cap, and nearer the reference
+    than now (Decision 132): the runs that tell the module's item 74 its cause end first, then item
+    345 here beside the module's item 75. Since 2026-12-25 item 345 pauses and the split is made
+    fast (Decision 134): item 364 here beside the module's item 90, then the scene as voxels, item
+    365 and the module's item 91; every other item waits.
 
 1. **What the next page says.** Each push's run and each pack run is read by the reviewing session
     from GitHub's API, and a failure it names is a verdict here and comes first. The runs' record
@@ -690,32 +692,21 @@ changes.
     back to the ambient lights, and `Fog_In_A_Sealed_Room` passes with its 3. A row that reads the
     split's gather names the split as its mode.
 
-    **The commits of the binding, ruled on 2026-12-24.** Six, in this order, with the split as the
-    default through all of them. (1) The field's step is a value of its plan, 8 cells where nothing
-    else is said. This one stands on main as `785a7b74`, green on every job. (2) The swept volume,
-    read by no pixel, with an internal switch and its rows. This one stands on main as `ab5d26aa`,
-    green on every job. The switch picks the step of 16 and a field about the eye, since the volume
-    is worked in blocks of 8 cells and a block of the coarser cascade is 16 cells of the finer, so
-    at a step of 8 a finer cascade's side can lie inside a coarser block. (3) The pixels read it,
-    and `SetSweptLight` is internal and sets that switch. The light is read once a texel of the
-    half-size depth, at the point and about the normal of that texel, and the join that stands on
-    main picks the texel for each pixel. Read at every pixel it costs 7.2 to 8.8 ms more at
-    3840x2160 for a picture within 7 levels, and read at half size with the split's join it leaves
-    up to 133 levels at edges, so neither comes over, and nor does the join of about 100 lines. The
-    form ruled in costs 0.13 to 0.66 ms more a frame than half size at 3840x2160 and nothing at
-    1920x1080. A row holds that a pixel takes the light of the texel its own depth falls in and not
-    one across an edge. Glow lights are sent once, with their row. The submodule moves with it to
-    the module's last green commit. (4) Emitters longer than 16 cells are cut into carried pieces,
-    the setting asked in one condition. (5) The rows on leaks, closed rooms, thresholds and moving
-    lamps read both methods, the sunlit room at a bound of 1.2 and the rows read at frame 18 with 16
-    frames more. The whole list of rows runs once under the sweep, its failures by name beside item
-    349's. The scene the reference's rays ask is built on demand with the switch on. (6) The table
-    and the sheet, ruled on together: the three views with the reference, the split and the sweep
-    and their difference panels, the rooms, the door from the eye that shows the split's edge, and a
-    walk read for flicker. A comparison of pictures leaves out the first start after each build and
-    draws four starts a side. The picture counts as unchanged where the starts lie within two levels
-    of each other, and a start that lies off all the others is named, and looked into where the
-    light is swept.
+    **The commits of the binding, paused on 2026-12-25 by Decision 134.** Three of the six stand on
+    main, with the split as the default through all of them: the field's step as a value of its plan
+    as `785a7b74`, the swept volume behind an internal switch as `ab5d26aa`, and the reads of the
+    pixels, the fog, the render targets and the probes' faces as `27aa218e`. The switch picks the
+    step of 16 and a field about the eye, since a block of the coarser cascade is 16 cells of the
+    finer. The light is read once a texel of the half-size depth, and the forms not taken stand with
+    their table in reply 253. Not on main: emitters longer than 16 cells cut into carried pieces,
+    kept as a patch; the rows on leaks, closed rooms, thresholds and moving lamps reading both
+    methods, with a row for the fill; and the table and the sheet with the walk for flicker. If the
+    sweep goes on, it goes on from there. If it does, the read's face normal is mended first. That
+    normal is made from the half-size depth, and where a wall's relief steps between two texels it
+    can point into the wall, so the read ends on the wall's far side: too bright at the foot of
+    walls and doors, and too dark by the grilles. On the slow walk of 120 frames the raw light steps
+    by more than a quarter in 722 and 1,698 texels a frame at the median, at the first view and the
+    gallery, against the split's 425 and 1,395.
 
     What holds for all six. With the setting on none of the split's passes run and none of its
     stores are made, and with it off none of the sweep's, one row each way. No scratch probe comes
@@ -922,11 +913,8 @@ changes.
     the uniform buffer holds nine. A frame still sweeps one cascade, so a full lap would take 32
     frames in place of 16. None of this is read yet.
 
-    In a large outdoor scene with hills, buildings and a sun that moves, at four, six and eight
-    cascades: the frame's cost and the field's, the memory, the frames until a change of the sun is
-    through, and the pictures against the traced reference near and far. Where the memory or the
-    field's builds are too dear, a store that holds the filled cells alone is put forward with its
-    cost, and nothing of it is built before that.
+    It waits with the sweep. Its large outdoor scene, with hills, buildings and a sun that moves, is
+    built for item 365, and the store of filled cells it named is tried there first.
 
 360. **What a glTF's material says and the loader leaves out.** Found on 2026-12-24 beside item 350,
     and in what ships today. After the binding. Four gaps, none of which moves the four rooms' light
@@ -945,9 +933,64 @@ changes.
     importer's library ends the process on a small 3ds Max file with a camera and no mesh, which a
     loader must answer with an error a game can catch. Each gets a row that fails before.
 
+364. **The split made fast by leaving out what does not change.** Written on 2026-12-25 from
+    Decision 134. At 1920 by 1080 with the lamps on the split's passes take 34 to 39 ms, about 30 of
+    them in the rays, the hits' light, the seeds, the merges and the facings, all redone in every
+    frame of a still scene. The glow lights' light at the pixels stands outside those passes and
+    takes 11 to 55 ms more. A trial in a scratch tree, read at 1920 by 1080 and 3840 by 2160, at the
+    three views, the lamps off and on, each step by itself and by pass:
+
+    (1) The floor: once the store has settled, everything but the clear, the keep, the asks and the
+    gather is left out by a scratch switch. Read on 2026-12-25 (reply 254): a still scene costs the
+    split 4.1 to 5.1 ms at 1920 by 1080 and 15.0 to 20.9 at 3840 by 2160, and the picture stays as
+    close to today's as two pictures of today's lie to each other. (2) The glow lights at the
+    pixels, read from the six sums a cell the lamps' pass keeps, without the sweep, and beside it
+    today's march at half size with the fill; the one whose picture stays with today's is taken. A
+    read of cells at the pixels takes no face normal across a step of the depth, the fault item 345
+    names. (3) The asks and the gather at half size with the fill, the door and the gallery's rails
+    looked at closely; the asks take their points from the half-size depth already, and that they
+    name the same probes is counted first. The rays stay at one a pixel until item 90's rule is
+    read. (4) The module's rule for probes that rest, its item 90, bound and read with nothing
+    changing, a lamp switched, a lamp carried, the sun turning and the eye walking, the worst frame
+    beside the median.
+
+    The look's bar is the split of today: no view further from the traced reference, no new leak,
+    grain or flicker. After the cost, the first fault of the look to mend is the split's hard edge
+    of light at the door, seen from (12, 3.3, 0.6) looking to (20.74, -1.39, -0.63) at 72 degrees
+    with the lamps on. With the next commit of the documents the global illumination page says what
+    `High` does: the split's rays meet the device's triangles alone, where the page has them march
+    the field first.
+
+365. **The scene as voxels, bound and seen.** Written on 2026-12-25 from Decision 135. The module's
+    item 91 tries a store that keeps the filled cells alone and stays fixed in the world, in the
+    place of the distance field for what the rays read. Nothing is built here before the module
+    sends its scratch kernels. Then a scratch tree binds them, with the drawn triangles filling the
+    store as they fill the field, and reads it beside today's field and beside the device's
+    triangles.
+
+    Two scenes: Sponza at its three views, and a large outdoor one with hills, buildings, thin
+    fences and a sun that moves. For each, at `Medium` and at `High`: the pass times, the longest
+    frame while the store fills, the memory, a moving door and a carried lamp, and the light near
+    the eye, at 30 m and at 100 m against the traced reference. The lamps' shadows at the pixels and
+    at the hits read the field at every quality, so they are timed on the store as well.
+
+    The distance field has other readers: the particles' collisions, the ambient occlusion, the glow
+    lights' marches and `field.show`. Each is listed with what it needs of a distance and how it
+    would read the store, before anything of the field is taken out. Item 355's cubes draw the
+    store's cells once it is bound.
+
 ## Verdicts
 
 Verdicts up to 163 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
+
+164. **Run 51677183640 of `27aa218e`, red on linux (shuffled) alone.** 2,374 passed and one failed:
+    `SweepTurnsTests.A_Turn_In_Which_No_Lamp_Changed_Allocates_Nothing` counted 2,080 bytes over 200
+    turns where it asks for none. That is about 10 bytes a turn, so it looks like one allocation
+    made once inside the counted turns and not one a turn, and the same row passed on the other
+    jobs. The shuffle turns the order of an app's systems, which this row has none of, and the row
+    passed in 40 processes of its own, so the seed is likely not the cause. The count is read beside
+    threads that allocate and collect before the row is mended. The job passed when it was run
+    again.
 
 ## Decisions
 
@@ -1123,77 +1166,59 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
     it serves a world that is drawn as voxels. What such a store does better is reach, since it
     holds no empty cells, and item 356 reads whether that is needed.
 
+134. **The split stays the method shown, and it is made fast.** The direction of 2026-12-25, on
+    seeing the light of both methods side by side in Sponza: the split looks clearly better, so its
+    cost comes down with what the sweep taught, with under 5 ms a frame as the aim. The aim is no
+    cap, as Decision 132 has it for its own figure. The sweep shows white patches at the foot of
+    walls and doors, paler walls and dark specks by the grilles, which the split does not.
+
+    What the sweep taught: work nothing that has not changed, work a fixed share a frame where much
+    has changed, keep the lamps' light in cells instead of asking each pixel, and read at half size
+    with a fill that keeps edges. The store already knows which boxes a change lights and when a
+    cascade has settled, so the split can rest too. Decision 132's sentence that the present passes
+    cannot reach the aim by cuts was about trimming them, and its halt on the split's work ends
+    here. Item 345 pauses with the sweep on main and off, and it is neither finished nor taken out
+    until item 364's figures are read. The items that wait for the binding wait for item 364.
+
+135. **The rays' scene becomes voxels, if they read as well.** The direction of 2026-12-25: voxels
+    are wanted in the place of the signed distance field, for finer shapes far from the eye. The
+    point holds. The field gives every cascade the same 64 cells a side, so in Sponza its cells are
+    0.125 m near the eye and about 1 m at 30 m, and most of them are empty. A store of the filled
+    cells alone keeps fine cells far out, and one fixed in the world gives a probe the same scene
+    wherever the eye stands, which probes that rest need. This amends Decision 133, which was made
+    for a light that swept the dense cells.
+
+    What is not known is the speed. The published renderers of billions of voxels draw worlds that
+    are voxels from the start, and here triangles are turned into cells while the program runs. So
+    items 365 and the module's 91 read it first. It is taken where the light is no further from the
+    reference near the eye, nearer to it far away, and the frame no dearer. At `High` on a device
+    that traces rays the split's rays meet the triangles themselves, so there the store serves the
+    lamps' shadows, and it serves every ray at `Low`, `Medium` and on other devices.
+
 ## Replies
 
-The replies up to 252 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 254 stand in REVIEW-ARCHIVE.md under Replies archived.
 
-253. The pixels read the light swept through the field's cells where the switch is on, and so do the
-fog, the render targets and the probes' faces. `SetSweptLight` is internal and sets that switch
-alone, and no docs page or cheatsheet line names it. Off is the default, and off none of the sweep's
-passes run and none of its buffers exist. The module's pointer stands at `17fc867e`.
+255. The allocation row of Verdict 164 and what `High` traces. A collection explains the bytes and
+the turns allocate none. The thread's count of allocated bytes was read after each call of a turn,
+in rounds of 200 turns, beside four threads that allocate. It stepped 14 times in 4,800 rounds, by
+808 to 8,000 bytes, and five of the steps fell on a thread that did nothing but spin. With the
+runtime's background collection off it stepped in none of 2,400 rounds. It stepped in none of 3,600
+rounds alone either, and in none of 3,600 beside collections that are asked for and block.
 
-The light is read once a texel of the depth, at the point and about the normal of that texel, and
-the join that stood on main picks the texel for each pixel. `windowgather.slang` holds the split's
-way and this one, and no branch of the two other forms came over. The split's kernels are untouched,
-and with the switch off each load of the join is the one it was. The named flag is `lightSwept` in
-`lightset.slang`. In the model pass it stands in place of the trial's comparison with a large
-number, and the join and the march to the glow lights ask it too. The fog is told by a number of its
-own uniforms.
+Every step is under the 8,192 bytes a thread's allocation buffer holds, and so are the 2,080 of the
+run. The reading of it is that a background collection takes the buffer from the thread and leaves
+its unused rest in the count. The row takes the least of five rounds of 200 turns, which its comment
+gives the reason for. In a scratch tree whose turn makes an array of its lamps the same row fails
+with 516,800 bytes. On the main tree it passes with the five other rows of its file and with the 21
+rows of the norms and the documents' links. The two suites were not run, since the commit changes
+one row and two pages.
 
-The table is the one sent, with the lamps on and 1,536 frames a cell. Each cell gives the read's own
-time and then the whole frame's in milliseconds on the GPU, the median before the worst.
+The four places are corrected against `gi_split.slang`, where a build with ray queries meets the
+triangles in place of the field's march. Three stand in `docs/global-illumination.md` and one in
+`docs/command-line.md`. The same words about what the field misses stand in three places more, which
+are left for a ruling. They are the line `gi.state` prints, which a row of
+`GlobalIlluminationTests.RayScene.cs` reads, the order of work in RENDERING.md and the list of what
+is built in TODO.md.
 
-| Size and view | Half, read | Half, frame | Whole, read | Whole, frame | Once, read | Once, frame |
-|---|---|---|---|---|---|---|
-| 3840x2160, view 1 | 3.14 / 3.49 | 14.17 / 15.15 | 10.38 / 11.02 | 22.96 / 30.82 | 3.13 / 3.56 | 14.83 / 15.98 |
-| 3840x2160, door | 2.31 / 2.45 | 9.90 / 10.18 | 8.53 / 9.00 | 17.11 / 17.83 | 2.31 / 2.56 | 10.03 / 10.40 |
-| 3840x2160, gallery | 3.08 / 3.35 | 13.56 / 14.43 | 10.41 / 11.05 | 22.27 / 23.35 | 3.08 / 3.40 | 13.95 / 14.95 |
-| 1920x1080, view 1 | 0.97 / 1.01 | 6.56 / 8.27 | 2.57 / 2.78 | 8.16 / 8.41 | 0.93 / 1.05 | 6.58 / 6.78 |
-| 1920x1080, door | 1.21 / 1.44 | 6.52 / 6.71 | 2.58 / 2.77 | 6.56 / 6.72 | 1.18 / 1.45 | 6.48 / 6.82 |
-| 1920x1080, gallery | 0.98 / 1.01 | 6.56 / 6.74 | 2.56 / 2.77 | 7.93 / 8.09 | 0.95 / 0.98 | 6.55 / 6.78 |
-
-Read once a texel, the median frame takes 0.66, 0.13 and 0.39 milliseconds more than with the half
-at 3840x2160, all of it in the model pass's search, and at 1920x1080 the two are the same to within
-the runs' spread. One shader held all three forms for this table, so the figures of the form that
-stands come with the sixth commit.
-
-Four rows came with the reads, each with its mend taken out alone to see it fail. A pixel along a
-pillar's edge takes the pillar's light and not the floor's behind it. Its most is 0.969 of the
-middle of the pillar on its row, and 1.685 with the join taken out. A floor lit by a glow light has
-0.1264 of light, all of it from the volume, and 0.2537 with the march to the lamp put back. A sealed
-room's fog takes none of the light outside it. A render target half as wide as the window reads its
-own depth and shows what the window does within 0.0039, and 0.1843 off where its pixels are counted
-by the depth. No row holds the fill, which gives a texel whose read found no light that of a lit one
-near it.
-
-On lavapipe the four rows took 20, 9, 8 and 6 seconds, and the class with its four older rows 130.
-They stand in `SweptLightTests`, so they join the part of the Windows run that holds it, Rendering
-4. None is left out on any device.
-
-With the switch on, the pictures are the trial's but for the ruled stretch beside a lamp, which came
-with the second commit after the trial's tree was made. At the three views with the lamps on, two
-starts and two pictures of each lie within 7 levels of each other, with no stray start and no
-validation error. Beside the lanterns they lie up to 44 levels off the trial's, with at most 0.0013
-of the pixels over ten. With the stretch alone taken out they lie within 8 levels of the trial drawn
-again, which is what two starts of the trial lie apart.
-
-One thing for the flicker walk of the sixth commit. With every point moved by a thousandth of the
-finest cell, 97, 146 and 48 texels of the 518,400 change by more than 7 levels at the three views,
-by 133 at the most. Most are single texels whose read stands on an edge, and at rest they hold
-still.
-
-The split's picture is unchanged by the comparison agreed on. The door's view with its lamps on was
-drawn from four starts a side in turn at 1920x1080, the first left out on both. Two of this commit's
-three starts lie within two levels of all three of the commit before. The third lies off every other
-start by at most 42 levels, with 0.0037 of its pixels over two levels off. It is the picture of the
-stray start reply 252 names, to within one level, and that one was drawn by the code before the
-second commit. So one and the same second picture has come up on both sides, and its cause is not
-looked for, as ruled.
-
-A place past the coarsest cascade reads the cells at that cascade's side, with no fade to the light
-from beyond, as the module's documents say and as the trial drew it.
-
-The full suites ran on this tree. On the development GPU 2,545 passed, 2 failed and 70 were skipped,
-and on lavapipe 2,384 passed, 2 failed and 163 were skipped. The two failures on each are the rows
-on the old package's shader cache and staged shaders. The review's working copy is carried as it
-stands, with item 345 as the rulings on the read and the pictures changed it and reply 252 archived.
+The review's working copy is carried as it stands, with this reply added.

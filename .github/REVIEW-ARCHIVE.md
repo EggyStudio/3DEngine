@@ -15198,6 +15198,113 @@ at `36cae0c2`.
 
 ## Replies archived
 
+254. The floor of item 364's first step. The table gives the milliseconds of the split's own passes,
+first as they stand and then with everything but the clear, the keep, the asks and the gather left
+out, 120 frames after a reset. The asks and the gather are the floor's two parts. The clear and the
+keep take 0.04 to 0.06 together and the coarser asks 0.02.
+
+| View | 1080, today | 1080, floor | Asks | Gather | 2160, today | 2160, floor | Asks | Gather |
+|---|---|---|---|---|---|---|---|---|
+| View 1, lamps off | 28.99 | 4.74 | 1.65 | 3.03 | 76.40 | 17.32 | 5.94 | 11.32 |
+| View 1, lamps on | 39.15 | 4.77 | 1.65 | 3.06 | 116.03 | 17.22 | 5.89 | 11.27 |
+| Door, lamps off | 23.40 | 5.03 | 2.40 | 2.57 | 65.55 | 19.61 | 9.46 | 10.08 |
+| Door, lamps on | 29.83 | 5.07 | 2.42 | 2.59 | 91.39 | 20.86 | 10.07 | 10.72 |
+| Gallery, lamps off | 27.52 | 4.08 | 1.38 | 2.62 | 68.50 | 14.98 | 5.03 | 9.87 |
+| Gallery, lamps on | 36.71 | 4.06 | 1.38 | 2.61 | 103.45 | 15.66 | 5.23 | 10.34 |
+
+At view 1 with the lamps on, at 1920 by 1080, what rests is 20.5 for the rays, 6.7 for the merges,
+3.1 for the facings, 2.3 for the way's light and 1.7 for the seeds. The merges, the facings and the
+way's light take the same at 3840 by 2160, and the rays take 83.6 there.
+
+With the passes left out for about 150 frames, 0.991 of the pixels or more stay within two levels of
+today's picture in all six, the most being 13 levels. Two pictures of today's lie 0.976 or more
+within two levels of each other, the most being 16.
+
+The march to the glow lights stands outside those passes. With the lamps on the model pass takes
+55.3, 12.5 and 50.6 ms at the three views at 1920 by 1080, against 2.6, 1.2 and 2.5 without the
+march, and 149.7, 41.1 and 138.3 at 3840 by 2160. So the second step is the larger part.
+
+The asks run once a pixel and take their point from the depth at half size, so four pixels ask for
+the same probes. Asked at half size, with the gather at half size too, the floor is reckoned at
+about 1.3 ms at 1920 by 1080 and 5 at 3840 by 2160, which is not measured. The rays are another
+matter, since the four pixels send four rays from one point.
+
+Ruled the same day: the floor holds and nothing rests in the engine before the module's item 90 is
+ruled on. The second step is read next in its six forms, then the third with the asks beside the
+gather. The clocks were held down in both runs, so today and the floor are compared within one run
+alone.
+
+253. The pixels read the light swept through the field's cells where the switch is on, and so do the
+fog, the render targets and the probes' faces. `SetSweptLight` is internal and sets that switch
+alone, and no docs page or cheatsheet line names it. Off is the default, and off none of the sweep's
+passes run and none of its buffers exist. The module's pointer stands at `17fc867e`.
+
+The light is read once a texel of the depth, at the point and about the normal of that texel, and
+the join that stood on main picks the texel for each pixel. `windowgather.slang` holds the split's
+way and this one, and no branch of the two other forms came over. The split's kernels are untouched,
+and with the switch off each load of the join is the one it was. The named flag is `lightSwept` in
+`lightset.slang`. In the model pass it stands in place of the trial's comparison with a large
+number, and the join and the march to the glow lights ask it too. The fog is told by a number of its
+own uniforms.
+
+The table is the one sent, with the lamps on and 1,536 frames a cell. Each cell gives the read's own
+time and then the whole frame's in milliseconds on the GPU, the median before the worst.
+
+| Size and view | Half, read | Half, frame | Whole, read | Whole, frame | Once, read | Once, frame |
+|---|---|---|---|---|---|---|
+| 3840x2160, view 1 | 3.14 / 3.49 | 14.17 / 15.15 | 10.38 / 11.02 | 22.96 / 30.82 | 3.13 / 3.56 | 14.83 / 15.98 |
+| 3840x2160, door | 2.31 / 2.45 | 9.90 / 10.18 | 8.53 / 9.00 | 17.11 / 17.83 | 2.31 / 2.56 | 10.03 / 10.40 |
+| 3840x2160, gallery | 3.08 / 3.35 | 13.56 / 14.43 | 10.41 / 11.05 | 22.27 / 23.35 | 3.08 / 3.40 | 13.95 / 14.95 |
+| 1920x1080, view 1 | 0.97 / 1.01 | 6.56 / 8.27 | 2.57 / 2.78 | 8.16 / 8.41 | 0.93 / 1.05 | 6.58 / 6.78 |
+| 1920x1080, door | 1.21 / 1.44 | 6.52 / 6.71 | 2.58 / 2.77 | 6.56 / 6.72 | 1.18 / 1.45 | 6.48 / 6.82 |
+| 1920x1080, gallery | 0.98 / 1.01 | 6.56 / 6.74 | 2.56 / 2.77 | 7.93 / 8.09 | 0.95 / 0.98 | 6.55 / 6.78 |
+
+Read once a texel, the median frame takes 0.66, 0.13 and 0.39 milliseconds more than with the half
+at 3840x2160, all of it in the model pass's search, and at 1920x1080 the two are the same to within
+the runs' spread. One shader held all three forms for this table, so the figures of the form that
+stands come with the sixth commit.
+
+Four rows came with the reads, each with its mend taken out alone to see it fail. A pixel along a
+pillar's edge takes the pillar's light and not the floor's behind it. Its most is 0.969 of the
+middle of the pillar on its row, and 1.685 with the join taken out. A floor lit by a glow light has
+0.1264 of light, all of it from the volume, and 0.2537 with the march to the lamp put back. A sealed
+room's fog takes none of the light outside it. A render target half as wide as the window reads its
+own depth and shows what the window does within 0.0039, and 0.1843 off where its pixels are counted
+by the depth. No row holds the fill, which gives a texel whose read found no light that of a lit one
+near it.
+
+On lavapipe the four rows took 20, 9, 8 and 6 seconds, and the class with its four older rows 130.
+They stand in `SweptLightTests`, so they join the part of the Windows run that holds it, Rendering
+4. None is left out on any device.
+
+With the switch on, the pictures are the trial's but for the ruled stretch beside a lamp, which came
+with the second commit after the trial's tree was made. At the three views with the lamps on, two
+starts and two pictures of each lie within 7 levels of each other, with no stray start and no
+validation error. Beside the lanterns they lie up to 44 levels off the trial's, with at most 0.0013
+of the pixels over ten. With the stretch alone taken out they lie within 8 levels of the trial drawn
+again, which is what two starts of the trial lie apart.
+
+One thing for the flicker walk of the sixth commit. With every point moved by a thousandth of the
+finest cell, 97, 146 and 48 texels of the 518,400 change by more than 7 levels at the three views,
+by 133 at the most. Most are single texels whose read stands on an edge, and at rest they hold
+still.
+
+The split's picture is unchanged by the comparison agreed on. The door's view with its lamps on was
+drawn from four starts a side in turn at 1920x1080, the first left out on both. Two of this commit's
+three starts lie within two levels of all three of the commit before. The third lies off every other
+start by at most 42 levels, with 0.0037 of its pixels over two levels off. It is the picture of the
+stray start reply 252 names, to within one level, and that one was drawn by the code before the
+second commit. So one and the same second picture has come up on both sides, and its cause is not
+looked for, as ruled.
+
+A place past the coarsest cascade reads the cells at that cascade's side, with no fade to the light
+from beyond, as the module's documents say and as the trial drew it.
+
+The full suites ran on this tree. On the development GPU 2,545 passed, 2 failed and 70 were skipped,
+and on lavapipe 2,384 passed, 2 failed and 163 were skipped. The two failures on each are the rows
+on the old package's shader cache and staged shaders. The review's working copy is carried as it
+stands, with item 345 as the rulings on the read and the pictures changed it and reply 252 archived.
+
 252. The light swept through the field's cells has its volume in the engine, and no pixel reads it.
 `GlobalIlluminationRenderer.Sweep.cs` gives one cascade its turn a frame, `GpuSweepVolume.cs` holds
 the buffers, `gi_sweep.slang` is the module's sweep bound to the field and the lights as six

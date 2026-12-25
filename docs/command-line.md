@@ -124,7 +124,7 @@ from a point along a way as global illumination's passes march it, answering whe
 in which cascade and cell, and each step, then marches on from that surface toward the sun as a
 split ray's hit does where the window's shadow map does not hold it. Where global illumination is on, `gi.state` says the quality, the split cascades and the GPU
 memory their store takes, what a glossy surface reflects and the device's rays, the setting `gi.rays
-off` or `on` turns off or on the GPU's own rays High traces what the field misses through
+off` or `on` turns off or on the GPU's own rays, which High traces the split's rays through
 ([Materials, light and shadows](materials-light-and-shadows.md)), and on a GPU that traces rays
 `gi.reference ref.png 1024` path traces the view as a reference, 1,024 paths a pixel, `gi.reference
 once.png 1024 1` one of a single bounce, `gi.reference shiny.png 1024 -1 specular` one whose first
