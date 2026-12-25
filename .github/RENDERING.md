@@ -1752,26 +1752,24 @@ stands in front of the probes to a roughness of 0.5, and a rough pass in screen 
 several rays a pixel kept across frames and denoised.
 
 Where the device traces rays (`VK_KHR_ray_query` with its acceleration structures, turned on at
-start where the driver has them, `GraphicsDevice.CanQueryRays`), the model pass is built a second
-time with `RAY_QUERY` defined (`SlangLoader`'s variants, which `e3d shaders` compiles into a
-program's cache too), and its lights' set holds the window's meshes as the GPU's rays see them
-(`GraphicsDevice.RayQuery`). Each mesh the field gathered, the skinned left out, gets a
-bottom-level structure from its triangles the first frame it is drawn, its corners kept in one
-buffer, and at `High` the top-level structure of every copy is built again on a frame a copy
-moved, came or went, each copy's color and emission written each frame into one of a ring of
-buffers a frame in flight. A build waits on every fragment and compute pass before it, so keeping
-the structure while nothing moved took 0.13 to 0.17 ms a frame off global illumination in Sponza
-at `High` (`./e3d command gi.passes on`, then `profile`). A
-reflection whose ray the field misses traces it there, and the triangle it meets, its face from the
-corners turned toward the ray, is lit by the lamps, each that casts shadows through a ray toward
-it, the sun through a second ray, and the indirect light or the sky (`rayReflection` in
-`lights.slang`). A reflection the field meets is lit as a probe's ray is, the lamps that cast
-shadows hidden where the field stands between (`shadeHit`, whose second loop over the lamps after
-`directLight`'s is the shape lavapipe draws, where the lamps' loop ahead of the sun's in
-`directLight` is not). A device that draws on its CPU leaves ray
-queries off, since lavapipe of Mesa 25.2 crashed in the model pass's fragment stage at its first ray
-query, any-hit alone included, where the structures it built without a word from the validation
-layer traced on a GPU. `gi.rays` turns the path off and on in a running program.
+start where the driver has them, `GraphicsDevice.CanQueryRays`), the split cascades' kernels are
+built a second time with `RAY_QUERY` defined (`SlangLoader`'s variants, which `e3d shaders` compiles
+into a program's cache too), and their set holds the window's meshes as the GPU's rays see them
+(`meshrays.slang`). Each mesh the field gathered, the skinned left out, gets a bottom-level
+structure from its triangles the first frame it is drawn, its corners kept in one buffer, and at
+`High` the top-level structure of every copy is built again on a frame a copy moved, came or went,
+each copy's color and emission written each frame into one of a ring of buffers a frame in flight. A
+build waits on every fragment and compute pass before it, so keeping the structure while nothing
+moved took 0.13 to 0.17 ms a frame off global illumination in Sponza at `High` (`./e3d command
+gi.passes on`, then `profile`). The split's rays are traced there and march none of the field
+(`meshHit`). The triangle a ray meets, its face from the corners turned toward the ray, is lit by
+the sun and the glow lights where a ray toward each meets no mesh before it (`MeshShadows`), by the
+lamps, those that cast shadows hidden where the field stands between (`directReflected` in
+`gi.slang`), and by the store's own probes about it (`litBy` in `gi_split.slang`). `directReflected`
+reads the sun before its loop over the lamps, the shape lavapipe draws, where the loop ahead of the
+sun's branch is not (`build/mesa/uniform-loop-compute`). A device that draws on its CPU leaves ray
+queries off, since lavapipe crashes in a fragment shader after a ray query
+(`build/mesa/ray-query-fragment`). `gi.rays` turns the path off and on in a running program.
 
 Global illumination is measured against a reference the engine traces itself through the same
 structures (`BounceReference`, `gi_reference.slang`), each copy's surface record holding its
@@ -2796,9 +2794,10 @@ the other lights' light as it is. The model pass reads the two by two texels aro
 weighed by how near it is, how alike its normal is and how near its distance from the eye is to the
 pixel's plane's there. A pixel whose like texels no probe holds, as a sliver of floor between two
 lamps, marches to the middles of the four brightest, one on a light's own surface takes no other's,
-and a view with no screen probes marches from each pixel to the faces' halves of the four brightest,
-as the probes do, but for a half that gives the pixel under a 200th of the glow light it takes
-before shadow, for which the halves of the light that are marched stand (`glowLightShown`). At
+and a view with no screen probes marches, where the device traces no rays, from each point of its
+depth to the faces' halves of the four brightest, as the probes do, but for a half that gives the
+point under a 200th of the glow light it takes before shadow, for which the halves of the light that
+are marched stand (`glowLightShown`). At
 Sponza's three views with the lamps on such halves were 17 to 30% of a pixel's and took 20 to 36% of
 its steps, and leaving them moved each view's light at High by less than a second run of the tree
 before moves it. A quad's helper lanes, which the GPU runs beside its drawn pixels for
@@ -2975,6 +2974,36 @@ marches to every glow light in view itself, the cost the voxel game's room of fo
 above, 13.3 ms where the probes standing for the glow lights took 1.2. The occlusion pass, the
 contact shadows and the blur of light under skin are not light read from the frames before and
 stay as their own settings set them.
+
+**The glow lights, the asks and the gather at the depth's points, read on 2026-12-25.** The window's
+depth holds a point at every second pixel each way. At each of them the split cascades' finest
+probes are asked for (`gi_split_ask`), their light is gathered (`gi_split_gather`) and the share of
+its four brightest glow lights' light that reaches it is found (`gi_split_glow`), while the trace
+sends a ray from every pixel. A pixel works out each glow light's light before shadow by its own
+place and normal and takes the mean of the shares of the points about it that lie on its plane and
+face as it does (`glowGathered`). A pixel with no such point, 0.4 in 100 of Sponza's at the first
+view, 0.3 in the gallery and next to none at the door, marches the field once to each light it
+keeps, and so does every pixel of a surface the depth does not hold whole, one that casts no shadow
+or is seen through (`OffDepth`), at every quality (`GlowOffDepthTests`).
+
+Where the device traces rays a point finds its share by rays to places on the faces of the light's
+box it sees, dealt by what each face gives it and each weighed by what its place gives
+(`GlowPointShadows`). The places are drawn in toward each face's middle by the root of the light's
+own surface over its box's (`glowShare`), as a ball's surface is about half its box's. Four rays go
+to a light past eight of its half diagonals and eight to a nearer one, turned over each two by two
+points, and nothing of them differs from frame to frame. A ray starts at the point moved toward the
+eye by the depth's step at that distance, since far from the eye that step is as long as the start's
+millimeter. Elsewhere a point marches the field to the faces' halves.
+
+Against a trace of 16,384 paths a pixel at 1920 by 1080, over squares of 8 pixels on the surfaces
+the trace holds under 0.05, Sponza with the lamps on lies 0.172, 0.130 and 0.167 of its light away
+at the first view, the door and the gallery at `High`, where a march from each pixel lay 0.496,
+0.240 and 0.503. With `gi.rays off` it lies 0.524, 0.244 and 0.516 away, as a march from each pixel
+does. The whole frame takes 52.4, 32.0 and 49.1 ms at `High`, where it took 98.1, 44.2 and 90.5, and
+at 3840 by 2160 145.5, 94.0 and 135.0 ms, where it took 268.3, 135.6 and 259.0. With the lamps off
+it takes 33.6, 22.8 and 32.0 ms at 1920 by 1080, where it took 37.1, 26.6 and 35.0. On a slow walk
+through each view with the lamps on the longest of 120 frames at 1920 by 1080 takes 57.1, 43.4 and
+55.9 ms, where it took 103.0, 58.4 and 103.4.
 
 **The screen's probes' spacing by the window's height, read on 2026-10-25.** Every 8 pixels at
 `High` whatever the window, 3840 by 2160 placed nine times the probes of 1280 by 720, and in the
@@ -5951,9 +5980,9 @@ run to run, with the runtime's compiler and collector in the frame.
 
 Normals and lights, Assimp's models with their materials, dynamic rendering with synchronization2,
 shadow cascades with point and spot shadows, bloom and FXAA, the scene's distance field, light that
-bounces as Radiance Cascades over it with glossy reflections traced through the depth and the field
-and the GPU's own rays for what the field misses, and tonemapping as a full-screen pass over every
-frame that shows a scene (§5) are built, in that order, and nothing of the order is left.
+bounces as Radiance Cascades whose rays march the field or meet the meshes through the GPU's own,
+and tonemapping as a full-screen pass over every frame that shows a scene (§5) are built, in that
+order, and nothing of the order is left.
 
 ## References
 

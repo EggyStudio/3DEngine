@@ -82,22 +82,22 @@ internal sealed partial class SlangLoader : IAssetLoader<ShaderProgram>
     /// each for a capability some devices lack, a frame that needs less or a part of a shader's
     /// passes, <c>RAY_QUERY</c> for the GPU's own ray tracing, <c>SEEN_HITS</c> and
     /// <c>SEED_HITS</c> for the split cascades' kernels of the seen points' trace and of the
-    /// seeds', which leave the other passes out, <c>NO_GLOW_LIGHTS</c> for the model pass's build
-    /// for a frame with no glow lights, which leaves half its fragment stage out, and for those
-    /// two kernels' builds for a frame whose hits take none in closed form, <c>NO_BOUNCE</c>
-    /// for its build for a frame without global illumination, which leaves it and the glow lights
-    /// out, and <c>NO_LIGHT_THROUGH</c> for the probes' trace's build for a frame where no surface
-    /// lets light through, which leaves the crossing of such a surface out,
-    /// <c>EIGHT_OCCLUDERS</c> for the circular occluders' main pass at eight points a pixel where
-    /// its plain build reads sixteen, and <c>SWEEP_WALLS</c>, <c>SWEEP_STOPS</c>,
-    /// <c>SWEEP_LAMPS</c>, <c>SWEEP_SEND</c>, <c>SWEEP_WAVE</c>, <c>SWEEP_READ</c> and
-    /// <c>SWEEP_FILL</c> for the kernels of the light swept through the field
-    /// (<see cref="Renderer.SweepKernels"/>).
+    /// seeds' and <c>GLOW_SHARES</c> for that of the glow lights' shares let through, which leave
+    /// the other passes out, <c>NO_GLOW_LIGHTS</c> for the model pass's build for a frame with no
+    /// glow lights, which leaves half its fragment stage out, and for the two traces' builds for a
+    /// frame whose hits take none in closed form, <c>NO_BOUNCE</c> for its build for a frame
+    /// without global illumination, which leaves it and the glow lights out, and
+    /// <c>NO_LIGHT_THROUGH</c> for the probes' trace's build for a frame where no surface lets
+    /// light through, which leaves the crossing of such a surface out, <c>EIGHT_OCCLUDERS</c> for
+    /// the circular occluders' main pass at eight points a pixel where its plain build reads
+    /// sixteen, and <c>SWEEP_WALLS</c>, <c>SWEEP_STOPS</c>, <c>SWEEP_LAMPS</c>, <c>SWEEP_SEND</c>,
+    /// <c>SWEEP_WAVE</c>, <c>SWEEP_READ</c> and <c>SWEEP_FILL</c> for the kernels of the light
+    /// swept through the field (<see cref="Renderer.SweepKernels"/>).
     /// </summary>
     /// <remarks>
     /// A build's names are given in this order, since the cache keys a build by them as given.
     /// </remarks>
-    internal static readonly string[] Variants = ["RAY_QUERY", "SEEN_HITS", "SEED_HITS", "NO_GLOW_LIGHTS", "NO_BOUNCE", "NO_LIGHT_THROUGH", "EIGHT_OCCLUDERS",
+    internal static readonly string[] Variants = ["RAY_QUERY", "SEEN_HITS", "SEED_HITS", "GLOW_SHARES", "NO_GLOW_LIGHTS", "NO_BOUNCE", "NO_LIGHT_THROUGH", "EIGHT_OCCLUDERS",
         "SWEEP_WALLS", "SWEEP_STOPS", "SWEEP_LAMPS", "SWEEP_SEND", "SWEEP_WAVE", "SWEEP_READ", "SWEEP_FILL"];
 
     /// <summary>
@@ -112,14 +112,20 @@ internal sealed partial class SlangLoader : IAssetLoader<ShaderProgram>
     /// The <see cref="Variants"/> of which a build holds one at most, each the kernel of a part of
     /// its shader's passes the others leave out.
     /// </summary>
-    internal static readonly string[] Apart = ["SEEN_HITS", "SEED_HITS"];
+    internal static readonly string[] Apart = ["SEEN_HITS", "SEED_HITS", "GLOW_SHARES"];
+
+    /// <summary>
+    /// The <see cref="Apart"/> whose kernels trace rays and light what they meet, beside one of
+    /// which those built <see cref="BesideHits"/> are built.
+    /// </summary>
+    internal static readonly string[] Hits = ["SEEN_HITS", "SEED_HITS"];
 
     /// <summary>
     /// The <see cref="Variants"/> a shader that mentions any of <see cref="Apart"/> is built with
-    /// only beside one of them, since the passes its other kernels hold read none of what each
-    /// leaves out.
+    /// only beside one of <see cref="Hits"/>, since the passes its other kernels hold read none of
+    /// what each leaves out or nothing else.
     /// </summary>
-    internal static readonly string[] BesideApart = ["NO_GLOW_LIGHTS"];
+    internal static readonly string[] BesideHits = ["NO_GLOW_LIGHTS"];
 
     /// <summary>The name of the fragment stage the shadow pass cuts a masked surface by, kept apart from the one that colors it.</summary>
     internal const string ShadowEntryPoint = "shadowMain";
@@ -245,8 +251,9 @@ internal sealed partial class SlangLoader : IAssetLoader<ShaderProgram>
     /// <summary>
     /// The builds of <paramref name="source"/> beside its plain one, each set of the <see
     /// cref="Variants"/> it mentions holding one of those built <see cref="Apart"/> at most, and
-    /// those built <see cref="BesideApart"/> only beside one of them where it mentions any, its
-    /// names in their order, and each it mentions of those built <see cref="Alone"/> by itself.
+    /// those built <see cref="BesideHits"/> only beside one of <see cref="Hits"/> where it mentions
+    /// any, its names in their order, and each it mentions of those built <see cref="Alone"/> by
+    /// itself.
     /// </summary>
     internal static IEnumerable<string[]> BuildsOf(string source, string importDirectory)
     {
@@ -256,8 +263,7 @@ internal sealed partial class SlangLoader : IAssetLoader<ShaderProgram>
         for (int set = 1; set < 1 << together.Length; set++)
         {
             string[] build = [.. together.Where((_, i) => (set >> i & 1) != 0)];
-            var apart = build.Count(Apart.Contains);
-            if (apart <= 1 && (apart == 1 || !parted || !build.Any(BesideApart.Contains)))
+            if (build.Count(Apart.Contains) <= 1 && (!parted || build.Any(Hits.Contains) || !build.Any(BesideHits.Contains)))
                 yield return build;
         }
         foreach (var alone in named.Intersect(Alone))

@@ -142,11 +142,13 @@ public static partial class E3D
     /// profile names its cost as <c>global_illumination</c>.
     /// </para>
     /// <para>
-    /// Every quality lights each surface by the cascades' light alone, and each pixel marches to
-    /// the small emissive surfaces carried as lights in view itself, at a cost that grows with the
-    /// lights in view. The qualities differ in their cascades, the third at
-    /// <see cref="GlobalIllumination.Medium"/> holding four times the directions it holds at
-    /// <see cref="GlobalIllumination.Low"/>, and <see cref="GlobalIllumination.High"/> adding a
+    /// Every quality lights each surface by the cascades' light, and straight by the small emissive
+    /// surfaces carried as lights, the four that send it the most. How much of each a surface sees
+    /// is found at half the window's size, by the device's rays at <see
+    /// cref="GlobalIllumination.High"/> where it traces them and by marching the scene field
+    /// otherwise, and the light itself at each pixel. The qualities differ in their cascades, the
+    /// third at <see cref="GlobalIllumination.Medium"/> holding four times the directions it holds
+    /// at <see cref="GlobalIllumination.Low"/>, and <see cref="GlobalIllumination.High"/> adding a
     /// fourth.
     /// </para>
     /// <para>

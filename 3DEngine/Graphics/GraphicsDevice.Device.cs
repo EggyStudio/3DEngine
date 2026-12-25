@@ -128,8 +128,9 @@ internal sealed unsafe partial class GraphicsDevice
         // being drawn by the rule its diamonds give, where the driver has Bresenham's lines, which
         // every desktop driver in use and lavapipe do. Without them a line is the driver's own.
         // The GPU's own ray tracing from a shader, where the driver has the three extensions it
-        // takes, which a reflection the scene's distance field misses is traced with at the top
-        // quality. Every desktop driver with ray tracing and lavapipe since Mesa 25 have them.
+        // takes, which the split cascades' rays at the top quality and the path traced references
+        // are traced with. Every desktop driver with ray tracing and lavapipe since Mesa 25 have
+        // them.
         var rayExtensions = new[]
         {
             Utf8(VK_KHR_ACCELERATION_STRUCTURE_EXTENSION_NAME), Utf8(VK_KHR_RAY_QUERY_EXTENSION_NAME),

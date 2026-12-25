@@ -151,38 +151,34 @@ physics, text and fonts, audio, audio streams and waves, and files
   meshes through cameras near enough share one set of cascades drawn once, and the point and spot
   lights are chosen for every view the frame draws meshes through, a light any camera sees first.
 
-- **Indirect light is traced and glossy surfaces reflect.** The scene's distance field
-  (`SetSceneField`), global illumination through it (`SetGlobalIllumination`), Radiance Cascades of
-  world probes with probes on the screen for the near light, glossy reflections traced through the
-  window's depth and the field, and at `High` the GPU's own rays for what the field misses are built
-  (RENDERING.md §4). A device that draws on its CPU traces no rays, since lavapipe crashes in a
-  fragment shader that reads a uniform buffer in a loop after a ray query, on Mesa 25.2, 26.2 and
-  main, whose reproduction and the text of an issue for Mesa's tracker are in
+- **Indirect light is traced, and a glossy surface reflects the light from all around.** The scene's
+  distance field (`SetSceneField`) and global illumination through it (`SetGlobalIllumination`),
+  Radiance Cascades of world probes whose rays march the field or, at `High` on a GPU that traces
+  rays, meet the meshes' own triangles, are built (RENDERING.md §4). A glossy surface reflects a
+  reflection probe's capture inside its box and the environment outside one, and none of the light
+  the cascades hold along its mirror way. A device that draws on its CPU traces no rays, since
+  lavapipe crashes in a fragment shader that reads a uniform buffer in a loop after a ray query, on
+  Mesa 25.2, 26.2 and main, whose reproduction and the text of an issue for Mesa's tracker are in
   `build/mesa/ray-query-fragment`, so CI tests the ray-query path nowhere and the development GPU
-  alone draws it. Global illumination itself traces through the field alone, with no ray query.
-  Lavapipe also crashes, reading a null pointer the same way, where `directLight`'s loop over the
-  lamps stands ahead of its sun's branch, in the model pass and in the compute passes of global
+  alone draws it. Lavapipe also crashes, reading a null pointer the same way, where a loop over the
+  lamps stands ahead of the sun's branch, in the model pass and in the compute passes of global
   illumination alike, a uniform buffer read in a loop in a branch some invocations skip, very likely
   the same fault, whose reproduction and issue text are in `build/mesa/uniform-loop-compute`, so
   that code is kept in the shape lavapipe draws. In global illumination a point or spot light that
   casts shadows lights a surface only where the field lets it through, a probe's ray that meets a
   surface before its interval is blocked, and the world's probes take indirect light from the probes
-  they see, so a closed room is dark to a lamp outside it, and a reflection is lit by those lamps
-  the same way, or through the GPU's rays at `High`. The screen's probes blend every probe around
-  what they meet, a skinned or moving mesh is boxes of its color and its emission, of its joints or
-  of its parts, and the screen's probes, blended with the frame before's, hold that within the
-  spread of this frame's light, so they follow a changing light within the frame. A
-  render texture that draws meshes through a camera has screen probes of its own, as the window's,
-  in the same frame, probe captures take global illumination from the world's probes alone, and
-  where the window draws no mesh the field follows the first render texture's camera. Against
-  path-traced references of `shaders_bounce_rooms`' eight views, held by `BounceRoomsTests` where
-  the GPU traces rays, a view's pixels differ from its reference by 0.02 of its light among the red
-  walls to 0.5 in the strip's room at each quality. Four things are left (RENDERING.md §4). A
-  corridor narrower than the second cascade's probe spacing, whose probes stand in its walls,
-  carries no light along it from past the first cascade's reach, 21% under; a small bright strip's
-  room reads a quarter under, its light within a few of a probe's directions; the Cornell box reads
-  9% over, which the loop's gain, its walls' share, does not account for; and light that newly comes
-  takes some ten frames to build its bounces, one a frame.
+  they see, so a closed room is dark to a lamp outside it. A skinned or moving mesh is boxes of its
+  color and its emission in the field, of its joints or of its parts. A render texture that draws
+  meshes through a camera and each face a reflection probe captures gather the probes' light onto
+  their own pixels in the same frame, and where the window draws no mesh the field follows the first
+  render texture's camera. Against path-traced references of `shaders_bounce_rooms`' eight views,
+  held by `BounceRoomsTests` where the GPU traces rays, a view's pixels differ from its reference by
+  0.02 of its light among the red walls to 0.5 in the strip's room at each quality. Four things are
+  left (RENDERING.md §4). A corridor narrower than the second cascade's probe spacing, whose probes
+  stand in its walls, carries no light along it from past the first cascade's reach, 21% under; a
+  small bright strip's room reads a quarter under, its light within a few of a probe's directions;
+  the Cornell box reads 9% over, which the loop's gain, its walls' share, does not account for; and
+  light that newly comes takes some ten frames to build its bounces, one a frame.
 
 - **Particles meet the meshes that cast shadows, and nothing else.** A `ParticleEmitter` emits
   particles a compute shader steps, drawn as round dots or the program's texture facing the camera

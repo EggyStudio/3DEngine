@@ -271,20 +271,20 @@ public partial class SlangCompilerTests : IDisposable
         var program = new SlangLoader(_folder.Path, shaders).Compile(File.ReadAllText(Path.Combine(shaders, "model.slang")), "model.slang");
 
         var lights = program.LayoutOf(1);
-        lights.Select(b => b.Binding).Should().Equal([.. Enumerable.Range(0, 15).Select(b => (uint)b), 16u, 19u, 22u, 23u, 26u, 27u, 37u, 38u, 40u, 42u, 43u],
+        lights.Select(b => b.Binding).Should().Equal([.. Enumerable.Range(0, 15).Select(b => (uint)b), 16u, 19u, 22u, 26u, 27u, 37u, 38u, 40u, 42u, 43u, 44u],
             "the lighting buffer, the shadow maps, the environment and sky, the probes' cubes, the occlusion, the probes' and the environment's irradiance, "
-            + "the field and the lights the glow lights are marched to through, the window's depth at half its size, "
+            + "the field and the lights the glow lights are marched to through, "
             + "the two samplers the set's images are read through, the sun's fill cascade past its counted ones, the scene mirrored in the program's plane, "
-            + "the specular lobe's shares of the light from all around, the window's surfaces lit by the module's gather "
-            + "and their shares of the sky along the ways they mirror");
+            + "the specular lobe's shares of the light from all around, the window's surfaces lit by the module's gather, "
+            + "their shares of the sky along the ways they mirror and of the glow lights' light");
         lights[0].Type.Should().Be(DescriptorType.UniformBuffer);
         // Images alone, read through the set's two samplers, since Metal allows a stage sixteen.
         lights.Skip(1).Take(5 + LightingUboPacker.MaxProbes).Should().OnlyContain(b => b.Type == DescriptorType.SampledImage);
         lights.Skip(6 + LightingUboPacker.MaxProbes).Take(1 + LightingUboPacker.MaxProbes).Should()
             .OnlyContain(b => b.Type == DescriptorType.StorageBuffer, "the GPU writes the irradiance");
         lights.Skip(7 + 2 * LightingUboPacker.MaxProbes).Select(b => b.Type).Should().Equal(
-            DescriptorType.UniformBuffer, DescriptorType.SampledImage, DescriptorType.UniformBuffer, DescriptorType.SampledImage,
-            DescriptorType.Sampler, DescriptorType.Sampler, DescriptorType.SampledImage, DescriptorType.SampledImage,
+            DescriptorType.UniformBuffer, DescriptorType.SampledImage, DescriptorType.UniformBuffer,
+            DescriptorType.Sampler, DescriptorType.Sampler, DescriptorType.SampledImage, DescriptorType.SampledImage, DescriptorType.SampledImage,
             DescriptorType.SampledImage, DescriptorType.SampledImage, DescriptorType.SampledImage);
         lights.Should().OnlyContain(b => b.Stages.HasFlag(ShaderStageFlags.Fragment));
         program.LayoutOf(0).Select(b => b.Binding).Should().Equal([1u, 2u, 3u, 4u, 5u], "the material's five maps");
@@ -395,12 +395,12 @@ public partial class SlangCompilerTests : IDisposable
     {
         // The module's split passes over the window's points, the store and the rays meeting the
         // field or the meshes compile through the engine's compiler in each of their two builds,
-        // each in its three kernels, the seen points' trace and the seeds' never in one kernel,
-        // and the two traces each again built without the glow lights' form.
+        // each in its four kernels, the seen points' trace, the seeds' and the glow lights' shares
+        // never in one kernel, and the two traces each again built without the glow lights' form.
         var shaders = Path.Combine(AppContext.BaseDirectory, "source", "shaders");
         var source = File.ReadAllText(Path.Combine(shaders, "gi_split.slang"));
         SlangLoader.BuildsOf(source, shaders).Select(build => string.Join(' ', build)).Should()
-            .Equal("RAY_QUERY", "SEEN_HITS", "RAY_QUERY SEEN_HITS", "SEED_HITS", "RAY_QUERY SEED_HITS",
+            .Equal("RAY_QUERY", "SEEN_HITS", "RAY_QUERY SEEN_HITS", "SEED_HITS", "RAY_QUERY SEED_HITS", "GLOW_SHARES", "RAY_QUERY GLOW_SHARES",
                 "SEEN_HITS NO_GLOW_LIGHTS", "RAY_QUERY SEEN_HITS NO_GLOW_LIGHTS", "SEED_HITS NO_GLOW_LIGHTS", "RAY_QUERY SEED_HITS NO_GLOW_LIGHTS");
         foreach (var defines in SlangLoader.BuildsOf(source, shaders).Prepend([]))
             new SlangLoader(_folder.Path, shaders).Compile(source, "gi_split.slang", defines).Stages.Keys.Should().Equal([ShaderStage.Compute], string.Join(' ', defines));

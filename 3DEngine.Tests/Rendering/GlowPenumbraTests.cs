@@ -8,8 +8,8 @@ namespace Engine.Tests.Rendering;
 /// <summary>
 /// An emissive block on a floor with a wall half its height beside it, and the floor's light read
 /// along a line across the wall's shadow. The penumbra holds still as the view turns and frame to
-/// frame, follows a lamp placed or a wall taken away within a round of sixteen frames, and the
-/// pixel's own marches keep the shadow.
+/// frame, follows a lamp placed or a wall taken away within a round of sixteen frames, and keeps
+/// the shadow.
 /// </summary>
 [Collection("E3D")]
 [Trait("Category", "Render")]
@@ -31,12 +31,12 @@ public sealed class GlowPenumbraTests(ITestOutputHelper output) : IDisposable
     public void A_Turn_Of_A_Few_Pixels_Moves_The_Penumbra_With_The_World()
     {
         // The line read over a round with the view still and again with it turned five pixels. Each
-        // pixel marches to the lamp itself, so the penumbra moves with the floor, the turned line
-        // straying from the still one by under 0.065, and the still line's frames stray from their
-        // mean by under 0.02. A way out of the wall that ends where it left it leaves a march
-        // grazing the wall's top barely under it, the share under a wall one cell thick read from
-        // the field's distance there, and the bound leaves room for what that moves the line by at
-        // a turn of five, which differs from one GPU to another.
+        // pixel's share of the lamp is found at the floor about it, so the penumbra moves with the
+        // floor, the turned line straying from the still one by under 0.065, and the still line's
+        // frames stray from their mean by under 0.02. A way out of the wall that ends where it left
+        // it leaves a march grazing the wall's top barely under it, the share under a wall one cell
+        // thick read from the field's distance there, and the bound leaves room for what that moves
+        // the line by at a turn of five, which differs from one GPU to another.
         using var scene = new Scene();
         var still = scene.Line(0, Warm, out var moved);
         var turned = scene.Line(5, 2 * Round, out _);
@@ -105,8 +105,9 @@ public sealed class GlowPenumbraTests(ITestOutputHelper output) : IDisposable
     [NeedsVulkanFact(SplitAtWindowSize = true)]
     public void The_Floor_Behind_The_Wall_Stays_In_Its_Shadow()
     {
-        // A pixel marches to the halves of the lamp's faces, and the floor from 1.3 to 1.7 blocks
-        // out, from which the wall hides the lamp whole, reads under a fiftieth of the line's peak.
+        // How much of the lamp a pixel sees is found over its faces, and the floor from 1.3 to 1.7
+        // blocks out, from which the wall hides the lamp whole, reads under a fiftieth of the
+        // line's peak.
         using var scene = new Scene();
         scene.Frames(Warm / 2);
         var line = scene.Read();
@@ -123,8 +124,8 @@ public sealed class GlowPenumbraTests(ITestOutputHelper output) : IDisposable
         // build by its own glow lights and global illumination, so the lamp shows in the frame it
         // is placed in, as the test of a lamp placed reads. With gi.march off, where the split's
         // rays meet the window's meshes through the device's rays, they carry the lamp's light and
-        // no pixel marches to it, so the frame takes the build without the marches, and where they
-        // march the field each pixel marches to the lamp still.
+        // it lights no pixel straight, so the frame takes the build without it, and where they
+        // march the field it lights each pixel straight still.
         using var scene = new Scene();
         var models = GetApp().World.Resource<Engine.Renderer>().RenderWorld.TryGet<ModelRenderer>()!;
         scene.Lamp = false;
@@ -141,7 +142,7 @@ public sealed class GlowPenumbraTests(ITestOutputHelper output) : IDisposable
         scene.Frames(1);
         var carried = GetApp().World.Resource<Engine.Renderer>().RenderWorld.TryGet<GlobalIlluminationRenderer>()!.GlowAtHits;
         models.Drew.Should().Be(carried ? ModelBuild.Lampless : ModelBuild.Whole,
-            carried ? "the split's rays carry the lamp's light" : "each pixel marches to the lamp where the split's rays march the field");
+            carried ? "the split's rays carry the lamp's light" : "the lamp lights each pixel straight where the split's rays march the field");
         SetGlobalIllumination(GlobalIllumination.Off);
         scene.Frames(1);
         models.Drew.Should().Be(ModelBuild.Unbounced, "global illumination is off");

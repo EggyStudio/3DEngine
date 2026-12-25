@@ -126,6 +126,9 @@ internal sealed partial class ModelRenderer : IDisposable
         // Whether its draws' material cuts out below a cutoff, so its pipeline takes the alpha as
         // the samples it covers.
         public bool Masked;
+        // Whether the view's depth leaves its draws out or holds them in part, as one that casts no
+        // shadow or is seen through, so its pipeline takes none of what was gathered there.
+        public bool OffDepth;
         // World to clip space, pushed for the call, the camera's that its draws were recorded through.
         public Matrix4x4 ViewProjection;
         // The pixels its draws are kept to, or null for the whole target.
@@ -163,7 +166,7 @@ internal sealed partial class ModelRenderer : IDisposable
     private readonly IShader?[] _fragmentShaders = new IShader?[3], _streamsFragmentShaders = new IShader?[3];
     // The model pass's own pipelines, by the pass they draw in, since the window's and a target's
     // can differ in format.
-    private readonly Dictionary<(IRenderPass Pass, CullMode Cull, bool Points, bool Blend, Streams Streams, bool Depth, ModelBuild Build, VertexFormat? Positions, bool Solid, bool Masked, bool Equal), IPipeline> _pipelines = [];
+    private readonly Dictionary<(IRenderPass Pass, CullMode Cull, bool Points, bool Blend, Streams Streams, bool Depth, ModelBuild Build, VertexFormat? Positions, bool Solid, bool Masked, bool OffDepth, bool Equal), IPipeline> _pipelines = [];
     // The pipelines of the depth draw the window's scene pass draws before its colors
     // (DepthPipeline), and model_depth.slang's cut of a masked material, without which a masked
     // batch is colored with no depth drawn for it first.
@@ -272,7 +275,7 @@ internal sealed partial class ModelRenderer : IDisposable
     private readonly List<int> _drawBatch = [];
     private readonly List<uint> _filled = [];
 
-    private readonly Dictionary<(int Mesh, IDescriptorSet? Set, (CullMode Cull, bool Points, bool Blend, bool Depth, bool Solid, bool Masked) Faces, ShadowKind Shadow, Matrix4x4 ViewProjection, ScissorRect? Scissor, Vector4 Subsurface, float Thickness), int> _batchOf = [];
+    private readonly Dictionary<(int Mesh, IDescriptorSet? Set, (CullMode Cull, bool Points, bool Blend, bool Depth, bool Solid, bool Masked, bool OffDepth) Faces, ShadowKind Shadow, Matrix4x4 ViewProjection, ScissorRect? Scissor, Vector4 Subsurface, float Thickness), int> _batchOf = [];
 
     private readonly Dictionary<int, View> _views = [];
 
@@ -363,7 +366,7 @@ internal sealed partial class ModelRenderer : IDisposable
     private readonly Dictionary<int, (IShader Vertex, IShader Fragment, bool ReadsStreams, ShaderInput? Custom0)> _custom = [];
     // A program's shader's fragment stage with its color held to an eight-bit frame's, for the HDR frame.
     private readonly Dictionary<int, IShader> _heldFragments = [];
-    private readonly Dictionary<(int Shader, IRenderPass Pass, CullMode Cull, bool Points, bool Blend, Streams Streams, bool Depth, bool Held, StreamFeed? Feed, VertexFormat? Positions, bool Solid), IPipeline> _customPipelines = [];
+    private readonly Dictionary<(int Shader, IRenderPass Pass, CullMode Cull, bool Points, bool Blend, Streams Streams, bool Depth, bool Held, StreamFeed? Feed, VertexFormat? Positions, bool Solid, bool OffDepth), IPipeline> _customPipelines = [];
 
     // Descriptor sets for draws with a shader of their own, a list per frame slot handed out in
     // order each frame and kept for the next time the slot comes round.
@@ -503,8 +506,8 @@ internal sealed partial class ModelRenderer : IDisposable
             var first = depthFirst && program is null && b < view.Opaque && !batch.Points && batch.Depth
                 && (batch.Solid || batch.Masked && streams == Streams.None && _depthCutSpv is not null);
             var wanted = program is null
-                ? Pipeline(gfx, renderPass, renderWorld, batch.Cull, batch.Points, batch.Blend, streams, batch.Depth, build, positions, batch.Solid, batch.Masked, first)
-                : CustomPipeline(gfx, renderPass, renderWorld, draw.Shader, program, batch.Cull, batch.Points, batch.Blend, streams, batch.Depth, held, feed, positions, batch.Solid);
+                ? Pipeline(gfx, renderPass, renderWorld, batch.Cull, batch.Points, batch.Blend, streams, batch.Depth, build, positions, batch.Solid, batch.Masked, batch.OffDepth, first)
+                : CustomPipeline(gfx, renderPass, renderWorld, draw.Shader, program, batch.Cull, batch.Points, batch.Blend, streams, batch.Depth, held, feed, positions, batch.Solid, batch.OffDepth);
             var depthDrawn = first ? DepthPipeline(gfx, renderPass, renderWorld, batch.Cull, streams, positions, batch.Solid, batch.Masked) : null;
             if (wanted is null || first && depthDrawn is null)
             {

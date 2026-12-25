@@ -106,7 +106,7 @@ internal sealed partial class ModelRenderer
             BindBounced(bouncing, set, renderWorld.TryGet<IlluminationBinding>() is { } bounced
                 ? target == 0 ? bounced
                 : renderWorld.TryGet<TargetIllumination>()?.ByTarget.GetValueOrDefault(target)
-                  ?? bounced with { Depth = null, Surface = null }
+                  ?? bounced with { Surface = null }
                 : null, renderWorld.TryGet<SceneFieldBinding>() is { On: true } built ? built.Field : null);
         BindSamplers(gfx, set, white);
         // The environment as the frame's filter left it, or black and no light where it has none.
@@ -210,26 +210,26 @@ internal sealed partial class ModelRenderer
     private const uint MirrorBinding = 38;
 
     // Where lightset.slang binds the field's info, the window's surfaces lit by the split
-    // cascades' gather and their shares of the sky, the field the glow lights are marched through,
-    // their lights, and the window's depth.
-    private const uint BouncedFieldBinding = 16, SurfaceGatheredBinding = 42, SurfaceSkiesBinding = 43, ReflectFieldBinding = 19,
-        ReflectLightsBinding = 22, ReflectDepthBinding = 23;
+    // cascades' gather, their shares of the sky and of the glow lights' light, the field the glow
+    // lights are marched through and their lights.
+    private const uint BouncedFieldBinding = 16, SurfaceGatheredBinding = 42, SurfaceSkiesBinding = 43, SurfaceGlowSharesBinding = 44, ReflectFieldBinding = 19,
+        ReflectLightsBinding = 22;
 
     // A field of one cell and lights of none, bound where global illumination is off, since the
     // set must hold them.
     private GpuSceneField? _noBounce;
     private IBuffer? _noGiLights;
     // A texel of the split's gather holding -1, bound where a view takes no gather, which a pixel
-    // reads the light from beyond the probes at, and where a view has no depth, which no such view
-    // reads.
+    // reads the light from beyond the probes at and marches to the glow lights at, and where the
+    // gather holds none of their shares, as the swept light's does.
     private GpuSurfaceGather? _noSurface;
 
-    // Binds the split's gather, the window's depth, the field and the lights that light it, or
+    // Binds the split's gather, the field and the lights that light it, or
     // where light does not bounce the scene's field where it is built, which subsurface.slang
     // measures the light that comes through a mesh by, or else the field of nothing.
     private void BindBounced(GraphicsDevice device, IDescriptorSet set, IlluminationBinding? bounced, GpuSceneField? built)
     {
-        var unlit = _noSurface ??= GpuSurfaceGather.Create(device, 1, 1);
+        var unlit = _noSurface ??= GpuSurfaceGather.Create(device, 1, 1, new Extent2D(1, 1));
         if (LightsHolds(SurfaceGatheredBinding))
         {
             var surface = bounced?.Surface ?? unlit;
@@ -240,11 +240,8 @@ internal sealed partial class ModelRenderer
             var surface = bounced?.Surface ?? unlit;
             device.UpdateDescriptorSet(set, null, Lit(surface.SkiesView, surface.Sampler, SurfaceSkiesBinding));
         }
-        if (LightsHolds(ReflectDepthBinding))
-        {
-            var (depthView, depthSampler) = bounced?.Depth is { } depth ? (depth.View, depth.Sampler) : (unlit.LightView, unlit.Sampler);
-            device.UpdateDescriptorSet(set, null, Lit(depthView, depthSampler, ReflectDepthBinding));
-        }
+        if (LightsHolds(SurfaceGlowSharesBinding))
+            device.UpdateDescriptorSet(set, null, Lit(bounced?.Surface?.GlowSharesView ?? unlit.GlowSharesView!, unlit.Sampler, SurfaceGlowSharesBinding));
         GpuSceneField field;
         if (bounced is not null)
         {

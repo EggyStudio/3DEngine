@@ -72,8 +72,8 @@ public struct Lighting
     public float4 ambientOcclusion;
     // 1 in x when the view's light from all around is indirect light, the split cascades' gather
     // (surfaceGathered), in every view where global illumination is on. y: 1 where that is the
-    // light swept through the scene field's cells instead (lightSwept), and zw: the view's pixels
-    // across and down there.
+    // light swept through the scene field's cells instead (lightSwept). zw: the view's pixels
+    // across and down where global illumination is on.
     public float4 indirect;
     // x: the switches a reading sets, 1 where every surface is drawn white, the light alone
     // (gi.albedo off), 2 where the reflection of the indirect light is left out (gi.specular off)
@@ -183,20 +183,27 @@ public StructuredBuffer<float4> environmentIrradianceBuffer;
 [[vk::binding(16, 1)]]
 public ConstantBuffer<SceneFieldInfo> bouncedField;
 
-// rgb: the light each of the window's pixels' points takes from the split cascades over pi, as the
-// RadianceCascades module gathers a surface point (gi_split.slang), or -1 where the depth holds no
-// surface or the store holds no light about the point, or a texel of -1 where the view takes no
-// gather. a: the point's distance from the eye, or -1 where the depth holds no surface.
+// rgb: the light the point at each texel of the view's depth takes from the split cascades over
+// pi, as the RadianceCascades module gathers a surface point (gi_split.slang), or -1 where the
+// depth holds no surface or the store holds no light about the point, or a texel of -1 where the
+// view takes no gather. a: the point's distance from the eye, or -1 where the depth holds no
+// surface.
 [[vk::binding(42, 1)]]
 public Texture2D surfaceGathered;
 
-// r: the share of the sky the split's store lets through along the way each of the window's
-// pixels' points reflects the eye's way (splitSkyAlong in gi_split.slang), 1 where the store does
-// not hold the point or the view takes no gather, which the environment's reflection is weighed by.
+// r: the share of the sky the split's store lets through along the way each of those points
+// reflects the eye's way (splitSkyAlong in gi_split.slang), 1 where the store does not hold the
+// point or the view takes no gather, which the environment's reflection is weighed by.
 // gba: the point's normal, each axis halved and raised by a half, which a pixel's gather is told
 // to stand on its own surface by (windowGathered in windowgather.slang).
 [[vk::binding(43, 1)]]
 public Texture2D surfaceSkies;
+
+// rgb: the share of the glow lights' light at each of those points that what stands between lets
+// through (glowLightsShare in gi.slang), or -1 where the lights send it none, where the depth holds
+// no surface and where the view takes no gather. a: the point's distance from the eye, or -1.
+[[vk::binding(44, 1)]]
+public Texture2D surfaceGlowShares;
 
 // The share of the light from all around a surface reflects by its specular lobe, the split sum's
 // scale on F0 in r and bias in g, by the cosine between the normal and the eye across and the
@@ -211,11 +218,6 @@ public Texture3D reflectField;
 
 [[vk::binding(22, 1)]]
 public ConstantBuffer<GiLights> reflectLights;
-
-// The window's depth at half its size this frame, which a pixel's gather is read about its edge by
-// (windowGathered in windowgather.slang).
-[[vk::binding(23, 1)]]
-public Texture2D reflectDepth;
 
 // The two samplers every image of the set is read through, one blending between texels and
 // levels and one reading the nearest texel, bound apart from the images, so the set holds two

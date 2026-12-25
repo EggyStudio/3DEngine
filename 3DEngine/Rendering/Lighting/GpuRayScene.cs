@@ -35,8 +35,9 @@ internal readonly record struct RayInstance(object Mesh, Matrix4x4 World, Vector
 /// <summary>
 /// The window's meshes as the device's ray tracing sees them, a bottom-level acceleration structure
 /// of each mesh's triangles, built the first frame the mesh is drawn, and a top-level one of every
-/// drawn copy, built again each frame, with each copy's color and emission and each mesh's
-/// corners, which a reflection the scene's distance field misses is traced and shaded with.
+/// drawn copy, built again on a frame whose copies changed, with each copy's color and emission and
+/// each mesh's corners, which the split cascades' rays and the path traced references are traced
+/// and shaded with.
 /// </summary>
 /// <remarks>
 /// The copies and their colors are written by the CPU into one of a ring of buffers a frame, as

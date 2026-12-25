@@ -428,7 +428,8 @@ internal sealed class ParticleRenderer : IDisposable
                     DepthTestEnabled: true,
                     DepthWriteEnabled: false,
                     DepthCompareOp: CompareOp.LessOrEqual,
-                    Blend: state.Emitter.Blend == ParticleBlend.Additive ? BlendMode.Additive : BlendMode.Alpha));
+                    Blend: state.Emitter.Blend == ParticleBlend.Additive ? BlendMode.Additive : BlendMode.Alpha,
+                    OffDepth: true));
             pass.SetPipeline(pipeline);
             // The emitter's texture as the material's base color, which the shader samples in place of the dot.
             pass.SetBindGroup(pipeline, models.TexturedMaterial(renderContext, textures, state.Emitter.Texture.Id), 0);

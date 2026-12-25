@@ -30,11 +30,11 @@ public sealed class GlowTierTests : IDisposable
         // two meters off the fifth way gives, which sends the point some eighth of the light it
         // sees. A block ten meters off that same way, behind a wall five off that hides it from the
         // point, would send the point more than the fifth lamp does were it seen. The point keeps
-        // the fifth lamp's light whether the far block glows or not, the bound 15% over the 0.034
-        // the floor read with each pixel marching to the glow lights itself.
+        // the fifth lamp's light whether the far block glows or not, the bound 15% over the 0.042
+        // the floor reads with the march to the glow lights at every second pixel.
         var with = PointLight(farGlows: true, GlobalIllumination.Low);
         var without = PointLight(farGlows: false, GlobalIllumination.Low);
-        (with / without).Should().BeApproximately(1, 0.039,
+        (with / without).Should().BeApproximately(1, 0.049,
             $"the floor keeps the near lamp's light, {with:0.0000} with the far block lit behind the wall and {without:0.0000} without");
     }
 

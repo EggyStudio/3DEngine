@@ -468,12 +468,16 @@ public float3 ambientReflected(float3 f0, float roughness, float nv)
 
 // The light the glow lights send a surface at p facing n straight, irradiance over pi, which no
 // probe above a floor holds of a lamp lying on it, the four brightest at p marched to, with halves
-// by their faces' halves as a pixel marches, or else to their middles as a ray's hit does
-// (glowLightsAt in gi.slang).
+// by their faces' halves, or else once each to their middles as a ray's hit does (glowLightsAt in
+// gi.slang).
 public float3 glowLightsPlaced(float3 p, float3 n, bool halves)
 {
     return glowLightsAt(SplitVolume(reflectField, lightLinear), bouncedField, reflectLights, p, n, 4, halves) / 3.14159265;
 }
+
+// The same light with nothing between, in closed form, which a pixel weighs by the share the
+// view's gather found let through (glowGathered in windowgather.slang).
+public float3 glowLightsUnhiddenPlaced(float3 p, float3 n) { return glowLightsUnhidden(bouncedField, reflectLights, p, n) / 3.14159265; }
 
 // The same for a point in world numbers, as a program's shader holds input.world and the points it
 // makes from it, each point taken against the frame's origin first (placeOf), with the precision a

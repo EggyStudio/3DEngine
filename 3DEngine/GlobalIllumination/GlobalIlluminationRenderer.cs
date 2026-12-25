@@ -28,8 +28,8 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
     // The places the glow lights were written in, kept from frame to frame, and how many there were.
     private readonly GlowPlaces _glowPlaces = new();
     private int _glowCount;
-    // How many glow lights each pixel marches to, those lit where gi.march is on and none where the
-    // split's rays carry the emitters' light.
+    // How many glow lights light each pixel straight, those lit where gi.march is on and none where
+    // the split's rays carry the emitters' light.
     private int _glowMarched;
     // Whether the split's rays take the carried emitters' own light where they meet them.
     private bool _glowAtHits;
@@ -112,7 +112,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
             origin.Against(_fieldChanged.Min), origin.Against(_fieldChanged.Max))));
 
         GatherSurfaces(renderContext, renderWorld, device, field.Field, view, sampler);
-        renderWorld.Set(new IlluminationBinding(_lights, field.Field, renderWorld.TryGet<WindowDepth>(), _glowMarched, _surface));
+        renderWorld.Set(new IlluminationBinding(_lights, field.Field, _glowMarched, _surface));
     }
 
     /// <summary>
@@ -133,7 +133,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         var targets = renderWorld.TryGet<TargetIllumination>();
         if (targets is null) renderWorld.Set(targets = new TargetIllumination());
         var surface = HoldView(renderContext, renderWorld, device, id, depth, size, camera, gather: true);
-        targets.ByTarget[id] = new IlluminationBinding(_lights, field.Field, depth, GlowLights: _glowMarched, Surface: surface);
+        targets.ByTarget[id] = new IlluminationBinding(_lights, field.Field, _glowMarched, surface);
     }
 
     /// <summary>
@@ -304,11 +304,11 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         }
         // 1 in the glow lights' high corner's w where the split's rays take the carried emitters'
         // own light where they meet them, a hit then taking no glow light in closed form and no
-        // pixel marching to them, as gi.march off sets where the glow lights are on. The rays
+        // pixel lit by them straight, as gi.march off sets where the glow lights are on. The rays
         // take it where they meet the window's meshes alone. Marching the scene field, they meet a
         // small emitter through cells that hold its faces and glow more coarsely than its meshes do
-        // and take less of its light than the glow lights give, so each pixel marches to the glow
-        // lights there.
+        // and take less of its light than the glow lights give, so the glow lights light each pixel
+        // straight there.
         var marched = settings is { GlowMarched: true } || !tracesMeshes;
         _glowMarched = marched ? _glowCount : 0;
         _glowAtHits = settings is not { GlowOff: true } && !marched;

@@ -950,16 +950,17 @@ changes.
     names. (3) The asks and the gather at half size with the fill, the door and the gallery's rails
     looked at closely; the asks take their points from the half-size depth already, and that they
     name the same probes is counted first. The rays stay at one a pixel until item 90's rule is
-    read. (4) The module's rule for probes that rest, its item 90, bound and read with nothing
-    changing, a lamp switched, a lamp carried, the sun turning and the eye walking, the worst frame
-    beside the median.
+    read. (4) The module's rule for probes that rest, its item 90, bound commit by commit, the limit
+    on the rays timed alone, and read with nothing changing, a lamp switched, a lamp carried, the
+    sun turning and the eye walking, the worst frame beside the median.
 
     The look's bar is the split of today: no view further from the traced reference, no new leak,
-    grain or flicker. After the cost, the first fault of the look to mend is the split's hard edge
-    of light at the door, seen from (12, 3.3, 0.6) looking to (20.74, -1.39, -0.63) at 72 degrees
-    with the lamps on. With the next commit of the documents the global illumination page says what
-    `High` does: the split's rays meet the device's triangles alone, where the page has them march
-    the field first.
+    grain or flicker. The distance is taken against a trace of 16,384 paths, over squares of 8
+    pixels, on surfaces the trace holds under 0.05, since the grain of 1,024 paths made up much of
+    it. After the cost, the first fault of the look to mend is the split's hard edge of light at the
+    door, seen from (12, 3.3, 0.6) looking to (20.74, -1.39, -0.63) at 72 degrees with the lamps on.
+    With the next commit of the documents the global illumination page says what `High` does: the
+    split's rays meet the device's triangles alone, where the page has them march the field first.
 
 365. **The scene as voxels, bound and seen.** Written on 2026-12-25 from Decision 135. The module's
     item 91 tries a store that keeps the filled cells alone and stays fixed in the world, in the
@@ -979,18 +980,21 @@ changes.
     would read the store, before anything of the field is taken out. Item 355's cubes draw the
     store's cells once it is bound.
 
+366. **The lamps' light on the vaults over the lanterns.** Written on 2026-12-25 from the trial of
+    item 364. In Sponza the vaults above the lanterns take more light straight from the lamps than
+    the trace has: about 4 times at the door, 7 to 9 times in the first view and 9 to 12 times in
+    the gallery, where they make up about two thirds of the whole error. The field's march and the
+    device's ray both stop a cell short of the lamp's box, so that a lamp's own holder does not hide
+    it, and both see the lamp whole within two cells. A lantern's roof stands within that last cell
+    and so throws no shadow.
+
+    After item 364's second step. The device's ray that ends at the box is read beside the one that
+    ends a cell short, in Sponza and in a room with a bulb in a holder. The form taken is the one no
+    further from the trace in both.
+
 ## Verdicts
 
-Verdicts up to 163 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
-
-164. **Run 51677183640 of `27aa218e`, red on linux (shuffled) alone.** 2,374 passed and one failed:
-    `SweepTurnsTests.A_Turn_In_Which_No_Lamp_Changed_Allocates_Nothing` counted 2,080 bytes over 200
-    turns where it asks for none. That is about 10 bytes a turn, so it looks like one allocation
-    made once inside the counted turns and not one a turn, and the same row passed on the other
-    jobs. The shuffle turns the order of an app's systems, which this row has none of, and the row
-    passed in 40 processes of its own, so the seed is likely not the cause. The count is read beside
-    threads that allocate and collect before the row is mended. The job passed when it was run
-    again.
+Verdicts up to 164 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
 
 ## Decisions
 
@@ -1197,28 +1201,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 254 stand in REVIEW-ARCHIVE.md under Replies archived.
-
-255. The allocation row of Verdict 164 and what `High` traces. A collection explains the bytes and
-the turns allocate none. The thread's count of allocated bytes was read after each call of a turn,
-in rounds of 200 turns, beside four threads that allocate. It stepped 14 times in 4,800 rounds, by
-808 to 8,000 bytes, and five of the steps fell on a thread that did nothing but spin. With the
-runtime's background collection off it stepped in none of 2,400 rounds. It stepped in none of 3,600
-rounds alone either, and in none of 3,600 beside collections that are asked for and block.
-
-Every step is under the 8,192 bytes a thread's allocation buffer holds, and so are the 2,080 of the
-run. The reading of it is that a background collection takes the buffer from the thread and leaves
-its unused rest in the count. The row takes the least of five rounds of 200 turns, which its comment
-gives the reason for. In a scratch tree whose turn makes an array of its lamps the same row fails
-with 516,800 bytes. On the main tree it passes with the five other rows of its file and with the 21
-rows of the norms and the documents' links. The two suites were not run, since the commit changes
-one row and two pages.
-
-The four places are corrected against `gi_split.slang`, where a build with ray queries meets the
-triangles in place of the field's march. Three stand in `docs/global-illumination.md` and one in
-`docs/command-line.md`. The same words about what the field misses stand in three places more, which
-are left for a ruling. They are the line `gi.state` prints, which a row of
-`GlobalIlluminationTests.RayScene.cs` reads, the order of work in RENDERING.md and the list of what
-is built in TODO.md.
-
-The review's working copy is carried as it stands, with this reply added.
+The replies up to 256 stand in REVIEW-ARCHIVE.md under Replies archived.

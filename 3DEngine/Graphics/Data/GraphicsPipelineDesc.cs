@@ -58,6 +58,8 @@ internal enum CompareOp
 /// <param name="WritesColor">Whether the pipeline writes the pass's colors, which a pipeline that
 /// draws depth alone into a pass with colors does not, its fragment stage, where it has one, giving
 /// only the alpha the samples it covers are taken by.</param>
+/// <param name="OffDepth">Whether what is drawn is left out of the view's depth or held there in
+/// part, so its pixels take none of what was gathered at the depth's points.</param>
 internal readonly record struct GraphicsPipelineDesc(
     IRenderPass RenderPass,
     IShader VertexShader,
@@ -80,7 +82,8 @@ internal readonly record struct GraphicsPipelineDesc(
     bool DepthClamp = false,
     bool DrawsBacks = false,
     bool AlphaToCoverage = false,
-    bool WritesColor = true);
+    bool WritesColor = true,
+    bool OffDepth = false);
 
 /// <summary>Which faces a pipeline leaves out, by their winding, counterclockwise on the screen being the front.</summary>
 internal enum CullMode

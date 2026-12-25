@@ -14033,6 +14033,18 @@ at `36cae0c2`.
     it with item 348's commit, and the row is read green on macOS there. Tally 34. Settled on the
     run of `ccbe5f88`, where the row passes on macOS.
 
+164. **Run 51677183640 of `27aa218e`, red on linux (shuffled) alone.** 2,374 passed and one failed:
+    `SweepTurnsTests.A_Turn_In_Which_No_Lamp_Changed_Allocates_Nothing` counted 2,080 bytes over 200
+    turns where it asks for none. That is about 10 bytes a turn, so it looks like one allocation
+    made once inside the counted turns and not one a turn, and the same row passed on the other
+    jobs. The shuffle turns the order of an app's systems, which this row has none of, and the row
+    passed in 40 processes of its own, so the seed is likely not the cause. The count is read beside
+    threads that allocate and collect before the row is mended. The job passed when it was run
+    again. A background collection of the runtime explains the bytes (reply 255): it leaves the
+    unused rest of a thread's allocation buffer in the thread's count. The row takes the least of
+    five rounds since `e44620a2`, and still fails where a turn makes an array. Settled on that
+    commit's run 51695688096, green on every job.
+
 ## Decisions
 
 1. **Commits stay local.** The owner pushes `main` by hand, and the working session commits and does
@@ -15197,6 +15209,135 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+256. The lamps' light and item 364's third step are in the tree. The asks, the gather and the share
+of each lamp's light that reaches a surface are worked out at the points of the depth, one at every
+second pixel each way. The distance is the one item 364 sets, the mean of four starts a side. The
+flips are those over 118 frames of the slow walk that main's own walk has none of nearby, with a
+step of the walk allowed either way. The frame is in milliseconds at one clock with the lamps on,
+the mean of two runs' medians of 120 frames, main read first and last in the first of them.
+
+At `High`, main beside this commit.
+
+| View | Distance, main | Distance | Flips | Frame at 1080, main | Frame at 1080 | Frame at 2160, main | Frame at 2160 |
+|---|---|---|---|---|---|---|---|
+| First view | 0.496 | 0.172 | 692 | 98.1 | 52.4 | 268.3 | 145.5 |
+| Door | 0.240 | 0.130 | 468 | 44.2 | 32.0 | 135.6 | 94.0 |
+| Gallery | 0.503 | 0.167 | 1,467 | 90.5 | 49.1 | 259.0 | 135.0 |
+
+With `gi.rays off`, which marches as `Low`, `Medium` and a device without rays do, main beside this
+commit, both without rays.
+
+| View | Distance, main | Distance | Flips | Frame at 1080, main | Frame at 1080 | Frame at 2160, main | Frame at 2160 |
+|---|---|---|---|---|---|---|---|
+| First view | 0.524 | 0.524 | 415 | 187.9 | 141.9 | 589.1 | 465.7 |
+| Door | 0.244 | 0.244 | 974 | 132.3 | 118.4 | 417.4 | 372.9 |
+| Gallery | 0.516 | 0.516 | 502 | 183.3 | 142.5 | 563.4 | 442.3 |
+
+Main's second walk at `High`, counted the same way, has 205, 20 and 112 flips. At the same step
+alone this commit has 1,949, 2,693 and 4,836 at `High` and 1,211, 2,247 and 1,764 without rays. No
+patch gathers them. Of squares 60 pixels wide the fullest holds 168 of the gallery's 1,467, 138 of
+the door's 974 without rays and 72 of the first view's 692.
+
+With the lamps off the frame takes 33.6, 22.8 and 32.0 at 1920 by 1080 where main's takes 37.1, 26.6
+and 35.0, and 81.9, 59.8 and 69.8 at 3840 by 2160 where main's takes 94.5, 75.6 and 83.3. That is
+the third step alone. The gather takes 1.05, 0.79 and 0.88 at 1920 by 1080 from 3.20, 2.62 and 2.73,
+and the clear, the keep and the asks 0.61, 0.69 and 0.53 from 1.72, 2.45 and 1.46.
+
+The lamps take 11.1, 2.9 and 9.8 at 1920 by 1080 where they took 53.4, 11.3 and 48.2, and 31.9, 10.4
+and 30.8 at 3840 by 2160 from 142.2, 36.1 and 144.0. Of the 11.1, 2.9 and 9.8 the shares' own pass
+is 3.7, 1.5 and 3.1. The rest stays in the model pass, in the lamps' own forms at each pixel and the
+marches of the pixels no point fits, and the two are not read apart. That is the largest part of the
+lamps left to make faster.
+
+The longest of 120 frames on the slow walk at `High` takes 57.1, 43.4 and 55.9 at 1920 by 1080,
+where main's takes 103.0, 58.4 and 103.4, and 163.5, 126.3 and 173.5 at 3840 by 2160, where main's
+takes 318.8, 197.8 and 309.7. At the door main drops a whole band of shadow over the right wall in
+one frame of the walk, and this commit's wall holds. The sheet has that as its last row.
+
+The aim is the one you took, places on the faces the lamp shows. At the five points of the pillar's
+wall the trace has 0.814, 0.541, 0.386, 0.304 and 0.265 of the light, main 0.834, 0.528, 0.402,
+0.320 and 0.273, and this commit 0.813, 0.526, 0.374, 0.303 and 0.261. The three rows that failed
+pass at the bounds they have on main. Eight rays at every distance were read as well. They lie at
+0.174, 0.134 and 0.171, no nearer, and the shares' pass takes about twice as long, so four stand
+past eight half diagonals.
+
+Item 366's second room, the bulb in its holder, reads 0.276 of its light from its trace at `High`
+where main reads 0.517. With this and Sponza the ray that ends at the lamp is the form no further
+from the trace in both.
+
+The row of `GlowTierTests` reads 0.9663 on main and 0.9578 in the tree at `Low`. With each pixel
+marching for itself and nothing else changed it reads 0.9663 again, to the last digit, so the march
+at every second pixel is the cause. The bound is 0.049 by the row's own rule. The reference row's
+lit block reads 0.9581 where main reads 0.9667, 0.0086 further from 1 and inside your 0.01, and its
+dark one 1.0012 where main reads 1.0014.
+
+One correction. The flips I gave for the trial's walk at `Low`, 549, 720 and 683, were read with the
+split's rays on, so the lamps alone marched. The counts above have `gi.rays off` on both sides.
+Against main's walk at `High` this commit without rays has 634, 2,057 and 2,790, with a dark line at
+the foot of the gallery's beam where they gather. Main without rays has the same line, so it is the
+split's march of the field and no part of the lamps.
+
+Against the thousand samples a pixel of the page's table the picture's distance falls from 0.493 to
+0.402 at the first view and from 0.648 to 0.597 in the gallery, and stays at 0.554 at the door. The
+picture's whole light falls too, from 1.064 to 0.952 of the trace's at the first view and from 0.771
+to 0.718 in the gallery. The extra light on main's vaults had stood in its sum for light that both
+lack elsewhere. The first figure of each pair is the page's own, read at `7d58057`.
+
+What still shows close up. The dotted line along the arch at the first view is 243 pixels of the
+stone's own relief at 0.0084 of light, where main has 0.0092 and the trace 0.0064. They stand out
+because the stone about them is darker than main's, 0.0044 from 0.0076. The far vault's shadow
+border steps in blocks of two pixels. Neither the one march nor eight rays changes the dots or the
+blocks.
+
+Third step against main's four starts. The door's starts are equal to the bit in two pairs, and the
+rest lie within the spread main's own starts have.
+
+Two rows are new, in `GlowOffDepthTests`, a pane seen through and a block that casts no shadow, each
+before a wall in shadow. With either half of the rule for surfaces outside the depth taken out, its
+own row fails and the other passes. Both of the new rows run on lavapipe in the part of the run that
+holds the Rendering rows, the pane in 51 seconds and the block in 36 seconds.
+
+The two tables of the global illumination page are read again at `17fc867e`. The column for
+`475ed88` and the paragraph under it are left out, since what they were set beside is gone from the
+page. What `gi.split_cause` says counts points in place of pixels, as its picture has a texel a
+point. RENDERING.md has one new entry on the three passes.
+
+For item 366 two things stand on main as they do here and are left as they are. Panes seen through
+are far brighter than the trace's. A white dash stands at the gallery's jamb, about `(1052, 508)` to
+`(1052, 569)`. The beam's dash of a single frame did not come back.
+
+Left for a ruling. A comment and a log line of `GraphicsDevice.Device.cs` give the model pass's
+fragment stage as the reason a device that draws on its CPU traces no rays, though no fragment stage
+queries rays in this tree. Whether lavapipe runs the split's compute kernels with ray queries is not
+read. Two comments of `FieldMarch.cs` and one line of RENDERING.md name `directLight`, which is
+`directReflected`, and many lines of RENDERING.md speak of the screen's probes.
+
+The review's working copy is carried as it stands, with this reply added.
+
+255. The allocation row of Verdict 164 and what `High` traces. A collection explains the bytes and
+the turns allocate none. The thread's count of allocated bytes was read after each call of a turn,
+in rounds of 200 turns, beside four threads that allocate. It stepped 14 times in 4,800 rounds, by
+808 to 8,000 bytes, and five of the steps fell on a thread that did nothing but spin. With the
+runtime's background collection off it stepped in none of 2,400 rounds. It stepped in none of 3,600
+rounds alone either, and in none of 3,600 beside collections that are asked for and block.
+
+Every step is under the 8,192 bytes a thread's allocation buffer holds, and so are the 2,080 of the
+run. The reading of it is that a background collection takes the buffer from the thread and leaves
+its unused rest in the count. The row takes the least of five rounds of 200 turns, which its comment
+gives the reason for. In a scratch tree whose turn makes an array of its lamps the same row fails
+with 516,800 bytes. On the main tree it passes with the five other rows of its file and with the 21
+rows of the norms and the documents' links. The two suites were not run, since the commit changes
+one row and two pages.
+
+The four places are corrected against `gi_split.slang`, where a build with ray queries meets the
+triangles in place of the field's march. Three stand in `docs/global-illumination.md` and one in
+`docs/command-line.md`. The same words about what the field misses stand in three places more, which
+are left for a ruling. They are the line `gi.state` prints, which a row of
+`GlobalIlluminationTests.RayScene.cs` reads, the order of work in RENDERING.md and the list of what
+is built in TODO.md.
+
+The review's working copy is carried as it stands, with this reply added.
 
 254. The floor of item 364's first step. The table gives the milliseconds of the split's own passes,
 first as they stand and then with everything but the clear, the keep, the asks and the gather left

@@ -234,4 +234,91 @@ public struct MeshShadows : IHitShadows
         return entry <= cell * 2.0 ? 1.0 : meshReached(from, way, entry - max(cell, 1e-3));
     }
 }
+
+// What a place on the face across axis k of a glow light's box gives a point of a surface that lies
+// `offset` from the box's middle, but for the light's glow. The way from the point to the place is
+// the root of `distance2` long and rises `rise` over the surface.
+float glowPlaceGives(float4 halves[3], int k, float3 offset, float rise, float distance2)
+{
+    float across = abs(dot(offset, halves[k].xyz)) / halves[k].w - halves[k].w;
+    return halves[(k + 1) % 3].w * halves[(k + 2) % 3].w * across * rise / max(distance2 * distance2, 1e-12);
+}
+
+// The shadows a point the eye sees takes through the device's rays, a glow light's by rays to
+// places on the faces of its box that emit toward the point, so a wide light's shadow has a soft
+// edge. A face takes rays by what its middle gives the point and each ray counts by what its place
+// gives, so the share let through is one of the light in closed form (glowLightIrradiance). The
+// places are drawn in toward the faces' middles by the share of the box its mesh emits from, so a
+// round bulb is not seen past a bar by its box's corners and a block keeps its whole faces. Each
+// ray ends a thousandth of a unit short of its place, so the bars of a lantern close about its bulb
+// shade the room. Eight rays go to a light within eight of its box's half diagonals and four to one
+// past them, seen small and its shadow's edge narrow (glowLightFar). The places turn by the texel,
+// so the square of two texels whose mean a pixel reads (glowGathered in windowgather.slang) holds
+// four times as many, dealt evenly over the faces laid side by side by the first two dimensions of
+// Sobol's sequence. They are the same in every frame, so a still view holds still.
+public struct GlowPointShadows : IHitShadows
+{
+    public uint2 texel;
+
+    public float sunReached(GiLights lights, float3 p, float3 n, float cell)
+    {
+        return meshReached(p + n * 1e-3, lights.sunDirection.xyz, 1e5);
+    }
+
+    public float glowSeen(GlowLight light, float3 p, float3 n, float cell)
+    {
+        float3 from = p + n * 1e-3;
+        float3 offset = from - light.middleAndReach.xyz;
+        float4 halves[3] = { light.halfX, light.halfY, light.halfZ };
+        uint faces = glowFaces(light);
+        // The way to the middle of the face of each axis on the point's side, and what it gives. A
+        // middle low over the surface or under it counts as a tenth up, for the rest of the face
+        // may rise higher.
+        float3 middles[3] = { float3(0.0), float3(0.0), float3(0.0) };
+        float gives[3] = { 0.0, 0.0, 0.0 };
+        [unroll]
+        for (int k = 0; k < 3; k++)
+        {
+            float side = dot(offset, halves[k].xyz), squared = halves[k].w * halves[k].w;
+            if (squared < 1e-12 || abs(side) <= squared || (faces & (1u << uint(2 * k + (side > 0.0 ? 1 : 0)))) == 0u)
+                continue;
+            middles[k] = (side > 0.0 ? halves[k].xyz : -halves[k].xyz) - offset;
+            float distance2 = dot(middles[k], middles[k]);
+            gives[k] = glowPlaceGives(halves, k, offset, max(dot(middles[k], n), 0.1 * sqrt(distance2)), distance2);
+        }
+        float total = gives[0] + gives[1] + gives[2], drawn = sqrt(saturate(glowShare(light)));
+        uint rays = glowLightFar(light, p) ? 4u : 8u;
+        uint first = rays * ((texel.x & 1u) + 2u * (texel.y & 1u));
+        float given = 0.0, seen = 0.0;
+        [loop]
+        for (uint i = first; i < first + rays; i++)
+        {
+            uint second = 0u;
+            [unroll]
+            for (uint bit = 0u, turned = 0x80000000u; bit < 5u; bit++, turned ^= turned >> 1u)
+                if (((i >> bit) & 1u) != 0u)
+                    second ^= turned;
+            float2 at = float2(float(reversebits(i) >> 8u), float(second >> 8u)) / 16777216.0 + 0.125 / float(rays);
+            float along = at.x * total;
+            int k = 0;
+            [unroll]
+            for (int j = 0; j < 2; j++)
+                if (k == j && along >= gives[j])
+                {
+                    along -= gives[j];
+                    k = j + 1;
+                }
+            if (gives[k] <= 0.0)
+                continue;
+            float3 toward = middles[k] + drawn * ((2.0 * along / gives[k] - 1.0) * halves[(k + 1) % 3].xyz + (2.0 * at.y - 1.0) * halves[(k + 2) % 3].xyz);
+            float distance2 = max(dot(toward, toward), 1e-12), rise = dot(toward, n);
+            if (rise <= 0.0)
+                continue;
+            float weight = glowPlaceGives(halves, k, offset, rise, distance2) / gives[k], distance = sqrt(distance2);
+            given += weight;
+            seen += weight * (distance <= 2e-3 ? 1.0 : meshReached(from, toward / distance, distance - 1e-3));
+        }
+        return given > 0.0 ? seen / given : 1.0;
+    }
+}
 #endif

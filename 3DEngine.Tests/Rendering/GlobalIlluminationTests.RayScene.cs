@@ -91,7 +91,7 @@ public sealed partial class GlobalIlluminationTests
             if (device.CanQueryRays)
             {
                 said.Should().EndWith("the split's rays traced through the meshes");
-                state.Should().Contain("what the field misses through the device's rays");
+                state.Should().Contain("the split's rays meet the meshes' triangles through the device's rays");
                 // As High leaves them off where their structures do not fit the device's memory.
                 (settings.RaysOff, settings.RaysLeftOff) = (true, "the device's memory is full");
                 RayFrames(2, block, () => { });

@@ -91,27 +91,27 @@ internal sealed partial class GlobalIlluminationRenderer
         var targets = renderWorld.TryGet<TargetIllumination>();
         if (targets is null) renderWorld.Set(targets = new TargetIllumination());
         var field = GathersSwept ? _sweptRan!.Value.Scene.Field : _splitRan!.Value.Field;
-        targets.ByTarget[lights] = new IlluminationBinding(_lights, field, depth, GlowLights: _glowMarched, Surface: surface);
+        targets.ByTarget[lights] = new IlluminationBinding(_lights, field, _glowMarched, surface);
     }
 
     // Keeps view id, drawn this frame through camera over depth, size of its pixels, for its points
     // to ask for the split store's probes and trace their rays in the window's frame after, and
-    // where gather asks gathers its pixels from the store as the window's frame of it left it,
+    // where gather asks gathers its points from the store as the window's frame of it left it,
     // returning its gathered light, or none where it gathered none, the window's frame not run. The
-    // swept light is read for a view as it is drawn, a texel for each of its depth's.
+    // swept light is read for a view as it is drawn.
     private GpuSurfaceGather? HoldView(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, int id, WindowDepth depth,
         Extent2D size, Matrix4x4 camera, bool gather)
     {
         var swept = GathersSwept;
         if (!swept && _splitHoldsAt != _frame || !Matrix4x4.Invert(camera, out var inverse)) return null;
         if (swept) size = depth.Extent;
-        if (!_splitViews.TryGetValue(id, out var state) || !Fits(state.Surface, size, swept))
+        if (!_splitViews.TryGetValue(id, out var state) || !Fits(state.Surface, depth.Extent, size, swept))
         {
             if (state is not null) _retired.Add((_frame, state));
             // Cleared by the frame's own commands, as a probe's faces are each made again in every
             // capture, so none waits on the device.
-            state = _splitViews[id] = new SplitViewState(GpuSurfaceGather.Create(device, size.Width, size.Height, causes: false,
-                renderContext.CommandBuffer, corners: !swept)) { Depth = depth };
+            state = _splitViews[id] = new SplitViewState(GpuSurfaceGather.Create(device, depth.Extent.Width, depth.Extent.Height, size, causes: false,
+                renderContext.CommandBuffer, split: !swept)) { Depth = depth };
         }
         // The eye the frame noted the camera with, or the middle of its near plane.
         var seen = renderWorld.TryGet<ModelDrawList>()?.EyeOf(camera);
@@ -129,13 +129,14 @@ internal sealed partial class GlobalIlluminationRenderer
         }
         var ran = _splitRan!.Value;
         _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordSplitView(renderContext.CommandBuffer, _lights!, state.Surface, _split!, ran.Field,
-            depth.View, depth.Sampler, depth.Normals, bytes, ran.Environment, ran.EnvironmentSampler, _rays, ran.FromEye, ran.Eye)));
+            depth.View, depth.Sampler, depth.Normals, bytes, ran.Environment, ran.EnvironmentSampler, _rays, ran.FromEye, ran.Eye, glowing: _glowMarched > 0)));
         return state.Surface;
     }
 
-    // Whether a gather is of that size and holds what the method that gathers it writes.
-    private static bool Fits(GpuSurfaceGather surface, Extent2D size, bool swept, bool causes = false) =>
-        (surface.Width, surface.Height, surface.Corners is null, surface.Causes is not null) == (size.Width, size.Height, swept, causes);
+    // Whether a gather is of that size for a view of those pixels and holds what the method that
+    // gathers it writes.
+    private static bool Fits(GpuSurfaceGather surface, Extent2D size, Extent2D pixels, bool swept, bool causes = false) =>
+        (surface.Width, surface.Height, surface.Pixels, surface.Corners is null, surface.Causes is not null) == (size.Width, size.Height, pixels, swept, causes);
 
     // Lets the views go that were drawn longer ago than the frame before.
     private void DropViews()
@@ -157,8 +158,7 @@ internal sealed partial class GlobalIlluminationRenderer
         var held = new List<GlobalIlluminationStages.SplitView>();
         foreach (var state in _splitViews.Values)
         {
-            var size = new Extent2D(state.Surface.Width, state.Surface.Height);
-            var bytes = ViewBytes(state.Camera, state.Inverse, state.Eye, state.Seen, state.Depth.Extent, size, origin);
+            var bytes = ViewBytes(state.Camera, state.Inverse, state.Eye, state.Seen, state.Depth.Extent, state.Surface.Pixels, origin);
             held.Add(new GlobalIlluminationStages.SplitView(state.Surface, state.Depth.View, state.Depth.Sampler, state.Depth.Normals, bytes));
         }
         return held;
@@ -178,17 +178,17 @@ internal sealed partial class GlobalIlluminationRenderer
             _surface = null;
             return null;
         }
-        var size = swept ? depth.Extent : swapchain.Extent;
-        if (_surface is null || !Fits(_surface, size, swept, causes))
+        var pixels = swept ? depth.Extent : swapchain.Extent;
+        if (_surface is null || !Fits(_surface, depth.Extent, pixels, swept, causes))
         {
             if (_surface is not null) _retired.Add((_frame, _surface));
             // Cleared by the frame's own commands, as the views' gathers are, so the frame that
             // first gathers the window or meets it resized waits on no submit of its own.
-            _surface = GpuSurfaceGather.Create(device, size.Width, size.Height, causes, renderContext.CommandBuffer, corners: !swept);
+            _surface = GpuSurfaceGather.Create(device, depth.Extent.Width, depth.Extent.Height, pixels, causes, renderContext.CommandBuffer, split: !swept);
         }
         var seen = window.Turned is { } turned ? new ViewEye(window.Eye, turned * window.Back) : (ViewEye?)null;
         return new GlobalIlluminationStages.SplitView(_surface, depth.View, depth.Sampler, depth.Normals,
-            ViewBytes(window.Unjittered, inverse, window.Eye, seen, depth.Extent, size, renderWorld.TryGet<RenderOrigin>()));
+            ViewBytes(window.Unjittered, inverse, window.Eye, seen, depth.Extent, pixels, renderWorld.TryGet<RenderOrigin>()));
     }
 
     // Runs the split cascades over the window where it has a depth, and lets the gather go

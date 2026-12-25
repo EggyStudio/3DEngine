@@ -39,7 +39,7 @@ internal static class GlobalIlluminationCommands
                 : "a split ray's hit takes a glow light giving it under a 32nd of the largest before it as one point");
         lines.Add("a glossy surface reflects the light from all around alone");
         if (gi.Rays is { } traced)
-            lines.Add($"what the field misses through the device's rays, {traced.Count} copies of {traced.Meshes.Count} meshes in {traced.Bytes / 1024.0 / 1024.0:0.00} MB");
+            lines.Add($"the split's rays meet the meshes' triangles through the device's rays, {traced.Count} copies of {traced.Meshes.Count} meshes in {traced.Bytes / 1024.0 / 1024.0:0.00} MB");
         else if (quality == GlobalIllumination.High)
             lines.Add(settings.RaysLeftOff is { } why ? $"the device's rays left off since its memory did not hold their structures, the field tracing what they would, {why}"
                 : settings.RaysOff ? "the device's rays off by gi.rays, the field tracing what they would"
@@ -64,7 +64,7 @@ internal static class GlobalIlluminationCommands
             _ => "The last word is specular, gloss or nothing.",
         };
 
-    [Command("gi.split_cause", "What each pixel's gather from the split cascades is read by, its weights by the share its probes let through toward its point and by their trilinear weights alone with the share of the first lent from behind its plane into <path>-weights.pfm, and the frames since its youngest probe was taken into <path>-age.pfm, with how many of the pixels seen gather nothing, take their probes by their trilinear weights alone, hold a probe younger than 16 frames or are lent half or more from behind their plane: gi.split_cause <path>")]
+    [Command("gi.split_cause", "What the gather of each point of the window's depth, two pixels apart, from the split cascades is read by, its weights by the share its probes let through toward its point and by their trilinear weights alone with the share of the first lent from behind its plane into <path>-weights.pfm, and the frames since its youngest probe was taken into <path>-age.pfm, with how many of the points seen gather nothing, take their probes by their trilinear weights alone, hold a probe younger than 16 frames or are lent half or more from behind their plane: gi.split_cause <path>")]
     internal static string SplitCause(string path)
     {
         var world = ConsoleHost.World!;

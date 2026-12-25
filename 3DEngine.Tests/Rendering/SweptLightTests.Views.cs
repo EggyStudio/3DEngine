@@ -154,8 +154,8 @@ public sealed partial class SweptLightTests
         var surface = Read().Surface!;
         Draw();
         Read().Surface.Should().BeSameAs(surface, "a texture drawn each frame keeps its images");
-        (surface.Width, surface.Height, surface.Corners is null).Should().Be((Read().Depth!.Extent.Width, Read().Depth!.Extent.Height, true),
-            "a texel for each of its depth's");
+        var depth = GetApp().World.Resource<Engine.Renderer>().RenderWorld.TryGet<TargetOcclusion>()!.Depths.Values.Single().Extent;
+        (surface.Width, surface.Height, surface.Corners is null).Should().Be((depth.Width, depth.Height, true), "a texel for each of its depth's");
         Renderer.Surface.Should().BeNull("the window draws no meshes through a camera");
         var drawn = Shown(Draw);
         var off = Enumerable.Range(0, Wide * Down).Select(i => MathF.Abs(drawn[i / Wide * Across + i % Wide]

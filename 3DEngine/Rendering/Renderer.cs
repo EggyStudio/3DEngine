@@ -288,10 +288,11 @@ internal sealed class Renderer : IDisposable
     /// The names each of the split cascades' kernels is built with beside those of its build, the
     /// passes that read where a ray ends alone, the seen points' trace with <c>SEEN_HITS</c> and
     /// the seeds' with <c>SEED_HITS</c> (<c>gi_split.slang</c>), so no kernel holds the whole of
-    /// the split's passes for the driver to compile, and the two traces again with
-    /// <c>NO_GLOW_LIGHTS</c>, for a frame whose hits take no glow light in closed form.
+    /// the split's passes for the driver to compile, the two traces again with
+    /// <c>NO_GLOW_LIGHTS</c>, for a frame whose hits take no glow light in closed form, and the
+    /// glow lights' shares let through to the seen points with <c>GLOW_SHARES</c>.
     /// </summary>
-    internal static readonly string[][] SplitKernels = [[], ["SEEN_HITS"], ["SEED_HITS"], ["SEEN_HITS", "NO_GLOW_LIGHTS"], ["SEED_HITS", "NO_GLOW_LIGHTS"]];
+    internal static readonly string[][] SplitKernels = [[], ["SEEN_HITS"], ["SEED_HITS"], ["SEEN_HITS", "NO_GLOW_LIGHTS"], ["SEED_HITS", "NO_GLOW_LIGHTS"], ["GLOW_SHARES"]];
 
     // A built-in shader compiled with defines, or none, said in the log with otherwise, where the
     // build is not in the cache and there is no compiler to make it.

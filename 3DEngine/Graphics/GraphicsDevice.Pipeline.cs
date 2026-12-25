@@ -138,14 +138,15 @@ internal sealed unsafe partial class GraphicsDevice
         // nothing out, the second for a pipeline that draws faces' backs and the third where the
         // alpha is taken as the samples it covers. A stage that declares none of them ignores them.
         var coverage = desc.AlphaToCoverage && pass.Samples != VkSampleCountFlags.Count1;
-        var constants = stackalloc uint[] { desc.Solid ? 1u : 0u, desc.DrawsBacks ? 1u : 0u, coverage ? 1u : 0u };
+        var constants = stackalloc uint[] { desc.Solid ? 1u : 0u, desc.DrawsBacks ? 1u : 0u, coverage ? 1u : 0u, desc.OffDepth ? 1u : 0u };
         var constantEntries = stackalloc VkSpecializationMapEntry[]
         {
             new() { constantID = 0, offset = 0, size = sizeof(uint) },
             new() { constantID = 1, offset = sizeof(uint), size = sizeof(uint) },
             new() { constantID = 2, offset = 2 * sizeof(uint), size = sizeof(uint) },
+            new() { constantID = 3, offset = 3 * sizeof(uint), size = sizeof(uint) },
         };
-        var constantInfo = new VkSpecializationInfo { mapEntryCount = 3, pMapEntries = constantEntries, dataSize = 3 * sizeof(uint), pData = constants };
+        var constantInfo = new VkSpecializationInfo { mapEntryCount = 4, pMapEntries = constantEntries, dataSize = 4 * sizeof(uint), pData = constants };
         // A pipeline with no fragment stage writes depth only.
         if (fs is not null)
             stages[1] = new VkPipelineShaderStageCreateInfo

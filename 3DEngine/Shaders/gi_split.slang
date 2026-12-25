@@ -1,21 +1,22 @@
 // The RadianceCascades module's split cascades over the window, the store's probes asked for by the
-// points the eye sees, each pixel at full size, their light traced by a ray a point a frame and
-// gathered back onto the pixels, every pass of a frame one dispatch of this kernel picked by the
-// push (rc_split.slang), in one of its three builds. Its build with SEEN_HITS traces the seen
-// points' rays and lights their hits, its build with SEED_HITS takes the seeds and traces their
-// rays, lighting their hits, and its plain build runs the passes that read where a ray ends alone,
-// so each holds a part of what the compiler is given, the hits' shading written once in each of the
-// first two and nowhere in the third. The rays meet the window's meshes where the device traces
-// rays and the field's march where it does not, and a face they meet is shaded by its own light and
-// the light the store's probes give it (litBy). The store's places are the frame's taken against an
-// origin of the store's own, which follows the eye by whole repeats of the probes' keys, the
-// probes the store keeps moved to it before the frame's other passes where it steps, so a probe
-// keeps its key and its light as the eye moves on (GpuSplitStore). The eye alone is handed in the
-// store's places, and every other place the passes take stands against the eye, so a place near
-// the eye rounds as one near the frame's origin however far the store's origin lies. A render
-// target or a probe's face drawn through a camera of its own has its pixels gathered from the same
-// store by the gather's pass alone, run over its depth after the window's frame, and its points ask
-// for probes and trace their rays beside the window's the frame after.
+// points the eye sees, one at each texel of the view's depth, their light traced by a ray for each
+// of the view's pixels a frame and gathered back at the points, every pass of a frame one dispatch
+// of this kernel picked by the push (rc_split.slang), in one of its four builds. Its build with
+// SEEN_HITS traces the seen points' rays and lights their hits, its build with SEED_HITS takes the
+// seeds and traces their rays, lighting their hits, its build with GLOW_SHARES finds the share of
+// the glow lights' light let through to each point, and its plain build runs the passes that read
+// where a ray ends alone, so each holds a part of what the compiler is given, the hits' shading
+// written once in each of the first two and nowhere else. The rays meet the window's meshes where
+// the device traces rays and the field's march where it does not, and a face they meet is shaded by
+// its own light and the light the store's probes give it (litBy). The store's places are the
+// frame's taken against an origin of the store's own, which follows the eye by whole repeats of the
+// probes' keys, the probes the store keeps moved to it before the frame's other passes where it
+// steps, so a probe keeps its key and its light as the eye moves on (GpuSplitStore). The eye alone
+// is handed in the store's places, and every other place the passes take stands against the eye, so
+// a place near the eye rounds as one near the frame's origin however far the store's origin lies. A
+// render target or a probe's face drawn through a camera of its own has its pixels gathered from
+// the same store by the gather's pass alone, run over its depth after the window's frame, and its
+// points ask for probes and trace their rays beside the window's the frame after.
 import gi;
 import probelight;
 import scenefield;
@@ -75,14 +76,14 @@ RWStructuredBuffer<Atomic<uint>> uints;
 [[vk::binding(13, 0)]]
 RWStructuredBuffer<float4> lightOwn;
 
-// rgb: the light each pixel's point takes over pi, as the model pass reads it, or -1 where the
-// depth holds no surface or the store holds no probe about the point. a: the point's distance from
-// the eye, by which the model pass tells the gather of its own surface at an edge (windowGathered
-// in windowgather.slang), or -1 where the depth holds no surface.
+// rgb: the light the point at each of the depth's texels takes over pi, as the model pass reads it,
+// or -1 where the depth holds no surface or the store holds no probe about the point. a: the
+// point's distance from the eye, by which the model pass tells the gather of its own surface at an
+// edge (windowGathered in windowgather.slang), or -1 where the depth holds no surface.
 [[vk::binding(14, 0)]] [format("rgba16f")]
 RWTexture2D<float4> gathered;
 
-// What each pixel's gather is read by where gi.split_cause asks (splitGatherCause), the weights by
+// What each point's gather is read by where gi.split_cause asks (splitGatherCause), the weights by
 // how much of each of its probes its point sees and by their trilinear weights alone, the share
 // of the first lent from behind its plane and the frames since its youngest probe was taken, 0, 0,
 // 0 and -1 where the store does not hold the point or none of its probes stands, and -1 throughout
@@ -121,7 +122,7 @@ struct SplitChangeBoxes
 #endif
 ConstantBuffer<SplitChangeBoxes> changed;
 
-// r: the share of the sky the store lets through along the way each pixel's point reflects the
+// r: the share of the sky the store lets through along the way each of those points reflects the
 // eye's way, by which the model pass weighs the environment's reflection (splitSkyAlong), 1 where
 // the depth holds no surface or the store does not hold the point. gba: the point's normal, each
 // axis halved and raised by a half, by which the model pass tells the gather of its own surface
@@ -175,8 +176,8 @@ RWStructuredBuffer<float4> lightOwnPast;
 #endif
 RWStructuredBuffer<float4> lightCoarsePast;
 
-// The corner of the finest cascade's eight probes about each pixel's point that the ask keeps for
-// the trace in the frame, a byte a pixel and four pixels to a uint, the view's own (DepthPoints).
+// The corner of the finest cascade's eight probes about each point that the ask keeps for the trace
+// in the frame, a byte a point and four points to a uint, the view's own (DepthPoints).
 // It stands past the parts from the cut.
 #if defined(RAY_QUERY)
 [[vk::binding(28, 0)]]
@@ -184,6 +185,18 @@ RWStructuredBuffer<float4> lightCoarsePast;
 [[vk::binding(25, 0)]]
 #endif
 RWStructuredBuffer<Atomic<uint>> corners;
+
+// rgb: the share of the glow lights' light at each point let through, each color's its own, or -1
+// where the lights send it none or the depth holds no surface. a: the point's distance from the
+// eye, or -1, by which the model pass tells the points of its own surface (glowGathered in
+// windowgather.slang). It stands past the corners.
+#if defined(RAY_QUERY)
+[[vk::binding(29, 0)]]
+#else
+[[vk::binding(26, 0)]]
+#endif
+[format("rgba16f")]
+RWTexture2D<float4> glowShares;
 
 // The frame's changes as the store's light takes them, each way whose rays may cross a box letting
 // what it kept go (keepSplitLight).
@@ -228,18 +241,23 @@ struct SplitPush
 [[vk::push_constant]]
 ConstantBuffer<SplitPush> push;
 
-// The view's pixels' points as the module's passes take them, a pixel an index, row by row, each
-// read from the view's depth.
+// The view's points as the module's passes take them, a texel of the view's depth an index, row by
+// row, and in the trace of the seen points' rays a pixel of the view, whose point is that of the
+// depth's texel its middle falls in, so each point takes as many rays as the view has pixels to it.
 struct DepthPoints : IVisiblePoints
 {
-    uint2 pixelOf(uint index) { return uint2(index % uint(view.sizes.z), index / uint(view.sizes.z)); }
-
-    // The middle of the depth's texel the pixel's middle falls in.
-    float2 uvOf(uint index)
+    uint2 texelOf(uint index)
     {
-        float2 pixel = float2(pixelOf(index)) + 0.5;
-        return (floor(pixel / view.sizes.zw * view.sizes.xy) + 0.5) / view.sizes.xy;
+#if defined(SEEN_HITS)
+        float2 pixel = float2(float(index % uint(view.sizes.z)), float(index / uint(view.sizes.z))) + 0.5;
+        return uint2(floor(pixel / view.sizes.zw * view.sizes.xy));
+#else
+        return uint2(index % uint(view.sizes.x), index / uint(view.sizes.x));
+#endif
     }
+
+    // The middle of the point's texel.
+    float2 uvOf(uint index) { return (float2(texelOf(index)) + 0.5) / view.sizes.xy; }
 
     float depthOf(uint index) { return depth.SampleLevel(uvOf(index), 0).r; }
 
@@ -264,10 +282,10 @@ struct DepthPoints : IVisiblePoints
 
     // The split gather keeps the light the point takes, the irradiance, as the dense gather does,
     // and the model pass reads it over pi.
-    void keepTaken(uint index, float3 taken) { gathered[pixelOf(index)] = float4(taken / Pi, distanceAt(index)); }
+    void keepTaken(uint index, float3 taken) { gathered[texelOf(index)] = float4(taken / Pi, distanceAt(index)); }
 
-    // The ask keeps the corner in the pixel's byte for the trace, cleared and set by atomics since
-    // the three pixels beside it share its uint.
+    // The ask keeps the corner in the point's byte for the trace, cleared and set by atomics since
+    // the three points beside it share its uint.
     void keepProbeCorner(uint index, uint corner)
     {
         uint shift = 8u * (index & 3u);
@@ -275,7 +293,12 @@ struct DepthPoints : IVisiblePoints
         corners[index >> 2u].or((corner & 255u) << shift);
     }
 
-    uint probeCornerAt(uint index) { return (corners[index >> 2u].load() >> (8u * (index & 3u))) & 255u; }
+    uint probeCornerAt(uint index)
+    {
+        uint2 texel = texelOf(index);
+        uint at = texel.y * uint(view.sizes.x) + texel.x;
+        return (corners[at >> 2u].load() >> (8u * (at & 3u))) & 255u;
+    }
 }
 
 // A seen point as the split gather takes it, its place and normal read once from the view's depth
@@ -310,6 +333,18 @@ float3 fromEyeAt(float2 uv, float d)
 {
     float4 way = mul(view.inverseFromEye, float4(uv * 2.0 - 1.0, d, 1.0));
     return way.xyz / way.w;
+}
+
+// The same way with its end moved toward the eye by the step of the depth there and the rounding of
+// the matrix, so a ray that leaves the point starts before the surface. The depth is kept as a
+// float whose steps far from the eye are longer than the thousandth of a unit a ray starts off its
+// surface by, and a start behind the surface meets that surface at once and shades it.
+float3 fromEyeBefore(float2 uv, float d)
+{
+    float4 way = mul(view.inverseFromEye, float4(uv * 2.0 - 1.0, d, 1.0));
+    float2 last = abs(view.inverseFromEye[3].zw);
+    float slack = 5.9604645e-8 * (last.x * (1.0 + d) + last.y) / abs(way.w);
+    return way.xyz / way.w * (1.0 - min(slack, 0.01));
 }
 
 // The normal of the surface the depth holds at uv toward the eye, from the nearer of the texels on
@@ -538,22 +573,24 @@ float splitSkyAlong(StoreLightParts kept, SplitFrame at, SplitStore shape, Depth
 // over, 1024 groups of 64 a row of the dispatch. Pass 0 empties the table over four slots a probe
 // and counts the probes by how long ago each was asked for, 1 keeps those asked for within the
 // frames their pool has room for over the entries, 2 asks for the finest probe each seen point adds
-// its rays to over the pixels, 3 asks for a cascade's probes from the one below over that cascade's
-// entries, 4 traces the seen points' rays over the pixels, 5 keeps the ways' light over every
-// cascade's ways, letting go the light of each whose rays may cross a box the frame changed, 6
-// merges a cascade's light over its ways from the coarsest down, marching the field across the gap
-// to each probe above, 7 gathers onto the pixels from the finest probes with the sky's share along
-// each one's mirror way, and 8 reads each pixel's gather by its causes where gi.split_cause asks.
-// Pass 12 runs after 6 merges the finest cascade and keeps each finest probe's light facing each of
-// the facing normals over the finest pool's entries times those normals, which a ray's hit reads.
-// Passes 10 and 11 run after 4 over the table's slots, 10 counting the seeds the hits of the seen
-// points' rays asked for by their order and 11 taking an entry of the finest pool for each it has
-// room for, so the same seeds are taken in any order the threads run. Pass 9 runs after them and
-// traces the rays of the finest probes holding a seed over their ways, their own hits seeding none.
-// Pass 13 runs before them all over the entries in a frame whose store's origin stepped, moving
-// each probe the store keeps by the steps the push hands in the origin's place (moveSplitOrigin).
-// Pass 4 runs in the build with SEEN_HITS, passes 13, 10, 11 and 9 in the build with SEED_HITS
-// and the rest in the plain build, each build's other passes doing nothing.
+// its rays to over the points, 3 asks for a cascade's probes from the one below over that cascade's
+// entries, 4 traces the seen points' rays over the view's pixels, 5 keeps the ways' light over
+// every cascade's ways, letting go the light of each whose rays may cross a box the frame changed,
+// 6 merges a cascade's light over its ways from the coarsest down, marching the field across the
+// gap to each probe above, 7 gathers at the points from the finest probes with the sky's share
+// along each one's mirror way, and 8 reads each point's gather by its causes where gi.split_cause
+// asks. Pass 12 runs after 6 merges the finest cascade and keeps each finest probe's light facing
+// each of the facing normals over the finest pool's entries times those normals, which a ray's hit
+// reads. Passes 10 and 11 run after 4 over the table's slots, 10 counting the seeds the hits of the
+// seen points' rays asked for by their order and 11 taking an entry of the finest pool for each it
+// has room for, so the same seeds are taken in any order the threads run. Pass 9 runs after them
+// and traces the rays of the finest probes holding a seed over their ways, their own hits seeding
+// none. Pass 13 runs before them all over the entries in a frame whose store's origin stepped,
+// moving each probe the store keeps by the steps the push hands in the origin's place
+// (moveSplitOrigin). Pass 14 runs after them all over the points where the frame holds glow lights
+// and finds the share of their light let through to each (glowLightsShare). Pass 4 runs in the
+// build with SEEN_HITS, passes 13, 10, 11 and 9 in the build with SEED_HITS, pass 14 in the build
+// with GLOW_SHARES and the rest in the plain build, each build's other passes doing nothing.
 [shader("compute")]
 [numthreads(64, 1, 1)]
 void computeMain(uint3 id : SV_DispatchThreadID)
@@ -565,9 +602,13 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     StoreUints store = { uints };
     StoreSumsParts sums = { sumsLight, sumsLightPast, sumsRays, sumsRaysPast, SplitSumUints * push.cuts.x };
     DepthPoints points;
-    bool pixel = index < uint(view.sizes.z) * uint(view.sizes.w);
 #if defined(SEEN_HITS)
-    if (pass == 4u && pixel)
+    bool seenHere = index < uint(view.sizes.z) * uint(view.sizes.w);
+#else
+    bool seenHere = index < uint(view.sizes.x) * uint(view.sizes.y);
+#endif
+#if defined(SEEN_HITS)
+    if (pass == 4u && seenHere)
     {
         WindowHits<true> seen = { at, shape, true };
         traceSeenRays(points, seen, store, sums, at, shape, index);
@@ -584,6 +625,25 @@ void computeMain(uint3 id : SV_DispatchThreadID)
         WindowHits<true> seeded = { at, shape, false };
         traceSeedRays(seeded, store, sums, at, shape, index);
     }
+#elif defined(GLOW_SHARES)
+    if (pass == 14u && seenHere)
+    {
+        uint2 texel = points.texelOf(index);
+        float4 share = float4(-1.0);
+        if (points.seenAt(index))
+        {
+            // The frame's places are the lights' own, so the point is taken against the frame's
+            // origin and not the store's.
+            float3 p = view.eye.xyz + fromEyeBefore(points.uvOf(index), points.depthOf(index));
+#if defined(RAY_QUERY)
+            GlowPointShadows shadows = { texel };
+#else
+            FieldShadows shadows;
+#endif
+            share = float4(glowLightsShare(sceneField, fieldInfo, lights, p, points.normalAt(index), shadows), points.distanceAt(index));
+        }
+        glowShares[texel] = share;
+    }
 #else
     StoreLightParts kept = splitLightParts(lightOwn, lightOwnPast, lightMerged, lightCoarse, lightCoarsePast, push.cuts.x, push.pass.z, push.pass.w, push.cuts.y);
     WindowHits<false> hits = { at, shape, false };
@@ -592,7 +652,7 @@ void computeMain(uint3 id : SV_DispatchThreadID)
         clearSplitTable(store, at, shape, index);
     else if (pass == 1u)
         keepSplitProbes(store, at, shape, index);
-    else if (pass == 2u && pixel)
+    else if (pass == 2u && seenHere)
         askSeenProbes(points, hits, store, at, shape, index);
     else if (pass == 3u)
         askCascadeProbes(store, at, shape, cascade, index);
@@ -605,18 +665,18 @@ void computeMain(uint3 id : SV_DispatchThreadID)
         mergeSplitCascade(hits, store, sums, kept, sky, at, shape, cascade, index);
     else if (pass == 12u)
         keepSplitFacings(store, kept, shape, index);
-    else if (pass == 7u && pixel)
+    else if (pass == 7u && seenHere)
     {
         float sky = 1.0;
         float3 normal = float3(0.0);
         if (!points.seenAt(index))
-            gathered[points.pixelOf(index)] = float4(-1.0);
+            gathered[points.texelOf(index)] = float4(-1.0);
         else
         {
             normal = points.normalAt(index);
             float3 place = points.placeAt(index);
             if (!splitHolds(at, shape, place))
-                gathered[points.pixelOf(index)] = float4(float3(-1.0), points.distanceAt(index));
+                gathered[points.texelOf(index)] = float4(float3(-1.0), points.distanceAt(index));
             else
             {
                 HeldPoint held = { points, place, normal };
@@ -625,10 +685,10 @@ void computeMain(uint3 id : SV_DispatchThreadID)
                 sky = splitSkyAlong(kept, at, splitLaidOut(shape), points, index, place, sights);
             }
         }
-        skyShares[points.pixelOf(index)] = float4(sky, normal * 0.5 + 0.5);
+        skyShares[points.texelOf(index)] = float4(sky, normal * 0.5 + 0.5);
     }
-    else if (pass == 8u && pixel)
-        causes[points.pixelOf(index)] = points.seenAt(index)
+    else if (pass == 8u && seenHere)
+        causes[points.texelOf(index)] = points.seenAt(index)
             ? splitGatherCause(hits, store, kept, at, splitLaidOut(shape), points.placeAt(index), points.normalAt(index))
             : float4(-1.0);
 #endif

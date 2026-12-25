@@ -65,8 +65,8 @@ public struct GiLights
     public GlowLight glows[MostGlowLights];
 };
 
-// How much of the sun and of a glow light a ray's hit at p facing n takes, from 0 to 1, or -1 where
-// it is to be found through the scene's distance field.
+// How much of the sun and of a glow light a point at p facing n takes, a ray's hit or a point the
+// eye sees, from 0 to 1, or -1 where it is to be found through the scene's distance field.
 public interface IHitShadows
 {
     float sunReached(GiLights lights, float3 p, float3 n, float cell);
@@ -315,7 +315,40 @@ public float luminance(float3 c)
 // light in closed form or by its pieces, which meet with no step on the floor.
 public float3 glowLightsAt<V : IVolume>(V field, SceneFieldInfo info, GiLights lights, float3 p, float3 n, int marches, bool halves)
 {
-    return glowLightsFrom<V, false, FieldShadows>(field, info, lights, p, n, marches, halves, float3(0.0), FieldShadows());
+    float3 unhidden;
+    return glowLightsFrom<V, false, FieldShadows>(field, info, lights, p, n, marches, halves, float3(0.0), FieldShadows(), unhidden);
+}
+
+// The share of the glow lights' light at p facing n that what stands between lets through, each
+// color's its own, or -1 where the lights send p none. The lights are kept as a pixel's are, and
+// how much of each p sees is found through shadows where they give it and otherwise by the marches
+// to its faces' halves. The share changes only where a shadow falls and the light itself at every
+// point, so a pixel takes the share of the points around it and works its light out at its own
+// place (glowLightsUnhidden).
+public float3 glowLightsShare<V : IVolume, Shadows : IHitShadows>(V field, SceneFieldInfo info, GiLights lights, float3 p, float3 n, Shadows shadows)
+{
+    float3 unhidden;
+    float3 lit = glowLightsFrom<V, false, Shadows>(field, info, lights, p, n, 4, true, float3(0.0), shadows, unhidden);
+    return luminance(unhidden) > 1e-9 ? lit / max(unhidden, 1e-9) : float3(-1.0);
+}
+
+// The light the glow lights send a surface at p facing n with nothing between, irradiance, each in
+// closed form, which glowLightsShare gives the share of.
+public float3 glowLightsUnhidden(SceneFieldInfo info, GiLights lights, float3 p, float3 n)
+{
+    if (any(p < lights.glowCounts.yzw) || any(p > lights.glowHigh.xyz))
+        return float3(0.0);
+    int count = min(int(lights.glowCounts.x), MostGlowLights);
+    float margin = max(fieldCell(info, p), 0.0) * 0.5;
+    float3 unhidden = float3(0.0);
+    [loop]
+    for (int i = 0; i < count; i++)
+    {
+        float faded = glowLightFade(lights.glows[i], p, n);
+        if (faded > 0.0)
+            unhidden += glowLightIrradiance(lights.glows[i], p, n, margin) * faded;
+    }
+    return unhidden;
 }
 
 // The same at a probe's ray's hit, the ray along `way`, a light the ray passed through right before
@@ -333,18 +366,20 @@ public float3 glowLightsAt<V : IVolume>(V field, SceneFieldInfo info, GiLights l
 public float3 glowLightsAt<V : IVolume, Shadows : IHitShadows>(V field, SceneFieldInfo info, GiLights lights, float3 p, float3 n, int marches,
     float3 way, Shadows shadows)
 {
-    return glowLightsFrom<V, true, Shadows>(field, info, lights, p, n, marches, false, way, shadows);
+    float3 unhidden;
+    return glowLightsFrom<V, true, Shadows>(field, info, lights, p, n, marches, false, way, shadows, unhidden);
 }
 
 // The glow lights' light at p for glowLightsAt, at a probe's ray's hit where Hit says, the far
-// ones by one point a face and how much of each kept one p sees found through shadows or by a
-// march to its middle. Hit is a parameter of the
-// function's type rather than a value, so the marches to a face's halves are compiled only into a
-// pixel's form and a hit's points and faces only into a hit's, since each place a ray's hit is lit
-// holds a copy of the hit's form.
+// ones by one point a face, and in unhidden the same light with nothing between. How much of each
+// kept one p sees is found through shadows where they give it and otherwise by a march, at a hit to
+// its middle. Hit is a parameter of the function's type rather than a value, so the marches to a
+// face's halves are compiled only into a pixel's form and a hit's points and faces only into a
+// hit's, since each place a ray's hit is lit holds a copy of the hit's form.
 float3 glowLightsFrom<V : IVolume, let Hit : bool, Shadows : IHitShadows>(V field, SceneFieldInfo info, GiLights lights, float3 p, float3 n,
-    int marches, bool halves, float3 way, Shadows shadows)
+    int marches, bool halves, float3 way, Shadows shadows, out float3 unhidden)
 {
+    unhidden = float3(0.0);
     // A point past every light's reach takes none of their light, found before the loop over them,
     // which would otherwise run at each pixel of a far surface.
     if (any(p < lights.glowCounts.yzw) || any(p > lights.glowHigh.xyz))
@@ -352,7 +387,6 @@ float3 glowLightsFrom<V : IVolume, let Hit : bool, Shadows : IHitShadows>(V fiel
     int count = min(int(lights.glowCounts.x), MostGlowLights);
     float cell = fieldCell(info, p);
     float margin = max(cell, 0.0) * 0.5;
-    float3 unhidden = float3(0.0);
     // The lights marched each in the first four places and the groups of the rest in the last
     // four, each with its light and its brightest light's.
     float3 kept[8] = { float3(0.0), float3(0.0), float3(0.0), float3(0.0), float3(0.0), float3(0.0), float3(0.0), float3(0.0) };
@@ -435,7 +469,7 @@ float3 glowLightsFrom<V : IVolume, let Hit : bool, Shadows : IHitShadows>(V fiel
         if ((k & 3) < most && which[k] >= 0)
         {
             GlowLight light = lights.glows[clamp(which[k], 0, MostGlowLights - 1)];
-            float seen = Hit ? shadows.glowSeen(light, p, n, cell) : -1.0;
+            float seen = shadows.glowSeen(light, p, n, cell);
             if (seen < 0.0)
                 seen = !Hit && halves && k < 4 ? glowLightShown(field, info, light, p, n, cell, luminance(kept[k]) / max(marched, 1e-20))
                     : glowLightSeen(field, info, light, p, n, cell, n);

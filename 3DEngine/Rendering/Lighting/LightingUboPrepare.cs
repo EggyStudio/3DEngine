@@ -82,10 +82,12 @@ internal sealed class LightingUboPrepare : IPrepareSystem
             windowUbo.AmbientOcclusion.W = moved.Jitter.M42 * shown.Extent.Height / 2;
         }
         // And its light from all around the indirect light the split cascades gather, or the light
-        // swept through the field's cells once its volume holds any, read by each view's pixels.
+        // swept through the field's cells once its volume holds any, read by each view's pixels at
+        // the texels of its depth.
         var bounces = Illumination.BouncesIn(renderWorld);
         var swept = bounces && renderWorld.TryGet<IIlluminationPasses>()?.ReadsSwept(renderWorld, renderContext.Device) == true;
-        System.Numerics.Vector4 Indirect(Extent2D? pixels) => swept && pixels is { } of ? new(1, 1, of.Width, of.Height) : new(bounces ? 1 : 0, 0, 0, 0);
+        System.Numerics.Vector4 Indirect(Extent2D? pixels) =>
+            bounces ? new(1, swept ? 1 : 0, pixels?.Width ?? 0, pixels?.Height ?? 0) : default;
         windowUbo.Indirect = Indirect(renderWorld.TryGet<SwapchainTarget>()?.Extent);
         if (bounces)
         {

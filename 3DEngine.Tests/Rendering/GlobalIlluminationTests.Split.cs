@@ -326,7 +326,7 @@ public sealed partial class GlobalIlluminationTests
         float[] causes = [-1, -1, -1, -1, 0, 0, 0, -1, 0, 0.5f, 0, 20, 0.4f, 0.5f, 0.6f, 3, 0.4f, 0.5f, 0.6f, 40, 0.5f, 0.5f, 0, 40];
         SplitCauses.Count(causes, 6).Should().Be((5, 1, 1, 1, 1));
         var path = Path.Combine(_folder.Path, "causes");
-        SplitCauses.Write(path, causes, 3, 2).Should().StartWith("5 pixels seen, 1 gathering nothing, 1 taking their probes by their trilinear weights alone, 1 holding");
+        SplitCauses.Write(path, causes, 3, 2).Should().StartWith("5 points seen, 1 gathering nothing, 1 taking their probes by their trilinear weights alone, 1 holding");
         var (width, height, weights) = BounceReference.ReadPfm(path + "-weights.pfm");
         (width, height).Should().Be((3, 2));
         weights.Should().Equal(Enumerable.Range(0, 6).SelectMany(i => causes.Skip(4 * i).Take(3)), "the weights keep the rows from the top once read");

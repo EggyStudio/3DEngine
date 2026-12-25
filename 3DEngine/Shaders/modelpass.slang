@@ -160,6 +160,12 @@ public const bool drawsBacks = true;
 [vk::constant_id(2)]
 public const bool alphaCoverage = false;
 
+// Set by the pipeline of a surface the view's depth leaves out or holds in part, one that casts no
+// shadow or is seen through, whose pixels take none of what the gather found at the depth's points,
+// which lie on what stands behind it.
+[vk::constant_id(3)]
+public const bool offDepth = false;
+
 // The roughness of a surface whose normal turns across the pixel as its screen derivatives say,
 // GGX's alpha squared widened by the normal's spread over the pixel, 0.15 of the derivatives'
 // squared length doubled and no more than 0.2, so a highlight on a far curve or a fine normal map,
@@ -364,13 +370,27 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
     float held = !bounces ? 0.0 : lightSwept() ? 1.0 : splitHold(input.place - lighting.split.yzw, lighting.split.x);
     if (bounces)
         light.diffuse += termTaken(only, 1u) * occlusion * diffuseColor * bouncedHere * held;
-    // The glow lights' light straight to the surface, marched to their faces' halves at each pixel
-    // (glowLights). The build for a frame with no glow lights leaves it out (Glowing in lights).
-    // A helper lane leaves it out too (helperLane). A wave runs until its longest march ends, so a
-    // helper's marches cost its drawn lanes, and nothing after the sum takes a derivative of it.
-    // The swept light holds the glow lights' with it, so a pixel that took it marches to none.
-    if (Glowing && lighting.indirect.x > 0.0 && !(bounces && lightSwept()) && !helperLane())
-        light.diffuse += termTaken(only, 2u) * diffuseColor * glowLightsPlaced(input.place, n, true);
+    // The glow lights' light straight to the surface, worked out at the pixel in closed form and
+    // weighed by the share the gather found let through at the depth's points around it
+    // (glowGathered). Where none of them lies on the pixel's surface, as at an edge and on a thin
+    // part, and on a surface the depth does not hold, the pixel marches to each light it keeps once
+    // instead (glowLights). The build for a frame with no glow lights leaves it out (Glowing in
+    // lights). A helper lane marches to none (helperLane), since a wave runs until its longest
+    // march ends, so a helper's marches cost its drawn lanes, and nothing after the sum takes a
+    // derivative of it. The swept light holds the glow lights' with it, so a pixel that took it
+    // takes none here.
+    if (Glowing && lighting.indirect.x > 0.0 && !(bounces && lightSwept()))
+    {
+        float4 share = float4(0.0);
+        if (!offDepth)
+            share = glowGathered(input, screenPlace(input));
+        float3 glowLit = float3(0.0);
+        if (share.w > 0.0)
+            glowLit = share.rgb * glowLightsUnhiddenPlaced(input.place, n);
+        else if (!helperLane())
+            glowLit = glowLightsPlaced(input.place, n, false);
+        light.diffuse += termTaken(only, 2u) * diffuseColor * glowLit;
+    }
 
     float3 specularShare = ambientReflected(f0, roughness, nv);
     // A surface lying in the plane a program set mirrors the scene drawn from the camera mirrored in

@@ -142,17 +142,18 @@ past the first bounce from the split cascades' store, so light bounces once, `gi
 emissive surfaces carried as lights, whose light the rays leave out all the same, so what they give
 can be seen and timed, `gi.specular off` the surfaces' reflection of the indirect light, so the
 diffuse light is read apart from it, `gi.points off` a hit's faint glow lights taken as one point at
-their middle, so every light takes its own form, and `on` puts each back. Each pixel marches to the
-glow lights and a ray's hit takes them by their faces, and the setting `gi.march off` has the split's
-rays take the carried emitters' own light where they meet them in their place, where the rays meet
-the window's meshes, at `High` on a GPU that traces rays. A probe meets an emitter no wider than
-twice its spacing along few of its rays, so that light reads apart from its reference and flickers
-as the rays move, and the setting stays on until the module samples such an emitter by more rays.
-The split cascades are the
-RadianceCascades module's, kept near the points of the window's depth the eye sees, each traced by a
-ray a point a frame, four while the point's finest probe is under 16 frames old, and gathered at
-each pixel's point about the normal the model pass shades it with, what those rays meet taking its
-bounce from the store's own probes. Once the bounce has settled they read a wall beside a door at
+their middle, so every light takes its own form, and `on` puts each back. The glow lights light each
+pixel straight and a ray's hit takes them by their faces, and the setting `gi.march off` has the
+split's rays take the carried emitters' own light where they meet them in their place, where the
+rays meet the window's meshes, at `High` on a GPU that traces rays. A probe meets an emitter no
+wider than twice its spacing along few of its rays, so that light reads apart from its reference and
+flickers as the rays move, and the setting stays on until the module samples such an emitter by more
+rays. The split cascades are the RadianceCascades module's, kept near the points of the window's
+depth the eye sees, two pixels apart, and each pixel sends a ray a frame, four while the finest
+probe at its point is under 16 frames old, what those rays meet taking its bounce from the store's
+own probes. They are gathered at each of those points about the normal the model pass shades it
+with, and a pixel takes the light of the point nearest it that lies on its own surface.
+Once the bounce has settled they read a wall beside a door at
 1.17 of a path-traced reference, its six parts from 0.79 to 2.66 of it. Each of their ways whose
 rays may cross a box of the world the frame changed lets the light it kept go, and what their rays
 meet reads the light each way of the store keeps, the mean of its last rays, which takes frames to
