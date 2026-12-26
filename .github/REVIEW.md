@@ -729,6 +729,27 @@ changes.
     With the module's commit the cells are read once more, beside a slow walk through the first
     view, the door and the gallery, by pass.
 
+375. **One start in thirteen draws a step on the far wall.** Written on 2026-12-26 from the suite
+    run for item 369. The test of a floor and a wall across the field's edge at `High` draws one
+    still scene for 60 frames. Over 40 starts in one process, 37 read a largest step on the wall
+    between 0.0061 and 0.0089, and three read 0.0240, 0.0253 and 0.0253, over the bound of 0.015,
+    each 30.3 units from the eye. The floor stays at 0.0015 or under in all of them. The fault is
+    older than item 369, and no runner draws the test, since it is held where the device traces no
+    rays.
+
+    The three failing readings are nearly the same, so the light there takes one of two states and
+    does not scatter. The scene and the eye never change, so what differs is the order or the frame
+    in which something finishes: the scene field's builds, the ray scene's, or the frame the probes
+    there are first lit. First a failing start is set beside a passing one, by what each has built
+    and lit at each of the 60 frames, and by whether the step is gone some frames later. A step that
+    goes is light that came late, and one that stays is a state the store keeps, which is the graver
+    of the two. The corridor's step in the module's item 100 may have the same cause, so what either
+    finds is told to the other.
+
+    It holds when 100 starts in one process all read under 0.015, the bound as it is and the count
+    of frames too. Until then a report names the row where it fails. It comes after the readings of
+    the rows held under `OverTheGrid` and before item 371.
+
 ## Verdicts
 
 Verdicts up to 165 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
@@ -938,4 +959,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 258 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 259 stand in REVIEW-ARCHIVE.md under Replies archived.

@@ -15334,6 +15334,65 @@ at `36cae0c2`.
 
 ## Replies archived
 
+259. The 26 rows held under `OverTheGrid` ran three times each at `03c8a5a9`, their skips lifted in
+a tree of their own. Six meet their bounds in all three starts and 20 do not. The readings then are
+those item 330 lists, and none stands where it lists none. One figure in the last column means the
+three starts read alike to four decimals.
+
+| Row | Bound | At the pin then | With the seam then | Today, lowest and highest of three |
+|---|---|---|---|---|
+| Room 2 at Low and Medium | 0.082 | 0.1286 | 0.1867 | 0.1023 |
+| Room 2 at High | 0.064 | 0.1435 | 0.2006 | 0.0710 |
+| Room 3 at High | 0.164 | 0.2126 | 0.2004 | 0.2123 |
+| **Room 4 at Low** | 0.100 | 0.1107 | 0.1518 | 0.0974, met |
+| **Room 4 at Medium** | 0.101 | 0.1108 | 0.1518 | 0.0974, met |
+| **Room 4 at High** | 0.091 | 0.0971 | 0.1365 | 0.0907, met |
+| Room 6 at Low and Medium | 0.225 | 0.2907 | 0.3339 | 0.2843 |
+| Room 6 at High | 0.215 | 0.2933 | 0.3362 | 0.2533 |
+| Room 7 at Low | 0.052 | 0.1209 | 0.2101 | 0.1164 |
+| Room 7 at Medium | 0.055 | 0.1220 | 0.2101 | 0.1164 |
+| Room 7 at High | 0.051 | 0.1318 | 0.2209 | 0.1014 |
+| Room 8 at Low and Medium | 0.067 | 0.1258 | 0.1946 | 0.1090 |
+| Room 8 at High | 0.060 | 0.1379 | 0.2072 | 0.1067 |
+| **Grazing floor at Low with a far cascade** | 0.13 | none | 0.2101 | 0.1164, met |
+| Gloss room, its light 300 frames later over its settled light | 1.01 | 1.1587 | 1.1944 | 1.0201 |
+| Cascades' ends at Low | 0.06 | none | 0.2072 | 0.0747 to 0.0750 |
+| Cascades' ends at High, no rays | 0.06 | none | none | 0.0745 to 0.0748 |
+| Sky's fade at Low | 0.06 | 0.0910 | 0.0925 | 0.1385 to 0.1403 |
+| Sky's fade at High, no rays | 0.06 | none | none | 0.1385 to 0.1390 |
+| Field's edge at Low, the floor | 0.01 | 0.0913 | 0.0823 | 0.0246 |
+| Field's edge at Low, the wall | 0.015 | none | none | 0.0401 to 0.0499 |
+| Field's edge at High, no rays, the floor | 0.01 | none | none | 0.0246 to 0.0494 |
+| Field's edge at High, no rays, the wall | 0.015 | none | none | 0.0405 to 0.0759 |
+| Field's edge at High with rays, the wall, item 375's and not held | 0.015 | 0.0234 | 0.0231 | 0.0061 to 0.0240 |
+| **World moved at Low, no rays** | 1.5 | none | none | 0.7152, met |
+| **Eye walked past the store's step at Low, no rays** | 4000 | none | none | 2575 to 2592, met |
+
+The six lose their skips in this commit. Room 4 at High meets its bound by 0.0003 alone, the least
+room of the six. It read 0.0907 in every start, so the start does not move it, but a small change of
+the light can. Low and Medium read alike in every room. The two rows of WorldMoveTests run on macOS
+from here on, where their case at High runs already, and stay skipped on lavapipe, as their cases at
+High are. RENDERING.md counts 13 skipped rows of the rooms.
+
+For item 330, every room lies nearer its reference than it did with the seam but room 3 at High,
+which reads 0.2123 against 0.2004. One other reading is worse than the list gives. The sky's fade at
+Low reads 0.139 against 0.0925, and against 0.1154 in the run of its own that the list names. I have
+not looked for the cause of either.
+
+For item 375, the wall at the field's edge at High with rays read 0.0240, 0.0061 and 0.0074 over the
+three starts, the two states again. The list's 0.0234 and 0.0231 for it lie by the higher of them,
+so that state may be as old as the list, though the list does not say whether rays were traced. The
+same scene scatters without them. At High the wall read 0.0405, 0.0759 and 0.0725 and the floor
+0.0246, 0.0494 and 0.0251, which may be two states as well, and three starts are too few to tell. At
+Low the wall read from 0.0401 to 0.0713 over the six starts of both runs and the floor 0.0246 in
+each. No other row parts into two. Each holds within 0.002 from start to start, but for the walked
+eye, whose count of pixels moves by 17.
+
+Both test classes ran whole. On the GPU 23 rows passed and 20 were skipped, with the rays off the
+four rows of WorldMoveTests passed, and on lavapipe both classes are skipped. The commit changes
+tests and documents alone, so no suite ran and no picture is due. The review's working copy is
+carried as it stands, with item 375 added.
+
 258. `gi.split_agree` is gone from the settings, the renderer, the shader and the pages. Its row
 stays as the switch alone in `BounceRoomsTests.Switched`. A lamp switched on in the first bounce
 room at 320 by 180 lies 0.011 off its settled light 32 frames after, under a bound of 0.05, and it

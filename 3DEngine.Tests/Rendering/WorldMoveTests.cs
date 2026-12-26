@@ -107,7 +107,7 @@ public sealed class WorldMoveTests : IDisposable
     }
 
     [NeedsVulkanTheory(SplitAtWindowSize = true)]
-    [HeldWithoutRays(SplitHolds.OverTheGrid, GlobalIllumination.Low)]
+    [InlineData(GlobalIllumination.Low)]
     [InlineData(GlobalIllumination.High)]
     public void A_World_Moved_By_A_Whole_Step_Keeps_Its_Field_And_Its_Light_And_Draws_As_Before(GlobalIllumination quality)
     {
@@ -153,7 +153,7 @@ public sealed class WorldMoveTests : IDisposable
     }
 
     [NeedsSplitTraceTheory(SplitAtWindowSize = true)]
-    [HeldWithoutRays(SplitHolds.OverTheGrid, GlobalIllumination.Low)]
+    [InlineData(GlobalIllumination.Low)]
     [InlineData(GlobalIllumination.High)]
     public void An_Eye_Walked_Past_Where_The_Split_Store_Steps_Its_Origin_Keeps_The_Store_s_Light(GlobalIllumination quality)
     {

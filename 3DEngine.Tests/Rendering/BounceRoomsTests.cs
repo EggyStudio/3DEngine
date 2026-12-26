@@ -33,7 +33,7 @@ public sealed partial class BounceRoomsTests(ITestOutputHelper output) : IDispos
 
     private const int Width = 160, Height = 90, Down = 2;
 
-    [NeedsRayQueryFact(Skip = SplitHolds.OverTheGrid)]
+    [NeedsRayQueryFact]
     public void The_Grazing_Floor_At_Low_Keeps_Its_Difference_With_A_Far_Cascade_Set()
     {
         // With a far cascade the last counted one merged the far cascade's probes over its own sky
@@ -43,7 +43,7 @@ public sealed partial class BounceRoomsTests(ITestOutputHelper output) : IDispos
         // with every face's gloss, as the split's rays light what they meet by its gloss, and the
         // bound stands a little over the difference the floor reads against it. The split's hits
         // take their bounce from the store's own probes, whose light on the floor the module is
-        // still working on, and the floor reads 0.121 off its reference, which the bound of 0.13
+        // still working on, and the floor reads 0.116 off its reference, which the bound of 0.13
         // holds with a little room.
         var share = Differs(7, GlobalIllumination.Low, far: true);
         share.Should().BeLessThan(0.13, $"the grazing floor with a far cascade differs from its reference by {share:0.000} of its light");

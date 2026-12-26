@@ -1481,7 +1481,7 @@ Each of these stands in the build. The guide's
 - **The lamps' light at Sponza.** At `High` at 1920 by 1080 with its lamps lit Sponza holds 0.951 of
   its reference's light at the first view, 0.705 at the door and 0.717 in the gallery. With them off
   it holds 1.037, 0.900 and 0.985. What takes the lamps' share is not named yet.
-- **The bounce rooms.** Of the rows of `BounceRoomsTests` 17 are skipped, since the split reads over
+- **The bounce rooms.** Of the rows of `BounceRoomsTests` 13 are skipped, since the split reads over
   the bound set there before it, for a cause not yet read (`SplitHolds.OverTheGrid`).
 - **Light through leaves.** The field and the solid copies hold a surface that lets light through as
   a solid one, so a ray ends there and the ground under it takes none of the light past it.
