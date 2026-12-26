@@ -38,13 +38,21 @@ public float3 meshCornerColor(float4 corner)
     return srgbToLinear(float3(float(bits & 255u), float((bits >> 8) & 255u), float((bits >> 16) & 255u)) / 255.0);
 }
 
-// How far a ray from origin along way goes before it meets one of the window's meshes, within
-// reach, with that face's normal turned toward the ray, its color as the copy's color times its
-// corners' and the copy's emission in glow, or below zero where it meets none.
-public float meshHit(float3 origin, float3 way, float reach, out float3 n, out float3 color, out float2 gloss, out float3 glow)
+// The share of its start a later stretch of a ray begins early by. The end of one stretch and the
+// start of the next are rounded apart, and a face between them would be met by neither. The two
+// lie over each other by this much instead, which does no harm, since a face met in the stretch
+// before ends the ray.
+static const float StretchLap = 1e-5;
+
+// How far a ray from origin along way goes before it meets one of the window's meshes, from start
+// to end along it, with that face's normal turned toward the ray, its color as the copy's color
+// times its corners' and the copy's emission in glow, or below zero where it meets none. Every
+// stretch of a ray takes the ray's own origin, so all of them measure a face alike.
+public float meshHit(float3 origin, float3 way, float start, float end, out float3 n, out float3 color, out float2 gloss,
+    out float3 glow)
 {
     float3 outward;
-    return meshHitFrom(origin, way, 0.0, reach, n, color, gloss, glow, outward);
+    return meshHitFrom(origin, way, start * (1.0 - StretchLap), end, n, color, gloss, glow, outward);
 }
 
 // The nearest face a ray from a seen point's start along way meets within reach, as meshHit gives

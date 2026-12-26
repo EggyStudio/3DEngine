@@ -53,4 +53,55 @@ public sealed partial class SceneFieldTests
         plan.StillCount.Should().Be(1, "it is still when the cube would have been");
         plan.Shapes.Should().BeEmpty();
     }
+
+    [Theory]
+    [Trait("Category", "Unit")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_Lamp_Carried_As_A_Glow_Light_Is_The_Same_Still_Mesh_However_Bright_It_Is(bool reordered)
+    {
+        // A cube that emits beside one that does not, whose light changes at every frame. The field
+        // marks its cells as a glow light's and nothing reads its light there, so nothing is built
+        // again, whether the meshes are read by the places they were drawn in or, drawn the other
+        // way about at every frame, each looked up. One that goes out is marked no more, which
+        // builds the cells about it once.
+        var (built, plan, eye) = (0, Lit(carried: true), new Vector3(0.1f, 0.1f, 0.1f));
+        for (int frame = 0; frame < 40; frame++) built += Step(plan, eye, 1 + frame % 7, reordered && frame % 2 == 1);
+        built.Should().Be(0, "the field keeps the lamp as it was built");
+        plan.StillCount.Should().Be(2, "both meshes are still");
+        plan.Shapes.Should().BeEmpty("neither is stamped as a box");
+
+        for (int frame = 0; frame < 4; frame++) built += Step(plan, eye, 0, false);
+        built.Should().Be(2, "each of the two cascades is built once with the lamp out");
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void An_Emissive_Mesh_The_Field_Itself_Lights_By_Is_Built_Again_As_Its_Light_Changes()
+    {
+        // The same cube too large to be a glow light, whose light the rays read from the field's
+        // cells, so the cells are built again as it changes.
+        var plan = Lit(carried: false);
+        Enumerable.Range(0, 8).Sum(frame => Step(plan, new Vector3(0.1f, 0.1f, 0.1f), 1 + frame % 7, false))
+            .Should().BeGreaterThan(4, "its light in the field follows the mesh's");
+    }
+
+    // A plan whose two cascades are built with a cube and, beside it, one that emits.
+    private static SceneFieldPlan Lit(bool carried)
+    {
+        var plan = new SceneFieldPlan(2, 0.25f, 2, carried: instance => carried && instance.Emission != Vector3.Zero);
+        for (int frame = 0; frame <= SceneFieldPlan.SettleFrames + 4; frame++) Step(plan, new Vector3(0.1f, 0.1f, 0.1f), 1, false);
+        plan.Builds.Should().BeEmpty("both cascades are built with the two cubes");
+        return plan;
+    }
+
+    // Draws the cube and the lamp at a brightness for a frame, the lamp first where the order is
+    // turned, and gives how many builds the frame makes.
+    private static int Step(SceneFieldPlan plan, Vector3 eye, float light, bool turned)
+    {
+        var (cube, lamp) = (At(Vector3.Zero), At(new Vector3(2, 0, 0)));
+        lamp.Item1 = lamp.Item1 with { Emission = new Vector3(light) };
+        plan.Update(eye, turned ? [lamp, cube] : [cube, lamp]);
+        return plan.Builds.Count;
+    }
 }

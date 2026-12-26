@@ -309,6 +309,12 @@ internal sealed partial class ModelRenderer
     /// read back.</summary>
     internal FilteredCube? Environment => _environment;
 
+    /// <summary>
+    /// The map <see cref="Environment"/> was drawn from, which is not yet the program's while an
+    /// air's map waits for its tables.
+    /// </summary>
+    internal EnvironmentMap? EnvironmentSource => _environmentSource;
+
     /// <summary>The sky's cube the environment map was resampled into, which the drawn sky reads,
     /// for a test to read back.</summary>
     internal FilteredCube? SkyCube => _sky;

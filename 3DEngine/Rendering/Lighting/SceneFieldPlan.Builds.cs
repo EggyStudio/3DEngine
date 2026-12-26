@@ -240,7 +240,7 @@ internal sealed partial class SceneFieldPlan
             job.Restart = true;
             return job.Cascade;
         }
-        var at = job.Left.FindIndex(entry => Keys.Shared.Equals(entry.Instance, instance));
+        var at = job.Left.FindIndex(entry => _keys.Equals(entry.Instance, instance));
         if (came)
         {
             if (at >= 0) return job.Cascade;

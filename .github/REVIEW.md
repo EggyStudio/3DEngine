@@ -1,9 +1,9 @@
 # Review
 
-Reviewed up to `0cf983f9`, the glow lights' light, the asks and the gather worked out at half size,
-pushed on 2026-12-25. Its run is red on one macOS test and green on every other part (Verdict 165),
-and the row's change goes before anything else. The heads before it stand in REVIEW-ARCHIVE.md under
-Head records.
+Reviewed up to `ce4c8419`, the row of the glow lights' shadow read where the half-size light ends,
+pushed on 2026-12-26 with its run green on every job. Item 364's steps stand on main but for its
+pointer, the resting store and the limit on the rays, which the next commit brings. The heads before
+it stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -650,6 +650,82 @@ changes.
     engine's own closed rooms at rest and awake first, and the rest stays off by default if any of
     them is more than 5% darker at rest.
 
+    The limit on the rays, read on 2026-12-26 in three ways: with a ray a pixel as it comes, with a
+    point's pixels sharing its rays, and with the rays sent from the half-size points alone, the
+    points that ask. The last is taken. At 1920 by 1080 with the lamps on the frame goes from 54.1,
+    32.1 and 49.5 ms to 36.7, 18.9 and 35.0 at the first view, the door and the gallery, and at 3840
+    by 2160 from 145.3, 92.7 and 134.9 to 71.5, 34.8 and 64.9, where the trace falls from 82.1, 59.9
+    and 72.1 to 10.6, 3.3 and 6.5. The worst frame after a lamp comes on goes from 368, 287 and 370
+    to 101, 44 and 82. The shared form takes 78.6, 37.0 and 69.1 and lies no nearer to the trace.
+
+    The distance to the trace of 16,384 paths, two starts a form at 1920 by 1080, goes from 0.172,
+    0.130 and 0.166 to 0.171, 0.132 and 0.168, so the door and the gallery lie 0.002 further off,
+    more than two starts of one form differ, by light that is a little too dark. That is allowed for
+    this gain. The grain falls a little. These are still views. Since a quarter as many rays reach a
+    probe that has just come into view, the eye's turn is read too, the light at 1, 4 and 16 frames
+    after it against the settled one, this form beside the shared one; the shared one is taken if
+    the points fill in visibly later.
+
+    Ruled the same day on what the pointer's commit tells the store. The record of the lights is
+    kept a light and replaced only once its change is told, so a lamp that dims slowly is told too.
+    A color counts as changed by a hundredth of its brightest component, a place by a hundredth of a
+    unit, and a light under `LeastKeptLight` counts as none. A new map of an image is told when it
+    is another map. A sky of air is told by what it is made from, the way to the sun, its light and
+    the night's, against the record last told. A setting that changes what a hit gives back is told
+    once for the whole field, and those settings are listed in one place beside them.
+
+    Rows without a GPU read what is told, and one drawing row reads the light after it against fresh
+    starts, its bound taken from their spread. A lamp switched and a lamp that flickers are timed
+    apart in Sponza with the eye still, the rest on and off, by the worst frame and by how many
+    frames are dear. Only if those figures ask for it, a lamp that stands still tells a shorter
+    reach, taken from the size of its change.
+
+    The eye's turn was read the same day with the rest on, a cut from the first view to the door and
+    on to the gallery. The mean distance of the probes' light from its settled light is 0.048, 0.013
+    and 0.007 at the door at 4, 16 and 64 frames, against 0.056, 0.014 and 0.006 for the shared
+    form, and 0.093, 0.031 and 0.013 at the gallery against 0.092, 0.032 and 0.016. The first frame
+    after a cut is item 371.
+
+    Ruled the same day on the two rows of the rest. A room at rest whose lamp has changed is read
+    against the same room with the rest off, and so is a fresh start at rest, each with its sign.
+    Light that rises comes to rest a little low and light that falls a little high, so two rooms at
+    rest may differ with every change told. If that is the cause, the row's bound is the closed
+    rooms' 5%, and the row has to fail with the telling taken out. If the changed room lies off with
+    the rest off too, a change is not told, and that is mended first.
+
+    The bounce rooms, the closed box of 0.5 and the four research scenes decide whether the rest is
+    on by default. The closed box of 0.8 is read and recorded beside them and does not decide, since
+    the module's item 92 stands for it.
+
+    Read on 2026-12-26, so the rest stays off by default. At rest the probes' light of veach-ajar, a
+    room lit through a door that stands ajar, is 6.0% darker than awake and 11% in its darkest
+    twentieth, and 900 frames more do not change it. Bounce rooms 3 and 6 are 2.4% and 1.9% darker,
+    and every other room lies within 2% either way. The rest comes on by default once veach-ajar and
+    its darkest twentieth lie within 5% too, for which the module's item 92 stands.
+
+    The changed lamp's row found the rest and no change left untold. Against the room awake the
+    parts of a fresh room at rest lie between 1.6% under and 0.4% over, and of a room whose lamp was
+    switched between 0.8% under and 1.6% over. With the telling taken out both cases lie 61% off.
+    The row turns the rest on itself and holds the light to 5%.
+
+    The cut was read again with the rest off, as the commit leaves it, and at `ce4c8419`. After 16
+    and 64 frames the points' light lies 0.024 and 0.016 from its settled light at the door, against
+    0.006 and 0.005, and 0.049 and 0.031 at the gallery, against 0.017 and 0.012. It comes up a few
+    percent dark and fills in: 6.5% of the gallery's squares are past a tenth at frame 16 and 0.3%
+    at frame 64. No difference shows in the pictures side by side, and a frame at 1080p is 29% to
+    41% shorter, so the points stay and the documents say how the light comes up. Since the rest is
+    off by default, the times the commit names are read with it off.
+
+    The rest's times, read on 2026-12-26 with the lamps on and the eye still, at the first view, the
+    door and the gallery: 36.2, 22.6 and 35.3 ms at 1920 by 1080 with the rest off and 27.3, 18.1
+    and 26.9 with it on, and 70.9, 42.0 and 66.1 against 56.5, 34.7 and 54.8 at 3840 by 2160. On a
+    slow walk the rest saves 1 to 5 ms at both sizes. A lamp switched keeps the frame dear for about
+    95 frames, the worst at 47.5, 31.9 and 47.4 ms at 1920 by 1080.
+
+    One lamp that flickers by 0.05 takes a frame to 47.1, 30.6 and 43.5 ms with the rest off, since
+    each change lets go every way in the lamp's reach. That is item 372. It holds this item's commit
+    only if the flicker leaves more grain at rest off than `ce4c8419` does.
+
 365. **The scene as voxels, bound and seen.** Written on 2026-12-25 from Decision 135. The module's
     item 91 tries a store that keeps the filled cells alone and stays fixed in the world, in the
     place of the distance field for what the rays read. Nothing is built here before the module
@@ -667,25 +743,6 @@ changes.
     lights' marches and `field.show`. Each is listed with what it needs of a distance and how it
     would read the store, before anything of the field is taken out. Item 355's cubes draw the
     store's cells once it is bound.
-
-366. **The lamps' light on the vaults over the lanterns.** Written on 2026-12-25 from the trial of
-    item 364. In Sponza the vaults above the lanterns take more light straight from the lamps than
-    the trace has: about 4 times at the door, 7 to 9 times in the first view and 9 to 12 times in
-    the gallery, where they make up about two thirds of the whole error. The field's march and the
-    device's ray both stop a cell short of the lamp's box, so that a lamp's own holder does not hide
-    it, and both see the lamp whole within two cells. A lantern's roof stands within that last cell
-    and so throws no shadow.
-
-    After item 364's second step. The device's ray that ends at the lamp's box is read beside the
-    one that ends a cell short, in Sponza and in a room with a bulb in a holder. The form taken is
-    the one no further from the trace in both.
-
-    The ray that ends at the box is no further from the trace in either, and is taken. The room with
-    the bulb in its holder goes from 0.517 to 0.276 of distance, and Sponza's three views, with the
-    lamps' light at half size in the same commit, from 0.496, 0.240 and 0.503 to 0.172, 0.130 and
-    0.167. The two things seen beside it, the lantern's panes and the dash at the gallery's jamb, go
-    to item 367. Pushed at `0cf983f9` on 2026-12-25, and done once Verdict 165's commit has its run
-    green.
 
 367. **The light the whole picture is short of.** Written on 2026-12-25 from reply 256. Over the
     whole of Sponza with the lamps on, the split's picture holds less light than the traced one:
@@ -723,34 +780,103 @@ changes.
     times on the runner are read from the first run, and a class past 10 minutes there goes back to
     a GPU.
 
+370. **`gi.split_agree` goes.** Written on 2026-12-26. The setting has a way of the store start
+    again once its frames lie past the light it keeps. It is off unless set, no command file sets
+    it, and both readings beside it in docs/command-line.md are worse with it on. A lamp switched on
+    lies 0.087 off its settled light 32 frames after with it, against 0.062 without. The corridor's
+    points swing by 0.116 of their light, against 0.043. A change is told by its box since then, and
+    with the limit on a probe's rays each way takes fewer rays a frame than when the setting was
+    made, so it has less use than before.
+
+    After item 364's pointer commit, in a commit of its own: the setting and its line in
+    EngineSettings, the renderer's push, the shader's comment and its argument, the sentence the
+    command prints, the row in docs/global-illumination.md, the sentence in docs/command-line.md and
+    `BounceRoomsTests.SplitAgree.cs`. A row in that file that reads the light with the setting off,
+    and that no other test reads, moves to its neighbors first. The frame is unchanged, so no
+    picture is due. RadianceCascades item 95 takes the step out of the module after it.
+
+371. **The first frame after a cut is black.** Written on 2026-12-26 from item 364. After a cut of
+    the eye to a place whose probes are not in the store, the probes' light is missing for one frame
+    over much of the near floor and walls. Three tenths of the picture at Sponza's door and four
+    tenths at the gallery hold less than half of their settled light. By the fourth frame it is
+    gone.
+
+    It stood before the rays were sent from the points, over 0.16 of the door's picture and 0.42 of
+    the gallery's, and by frame 4 no part of either picture is a quarter off save 0.002 of the
+    gallery's. First the cause is named, whether the probes asked at a frame are lit only at the
+    next or the gather finds none of them. A pixel that finds no finest probe with light may read
+    the cascade above it, whose probes reach wider and mostly stand. If the mend lies in the gather
+    it is written in the module. It comes after item 364.
+
+    It holds when the first frame after either cut lies no further from the settled light than the
+    fourth does today, or when no part of it holds less than half its settled light, and a still
+    view stays as it is and costs no more.
+
+372. **A lamp that flickers is not told at every frame.** Written on 2026-12-26 from item 364. A
+    glow light tells the split's store each change of its light by a hundredth, and each lets go
+    every way in its reach. A lamp that flickers thus starts the light around it again at every
+    frame, which costs 8 to 11 ms at 1920 by 1080 and may leave grain, while an awake store left
+    alone holds the flicker's mean.
+
+    A lamp is told by the range its light has held of late. The record keeps the least and the most
+    of its last frames as two spans, of which the older is let go, and the range as it stood when
+    the lamp was last told. A span is at least 32 frames and at least half a second, since a flame
+    at 144 frames a second leaves a range of 32 frames several times a second. The lamp is told,
+    with its whole reach, in three cases. Its light leaves the range it was told with by more than a
+    quarter of the width of its last spans and by a hundredth at least, which a slow dimming does
+    every few frames. It has stood within a hundredth for a whole span and was seen to change since
+    it was last told, which tells the end of a flicker. Or it comes on or goes out, which is always
+    told at once, so a short flash leaves no glow behind it. A lamp that moves is told as it is.
+    Both start the range over. This takes the place of the shorter reach that item 364 allowed.
+
+    Read on 2026-12-26 with the rest off, a lamp that flickers by 0.05 leaves a grain of 0.0059 at
+    the door and 0.0131 at the gallery when it is told at every frame, against 0.0031 and 0.0038 at
+    `ce4c8419` and 0.0037 and 0.0060 for the same lamp standing still. So this item goes into the
+    commit that brings the points and the resting store.
+
+    A lamp's mesh told the store too, by a second way. The scene field compares a mesh's emission as
+    it is, so a still lamp whose light changes had its cells built again at each frame, and the box
+    of each build let the light about it go. At the door a flicker of 0.05 thus left a grain of
+    0.0062 under the rule, and the field took 0.5 to 1.4 ms a frame. Two meshes that are both
+    carried as glow lights and differ in emission alone are one mesh to the field, since no reader
+    takes the light of a carried cell. A lamp that goes out is built once more.
+
+    It holds when rows without a GPU read what is told of a switch, a slow dimming, a flicker of
+    0.05 and of 0.3, a flicker that stops, a flash of three frames, a lamp that blinks once a
+    second, which is told at each switch, a lamp that takes another's place in the list, and noise
+    that does not repeat, of 0.3 at 2 and at 4 Hz, which at 60 and at 144 frames a second is told at
+    most once a second. In Sponza at 1920 by 1080, with the rest off, a flicker of either size costs
+    at most 1 ms over the still frame once it has gone on for 600 frames, with no more grain than
+    the same lamp standing still in the same run. With the rest on, the probes' light under a
+    flicker of 0.3 lies within 5% of the awake store's mean. A lamp that fades out over two seconds
+    is read beside them, and its worst frame, the mean of three starts, steps by at most 0.01 of the
+    lamp's light more than where the lamp is told at each hundredth, as at `ce4c8419`.
+
+    The fade, read on 2026-12-26 before that mend, steps by 0.046 of the lamp's light at its worst
+    frame under the rule and by 0.056 told at each hundredth. The large steps are single frames at
+    its start and one 73 frames after the lamp is out. They are read again with the mend.
+
+    The grain is met. Read with the mend and the rest off, a flicker of 0.05 leaves 0.0037 at the
+    door and 0.0065 in the gallery 64 frames after a cut, where the lamp standing still leaves
+    0.0036 and 0.0061, and 0.0019 and 0.0033 after 400 frames, where it leaves 0.0019 and 0.0034.
+    The field takes 0.01 ms a frame under it. With the rest on a flicker costs 2.1 to 2.7 ms, since
+    any change wakes the whole store, which the module's item 93 mends.
+
+373. **A bright surface too large to be a glow light flickers without building the field each
+    frame.** Written on 2026-12-26 from item 372. The rays read the light of a screen or a panel
+    from the scene field's cells, so each change of it builds the cells again and lets the light
+    about them go. A screen that flickers thus costs its builds and its grain at every frame, as it
+    does at `ce4c8419`.
+
+    The field takes such a mesh's light by the rule of item 372. Its cells are built when the light
+    is told and hold the middle of the range the light has held, so that a flicker is lit by its
+    mean. It starts with the figures, a screen three meters wide in a dark room that flickers by
+    0.3, its frame time and its grain against the same screen standing still. It comes after item
+    371.
+
 ## Verdicts
 
-Verdicts up to 164 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
-
-165. **Run 51840462982 of `0cf983f9`, red on macos (3) alone.** 362 passed and one failed:
-    `GlowPenumbraTests.The_Floor_Behind_The_Wall_Stays_In_Its_Shadow` reads 0.00152 at one of the
-    five floor points the wall hides the lamp from whole, where it asks for under a fiftieth of the
-    line's peak. The bound and the scene are as they were at `e44620a2`, whose run was green, so the
-    commit's own light changed. macOS is the one device of the runs that draws this test on a GPU,
-    and it has no ray queries, so the lamps' shares march the field there; the suite before the push
-    ran with the device's rays alone. The tests of the lamps' light run with `gi.rays` off as well
-    before such a commit from here on.
-
-    Ruled on 2026-12-26: the light of `0cf983f9` stays and the row changes. Marched through the
-    field, the lamp's shadow ends hard between 1.7 and 1.8 blocks, and the mean of the half-size
-    points about a pixel carries light up to two pixels over such an edge. In the row's picture of
-    320 by 180 the point at 1.7 lies within them and reads 0.1406 of the peak, while those from 1.3
-    to 1.6 read 0.0089 to 0.0039, so no light comes under the wall. No mend is better. Marching
-    again at an edge takes `hdr_scene` from 10.1, 2.4 and 9.0 ms to 42.9, 9.4 and 41.9 at the three
-    views at 1920 by 1080, and brings back contour lines on the arches that the traced picture does
-    not have; the pixel's own texel at an edge costs nothing and leaves black specks and steps. All
-    forms lie within 0.001 of each other in distance from the trace.
-
-    The commit holds the row, the review's files and one sentence in docs/global-illumination.md,
-    that the mean softens a shadow's edge by up to two pixels; the mend's other changes leave the
-    tree. Where the shares are marched the row reads 1.3 to 1.6 blocks, where rays find them 1.3 to
-    1.7, the bound stays a fiftieth of the peak, and a failure prints the line and its peak. The row
-    is read with the rays and without before the push.
+Verdicts up to 165 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
 
 ## Decisions
 
@@ -957,4 +1083,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 256 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 257 stand in REVIEW-ARCHIVE.md under Replies archived.

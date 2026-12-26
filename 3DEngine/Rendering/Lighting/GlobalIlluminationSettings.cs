@@ -69,6 +69,18 @@ internal sealed class GlobalIlluminationSettings
     public bool SplitAgree { get; set; }
 
     /// <summary>
+    /// Whether the split cascades' probes rest once their light has settled, as
+    /// <c>gi.split_rest on</c> sets it, sending no rays until the renderer tells a change of the
+    /// scene or of its light or a point comes into view.
+    /// </summary>
+    /// <remarks>
+    /// Off unless set. A way at rest keeps the light it held as it came to rest, and a room lit
+    /// through a narrow gap, whose light goes on rising for longer, comes to rest darker than it
+    /// reads with its probes awake.
+    /// </remarks>
+    public bool SplitRest { get; set; }
+
+    /// <summary>
     /// Whether the surfaces the rays meet take none of the indirect light that reached them the
     /// frame before, so light makes one bounce, as <c>gi.again off</c> sets it.
     /// </summary>
@@ -140,6 +152,23 @@ internal sealed class GlobalIlluminationSettings
     /// otherwise taken as one point, so the light of the full forms can be read beside it.
     /// </summary>
     public bool PointsOff { get; set; }
+
+    /// <summary>
+    /// The settings that change the light a ray's hit gives back, by which the split cascades'
+    /// store is told that the light changed everywhere (<c>ToldLights</c>), whether the rays meet
+    /// the window's meshes, <see cref="GlowMarched"/> and <see cref="PointsOff"/>. A probe at rest
+    /// sends no ray that would find such a change, so a setting that changes what a hit gives
+    /// belongs here. <see cref="AgainOff"/>, <see cref="BounceGain"/> and <see cref="GlowOff"/>
+    /// change the lights the hits read and are told with them.
+    /// </summary>
+    internal readonly record struct AtHits(bool Meshes, bool GlowMarched, bool PointsOff);
+
+    /// <summary>
+    /// The settings a hit reads as they stand, <paramref name="meshes"/> saying whether the rays
+    /// meet the window's meshes, which <see cref="Quality"/> and <see cref="RaysOff"/> decide with
+    /// the device.
+    /// </summary>
+    internal AtHits HitsRead(bool meshes) => new(meshes, GlowMarched, PointsOff);
 
     /// <summary>
     /// The one term of the model pass's light drawn, numbered as modelpass.slang's termTaken lists

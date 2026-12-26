@@ -7,6 +7,26 @@ batch.
 
 ## Items done
 
+366. **The lamps' light on the vaults over the lanterns.** Done at `ce4c8419`, pushed on 2026-12-26,
+    its run green on every job. Written on 2026-12-25 from the trial of item 364. In Sponza the
+    vaults above the lanterns take more light straight from the lamps than the trace has: about 4
+    times at the door, 7 to 9 times in the first view and 9 to 12 times in the gallery, where they
+    make up about two thirds of the whole error. The field's march and the device's ray both stop a
+    cell short of the lamp's box, so that a lamp's own holder does not hide it, and both see the
+    lamp whole within two cells. A lantern's roof stands within that last cell and so throws no
+    shadow.
+
+    After item 364's second step. The device's ray that ends at the lamp's box is read beside the
+    one that ends a cell short, in Sponza and in a room with a bulb in a holder. The form taken is
+    the one no further from the trace in both.
+
+    The ray that ends at the box is no further from the trace in either, and is taken. The room with
+    the bulb in its holder goes from 0.517 to 0.276 of distance, and Sponza's three views, with the
+    lamps' light at half size in the same commit, from 0.496, 0.240 and 0.503 to 0.172, 0.130 and
+    0.167. The two things seen beside it, the lantern's panes and the dash at the gallery's jamb, go
+    to item 367. The light came at `0cf983f9`, pushed on 2026-12-25, and the row that stood red on
+    macOS with it at `ce4c8419` (Verdict 165).
+
 362. **A lamp close under a floor lights the room above.** Found on 2026-12-24 beside item 345, and
     in what ships today. In a closed room over a floor 0.6 of a cell thick, a lamp 0.8 under the
     floor's top lights the walls and the ceiling above it: 47 of their cells send 1.4 to 2.3 where
@@ -14045,6 +14065,35 @@ at `36cae0c2`.
     five rounds since `e44620a2`, and still fails where a turn makes an array. Settled on that
     commit's run 51695688096, green on every job.
 
+165. **Run 51840462982 of `0cf983f9`, red on macos (3) alone.** 362 passed and one failed:
+    `GlowPenumbraTests.The_Floor_Behind_The_Wall_Stays_In_Its_Shadow` reads 0.00152 at one of the
+    five floor points the wall hides the lamp from whole, where it asks for under a fiftieth of the
+    line's peak. The bound and the scene are as they were at `e44620a2`, whose run was green, so the
+    commit's own light changed. macOS is the one device of the runs that draws this test on a GPU,
+    and it has no ray queries, so the lamps' shares march the field there; the suite before the push
+    ran with the device's rays alone. The tests of the lamps' light run with `gi.rays` off as well
+    before such a commit from here on.
+
+    Ruled on 2026-12-26: the light of `0cf983f9` stays and the row changes. Marched through the
+    field, the lamp's shadow ends hard between 1.7 and 1.8 blocks, and the mean of the half-size
+    points about a pixel carries light up to two pixels over such an edge. In the row's picture of
+    320 by 180 the point at 1.7 lies within them and reads 0.1406 of the peak, while those from 1.3
+    to 1.6 read 0.0089 to 0.0039, so no light comes under the wall. No mend is better. Marching
+    again at an edge takes `hdr_scene` from 10.1, 2.4 and 9.0 ms to 42.9, 9.4 and 41.9 at the three
+    views at 1920 by 1080, and brings back contour lines on the arches that the traced picture does
+    not have; the pixel's own texel at an edge costs nothing and leaves black specks and steps. All
+    forms lie within 0.001 of each other in distance from the trace.
+
+    The commit holds the row, the review's files and one sentence in docs/global-illumination.md,
+    that the mean softens a shadow's edge by up to two pixels; the mend's other changes leave the
+    tree. Where the shares are marched the row reads 1.3 to 1.6 blocks, where rays find them 1.3 to
+    1.7, the bound stays a fiftieth of the peak, and a failure prints the line and its peak. The row
+    is read with the rays and without before the push.
+
+    Settled on 2026-12-26: run 51874848824 of `ce4c8419` is green on every job, the row's own on
+    macos (3) among them. Its macos (1) had passed every test and was red on the first try alone,
+    since the upload of its results timed out, and the job run again is green.
+
 ## Decisions
 
 1. **Commits stay local.** The owner pushes `main` by hand, and the working session commits and does
@@ -15209,6 +15258,141 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+257. The pointer's commit is in the tree, with item 372 in it. The module stands at `e9d2b40`. The
+split's rays go out from the points that ask and are held to the ways of the probes in view, each
+change of light is told to the store, and the probes' rest is bound and stays off unless
+`gi.split_rest on` sets it. Every figure is read with the rest off unless it is named otherwise. The
+frame is in milliseconds at one clock, the median of 120 frames, with `ce4c8419` read first and
+last.
+
+With the lamps on, `ce4c8419` beside this commit. The distance is the one item 364 sets, the mean of
+two starts a side.
+
+| View | Distance, `ce4c8419` | Distance | Frame at 1080, `ce4c8419` | Frame at 1080 | Frame at 2160, `ce4c8419` | Frame at 2160 |
+|---|---|---|---|---|---|---|
+| First view | 0.172 | 0.171 | 52.5 | 36.9 | 145.0 | 71.8 |
+| Door | 0.130 | 0.132 | 31.9 | 16.4 | 91.6 | 32.7 |
+| Gallery | 0.166 | 0.167 | 48.8 | 34.0 | 131.5 | 64.7 |
+
+With the lamps off, and the longest frame after the lamps come on.
+
+| View | Off at 1080, `ce4c8419` | Off at 1080 | Off at 2160, `ce4c8419` | Off at 2160 | Longest at 1080, `ce4c8419` | Longest at 1080 | Longest at 2160, `ce4c8419` | Longest at 2160 |
+|---|---|---|---|---|---|---|---|---|
+| First view | 34.4 | 25.8 | 81.1 | 38.9 | 106.9 | 50.5 | 358.8 | 96.8 |
+| Door | 22.7 | 12.4 | 58.9 | 22.1 | 83.6 | 28.0 | 286.5 | 43.4 |
+| Gallery | 31.9 | 23.4 | 70.3 | 34.1 | 105.4 | 44.3 | 361.9 | 82.7 |
+
+With the rest on and the eye still the frame takes 30.1, 13.9 and 27.7 at 1920 by 1080 and 61.0,
+29.1 and 56.0 at 3840 by 2160 with the lamps on, 300 frames after the view was set as every cell
+above. It goes on falling after that, to 25.8 at the first view after 1,200 frames. The store holds
+843 MB at each size.
+
+Four rows that draw a picture at a small size failed on the pointer in the first suites and pass
+with the two mends you took. Each figure is the one its row bounds.
+
+| Row | `ce4c8419` | The pointer without the mends | The commit |
+|---|---|---|---|
+| The board outside a closed room, its light inside | 0 | 0.00452 | 0 |
+| The lamp carried away, its fourth frame of the light before | 4.27 of 9.58 | 6.08 of 10.49 | 4.53 of 9.98 |
+| The camera that slides, beside the one that stands | 0.108 and 0.034 | 0.259 and 0.071 | 0.107 and 0.034 |
+| The room of wick beside its picture | 2.39 | 3.14 | 2.60 |
+
+The board's light came through a face that lies right where two stretches of a ray meet. Each
+stretch began at a point rounded by itself, so a ray could pass the face between the two, and one
+probe put outside that way kept its light and spread it. A stretch is traced from the ray's own
+start and begins a hundred thousandth of its distance before the one below it ends (`StretchLap`).
+The fault is in the lines that `ce4c8419` has too, and I have not shown a leak there.
+`GlobalIlluminationTests.Stretches` sends 65,536 rays at a slab right at the end of a stretch and
+one and two of the smallest steps to each side. None passes it. On the form before 8, 5,393 and
+42,715 pass at the first three places, and with the stretches ending where the next begins all
+65,536 pass at the third.
+
+The other three had too few rays, since a small view has few points for each probe and each point
+sent one ray. A view under 1920 by 1080 sends more from each point, to the rays that size sends and
+never more than one for each of the four pixels a point stands for (`ViewRays`). The bounds a probe
+holds its points to are parted among them, so the limit stands. The frame with the lamps on, both
+mends beside the form without them, which was read first and last and lies within 0.5 of itself.
+
+| View | 1280 by 720, without | With | 1920 by 1080, without | With | 2560 by 1440, without | With |
+|---|---|---|---|---|---|---|
+| First view | 28.5 | 31.1 | 37.6 | 38.1 | 47.6 | 48.3 |
+| Door | 18.6 | 19.5 | 22.3 | 22.5 | 26.7 | 27.0 |
+| Gallery | 28.6 | 30.0 | 36.1 | 36.6 | 45.3 | 44.3 |
+
+These rays are for the light that follows a movement, and a settled distance does not show them. At
+1280 by 720 the mends cost 0.9 to 2.6 of the frame and the settled distance stands. It reads 0.161
+at the first view and 0.118 at the door with them and without, and 0.147 in the gallery with them
+where it reads 0.145 without, two starts a side that lie within 0.001 of each other. The slide and
+the lamp carried away are read at 1280 by 720 after the commit, with and without the rays, and by
+your word the size comes down to that of a 1280 by 720 view if neither gains more than two starts
+differ by.
+
+The grain, the flicker, the fade, the parts of the rule and the closed room that follow were read
+before the two mends, which touch nothing of how a light is told.
+
+Item 372's grain, one lamp that flickers by 0.05 beside the same lamp standing still in the same
+run. At the door it reads 0.0037 and 0.0036 at 64 frames after the cut and 0.0019 for both at 400.
+In the gallery it reads 0.0065 and 0.0061, then 0.0033 and 0.0034. With one lamp by 0.3 or with
+every lamp, the grain at 400 frames lies within 0.0001 of the still lamp's. With the rest on, the
+light under a flicker lies within 0.022 of the awake store's.
+
+The flicker's time at the first view, at 1920 by 1080, beside the still frame's 35.1 in that run.
+
+| Frames after its start | By 0.05 | By 0.3 | Lights told in the 300 frames before |
+|---|---|---|---|
+| 150 | 37.0 | 37.0 | 0 |
+| 600 | 35.7 | 35.6 | 0 |
+| 1,400 | 35.2 | 34.8 | 0 |
+| 2,400 | 35.0 | 34.5 | 0 |
+
+So the lamp is told once, in the flicker's first frames, and what the first row pays is the trace of
+the ways that telling let go. A lamp that stands again pays the same after its own telling. The
+scene field takes 0.01 under a flicker, where it took 0.5 to 1.4 before the mend. With the rest on
+the still frame is 25.8 and a flicker by 0.05 takes 29.6, 27.3, 26.2 and 25.6 at the same four
+counts, for the pointer that brings the module's item 93 to be read against. At 3840 by 2160 the
+flicker costs up to 2.1 over the still frame at 160 frames.
+
+The lamp that fades out over two seconds, three starts a side. The worst frame of either of the two
+lights read is 0.066 of the lamp's light under the rule and 0.081 told at each hundredth. One of the
+two lights alone reads 0.052 against 0.046, inside your 0.01. The steps past 0.03 stand in both
+trees at frames 2 to 4, at frames 193 and 194, which is 73 frames after the lamp is out, and in the
+fainter light at single frames from 59 to 120.
+
+Each part of the rule was taken out alone and the rows run. Without the margin past the range the
+fade is told at most of its frames and its two rows fail. Without the rule for a light that stands
+four rows fail, without the seconds of a span two, without the fresh start at a switch eight and
+without the one at a move two. With the field comparing the light of every mesh two rows fail, and
+with it comparing none three. All 109 pass with every part in.
+
+The closed room seen open and then closed keeps 0.096 of its open light in the frame it closes at
+`High` and under 0.0001 of it 16 frames after, and 1.06 and 0.0004 at `Low`. Both pages said 0.005
+and 0.002 after 16 and 64 frames and are corrected. The row that asks for this is skipped for the
+bounce's lag, so it may be lifted by an item of its own.
+
+The pages say how the light comes up after a cut in one sentence, a few percent dark and filled in
+over about a second. The columns against a thousand samples a pixel are the mean of three starts and
+move by 0.003 of the light at most, but at the door with the lamps off. That cell reads 0.900 and
+0.674 of the light, and its pixels lie 0.320 and 0.410 of it away. The page at `ce4c8419` held one
+start's 0.857 and 0.643. Neither mend moved it, since two starts without them read 0.882 and 0.909
+of the light with 0.290 and 0.319 between the pixels, and three with them 0.894 to 0.904 with 0.317
+to 0.322. The older figure does not hold, and from its one start I cannot tell which commit moved
+it.
+
+Two things are read and left. After a cut from the first view to the door the store goes on merging
+the probes of the view it left, which costs about 5 for some thousand frames. At `ce4c8419` the door
+takes 36.0 after that cut, 1,300 frames on as well, where the table above reads 31.9. The counts you
+asked for follow the commit. The first frame after a cut is black, which is item 371.
+
+Both suites ran on this tree. On the development GPU 2,596 rows pass and 70 are skipped in 30.5
+minutes, and on lavapipe 2,432 pass and 165 are skipped in 44.6 minutes. Two fail on each, the two
+of `PackageContentsTests` that read the old package. The build gives no warning and the norms and
+the document links pass. The room at rest joins the part of `BounceRoomsTests` with two cases of 39
+and 27 seconds on the GPU, and the stretches that of `GlobalIlluminationTests` with 2 seconds.
+Lavapipe skips both, since it draws no split cascades and traces no rays unless asked. The four
+classes of the glow lights pass with `gi.rays` off as well.
+
+The review's working copy is carried as it stands, with this reply added.
 
 256. The lamps' light and item 364's third step are in the tree. The asks, the gather and the share
 of each lamp's light that reaches a surface are worked out at the points of the depth, one at every
@@ -30685,6 +30869,11 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `0cf983f9`, the glow lights' light, the asks and the gather worked out at half size,
+pushed on 2026-12-25. Its run is red on one macOS test and green on every other part (Verdict 165),
+and the row's change goes before anything else. The heads before it stand in REVIEW-ARCHIVE.md under
+Head records.
 
 The head as it stood until 2026-12-25.
 

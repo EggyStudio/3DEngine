@@ -20,6 +20,11 @@ internal sealed record AirSky(Atmosphere.Air Air, Vector3 SunToward, Vector3 Lig
         public uint Width, Height, Unused0, Unused1;
     }
 
+    /// <summary>
+    /// Whether both skies are drawn through the same air, whatever sun or moon lights each.
+    /// </summary>
+    public bool SameAir(AirSky other) => Air.Equals(other.Air);
+
     /// <summary>The pass's push constants for an image of <paramref name="width"/> by <paramref
     /// name="height"/> texels.</summary>
     /// <remarks>

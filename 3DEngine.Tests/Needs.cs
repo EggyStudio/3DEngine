@@ -309,6 +309,15 @@ public sealed class NeedsGpuFactAttribute : FactAttribute
     }
 }
 
+/// <summary>A theory skipped as <see cref="NeedsGpuFactAttribute"/> is.</summary>
+public sealed class NeedsGpuTheoryAttribute : TheoryAttribute
+{
+    public NeedsGpuTheoryAttribute()
+    {
+        if (new NeedsGpuFactAttribute().Skip is { } reason) Skip = reason;
+    }
+}
+
 /// <summary>Skipped where SDL opens no audio device, not even its dummy driver's.</summary>
 public sealed class NeedsAudioDeviceFactAttribute : FactAttribute
 {

@@ -66,7 +66,7 @@ internal sealed partial class SceneFieldPlan
     // frame it gathered in, which that cascade's built frame does not count. Without it a mesh that
     // settles while a region's build runs waits for that cascade for as long as the eye stands
     // still, and the field is never whole.
-    private readonly Dictionary<Instance, int> _builtIn = new(Keys.Shared);
+    private readonly Dictionary<Instance, int> _builtIn;
 
     // Ends the lift after a cut once CutQuietFrames running bring no mesh and leave nothing to build,
     // the cascades the eye went past built, or CutLiftFrames after the cut, so a program that streams

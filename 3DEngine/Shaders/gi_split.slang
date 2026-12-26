@@ -1,7 +1,7 @@
 // The RadianceCascades module's split cascades over the window, the store's probes asked for by the
-// points the eye sees, one at each texel of the view's depth, their light traced by a ray for each
-// of the view's pixels a frame and gathered back at the points, every pass of a frame one dispatch
-// of this kernel picked by the push (rc_split.slang), in one of its four builds. Its build with
+// points the eye sees, one at each texel of the view's depth, their light traced by rays from those
+// points and gathered back at them, every pass of a frame one dispatch of this kernel picked by the
+// push (rc_split.slang), in one of its four builds. Its build with
 // SEEN_HITS traces the seen points' rays and lights their hits, its build with SEED_HITS takes the
 // seeds and traces their rays, lighting their hits, its build with GLOW_SHARES finds the share of
 // the glow lights' light let through to each point, and its plain build runs the passes that read
@@ -106,7 +106,7 @@ static const uint MostSplitChanges = 16u;
 
 // The boxes of the world whose surfaces or light changed at the frame, against the eye, x of
 // count how many, the least corner of each in low and the greatest in high
-// (GlobalIlluminationRenderer.SplitChanges).
+// (GlobalIlluminationRenderer.TakeSplitChanges).
 struct SplitChangeBoxes
 {
     uint4 count;
@@ -229,7 +229,8 @@ struct SplitPush
     float4 origin;
     // x: where the probes' own light's part from the cut starts in the store's light
     // (SplitStoreShape.LightFirst at LightCut). y: where the coarser cascades' merged light's part
-    // from the cut starts (OwnLights with MergedFirst at LightCut added).
+    // from the cut starts (OwnLights with MergedFirst at LightCut added). z: 1 where a store whose
+    // light has settled rests (gi.split_rest).
     uint4 cuts;
     // The first entries of the pools of cascades 1 to 4 in low and of 5 to 8 in high
     // (SplitStoreShape.PoolFirst), laid out once by the CPU, from which each pass works out where
@@ -241,19 +242,61 @@ struct SplitPush
 [[vk::push_constant]]
 ConstantBuffer<SplitPush> push;
 
+// The store's light over the buffers that hold its parts.
+StoreLightParts storeLight()
+{
+    return splitLightParts(lightOwn, lightOwnPast, lightMerged, lightCoarse, lightCoarsePast, push.cuts.x, push.pass.z, push.pass.w,
+        push.cuts.y);
+}
+
+// The frames from a change, or from a probe's taking, after which a way whose light holds enough
+// rays takes none, or 0 where every way takes its rays at every frame.
+uint restingAfter() { return push.cuts.z != 0u ? SplitRestFrames : 0u; }
+
+#if defined(RAY_QUERY)
+// A field that holds no place, for rays that meet the window's meshes, whose light no cell's width
+// bends, so no probe wakes as finer cells come to hold it.
+struct NoField : IFieldVolume
+{
+    int cascadeOf(float3 p, float margin) { return -1; }
+
+    float4 cornerAndCell(int cascade) { return float4(0.0); }
+
+    int size() { return 0; }
+
+    float4 between(int cascade, float3 cells) { return float4(0.0); }
+
+    float4 cellAt(int cascade, int3 cell) { return float4(0.0); }
+
+    float3 secondAt(int cascade, int3 cell) { return float3(0.0); }
+}
+#endif
+
+// The rays a view sends a frame where its points are fewer than that. A small view has few points
+// for each of its probes, so each point sends more than one.
+static const uint ViewRays = 960u * 540u;
+
+// How many rays each of a view's points sends a frame, as many as bring the view to ViewRays and
+// no more than the pixels a point stands for.
+uint raysEach(uint points)
+{
+    uint pixels = uint(view.sizes.z) * uint(view.sizes.w), asking = max(points, 1u);
+    return clamp(ViewRays / asking, 1u, max(pixels / asking, 1u));
+}
+
 // The view's points as the module's passes take them, a texel of the view's depth an index, row by
-// row, and in the trace of the seen points' rays a pixel of the view, whose point is that of the
-// depth's texel its middle falls in, so each point takes as many rays as the view has pixels to it.
+// row, and the same points over again past the last for the further rays each sends (raysEach).
+// The trace sends its rays from the points that asked, and a point may send more than one. The
+// module parts its limit of a probe's rays a frame among the points that asked for the probe, and
+// each turn of the points takes its share of that limit, so the limit holds as it stands.
 struct DepthPoints : IVisiblePoints
 {
+    uint pointOf(uint index) { return index % (uint(view.sizes.x) * uint(view.sizes.y)); }
+
     uint2 texelOf(uint index)
     {
-#if defined(SEEN_HITS)
-        float2 pixel = float2(float(index % uint(view.sizes.z)), float(index / uint(view.sizes.z))) + 0.5;
-        return uint2(floor(pixel / view.sizes.zw * view.sizes.xy));
-#else
-        return uint2(index % uint(view.sizes.x), index / uint(view.sizes.x));
-#endif
+        uint at = pointOf(index);
+        return uint2(at % uint(view.sizes.x), at / uint(view.sizes.x));
     }
 
     // The middle of the point's texel.
@@ -295,8 +338,7 @@ struct DepthPoints : IVisiblePoints
 
     uint probeCornerAt(uint index)
     {
-        uint2 texel = texelOf(index);
-        uint at = texel.y * uint(view.sizes.x) + texel.x;
+        uint at = pointOf(index);
         return (corners[at >> 2u].load() >> (8u * (at & 3u))) & 255u;
     }
 }
@@ -413,7 +455,7 @@ struct WindowHits<let Lit : bool> : IRayHits
     float3 litBy(float3 own, float3 p, float3 n, float3 paint, float2 gloss, float3 way)
     {
         StoreUints store = { uints };
-        StoreLightParts kept = splitLightParts(lightOwn, lightOwnPast, lightMerged, lightCoarse, lightCoarsePast, push.cuts.x, push.pass.z, push.pass.w, push.cuts.y);
+        StoreLightParts kept = storeLight();
         float3 q = p + push.origin.xyz;
         float3 taken = splitHitLight(store, kept, frame, shape, q, n, asks);
         return own + reflectedShare(paint, gloss, dot(n, -way)) * taken / Pi * lights.counts.z;
@@ -462,11 +504,11 @@ struct WindowHits<let Lit : bool> : IRayHits
         float2 gloss;
         bool own = false;
         float t = leaving ? meshLeaving(origin, way, leavingBand(origin), end, n, color, gloss, glow, own)
-            : meshHit(origin + way * start, way, end - start, n, color, gloss, glow);
+            : meshHit(origin, way, start, end, n, color, gloss, glow);
         if (t >= 0.0)
         {
             ray.ended = RayMet;
-            ray.t = start + t;
+            ray.t = t;
             if (Lit && !own)
             {
                 float3 p = origin + way * ray.t;
@@ -572,25 +614,26 @@ float splitSkyAlong(StoreLightParts kept, SplitFrame at, SplitStore shape, Depth
 // The passes of a frame in the order the module runs them, each a thread an index of what it runs
 // over, 1024 groups of 64 a row of the dispatch. Pass 0 empties the table over four slots a probe
 // and counts the probes by how long ago each was asked for, 1 keeps those asked for within the
-// frames their pool has room for over the entries, 2 asks for the finest probe each seen point adds
-// its rays to over the points, 3 asks for a cascade's probes from the one below over that cascade's
-// entries, 4 traces the seen points' rays over the view's pixels, 5 keeps the ways' light over
-// every cascade's ways, letting go the light of each whose rays may cross a box the frame changed,
-// 6 merges a cascade's light over its ways from the coarsest down, marching the field across the
-// gap to each probe above, 7 gathers at the points from the finest probes with the sky's share
-// along each one's mirror way, and 8 reads each point's gather by its causes where gi.split_cause
-// asks. Pass 12 runs after 6 merges the finest cascade and keeps each finest probe's light facing
-// each of the facing normals over the finest pool's entries times those normals, which a ray's hit
-// reads. Passes 10 and 11 run after 4 over the table's slots, 10 counting the seeds the hits of the
-// seen points' rays asked for by their order and 11 taking an entry of the finest pool for each it
-// has room for, so the same seeds are taken in any order the threads run. Pass 9 runs after them
-// and traces the rays of the finest probes holding a seed over their ways, their own hits seeding
-// none. Pass 13 runs before them all over the entries in a frame whose store's origin stepped,
-// moving each probe the store keeps by the steps the push hands in the origin's place
-// (moveSplitOrigin). Pass 14 runs after them all over the points where the frame holds glow lights
-// and finds the share of their light let through to each (glowLightsShare). Pass 4 runs in the
-// build with SEEN_HITS, passes 13, 10, 11 and 9 in the build with SEED_HITS, pass 14 in the build
-// with GLOW_SHARES and the rest in the plain build, each build's other passes doing nothing.
+// frames their pool has room for over the entries and wakes the store where the frame changed, 2
+// asks for the finest probe each seen point adds its rays to over the points, 3 asks for a
+// cascade's probes from the one below over that cascade's entries, 4 traces the seen points' rays
+// over the points, 5 keeps the ways' light over every cascade's ways, letting go the light of each
+// whose rays may cross a box the frame changed, 6 merges a cascade's light over its ways from the
+// coarsest down, marching the field across the gap to each probe above, 7 gathers at the points
+// from the finest probes with the sky's share along each one's mirror way, and 8 reads each point's
+// gather by its causes where gi.split_cause asks. Pass 12 runs after 6 merges the finest cascade
+// and keeps each finest probe's light facing each of the facing normals over the finest pool's
+// entries times those normals, which a ray's hit reads. Passes 10 and 11 run after 4 over the
+// table's slots, 10 counting the seeds the hits of the seen points' rays asked for by their order
+// and 11 taking an entry of the finest pool for each it has room for, so the same seeds are taken
+// in any order the threads run. Pass 9 runs after them and traces the rays of the finest probes
+// holding a seed over their ways, their own hits seeding none. Pass 13 runs before them all over
+// the entries in a frame whose store's origin stepped, moving each probe the store keeps by the
+// steps the push hands in the origin's place (moveSplitOrigin). Pass 14 runs after them all over
+// the points where the frame holds glow lights and finds the share of their light let through to
+// each (glowLightsShare). Pass 4 runs in the build with SEEN_HITS, passes 13, 10, 11 and 9 in the
+// build with SEED_HITS, pass 14 in the build with GLOW_SHARES and the rest in the plain build, each
+// build's other passes doing nothing.
 [shader("compute")]
 [numthreads(64, 1, 1)]
 void computeMain(uint3 id : SV_DispatchThreadID)
@@ -602,16 +645,17 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     StoreUints store = { uints };
     StoreSumsParts sums = { sumsLight, sumsLightPast, sumsRays, sumsRaysPast, SplitSumUints * push.cuts.x };
     DepthPoints points;
-#if defined(SEEN_HITS)
-    bool seenHere = index < uint(view.sizes.z) * uint(view.sizes.w);
-#else
-    bool seenHere = index < uint(view.sizes.x) * uint(view.sizes.y);
-#endif
+    uint seenPoints = uint(view.sizes.x) * uint(view.sizes.y);
+    bool seenHere = index < seenPoints;
 #if defined(SEEN_HITS)
     if (pass == 4u && seenHere)
     {
         WindowHits<true> seen = { at, shape, true };
-        traceSeenRays(points, seen, store, sums, at, shape, index);
+        uint turns = raysEach(seenPoints);
+        [loop]
+        for (uint turn = 0u; turn < turns; turn++)
+            traceSeenRays(points, seen, store, sums, storeLight(), at, shape, index + turn * seenPoints, SplitFreshFrames,
+                max(SplitProbeRays / turns, 1u), max(SplitLetGoRays / turns, 1u), restingAfter());
     }
 #elif defined(SEED_HITS)
     if (pass == 13u)
@@ -623,7 +667,7 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     else if (pass == 9u)
     {
         WindowHits<true> seeded = { at, shape, false };
-        traceSeedRays(seeded, store, sums, at, shape, index);
+        traceSeedRays(seeded, store, sums, storeLight(), at, shape, index, restingAfter());
     }
 #elif defined(GLOW_SHARES)
     if (pass == 14u && seenHere)
@@ -645,13 +689,24 @@ void computeMain(uint3 id : SV_DispatchThreadID)
         glowShares[texel] = share;
     }
 #else
-    StoreLightParts kept = splitLightParts(lightOwn, lightOwnPast, lightMerged, lightCoarse, lightCoarsePast, push.cuts.x, push.pass.z, push.pass.w, push.cuts.y);
+    StoreLightParts kept = storeLight();
     WindowHits<false> hits = { at, shape, false };
     WindowSky sky;
     if (pass == 0u)
         clearSplitTable(store, at, shape, index);
     else if (pass == 1u)
-        keepSplitProbes(store, at, shape, index);
+    {
+        // The frame's changes wake a store at rest before its rays go out.
+        FrameChanges changes;
+#if defined(RAY_QUERY)
+        NoField field;
+#else
+        // The rays march the field, so a probe lets most of its rays go as finer cells of the field
+        // come to hold it.
+        let field = FieldOf<SheetVolume>(SheetVolume(sceneField, fieldSecond), fieldInfo);
+#endif
+        keepSplitProbes(field, store, at, shape, index, changes);
+    }
     else if (pass == 2u && seenHere)
         askSeenProbes(points, hits, store, at, shape, index);
     else if (pass == 3u)

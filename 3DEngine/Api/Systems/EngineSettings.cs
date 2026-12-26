@@ -102,6 +102,8 @@ internal static partial class EngineSettings
             s => s.PointsOff, (s, off) => s.PointsOff = off);
         yield return Of("gi.split_agree", "Whether each way of a split probe lets the light it keeps go and starts again from the frame once its frames lie far enough past it, by the spread of its frames' light, so a lamp switched shows within frames, each way keeping the mean of its last 256 rays without it.", false,
             s => s.SplitAgree, (s, on) => s.SplitAgree = on);
+        yield return Of("gi.split_rest", "Whether the split cascades' probes rest once their light has settled, until the scene or its light changes, off unless set, since a room lit through a narrow gap comes to rest darker.", false,
+            s => s.SplitRest, (s, on) => s.SplitRest = on);
         yield return Of("gi.show", "What is drawn over the window, the frame against a reference gi.difference reads, or nothing.",
             BounceView.None, s => s.Shown, (s, v) => s.Shown = v);
 

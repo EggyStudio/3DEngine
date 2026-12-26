@@ -2069,7 +2069,7 @@ light at a hit times pi.
 | A lamp carried, a wall moved | −75% | −22% | −88% | −61% |
 
 So the loss lay in the trace first. `shadeHit` and `shadeProbeHit` in `probelight.slang` lit a hit
-as `color / Pi * arrived`, where `directLight` gives the lamps' and the sun's light as the model
+as `color / Pi * arrived`, where `directReflected` gives the lamps' and the sun's light as the model
 pass has a light, the light a white surface facing it returns, so a lit surface sent on a pi-th of
 its light and only the indirect light reaching it, which the probes hold as irradiance, was right
 over pi. The reflections' hits through the GPU's rays in `lights.slang` lit the same way. With the
@@ -2978,13 +2978,13 @@ stay as their own settings set them.
 **The glow lights, the asks and the gather at the depth's points, read on 2026-12-25.** The window's
 depth holds a point at every second pixel each way. At each of them the split cascades' finest
 probes are asked for (`gi_split_ask`), their light is gathered (`gi_split_gather`) and the share of
-its four brightest glow lights' light that reaches it is found (`gi_split_glow`), while the trace
-sends a ray from every pixel. A pixel works out each glow light's light before shadow by its own
-place and normal and takes the mean of the shares of the points about it that lie on its plane and
-face as it does (`glowGathered`). A pixel with no such point, 0.4 in 100 of Sponza's at the first
-view, 0.3 in the gallery and next to none at the door, marches the field once to each light it
-keeps, and so does every pixel of a surface the depth does not hold whole, one that casts no shadow
-or is seen through (`OffDepth`), at every quality (`GlowOffDepthTests`).
+its four brightest glow lights' light that reaches it is found (`gi_split_glow`). A pixel works out
+each glow light's light before shadow by its own place and normal and takes the mean of the shares
+of the points about it that lie on its plane and face as it does (`glowGathered`). A pixel with no
+such point, 0.4 in 100 of Sponza's at the first view, 0.3 in the gallery and next to none at the
+door, marches the field once to each light it keeps, and so does every pixel of a surface the depth
+does not hold whole, one that casts no shadow or is seen through (`OffDepth`), at every quality
+(`GlowOffDepthTests`).
 
 Where the device traces rays a point finds its share by rays to places on the faces of the light's
 box it sees, dealt by what each face gives it and each weighed by what its place gives
@@ -3004,6 +3004,56 @@ at 3840 by 2160 145.5, 94.0 and 135.0 ms, where it took 268.3, 135.6 and 259.0. 
 it takes 33.6, 22.8 and 32.0 ms at 1920 by 1080, where it took 37.1, 26.6 and 35.0. On a slow walk
 through each view with the lamps on the longest of 120 frames at 1920 by 1080 takes 57.1, 43.4 and
 55.9 ms, where it took 103.0, 58.4 and 103.4.
+
+**The split's rays by the probes in view, read on 2026-12-26.** The points of the window's depth
+that ask for the split cascades' finest probes send the trace's rays too, so what the trace costs
+follows the probes in view and hardly the pixels that see them. The points of one probe send it at
+most 32 rays a frame together, one along each of its ways, 128 in the 16 frames after it is taken,
+and 256 where their first ray goes along a way whose light a change let go. Points that would send
+more each send their share of that bound, the fraction by a draw of the point and the frame
+(`traceSeenRays`). A small view has few points for each probe, so its points take as many turns as
+bring it to the rays of a view of 1920 by 1080, up to one turn for each of the four pixels a point
+stands for, each turn held to its share of the bound (`raysEach`).
+
+Each cascade traces its own stretch of a ray. Every stretch is traced from the ray's own start and
+begins a hundred thousandth of its distance before the stretch below ends, so a face right where two
+of them meet is met by one of them (`meshHit`).
+
+The store is told each change of light (`ToldLights`). A way that a change may reach lets its light
+go and takes the frame's rays, and a change of the sun, the sky, the gain or a setting that a hit
+reads reaches the whole field. The record of each light is replaced only once its change is told, so
+a slow dimming is told by its sum. A light counts as changed by a hundredth of its brightest channel
+and a place by a hundredth of a unit.
+
+A lamp or a glow light is told by the range its light held of late (`LightOfLate`). The range is
+kept over two spans of at least 32 frames and at least half a second each, and the light is told
+once it lies past the range it was last told with by a quarter of the width of those spans and by a
+hundredth at least. A light that stands within a hundredth for a whole span is told once more where
+it changed since. One that comes on, goes out or moves is told at once and its range starts over. A
+flicker is thus told by its first swings, and the probes hold its mean. The scene field takes two
+meshes that differ in their light alone, both carried as glow lights, for one, so a flickering lamp
+builds none of its cells again (`SceneFieldPlan.SameLight`).
+
+With the lamps on the frame at `High` takes 36.9, 16.4 and 34.0 ms at 1920 by 1080 at the first
+view, the door and the gallery, where a ray from every pixel took 52.5, 31.9 and 48.8, and 71.8,
+32.7 and 64.7 ms at 3840 by 2160, where it took 145.0, 91.6 and 131.5. With them off it takes 25.8,
+12.4 and 23.4 ms from 34.4, 22.7 and 31.9 at the smaller size and 38.9, 22.1 and 34.1 from 81.1,
+58.9 and 70.3 at the larger. The longest frame after the lamps come on takes 50.5, 28.0 and 44.3 ms
+from 106.9, 83.6 and 105.4, and 96.8, 43.4 and 82.7 from 358.8, 286.5 and 361.9. A lamp that
+flickers by 0.05 or by 0.3 is told once, costs 0.5 ms over the still frame at the first view 600
+frames after it starts, and leaves no more grain than the same lamp standing still.
+
+Against a trace of 16,384 paths a pixel at 1920 by 1080, over squares of 8 pixels on the surfaces
+the trace holds under 0.05, the lit views lie 0.171, 0.132 and 0.167 of its light away, where they
+lay 0.172, 0.130 and 0.166. After a cut to another view the light comes up a few percent dark and
+fills in over about a second.
+
+The probes can rest once their light has settled (`gi.split_rest on`, off unless set). Each way then
+sends no rays until a change is told or a point comes into view, and with the eye still the frame
+takes 30.1, 13.9 and 27.7 ms at 1920 by 1080 with the lamps on, 300 frames after the view was set.
+It stays off since a room lit through a narrow gap comes to rest darker than its probes read it
+awake. Of the research scenes veach-ajar, lit through a door that stands ajar, rests at 0.94 of that
+light and at 0.89 in its darkest twentieth, and every other room read lies within 0.03 of it.
 
 **The screen's probes' spacing by the window's height, read on 2026-10-25.** Every 8 pixels at
 `High` whatever the window, 3840 by 2160 placed nine times the probes of 1280 by 720, and in the

@@ -177,7 +177,7 @@ public sealed class SplitStoreTests : IDisposable
             else if (pass == 3u)
                 askCascadeProbes(store, at, shape, cascade, index);
             else if (pass == 4u && index < count)
-                traceSeenRays(seen, hits, store, sums, at, shape, index, 0u);
+                traceSeenRays(seen, hits, store, sums, kept, at, shape, index, 0u, 0u, 0u, 0u);
             else if (pass == 5u)
                 keepSplitLight(store, sums, kept, at, shape, index);
             else if (pass == 6u)

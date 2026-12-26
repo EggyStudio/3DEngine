@@ -77,8 +77,13 @@ with the cascades and not with the lights or the meshes.
 The probes are the RadianceCascades module's split cascades, kept near the points the eye sees in
 the window's depth, in the depth of each render texture drawn through a camera of its own and in the
 depth of each face a reflection probe captures. Each point the eye sees sends a ray a frame, four
-while its finest probe is under 16 frames old, and each pixel gathers the probes about its point.
-Each way of a probe keeps the mean of its last 256 rays. The cascades' store holds the points within
+while its finest probe is under 16 frames old, until the points of a probe have sent it 32 in the
+frame, 128 while it is that young and 256 along ways whose light a change let go, so the rays follow
+the probes in view and not the window's size, and each pixel gathers the probes about its point. A
+view smaller than 1920 by 1080 has few points for each probe, so each of its points sends more, up
+to four times as many at 960 by 540 and under, held to the same bounds.
+Each way of a probe keeps the mean of its last 256 rays. Past a cut to another view the light comes
+up a few percent dark and fills in over about a second. The cascades' store holds the points within
 63.5 units of the window's eye along each axis, or of the first render texture's where the window
 draws no meshes through a camera, 254 of its finest cascade's spacing, and past that box a pixel
 takes the light from beyond the probes alone, which fades in across the box's outer eighth. A pixel
@@ -86,17 +91,23 @@ whose gather took none, as where its texel of the depth shows the sky past an ed
 of the nearest of the eight texels around it whose gather took any, and the light from beyond the
 probes where none did. The engine gives the split cascades the boxes of the world each frame
 changed, the box of what came or went in each build of the scene's distance field grown by its cell,
-the reach of a lamp that changed about its place before and after, and the field's whole extent
-where the sun, the sky or the gain changed, a glow light giving none, and each way whose rays may
-cross one lets its light go and takes the frame's rays. What those rays meet takes its bounce from
-the store's own probes, each way the mean of its last rays, which takes frames to follow a change,
-so a room seen open and then closed keeps 0.005 of its open light 16 frames after at `High` and
-0.002 after 64. A render texture's points ask for the store's probes and send their rays in the
-window's frame after the texture is drawn, and its pixels gather the store as that frame left it
-over the texture's own depth, so a scene drawn into a render texture alone is lit as the window is.
-A reflection probe draws each face's depth and normals in the frame before it draws the face, so a
-capture takes seven frames. A mirror plane's view takes the light from beyond the probes alone, the
-store gathering no view of its own for it.
+the reach of a lamp or a glow light that changed about its place before and after, and the field's
+whole extent where the sun, the sky, the gain or a setting that a hit reads did. A light is held
+against what it was when last told and told again once it lies a hundredth of itself from it, so a
+slow change is told as a quick one is. A lamp or a glow light is held against the range its light
+has had of late, so one that flickers is told by its first swings and again as it stands, the probes
+taking its mean in between, and one that comes on, goes out or moves is told at once. The field does
+not follow how bright a glow light is, and builds an emissive surface too large to be one again at
+each change of its light. Each way whose rays may cross a box lets its light go and takes the
+frame's rays. What those rays meet takes its bounce from the store's own probes, each way the mean
+of its last rays, which takes frames to follow a change, so a room seen open and then closed keeps
+0.096 of its open light in the frame it closes at `High` and under 0.0001 of it 16 frames after. A
+render texture's points ask for the store's probes and send their rays in the window's frame after
+the texture is drawn, and its pixels gather the store as that frame left it over the texture's own
+depth, so a scene drawn into a render texture alone is lit as the window is. A reflection probe
+draws each face's depth and normals in the frame before it draws the face, so a capture takes seven
+frames. A mirror plane's view takes the light from beyond the probes alone, the store gathering no
+view of its own for it.
 
 The fog's air takes the light from all around from the finest probes about each of its cells, the
 mean of their light up and down, each probe weighed by the share its own rays let through toward the
@@ -310,14 +321,15 @@ against the meshes' own triangles and marches none through the field, which
 
 ### Intel's Sponza at 1920 by 1080 at `High` with `gi.rays on`
 
-On the development GPU, with the module at `17fc867`, no validation layer, `gi.passes on` and the
+On the development GPU, with the module at `e9d2b40`, no validation layer, `gi.passes on` and the
 lamps lit by `./e3d command sponza.lamps on`, each pass takes the GPU time below in milliseconds at
 Sponza's first view, the door's and the gallery's, the mean of two runs with the GPU held by no
 other job, each run the median of 120 frames, and after it half the two runs' difference where that
-is 0.05 ms or more. The split's passes, `gi_split_glow` among them, take 27.3 to 39.2 ms of a frame
-of 32.0 to 52.4 ms, their trace 14.8 to 20.3 ms of that, and the engine's own passes 4.7 to 13.0 ms,
-most of them the model pass, the GPU's passes summing to the frame within 0.4 ms at each view, and
-the split store holds 802 MB of the GPU's memory.
+is 0.05 ms or more. The split's passes, `gi_split_glow` among them, take 11.7 to 24.1 ms of a frame
+of 16.4 to 36.9 ms, their trace 1.9 to 5.4 ms of that, and the engine's own passes 4.7 to 12.7 ms,
+most of them the model pass, the GPU's passes summing to the frame within 0.2 ms at each view, and
+the split store holds 843 MB of the GPU's memory. With `gi.split_rest on` and the eye still the
+frame takes 30.1, 13.9 and 27.7 ms 300 frames after the view was set.
 
 The last column sets the rows beside the six stages of Table 2 of "Split Radiance Cascades:
 Real-Time Global Illumination via Sparse Radiance Probes" (arXiv 2607.20384v2), a single frame of
@@ -328,24 +340,24 @@ of its stages.
 
 | Pass | What it runs | First view | Door | Gallery | Table 2's stage, ms |
 |---|---|---|---|---|---|
-| `gi_split_trace` | The seen pixels' rays, traced against the meshes' triangles by the GPU, or marched through the field without its rays, each hit lit by the sun, the lamps, the glow lights and the probes about it | 20.29 | 14.78 | 17.51 | Generate rays 0.4, Trace rays 1.3 |
-| `gi_split_gather` | Each seen point's light gathered from the finest probes' tables of 130 normals, with the sky's share along its mirror way | 1.05 | 0.79 | 0.88 | Shade pixels 2.5 |
-| `gi_split_glow` | The share of its four brightest glow lights' light that reaches each seen point, read by the GPU's rays, or by marching the field without them | 3.68 | 1.46 ± 0.05 | 3.08 ± 0.35 |  |
-| `gi_split_merge` | Each cascade's light merged into the one below, the coarsest first | 6.55 | 3.32 | 6.66 | Merge 1.0 |
-| `gi_split_facings` | Each finest probe's light facing 72 normals for the hits and 130 for the gather, kept from its merged light | 3.09 | 2.97 | 3.06 |  |
-| `gi_split_seeds` | The rays of the finest probes the hits seeded, their hits lit as the pixels' are | 1.44 | 0.86 | 2.28 |  |
-| `gi_split_light` | Each way's light kept from the sums the trace adds its rays' light to | 2.12 | 2.26 | 2.48 | Deposit 2.2, its adds made in the trace |
-| `gi_split_clear`, `gi_split_keep`, `gi_split_ask`, `gi_split_ask_cascades` | The store's probes moved where its origin steps, its table emptied, its probes kept, each seen point's ask for its finest probe, and each cascade's probes asked for from the one below | 0.61 | 0.69 | 0.53 | Initialize probes 1.2 |
-| `gi_split_seed_asks` | The seeds the hits asked for, counted and taken | 0.22 | 0.07 | 0.19 |  |
-| `hdr_scene` | The window's meshes drawn into the HDR target, each pixel lit with the light of the point nearest it on its own surface and with its four brightest glow lights by the share the points about it take, marching once to each where none of them lies on its surface | 10.03 | 2.61 | 9.14 |  |
-| `shadows` | The lights' shadow maps | 1.61 | 1.34 | 1.63 |  |
-| `window_depth` | The window's own depth, for its ambient occlusion and the sun's contact shadows | 0.73 | 0.10 | 0.73 |  |
-| `ambient_occlusion` | The window's ambient occlusion | 0.37 | 0.35 | 0.38 |  |
+| `gi_split_trace` | The rays from the seen points to the finest probes in view, shared out by probe, traced against the meshes' triangles by the GPU, or marched through the field without its rays, each hit lit by the sun, the lamps, the glow lights and the probes about it | 5.38 | 1.89 | 3.70 | Generate rays 0.4, Trace rays 1.3 |
+| `gi_split_gather` | Each seen point's light gathered from the finest probes' tables of 130 normals, with the sky's share along its mirror way | 1.04 | 0.75 | 0.87 | Shade pixels 2.5 |
+| `gi_split_glow` | The share of its four brightest glow lights' light that reaches each seen point, read by the GPU's rays, or by marching the field without them | 3.65 | 1.40 | 2.73 |  |
+| `gi_split_merge` | Each cascade's light merged into the one below, the coarsest first | 6.64 | 2.73 | 6.60 | Merge 1.0 |
+| `gi_split_facings` | Each finest probe's light facing 72 normals for the hits and 130 for the gather, kept from its merged light | 3.10 | 1.15 | 2.72 |  |
+| `gi_split_seeds` | The rays of the finest probes the hits seeded, their hits lit as the pixels' are | 1.44 | 0.87 | 2.30 |  |
+| `gi_split_light` | Each way's light kept from the sums the trace adds its rays' light to | 2.00 | 2.15 | 2.26 | Deposit 2.2, its adds made in the trace |
+| `gi_split_clear`, `gi_split_keep`, `gi_split_ask`, `gi_split_ask_cascades` | The store's probes moved where its origin steps, its table emptied, its probes kept, each seen point's ask for its finest probe, and each cascade's probes asked for from the one below | 0.62 | 0.70 | 0.55 | Initialize probes 1.2 |
+| `gi_split_seed_asks` | The seeds the hits asked for, counted and taken | 0.23 | 0.05 | 0.17 |  |
+| `hdr_scene` | The window's meshes drawn into the HDR target, each pixel lit with the light of the point nearest it on its own surface and with its four brightest glow lights by the share the points about it take, marching once to each where none of them lies on its surface | 9.82 | 2.60 | 9.04 |  |
+| `shadows` | The lights' shadow maps | 1.56 | 1.34 | 1.62 |  |
+| `window_depth` | The window's own depth, for its ambient occlusion and the sun's contact shadows | 0.69 | 0.10 | 0.72 |  |
+| `ambient_occlusion` | The window's ambient occlusion | 0.36 | 0.35 | 0.38 |  |
 | `bloom`, `main_pass` | The bloom's spread and the window's pass that tonemaps the HDR target | 0.26 | 0.26 | 0.26 |  |
 | `scene_field`, `gi_glow_faces` | The field's builds and the glow lights' faces | 0.01 | 0.01 | 0.01 |  |
-| The split's passes |  | 39.2 | 27.3 ± 0.1 | 36.9 ± 0.4 | 8.6 in all |
-| The engine's own passes |  | 13.0 | 4.7 | 12.2 |  |
-| The frame |  | 52.4 | 32.0 | 49.1 ± 0.4 |  |
+| The split's passes |  | 24.1 | 11.7 ± 0.1 | 21.9 | 8.6 in all |
+| The engine's own passes |  | 12.7 | 4.7 | 12.0 |  |
+| The frame |  | 36.9 ± 0.1 | 16.4 | 34.0 |  |
 
 Each emissive surface carried as a light costs a little more, its light taken at each split ray's
 hit in its reach and at each pixel's.
@@ -363,7 +375,7 @@ rays have not met for 60 frames gives its corners back for the next that fits in
 
 All the global illumination of a frame is the split's passes and, where the lamps are lit, the glow
 lights, whose shares `gi_split_glow` finds and whose light `hdr_scene` gives each pixel. The table
-gives both in milliseconds of the development GPU's time, with the module at `17fc867`, at `High`
+gives both in milliseconds of the development GPU's time, with the module at `e9d2b40`, at `High`
 with `gi.rays on`, no validation layer and `gi.passes on`, the GPU held by no other job. With the
 lamps lit by `./e3d command sponza.lamps on` a cell reads the split's passes but `gi_split_glow`,
 the glow lights and the two together, the glow lights taken as `gi_split_glow` and `hdr_scene` less
@@ -372,27 +384,28 @@ reads the split's passes alone.
 
 Every cell is the median of 120 frames, read 300 frames after the view was set and the lamps lit, 60
 after the glow lights went off or 200 after the lamps did. `hdr_scene` with the glow lights off then
-lies within 0.12 ms of what it takes with the lamps off, at each size and view. The cells at 1920 by
-1080 and at 3840 by 2160 are the mean of two runs, each within 0.6 ms of it. The split store holds
-802 MB at each size.
+lies within 0.15 ms of what it takes with the lamps off, at each size and view. The cells at 1920 by
+1080 and at 3840 by 2160 are the mean of two runs, each within 0.3 ms of it. The split store holds
+843 MB at each size.
 
 The last two columns set the pictures at 1920 by 1080 beside `gi.reference` traced with a thousand
 samples a pixel, first with each face reflecting the indirect light by its diffuse share alone, and
 then with `gloss`, where every face a path meets reflects it by its gloss too. Each gives the
 picture's light over the reference's, and in brackets the sum of the pixels' differences over the
-reference's light.
+reference's light. Each cell is the mean of three starts, which lie within 0.006 of it at the door
+with the lamps off and within 0.001 elsewhere.
 
 | View | Lamps | 800 by 450 | 1920 by 1080 | 2560 by 1440 | 3840 by 2160 | Against the reference | Against it with `gloss` |
 |---|---|---|---|---|---|---|---|
-| First view | Off | 15.6 | 26.1 | 35.6 | 67.9 | 1.036 (0.110) | 0.955 (0.127) |
-| Door | Off | 12.4 | 19.4 | 26.8 | 51.0 | 0.857 (0.290) | 0.643 (0.391) |
-| Gallery | Off | 16.2 | 24.8 | 32.5 | 56.4 | 0.988 (0.169) | 0.855 (0.224) |
-| First view | On | 18.4 + 3.7 = 22.1 | 35.6 + 11.1 = 46.7 | 52.0 + 16.8 = 68.8 | 101.4 + 31.9 = 133.4 | 0.952 (0.402) | 0.867 (0.395) |
-| Door | On | 14.4 + 0.8 = 15.2 | 25.9 + 2.9 = 28.8 | 37.4 + 4.8 = 42.1 | 75.3 + 10.4 = 85.7 | 0.704 (0.554) | 0.674 (0.565) |
-| Gallery | On | 19.1 + 3.1 = 22.1 | 33.8 + 9.8 = 43.6 | 47.6 + 16.0 = 63.6 | 92.4 + 30.8 = 123.2 | 0.718 (0.597) | 0.646 (0.606) |
+| First view | Off | 18.0 | 18.4 | 20.7 | 25.4 | 1.037 (0.111) | 0.955 (0.127) |
+| Door | Off | 10.3 | 9.2 | 10.0 | 13.1 | 0.900 (0.320) | 0.674 (0.410) |
+| Gallery | Off | 16.6 | 16.5 | 17.9 | 21.3 | 0.985 (0.170) | 0.853 (0.226) |
+| First view | On | 19.9 + 3.7 = 23.6 | 20.5 + 10.9 = 31.4 | 23.3 + 16.2 = 39.5 | 29.3 + 30.7 = 60.1 | 0.951 (0.402) | 0.867 (0.396) |
+| Door | On | 11.8 + 0.8 = 12.5 | 10.3 + 2.8 = 13.1 | 11.3 + 4.5 = 15.8 | 14.8 + 9.9 = 24.7 | 0.705 (0.555) | 0.675 (0.566) |
+| Gallery | On | 19.3 + 3.1 = 22.4 | 19.2 + 9.4 = 28.6 | 20.9 + 14.2 = 35.1 | 25.1 + 28.2 = 53.4 | 0.717 (0.596) | 0.645 (0.605) |
 
-The split's passes but `gi_split_glow` take 3.5 to 5.5 times as long at the largest size as at the
-smallest, of 23 times the pixels, and the glow lights 8.5 to 13.1 times.
+The split's passes but `gi_split_glow` take 1.3 to 1.5 times as long at the largest size as at the
+smallest, of 23 times the pixels, and the glow lights 8.3 to 13.0 times.
 
 ### The trace's hits' light in Sponza
 
@@ -527,6 +540,7 @@ boxes leave parts of global illumination out. The same is in a running program t
 | `gi.again`, `gi.glow`, `gi.albedo`, `gi.specular`, `gi.normals`, `gi.points` `<on\|off>` | Settings that leave out the light past the first bounce, the emissive surfaces carried as lights, the surfaces' colors, their reflection of the indirect light, their normal maps or the faint glow lights taken as one point |
 | `gi.march <on\|off>` | The setting, on unless set off, that has the glow lights light each pixel straight and a split ray's hit take them by their faces, where off has the split's rays take the carried emitters' own light where they meet the window's meshes |
 | `gi.split_agree <on\|off>` | The setting, off unless set, that has each way of the split cascades' probes let the light it keeps go and start again from the frame once its frames lie past that light by their spread |
+| `gi.split_rest <on\|off>` | The setting, off unless set, that has the split cascades' probes rest once their light has settled, sending no rays until the scene or its light changes or a point comes into view, a room lit through a narrow gap reading darker at rest, one of the research scenes at 0.94 of its light |
 | `field.march <x> <y> <z> [dx] [dy] [dz] [sun]` | Marches the scene's distance field from a point along a way, or toward the sun, as the passes march it, and says where it met a surface, in which cascade and cell, and each step, with `sun` marching on from that surface toward the sun as a split ray's hit does |
 | `gi.rays <on\|off>` | The setting of whether `High` traces the split's rays through the GPU's own, against the meshes' triangles in place of the field |
 | `gi.reference <png> <samples> [bounces] [specular\|gloss]` | Path traces the window's picture through the GPU's rays, as the reference global illumination is measured by, `-1` bounces for as many as a path takes, `specular` for the first face's reflection of the indirect light and `gloss` for every face's |

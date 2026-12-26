@@ -6,8 +6,9 @@ namespace Engine;
 
 /// <summary>
 /// Global illumination, as the RadianceCascades module's split cascades, probes kept in a store
-/// near the points of the window's depth the eye sees, each traced by a ray a point a frame through
-/// the scene's distance field and gathered at each pixel's point on the GPU
+/// near the points of the window's depth the eye sees, traced by a ray a point a frame, more in a
+/// small view, as far as each probe's share of them goes, through the scene's distance field or the
+/// device's own rays, and gathered at each point on the GPU
 /// (<see cref="GlobalIlluminationStages.RecordSplitGather"/>), which the model pass adds to the
 /// window's light from all around.
 /// </summary>
@@ -92,10 +93,12 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         var environment = renderWorld.TryGet<EnvironmentMap>() is not null ? renderWorld.TryGet<ModelRenderer>()?.Environment : null;
         _black ??= device.CreateCubeMap(1, 1, new Half[6 * 4]);
         var (view, sampler) = environment is not null ? (environment.View, environment.Sampler) : (_black.View, _black.Sampler);
-        var lights = Lights(renderWorld, environment is not null, TracesMeshes(renderWorld, device));
-        // Whether the sun, the sky or a light differs from the frame before's by more than a
+        var meshes = TracesMeshes(renderWorld, device);
+        var lights = Lights(renderWorld, environment is not null, meshes);
+        // Whether the sun, the sky or a light differs from the one last told by more than a
         // hundredth, which lets the store's light about it go.
-        NoteLights(lights);
+        NoteLights(lights, environment is null ? null : renderWorld.TryGet<ModelRenderer>()?.EnvironmentSource,
+            renderWorld.TryGet<GlobalIlluminationSettings>()!.HitsRead(meshes));
         if (Sweeps(renderWorld, device)) NoteSwept(lights, plan);
         _fieldRebuilt = 0;
         foreach (var build in plan?.Builds ?? [])
@@ -145,7 +148,9 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
     public void Move(WorldStep step)
     {
         _fieldChanged = new SceneFieldPlan.Box(step.Moved(_fieldChanged.Min), step.Moved(_fieldChanged.Max));
-        MoveLightSignature(step);
+        _toldLights.Move(step);
+        for (int k = 0; k < _splitChanges.Count; k++)
+            _splitChanges[k] = new SceneFieldPlan.Box(step.Moved(_splitChanges[k].Min), step.Moved(_splitChanges[k].Max));
         ForgetLamps();
         _glowPlaces.Move(step);
         foreach (var state in _splitViews.Values)
@@ -221,7 +226,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
     }
 
     // The lights' places taken against the frame's origin as the passes read them, written in world
-    // numbers to be compared with the frame before's (NoteLights), the point and spot lights' and
+    // numbers to be compared with those last told (NoteLights), the point and spot lights' and
     // the glow lights'.
     private void PlaceLights(byte[] lights, RenderOrigin origin)
     {

@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using System.Numerics;
-using System.Runtime.CompilerServices;
 
 namespace Engine;
 
@@ -172,10 +171,11 @@ internal sealed partial class SceneFieldPlan
     private readonly Func<ModelVertex[], Part[]?> _parts;
     private readonly Func<Instance, Vector3> _tint;
     private readonly Func<Instance, bool> _carried;
-    private Dictionary<Instance, int> _seen = new(Keys.Shared);
+    private readonly Keys _keys;
+    private Dictionary<Instance, int> _seen;
     // In a frame read whole, the frame each mesh drawn the frame before last moved where that was
     // within the longer count, each drawn now, and the vertices of the meshes gone since.
-    private readonly Dictionary<Instance, long> _movedBefore = new(Keys.Shared), _movedNow = new(Keys.Shared);
+    private readonly Dictionary<Instance, long> _movedBefore, _movedNow;
     private readonly HashSet<ModelVertex[]> _departed = new(ReferenceEqualityComparer.Instance);
     // The world matrices of the meshes gone since, so a mesh drawn through one of them, as a mesh
     // uploaded again each frame or a section edited in place is, is no mesh that came (_movedIn).
@@ -184,21 +184,21 @@ internal sealed partial class SceneFieldPlan
     // vertices and its matrix, so a mesh drawn of those vertices through that matrix is that one
     // painted again and goes on from where it was.
     private readonly Dictionary<(ModelVertex[] Vertices, Matrix4x4 World), (int Frames, long MovedAt)> _departedAt = [];
-    private readonly Dictionary<Instance, (Box Bounds, long Added)> _still = new(Keys.Shared);
-    private readonly HashSet<Instance> _pending = new(Keys.Shared);
+    private readonly Dictionary<Instance, (Box Bounds, long Added)> _still;
+    private readonly HashSet<Instance> _pending;
     // Still meshes that left, kept in the field for the meshes replacing them, by the frame they left.
-    private readonly Dictionary<Instance, long> _kept = new(Keys.Shared);
+    private readonly Dictionary<Instance, long> _kept;
     // Still meshes that replaced a kept one in place and wait for cascades built since, which still
     // hold the one they replaced and so are not stamped. Stamped as boxes, a section of ground with
     // air above it would fill that air in the cascades the budget leaves for a later frame, and the
     // indirect light around it would go out for that frame and come back.
-    private readonly HashSet<Instance> _replacing = new(Keys.Shared);
+    private readonly HashSet<Instance> _replacing;
     // Still meshes that waited for their cascades having moved before they settled, which are
     // stamped meanwhile as they were while they moved. One that never moved, as a scene's meshes on
     // its first load or a world's sections streamed in, is not, since a box stands in for a mesh
     // badly where it is larger than what it holds, and the box around a building's outer walls
     // fills the building, which the sun's contact shadows then darken in every room.
-    private readonly HashSet<Instance> _movedIn = new(Keys.Shared);
+    private readonly HashSet<Instance> _movedIn;
     private readonly Vector3?[] _built;
     private readonly long[] _builtFrame;
     private readonly bool[] _dirty;
@@ -258,6 +258,10 @@ internal sealed partial class SceneFieldPlan
         _parts = parts ?? (_ => null);
         _tint = tint ?? (_ => Vector3.One);
         _carried = carried ?? (_ => false);
+        var keys = new Keys(_carried);
+        (_seen, _movedBefore, _movedNow, _still, _kept) = (new(keys), new(keys), new(keys), new(keys), new(keys));
+        (_pending, _replacing, _movedIn, _builtIn) = (new(keys), new(keys), new(keys), new(keys));
+        _keys = keys;
         Counted = Math.Clamp(cascades, 1, 8);
         FarCell = farCell > 0 ? farCell : 0;
         Cascades = Counted + (FarCell > 0 ? 1 : 0);
@@ -477,7 +481,7 @@ internal sealed partial class SceneFieldPlan
             // one painted again, as a mesh is once its texture has loaded or a panel's light is put
             // out.
             const int unread = int.MinValue;
-            var seen = new Dictionary<Instance, int>(drawn.Count, Keys.Shared);
+            var seen = new Dictionary<Instance, int>(drawn.Count, _keys);
             foreach (var (instance, _) in drawn) seen.TryAdd(instance, unread);
             _departed.Clear();
             _departedWorlds.Clear();
@@ -682,20 +686,6 @@ internal sealed partial class SceneFieldPlan
         Track();
     }
 
-    // Meshes told apart as their records are and hashed by their vertices and where they stand
-    // alone, since a record's hash of every field, the matrix's sixteen among them, is a call a
-    // field in a build that is not optimized, and the plan hashes each mesh that moves a few times
-    // a frame.
-    private sealed class Keys : IEqualityComparer<Instance>
-    {
-        public static readonly Keys Shared = new();
-
-        public bool Equals(Instance a, Instance b) => a.Equals(b);
-
-        public int GetHashCode(Instance instance) =>
-            HashCode.Combine(RuntimeHelpers.GetHashCode(instance.Vertices), instance.World.M41, instance.World.M42, instance.World.M43);
-    }
-
     // Whether a mesh of other vertices drawn through a still mesh's matrix, unsettled, lies where it was.
     private bool ReplacedBy(Instance still, List<Instance> unsettled)
     {
@@ -747,13 +737,6 @@ internal sealed partial class SceneFieldPlan
         }
         return true;
     }
-
-    // Whether two meshes are drawn the same, through the same world matrix too where `placed` is
-    // set, compared in place, where a record's equality copies each and calls a comparer a field.
-    private static bool Same(in Instance a, in Instance b, bool placed) =>
-        a.Mesh == b.Mesh && ReferenceEquals(a.Vertices, b.Vertices) && (!placed || a.World == b.World) && a.DoubleSided == b.DoubleSided
-        && a.Color == b.Color && a.Emission == b.Emission && ReferenceEquals(a.Parts, b.Parts) && a.Roughness == b.Roughness && a.Metallic == b.Metallic
-        && a.LightThrough == b.LightThrough;
 
     // The meshes drawn, read in place where they are a list or an array, as the field's are.
     private static ReadOnlySpan<(Instance Instance, bool Skinned)> Span(IReadOnlyList<(Instance Instance, bool Skinned)> drawn) => drawn switch

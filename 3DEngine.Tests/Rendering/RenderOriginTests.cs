@@ -677,9 +677,9 @@ public sealed class RenderOriginTests : IDisposable
             var lamp = at + new Vector3(1.5f, 1.25f, 1.25f);
             // A place is told apart within a hundredth of a unit, so a lamp carried across a room
             // far out begins the probes' cycles again as one near the world's origin does.
-            GlobalIlluminationRenderer.LightsDiffer(Lights(lamp), Lights(at + new Vector3(0, 1.25f, 1.25f)))
+            ToldLights.Differ(Lights(lamp), Lights(at + new Vector3(0, 1.25f, 1.25f)))
                 .Should().BeTrue($"a lamp carried a unit and a half {at.X} units out is a change of the lights");
-            GlobalIlluminationRenderer.LightsDiffer(Lights(lamp), Lights(lamp, 4.02f))
+            ToldLights.Differ(Lights(lamp), Lights(lamp, 4.02f))
                 .Should().BeFalse($"a lamp brighter by a two hundredth {at.X} units out is the same light");
         }
     }

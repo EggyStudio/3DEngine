@@ -23,7 +23,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
         public Vector3 Eye;
         public Vector3 Origin;
         public float Unused7;
-        public uint OwnCut, CoarseCut, Unused10, Unused11;
+        public uint OwnCut, CoarseCut, Rest, Unused11;
         public uint First1, First2, First3, First4;
         public uint First5, First6, First7, First8;
     }
@@ -77,15 +77,16 @@ internal sealed unsafe partial class GlobalIlluminationStages
     /// Records a frame of the RadianceCascades module's split cascades over the window
     /// (<c>gi_split.slang</c>) after the frame's lights are written, in the order its passes run,
     /// the store's probes asked for by the points of <paramref name="depth"/> the eye sees and by
-    /// those of each of <paramref name="others"/>, a ray traced from each point, the rays' light
-    /// kept and merged from the coarsest cascade down, and gathered at each point into
+    /// those of each of <paramref name="others"/>, rays traced from each point, their light kept
+    /// and merged from the coarsest cascade down, and gathered at each point into
     /// <paramref name="surface"/>, left ready for the model pass to read, and each point's gather
     /// read by its causes into the surface's <see cref="GpuSurfaceGather.Causes"/> where it holds
-    /// them. A point is a texel of the depth and traces a ray for each of the view's pixels whose
-    /// middle falls in it. Each point takes the normal <paramref name="normals"/> holds beside the
-    /// depth where it holds one (<see cref="WindowDepth.Normals"/>). Each way whose rays may cross
-    /// a box of <paramref name="changes"/>, the store's <see cref="GpuSplitStore.Changes"/> bytes,
-    /// lets the light it kept go. The store holds its probes about <paramref name="eye"/>, the
+    /// them. A point is a texel of the depth and traces a ray a frame, more where its probe is
+    /// new, a change let its light go or the view is small, and fewer where many points share the
+    /// probe. Each point takes the normal <paramref name="normals"/> holds beside the depth where
+    /// it holds one (<see cref="WindowDepth.Normals"/>). Each way whose rays may cross a box of
+    /// <paramref name="changes"/>, the store's <see cref="GpuSplitStore.Changes"/> bytes, lets the
+    /// light it kept go. The store holds its probes about <paramref name="eye"/>, the
     /// window's eye in its places, and every other place the passes take, the boxes of changes with
     /// them, stands against the eye, as the frame's origin stands at <paramref name="origin"/>, so
     /// a place near the eye rounds as one near the frame's origin. Where its origin stepped by
@@ -95,13 +96,15 @@ internal sealed unsafe partial class GlobalIlluminationStages
     /// is given and its build was made, and else the field. Their hits take the glow lights in
     /// closed form through the traces built with them where <paramref name="glowing"/> says, and
     /// else through those built without, and the share of their light let through to each point is
-    /// found where it says (<see cref="GpuSurfaceGather.GlowShares"/>).
+    /// found where it says (<see cref="GpuSurfaceGather.GlowShares"/>). Where <paramref
+    /// name="rest"/> says, a way whose light has settled takes no ray until a box of
+    /// <paramref name="changes"/> wakes the store.
     /// </summary>
     /// <returns>What the recording holds, to free once no frame in flight reads it.</returns>
     public IDisposable RecordSplitGather(ICommandBuffer commandBuffer, GpuGiLights lights, GpuSurfaceGather surface, GpuSplitStore store, GpuSceneField field,
         IImageView depth, ISampler depthSampler, IImageView normals, ReadOnlySpan<byte> view, IImageView environment, ISampler environmentSampler,
         GpuRayScene? rays, Vector3 origin, Vector3 eye, ReadOnlySpan<byte> changes, bool agree = false, IReadOnlyList<SplitView>? others = null,
-        bool glowing = true, (int X, int Y, int Z) steps = default)
+        bool glowing = true, (int X, int Y, int Z) steps = default, bool rest = false)
     {
         var meshes = rays is not null && SplitTracesRays;
         var first = meshes ? RaySplitStage : SplitStage;
@@ -137,7 +140,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
         // (gi_split.slang), the passes over the points run over the other views' after the
         // window's.
         var shape = store.Shape;
-        var push = StorePush(store, eye, origin) with { Agree = agree ? 1u : 0u };
+        var push = StorePush(store, eye, origin) with { Agree = agree ? 1u : 0u, Rest = rest ? 1u : 0u };
         var points = PointsOf(surface);
         void Pass(uint pass, int cascade, long threads) => SplitPass(cmd, layout, ref push, pass, cascade, threads);
         void Viewed(uint pass)
@@ -145,7 +148,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
             for (int i = 0; i < viewed.Count; i++)
             {
                 Bind(sets[i]);
-                Pass(pass, 0, pass == 4 ? PixelsOf(viewed[i].Surface) : PointsOf(viewed[i].Surface));
+                Pass(pass, 0, PointsOf(viewed[i].Surface));
             }
             if (viewed.Count > 0) Bind(set);
         }
@@ -171,7 +174,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
             Pass(3, c, shape.PoolProbes(c));
         MarkGlobalIllumination(commandBuffer, "gi_split_ask_cascades");
         Kernel(glowing ? SeenKernel : LamplessSeenKernel);
-        Pass(4, 0, PixelsOf(surface));
+        Pass(4, 0, points);
         Viewed(4);
         MarkGlobalIllumination(commandBuffer, "gi_split_trace");
         Kernel(glowing ? SeedKernel : LamplessSeedKernel);
@@ -248,9 +251,8 @@ internal sealed unsafe partial class GlobalIlluminationStages
         return run;
     }
 
-    // A view's points, a texel of its depth each, and its pixels, each of which traces a ray.
+    // A view's points, a texel of its depth each, which trace the rays they ask probes for.
     private static long PointsOf(GpuSurfaceGather surface) => (long)surface.Width * surface.Height;
-    private static long PixelsOf(GpuSurfaceGather surface) => (long)surface.Pixels.Width * surface.Pixels.Height;
 
     // Turns the images the split's gather writes, its light, the sky's shares and the glow lights',
     // from what the model pass reads into what the passes write, or back.

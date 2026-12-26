@@ -29,7 +29,7 @@ internal sealed class GlobalIlluminationPlugin : IPlugin
     }
 
     // The settings copied into the render world each frame, or taken out where the program has
-    // none.
+    // none, and the seconds the frame took.
     private sealed class SettingsExtract : IExtractSystem
     {
         public void Run(World world, RenderWorld renderWorld)
@@ -37,6 +37,8 @@ internal sealed class GlobalIlluminationPlugin : IPlugin
             if (world.TryGetResource<GlobalIlluminationSettings>(out var settings))
                 renderWorld.Set(settings);
             else renderWorld.Remove<GlobalIlluminationSettings>();
+            if (renderWorld.TryGet<GlobalIlluminationRenderer>() is { } renderer)
+                renderer.FrameSeconds = world.TryGetResource<Time>(out var time) ? (float)time.DeltaSeconds : 0;
         }
     }
 

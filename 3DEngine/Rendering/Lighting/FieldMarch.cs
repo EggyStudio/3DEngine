@@ -15,9 +15,9 @@ namespace Engine;
 /// the cell keeps a double-sided face's plane, a surface met under a tenth of a cell, and a step of
 /// the distance or a quarter of a cell, whichever is longer, 64 at most. A march that leaves every
 /// cascade or takes its 64 steps meets nothing, so the light a hit marches toward reaches it, as
-/// <c>directLight</c> in <c>gi.slang</c> takes it. The march toward the sun from a surface starts a
-/// cell and a half off it along the field's normal there and a cell along the way, as a probe's hit
-/// marches toward the sun where the window's shadow map does not hold it.
+/// <c>directReflected</c> in <c>gi.slang</c> takes it. The march toward the sun from a surface
+/// starts a cell and a half off it along the field's normal there and a cell along the way, as a
+/// probe's hit marches toward the sun where the window's shadow map does not hold it.
 /// </remarks>
 internal sealed class FieldMarch
 {
@@ -153,7 +153,7 @@ internal sealed class FieldMarch
             text.Append("and meeting no surface it has none to march on from");
             return text.ToString();
         }
-        // As directLight starts a hit's march, by the cell of the finest cascade holding the hit.
+        // As directReflected starts a hit's march, by the cell of the finest cascade that holds it.
         var hit = origin + way * first;
         var c = CascadeAt(hit, 1);
         var cell = c < 0 ? 0 : _cascades[c].W;

@@ -258,8 +258,8 @@ internal sealed partial class GlobalIlluminationRenderer
         // marched to, the rays are traced by the kernels built without them.
         _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordSplitGather(renderContext.CommandBuffer, _lights!, first.Surface, _split, field, first.Depth,
             first.DepthSampler, first.Normals, first.View, environment, environmentSampler, _rays, fromEye, storeEye,
-            GpuSplitStore.ChangesOf(SplitChanges(renderWorld, origin), fromEye), renderWorld.TryGet<GlobalIlluminationSettings>()!.SplitAgree, others,
-            glowing: _glowMarched > 0, steps: steps)));
+            GpuSplitStore.ChangesOf(TakeSplitChanges(renderWorld, origin), fromEye), renderWorld.TryGet<GlobalIlluminationSettings>()!.SplitAgree, others,
+            glowing: _glowMarched > 0, steps: steps, rest: renderWorld.TryGet<GlobalIlluminationSettings>()!.SplitRest)));
         _splitRan = (_frame, storeEye, storeOrigin, fromEye, field, environment, environmentSampler);
     }
 
@@ -271,6 +271,7 @@ internal sealed partial class GlobalIlluminationRenderer
         _split = null;
         _splitOrigin = null;
         _splitRan = null;
+        ForgetSplitChanges();
         foreach (var state in _splitViews.Values) _retired.Add((_frame, state));
         _splitViews.Clear();
     }
