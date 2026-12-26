@@ -61,8 +61,9 @@ jobs:
     # building lavapipe where its cache holds none. Each stays one process for the whole suite,
     # which shows a setting one test leaves for another that the parts hide. On lavapipe of Mesa
     # 26.3 with four threads on four processors and no cache of its shaders the suite in order took
-    # 45 minutes, global illumination's class 25 of them, and a run past 95 moves that class to a
-    # job of its own.
+    # 45 minutes, global illumination's class 25 of them, and the ray scene's tests that
+    # E3D_CPU_RAYS turns on add seven and a half. A run past 95 moves that class to a job of its
+    # own.
     strategy:
       fail-fast: false
       matrix:
@@ -159,8 +160,9 @@ jobs:
       # the day's date as a seed, so a system leaning on an order nothing asks for meets a new order
       # each day, and a failure names the seed that runs it again. A test is held to ten minutes,
       # twice the script's own limit, as on Windows, since the split cascades drawn on the CPU
-      # lengthen a drawing test's frames, the longest test taking under three minutes on four
-      # processors.
+      # lengthen a drawing test's frames, the longest test taking under five minutes on four
+      # processors. E3D_CPU_RAYS has the short tests of the ray scene turn the device's rays on,
+      # which no runner's GPU traces, in the job in order alone, so they are drawn once a push.
       - run: |
           if [ "${{ matrix.pass }}" = shuffled ]; then
             python3 build/test.py --no-build --timeout-minutes 105 --hang-minutes 10 --shuffle-seed "$(date -u +%Y%m%d)" --shuffled-only
@@ -168,6 +170,7 @@ jobs:
             python3 build/test.py --no-build --timeout-minutes 105 --hang-minutes 10
           fi
         env:
+          E3D_CPU_RAYS: ${{ matrix.pass == 'order' && '1' || '0' }}
           E3D_REQUIRE_VALIDATION: '1'
           E3D_REQUIRE_VULKAN: '1'
           MALLOC_ARENA_MAX: '2'

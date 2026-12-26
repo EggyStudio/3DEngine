@@ -156,11 +156,12 @@ physics, text and fonts, audio, audio streams and waves, and files
   split radiance cascades whose rays march the field or, at `High` on a GPU that traces rays, meet
   the meshes' own triangles, are built (RENDERING.md §4). A glossy surface reflects a
   reflection probe's capture inside its box and the environment outside one, and none of the light
-  the cascades hold along its mirror way. A device that draws on its CPU traces no rays, since
-  lavapipe crashes in a fragment shader that reads a uniform buffer in a loop after a ray query, on
-  Mesa 25.2, 26.2 and main, whose reproduction and the text of an issue for Mesa's tracker are in
-  `build/mesa/ray-query-fragment`, so CI tests the ray-query path nowhere and the development GPU
-  alone draws it. Lavapipe also crashes, reading a null pointer the same way, where a loop over the
+  the cascades hold along its mirror way. A device that draws on its CPU traces no rays by default,
+  since lavapipe crashes in a fragment shader that reads a uniform buffer in a loop after a ray
+  query, on Mesa 25.2, 26.2 and 26.3, whose reproduction and the text of an issue for Mesa's tracker
+  are in `build/mesa/ray-query-fragment`. The engine's ray queries stand in compute shaders alone,
+  so CI draws the short tests of the ray scene with them on lavapipe, and the development GPU alone
+  draws the rest. Lavapipe also crashes, reading a null pointer the same way, where a loop over the
   lamps stands ahead of the sun's branch, in the model pass and in the compute passes of global
   illumination alike, a uniform buffer read in a loop in a branch some invocations skip, very likely
   the same fault, whose reproduction and issue text are in `build/mesa/uniform-loop-compute`, so

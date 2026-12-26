@@ -488,8 +488,10 @@ offers. Windows draws on lavapipe too, from Mesa's Windows build, with LunarG's 
 validation layer of the same version, pinned in the workflow, and macOS draws on its GPU through
 MoltenVK, with the loader and the layer from Homebrew. On each the render tests and the reference frames run under the validation layer,
 `E3D_REQUIRE_VULKAN` and `E3D_REQUIRE_VALIDATION` failing them where the device or the layer does
-not start rather than letting them skip, and `build/play-game.sh Slide` builds a game from the
-package and draws 300 frames of it offscreen, failing on an error the layer reports.
+not start rather than letting them skip. No runner's GPU traces rays from a shader, so
+`E3D_CPU_RAYS` is 1 in the Linux job that runs the suite in order, where the short tests of the ray
+scene turn lavapipe's rays on for themselves. On each system `build/play-game.sh Slide` then builds a
+game from the package and draws 300 frames of it offscreen, failing on an error the layer reports.
 `build/play-native.sh Slide` then publishes it native from the package, linked by the runner's own
 toolchain, Visual Studio's on Windows and Xcode's on macOS, as the examples job does on Linux, and
 draws it the same way, a failure named in an error annotation with the compiler's or the linker's

@@ -7,6 +7,31 @@ batch.
 
 ## Items done
 
+368. **RENDERING.md tells of passes that are gone.** Done at `67ed84ff`, pushed on 2026-12-26, its
+    run green on every job. Found on 2026-12-25. 165 of its lines speak of the screen's probes, and
+    no shader or C# file has them any more; TODO.md has one such line. Its global illumination
+    section is about 3,700 lines, most of them on trials of layouts taken out since. The section is
+    written again as what the engine does today, the split first and the sweep as the one that
+    waits, with the figures of today's commits alone. What was tried and left stands in the devlog
+    and in the review's archive, so nothing is copied over. Between two readings and in a commit of
+    its own, after item 364.
+
+370. **`gi.split_agree` goes.** Done at `ac9fdda0`, pushed on 2026-12-26, its run green on every
+    job. Written on 2026-12-26. The setting has a way of the store start again once its frames lie
+    past the light it keeps. It is off unless set, no command file sets it, and both readings beside
+    it in docs/command-line.md are worse with it on. A lamp switched on lies 0.087 off its settled
+    light 32 frames after with it, against 0.062 without. The corridor's points swing by 0.116 of
+    their light, against 0.043. A change is told by its box since then, and with the limit on a
+    probe's rays each way takes fewer rays a frame than when the setting was made, so it has less
+    use than before.
+
+    After item 364's pointer commit, in a commit of its own: the setting and its line in
+    EngineSettings, the renderer's push, the shader's comment and its argument, the sentence the
+    command prints, the row in docs/global-illumination.md, the sentence in docs/command-line.md and
+    `BounceRoomsTests.SplitAgree.cs`. A row in that file that reads the light with the setting off,
+    and that no other test reads, moves to its neighbors first. The frame is unchanged, so no
+    picture is due. RadianceCascades item 95 takes the step out of the module after it.
+
 372. **A lamp that flickers is not told at every frame.** Done at `a73ec471`, pushed on 2026-12-26,
     its run green on every job. Written on 2026-12-26 from item 364. A glow light tells the split's
     store each change of its light by a hundredth, and each lets go every way in its reach. A lamp
@@ -31071,6 +31096,15 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `ac9fdda0`, the store's own agreement setting out, pushed on 2026-12-26 with its run
+green on every job. Item 368 is committed after it, then come items 369, 371 and 373, with item 374
+ahead of them once the module's item 99 is green. The heads before it stand in REVIEW-ARCHIVE.md
+under Head records.
+
+Reviewed up to `a73ec471`, the split's rays sent by the probes in view and each change of light told
+to its store, pushed on 2026-12-26 with its run green on every job. Item 370 comes next, then items
+374, 368, 369, 371 and 373. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `ce4c8419`, the row of the glow lights' shadow read where the half-size light ends,
 pushed on 2026-12-26 with its run green on every job. Item 364's steps stand on main but for its

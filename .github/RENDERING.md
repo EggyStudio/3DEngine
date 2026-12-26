@@ -2369,7 +2369,7 @@ The sources of the methods the renderer's comments name, each given once here.
 | The horizons' falloff from 0.385 of the radius (`ao.slang`) | Intel's XeGTAO, https://github.com/GameTechDev/XeGTAO |
 | Interleaved gradient noise, and the bloom's downsample of thirteen texels | Jorge Jimenez, "Next Generation Post Processing in Call of Duty: Advanced Warfare", SIGGRAPH 2014 |
 | Separable screen-space subsurface scattering (`subsurface_blur.slang`) | Jorge Jimenez and others, "Separable Subsurface Scattering", Computer Graphics Forum, 2015 |
-| The air's light scattered twice or more (`atmosphere_scatter.slang`) | Sébastien Hillaire, "A Scalable and Production Ready Sky and Atmosphere Rendering Technique", EGSR 2020 |
+| The air's light scattered twice or more (the Atmosphere module's `SkyLane.cs`) | Sébastien Hillaire, "A Scalable and Production Ready Sky and Atmosphere Rendering Technique", EGSR 2020 |
 | The fog's light summed as it fades through a slice (`fog_integrate.slang`) | Sébastien Hillaire, "Physically Based and Unified Volumetric Rendering in Frostbite", SIGGRAPH 2015 |
 | The circular occluders (`CircularOccluders`, `Shaders/cortao/`) | Daniel Isheden's CORTAO, https://github.com/theagentd/CORTAO, taken at its commit 420b168 (THIRD-PARTY-NOTICES.md) |
 | The tonemapping reference pictures under `3DEngine.Tests/Rendering/References/tonemapping` | BevyCSharp's `BevyCSharp.Tests/references/tonemapping` at its commit 64ec311, drawn by Bevy 0.19.1 |

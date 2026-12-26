@@ -30,9 +30,19 @@ internal sealed unsafe partial class GraphicsDevice
 
     /// <summary>
     /// Whether a shader traces rays through acceleration structures of the scene's triangles
-    /// (<c>VK_KHR_ray_query</c>), which the device turns on where the driver has it.
+    /// (<c>VK_KHR_ray_query</c>), which the device turns on where the driver has it. A device that
+    /// draws on its CPU leaves them off unless <see cref="RaysOnCpu"/> asks for them.
     /// </summary>
     public bool CanQueryRays { get; private set; }
+
+    /// <summary>
+    /// Whether a device made from here on that draws on its CPU traces rays from a shader too,
+    /// where its driver runs the split cascades' kernels
+    /// (<see cref="GraphicsAdapterInfo.FaultsSplitTrace"/>). Off by default, so the cascades' rays
+    /// march the scene's field there, as on a GPU that traces none. The ray scene's tests turn it
+    /// on for themselves where a build asks for it.
+    /// </summary>
+    internal static bool RaysOnCpu { get; set; }
 
     /// <summary>
     /// Whether a shader indexes an array of textures by a value that differs from one invocation to
@@ -152,15 +162,18 @@ internal sealed unsafe partial class GraphicsDevice
         // Vulkan 1.4's host image copy, which 1.4 leaves optional (ChooseHostCopy).
         ChooseHostCopy(vulkan14.hostImageCopy);
         ChoosePackedPositions();
-        // Left off on a device that draws on its CPU, since lavapipe of Mesa 25.2 crashes in the
-        // model pass's fragment stage at its first ray query into structures a GPU traces.
+        // Rays are left off on a device that draws on its CPU unless RaysOnCpu asks for them.
+        // Lavapipe of Mesa 25.2 to 26.3 crashes in a fragment shader that reads a uniform buffer in
+        // a loop after a ray query (build/mesa/ray-query-fragment). The engine's ray queries stand
+        // in compute shaders alone, which lavapipe of Mesa 26.3 runs.
         _instanceApi.vkGetPhysicalDeviceProperties(_physicalDevice, out var device);
         var onCpu = device.deviceType == VkPhysicalDeviceType.Cpu;
         // No samples along a slant on a device that draws on its CPU, since lavapipe's sixteen blur
         // a texture drawn at its own size, which a GPU's leave whole.
         _maxAnisotropy = onCpu ? 1 : Math.Max(1, device.limits.maxSamplerAnisotropy);
         _samplerLimit = Math.Max(1, device.limits.maxSamplerAllocationCount);
-        CanQueryRays = hasRayExtensions && structures.accelerationStructure && rayQuery.rayQuery && vulkan12.bufferDeviceAddress && !onCpu;
+        CanQueryRays = hasRayExtensions && structures.accelerationStructure && rayQuery.rayQuery && vulkan12.bufferDeviceAddress
+            && (!onCpu || RaysOnCpu && !_adapterInfo.FaultsSplitTrace);
         if (CanQueryRays) extensionNames.AddRange(rayExtensions);
         var enabledRayQuery = new VkPhysicalDeviceRayQueryFeaturesKHR { rayQuery = true };
         var enabledStructures = new VkPhysicalDeviceAccelerationStructureFeaturesKHR { accelerationStructure = true, pNext = &enabledRayQuery };
@@ -190,7 +203,7 @@ internal sealed unsafe partial class GraphicsDevice
 
         Logger.Debug($"Enabling device extensions: {string.Join(", ", extensionNames)}");
         Logger.Info(CanQueryRays ? "Ray queries: on"
-            : hasRayExtensions && onCpu ? "Ray queries: off, on a device that draws on its CPU, whose ray queries crash in the model pass"
+            : hasRayExtensions && onCpu ? "Ray queries: off on a device that draws on its CPU, since lavapipe of Mesa 25.2 to 26.3 crashes in a fragment shader that reads a uniform buffer in a loop after one"
             : "Ray queries: off, the driver lacks them");
         using var deviceExts = new VkStringArray(extensionNames);
         VkDeviceCreateInfo createInfo = new()

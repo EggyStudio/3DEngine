@@ -25,6 +25,8 @@ Kaplanyan, from Intel's Sample Library, under CC BY 4.0.
 Done that day
 
 - Item 366 at `ce4c8419`. The lamps' light on the vaults over the lanterns.
+- Item 368 at `67ed84ff`. RENDERING.md tells of passes that are gone.
+- Item 370 at `ac9fdda0`. `gi.split_agree` goes.
 - Item 372 at `a73ec471`. A lamp that flickers is not told at every frame.
 
 ## 2026-12-25

@@ -330,7 +330,7 @@ public sealed partial class GlobalIlluminationTests
         foreach (var (mesh, _, _) in meshes) UnloadMesh(mesh);
     }
 
-    [NeedsRayQueryTheory]
+    [NeedsRayQueryTheory(OnTheCpu = true)]
     [Trait("Category", "Render")]
     [InlineData("flush in the east wall")]
     [InlineData("on the floor", Skip = SplitHolds.HorizonWays)]

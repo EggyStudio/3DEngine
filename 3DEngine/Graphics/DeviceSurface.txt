@@ -114,6 +114,7 @@ sealed class Engine.GraphicsDevice : IDisposable, IGraphicsDevice
   internal static bool CountedAsError(VkDebugUtilsMessageSeverityFlagsEXT severity, string? id)
   internal static bool HoldsBlocks(IImage image)
   internal static bool LeaveValidationOff { get; set; }
+  internal static bool RaysOnCpu { get; set; }
   internal static string PipelineCachePath { get; }
   internal static string ProgramPipelineCachePath { get; }
   internal static string ValidationLine(VkDebugUtilsMessageTypeFlagsEXT type, string message, VkDebugUtilsMessageSeverityFlagsEXT severity)

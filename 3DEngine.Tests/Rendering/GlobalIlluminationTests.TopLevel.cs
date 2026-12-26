@@ -7,7 +7,7 @@ namespace Engine.Tests.Rendering;
 // The top level of the window's copies as the device's rays meet them, kept while none changes.
 public sealed partial class GlobalIlluminationTests
 {
-    [NeedsRayQueryFact]
+    [NeedsRayQueryFact(OnTheCpu = true)]
     [Trait("Category", "Render")]
     public void The_Ray_Scenes_Top_Level_Is_Built_Again_The_Frame_A_Copy_Moves_Comes_Or_Goes_And_Kept_While_None_Does()
     {
@@ -48,8 +48,12 @@ public sealed partial class GlobalIlluminationTests
         var rays = GetApp().World.Resource<Engine.Renderer>().RenderWorld.TryGet<GlobalIlluminationRenderer>()?.Rays;
         rays.Should().NotBeNull("High traces the device's rays here");
         var settled = rays!.TopBuilds;
-        Frames(580);
-        rays.TopBuilds.Should().Be(settled, "no copy moved, came or went in 580 frames");
+        // The whole form holds the room still for 580 frames and the short form for 80 (WholeForm),
+        // past the count of frames after which a mesh no copy places is given back, in under two
+        // minutes where the whole takes seven and a half.
+        var still = WholeForm.Here ? 580 : 80;
+        Frames(still);
+        rays.TopBuilds.Should().Be(settled, $"no copy moved, came or went in {still} frames");
 
         void Changed(string change)
         {

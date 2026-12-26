@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Reflection;
 
 [assembly: Engine.Tests.RequiredDeviceAttribute]
+[assembly: Engine.Tests.RaysOnTheCpuAttribute]
 
 namespace Engine.Tests;
 
@@ -234,6 +235,11 @@ public sealed class NeedsRayQueryFactAttribute : FactAttribute
             Skip = "The Vulkan device here traces no rays from a shader. It lacks VK_KHR_ray_query or VK_KHR_acceleration_structure, "
                    + "or draws on its CPU, where the engine leaves them off.";
     }
+
+    /// <inheritdoc cref="RaysOnTheCpuAttribute"/>
+    public bool OnTheCpu { get => _cpu; set => Skip = (_cpu = value) && RaysOnTheCpuAttribute.Asked.Value ? null : Skip; }
+
+    private bool _cpu;
 }
 
 /// <summary>Skipped as <see cref="NeedsRayQueryFactAttribute"/> is, for a theory.</summary>
@@ -243,6 +249,45 @@ public sealed class NeedsRayQueryTheoryAttribute : TheoryAttribute
     {
         if (new NeedsRayQueryFactAttribute().Skip is { } reason) Skip = reason;
     }
+
+    /// <inheritdoc cref="RaysOnTheCpuAttribute"/>
+    public bool OnTheCpu { get => _cpu; set => Skip = (_cpu = value) && RaysOnTheCpuAttribute.Asked.Value ? null : Skip; }
+
+    private bool _cpu;
+}
+
+/// <summary>
+/// Turns the rays on for a test of the ray scene that <c>OnTheCpu</c> marks, on a device that draws
+/// on its CPU, where <c>E3D_CPU_RAYS</c> is 1 as in the Linux job that runs the suite in order.
+/// </summary>
+/// <remarks>
+/// The engine leaves such a device's rays off (<see cref="GraphicsDevice.CanQueryRays"/>), and
+/// they are on for as long as a marked test runs, so every other test there reads the light the
+/// field's march finds. The tests marked are those short enough on a CPU.
+/// </remarks>
+[AttributeUsage(AttributeTargets.Assembly)]
+public sealed class RaysOnTheCpuAttribute : Xunit.Sdk.BeforeAfterTestAttribute
+{
+    // Whether the device draws on its CPU and runs the split's kernels, and the build asks.
+    internal static readonly Lazy<bool> Asked = new(() => Environment.GetEnvironmentVariable("E3D_CPU_RAYS") == "1"
+        && Probes.Adapter.Value is { DeviceType: GraphicsDeviceType.Cpu, FaultsSplitTrace: false });
+
+    public override void Before(MethodInfo methodUnderTest)
+    {
+        if (!Marked(methodUnderTest) || !Asked.Value) return;
+        // Read first, so the probe holds what every other test's device does.
+        _ = Probes.RayQuery.Value;
+        GraphicsDevice.RaysOnCpu = true;
+    }
+
+    public override void After(MethodInfo methodUnderTest)
+    {
+        if (Marked(methodUnderTest)) GraphicsDevice.RaysOnCpu = false;
+    }
+
+    private static bool Marked(MethodInfo test) =>
+        test.GetCustomAttribute<NeedsRayQueryFactAttribute>() is { OnTheCpu: true }
+        || test.GetCustomAttribute<NeedsRayQueryTheoryAttribute>() is { OnTheCpu: true };
 }
 
 /// <summary>

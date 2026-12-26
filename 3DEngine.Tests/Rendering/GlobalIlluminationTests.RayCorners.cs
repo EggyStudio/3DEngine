@@ -9,7 +9,7 @@ namespace Engine.Tests.Rendering;
 // mesh that leaves taken by the next that fits in them.
 public sealed partial class GlobalIlluminationTests
 {
-    [NeedsRayQueryFact]
+    [NeedsRayQueryFact(OnTheCpu = true)]
     [Trait("Category", "Render")]
     public void The_Ray_Scenes_Corners_Grow_And_Are_Packed_Again_Without_The_Frame_Waiting_For_The_Device()
     {
@@ -69,7 +69,7 @@ public sealed partial class GlobalIlluminationTests
         UnloadModel(mirror);
     }
 
-    [NeedsRayQueryFact]
+    [NeedsRayQueryFact(OnTheCpu = true)]
     [Trait("Category", "Render")]
     public void A_Mesh_That_Leaves_The_Ray_Scene_Gives_Its_Corners_To_The_Next_That_Fits_In_Them()
     {

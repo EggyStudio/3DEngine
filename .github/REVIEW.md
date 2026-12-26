@@ -1,8 +1,9 @@
 # Review
 
-Reviewed up to `a73ec471`, the split's rays sent by the probes in view and each change of light told
-to its store, pushed on 2026-12-26 with its run green on every job. Item 370 comes next, then items
-374, 368, 369, 371 and 373. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `67ed84ff`, the global illumination section of RENDERING.md written again as what the
+engine does today, pushed on 2026-12-26 with its run green on every job. Items 369, 371 and 373 come
+after it, with item 374 ahead of them once the module's item 99 is green. The heads before it stand
+in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -348,6 +349,11 @@ changes.
     with the unweighted figures and the two measured alternatives in reply 172 for 310 to start
     from.
 
+    Those readings are of 2026-12-02, before the points at half size and the store's later rules.
+    After item 369 the rows held under `SplitHolds.OverTheGrid` are run once with their skips lifted
+    in a tree of their own, and one table holds each row's bound, its reading then and its reading
+    at the pin. A row that meets its bound loses its skip in the next commit of tests.
+
 337. **The door's speck read at its pixels, from run to run.** Written on 2026-12-06 from reply 200.
     At `2028895` the door's left wall's top right third reads 1.60 of its reference in one run and
     1.17 in the next, ten of its 1,028 pixels holding a third of its light in the first and a
@@ -661,14 +667,6 @@ changes.
     Read beside it: a lantern's panes seen through, far brighter than the trace's, and a white dash
     at the gallery's jamb, about (1052, 508) to (1052, 569), both on main before `0cf983f9` too.
 
-368. **RENDERING.md tells of passes that are gone.** Found on 2026-12-25. 165 of its lines speak of
-    the screen's probes, and no shader or C# file has them any more; TODO.md has one such line. Its
-    global illumination section is about 3,700 lines, most of them on trials of layouts taken out
-    since. The section is written again as what the engine does today, the split first and the sweep
-    as the one that waits, with the figures of today's commits alone. What was tried and left stands
-    in the devlog and in the review's archive, so nothing is copied over. Between two readings and
-    in a commit of its own, after item 364.
-
 369. **The rows that need the device's rays, run on lavapipe.** Written on 2026-12-26. No runner's
     device has ray queries for the engine: macOS draws on a GPU without them, and the engine leaves
     them off on every device that draws on its CPU, since lavapipe of Mesa 25.2 crashed at them. So
@@ -684,21 +682,6 @@ changes.
     name the Mesa release that crashes and no longer say that every such device does. The classes'
     times on the runner are read from the first run, and a class past 10 minutes there goes back to
     a GPU.
-
-370. **`gi.split_agree` goes.** Written on 2026-12-26. The setting has a way of the store start
-    again once its frames lie past the light it keeps. It is off unless set, no command file sets
-    it, and both readings beside it in docs/command-line.md are worse with it on. A lamp switched on
-    lies 0.087 off its settled light 32 frames after with it, against 0.062 without. The corridor's
-    points swing by 0.116 of their light, against 0.043. A change is told by its box since then, and
-    with the limit on a probe's rays each way takes fewer rays a frame than when the setting was
-    made, so it has less use than before.
-
-    After item 364's pointer commit, in a commit of its own: the setting and its line in
-    EngineSettings, the renderer's push, the shader's comment and its argument, the sentence the
-    command prints, the row in docs/global-illumination.md, the sentence in docs/command-line.md and
-    `BounceRoomsTests.SplitAgree.cs`. A row in that file that reads the light with the setting off,
-    and that no other test reads, moves to its neighbors first. The frame is unchanged, so no
-    picture is due. RadianceCascades item 95 takes the step out of the module after it.
 
 371. **The first frame after a cut is black.** Written on 2026-12-26 from item 364. After a cut of
     the eye to a place whose probes are not in the store, the probes' light is missing for one frame
@@ -741,11 +724,10 @@ changes.
     few probes behind and stays between 4.9 and 5.0 ms. The gallery's cell with the lamps on stands
     about 2 ms too low for the same cause.
 
-    The door's cells on the global illumination page were read after the lamps' switch, so they
-    stand too low for an eye that walks there. The commit of item 370 reads them again after a plain
-    cut, at each size, and the page says how they are read. Every cell of a view is read so from
-    then on. With the module's commit the cells are read once more, beside a slow walk through the
-    first view, the door and the gallery, by pass.
+    The cells on the global illumination page were read again after a plain cut at `ac9fdda0`, at
+    each size, and the page says how they are read. Every cell of a view is read so from then on.
+    With the module's commit the cells are read once more, beside a slow walk through the first
+    view, the door and the gallery, by pass.
 
 ## Verdicts
 

@@ -15,12 +15,13 @@ fragment stage, so it is best filed as a second reproduction on this issue.
 podman run --rm -v "$PWD":/repro:ro,Z ubuntu:24.04 /repro/run.sh
 ```
 
-Measured on 2026-10-08.
+Measured on 2026-10-08, and Mesa 26.3.1 on 2026-12-26 with `comp.glsl` compiled by slangc.
 
 | lavapipe | `comp.glsl` |
 |---|---|
 | Mesa 25.2.8 with LLVM 20.1.2, Ubuntu 24.04's `mesa-vulkan-drivers` | exit 139 |
 | Mesa 26.2.2 with LLVM 22.1.8, Fedora 44's `mesa-vulkan-drivers` | exit 139 |
+| Mesa 26.3.1 with LLVM 23.1.5, Fedora 45's `mesa-vulkan-drivers` | exit 139 |
 | Mesa main at `5a273016` (2026-10-08) with LLVM 18.1.3, a debug build | exit 139 |
 
 It runs with the branch taken out, with the loop taken out, or with the loop's body empty.
@@ -54,8 +55,8 @@ void main()
 ```
 
 `comp.c` and `run.sh`, attached, build and run it, and a driver that runs it prints `dispatched`.
-It crashes on Mesa 25.2.8 with LLVM 20 (Ubuntu 24.04), on 26.2.2 with LLVM 22 (Fedora 44), and on
-main at `5a273016` with LLVM 18. It runs with the branch taken out, with the loop taken out, or
+It crashes on Mesa 25.2.8 with LLVM 20 (Ubuntu 24.04), on 26.2.2 with LLVM 22 (Fedora 44), on
+26.3.1 with LLVM 23 (Fedora 45), and on main at `5a273016` with LLVM 18. It runs with the branch taken out, with the loop taken out, or
 with the loop's body empty.
 
 The faulting instructions read a pointer and the word after it through a null register:

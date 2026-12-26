@@ -9,7 +9,7 @@ namespace Engine.Tests.Rendering;
 // them, and what the switches and gi.state say the split's rays are traced through.
 public sealed partial class GlobalIlluminationTests
 {
-    [NeedsRayQueryFact]
+    [NeedsRayQueryFact(OnTheCpu = true)]
     [Trait("Category", "Render")]
     public void The_Ray_Scenes_Memory_Holds_Level_While_Its_Meshes_Come_And_Go()
     {
@@ -40,7 +40,7 @@ public sealed partial class GlobalIlluminationTests
         UnloadModel(mirror);
     }
 
-    [NeedsRayQueryFact]
+    [NeedsRayQueryFact(OnTheCpu = true)]
     [Trait("Category", "Render")]
     public void The_Ray_Scene_Makes_Its_Buffers_In_Steps_As_It_Meets_A_Mesh_A_Frame()
     {

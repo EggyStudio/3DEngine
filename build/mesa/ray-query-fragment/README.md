@@ -3,7 +3,9 @@
 A reproduction of lavapipe's crash in 3DEngine's model pass built with ray queries, with the text
 of an issue for [Mesa's tracker](https://gitlab.freedesktop.org/mesa/mesa/-/issues), ready to be
 filed there. Because of this crash the engine leaves ray queries off on a device that draws on its
-CPU (`GraphicsDevice.CanQueryRays`).
+CPU (`GraphicsDevice.CanQueryRays`). Its ray queries stand in compute shaders alone, which
+lavapipe of Mesa 26.3 runs, and the tests of the ray scene turn them on there
+(`GraphicsDevice.RaysOnCpu`).
 
 `build/mesa/uniform-loop-compute` crashes the same way from a compute shader with no ray query, a
 loop over a uniform buffer in a branch some invocations skip, and its issue's text names this as a
@@ -18,12 +20,13 @@ ray cast from (0, 0, -1). In Ubuntu 24.04:
 podman run --rm -v "$PWD":/repro:ro,Z ubuntu:24.04 /repro/run.sh
 ```
 
-Measured on 2026-10-08.
+Measured on 2026-10-08, and Mesa 26.3.1 on 2026-12-26 with `frag.glsl` compiled by slangc.
 
 | lavapipe | `frag.glsl` | `frag.spvasm` |
 |---|---|---|
 | Mesa 25.2.8 with LLVM 20.1.2, Ubuntu 24.04's `mesa-vulkan-drivers` | exit 139 | exit 139 |
 | Mesa 26.2.2 with LLVM 22.1.8, Fedora 44's `mesa-vulkan-drivers` | exit 139 | exit 139 |
+| Mesa 26.3.1 with LLVM 23.1.5, Fedora 45's `mesa-vulkan-drivers` | exit 139 | |
 | Mesa main at `5a273016` (2026-10-08) with LLVM 18.1.3, a debug build | exit 139 | |
 
 The same shader over a triangle that covers the whole view draws, and so does a branch on the
@@ -67,8 +70,8 @@ a 64 by 64 target, and each pixel's ray goes through the matching point of the s
 the rays along the scene triangle's edge meet it and their neighbors' miss. `repro.c` and
 `run.sh`, attached, build and draw it, and a driver that draws it leaves the middle pixel red.
 
-It crashes on Mesa 25.2.8 with LLVM 20 (Ubuntu 24.04), on 26.2.2 with LLVM 22 (Fedora 44), and on
-main at `5a273016` with LLVM 18. It draws:
+It crashes on Mesa 25.2.8 with LLVM 20 (Ubuntu 24.04), on 26.2.2 with LLVM 22 (Fedora 44), on
+26.3.1 with LLVM 23 (Fedora 45), and on main at `5a273016` with LLVM 18. It draws:
 - with the triangle drawn over the whole view;
 - with a branch on `way` in place of the ray query;
 - with the loop taken out;
