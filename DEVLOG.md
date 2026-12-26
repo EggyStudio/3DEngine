@@ -26,6 +26,7 @@ Done that day
 
 - Item 366 at `ce4c8419`. The lamps' light on the vaults over the lanterns.
 - Item 368 at `67ed84ff`. RENDERING.md tells of passes that are gone.
+- Item 369 at `03c8a5a9`. The rows that need the device's rays, run on lavapipe.
 - Item 370 at `ac9fdda0`. `gi.split_agree` goes.
 - Item 372 at `a73ec471`. A lamp that flickers is not told at every frame.
 

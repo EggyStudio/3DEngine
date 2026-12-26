@@ -63,16 +63,17 @@ public sealed partial class SceneFieldTests
         // A cube that emits beside one that does not, whose light changes at every frame. The field
         // marks its cells as a glow light's and nothing reads its light there, so nothing is built
         // again, whether the meshes are read by the places they were drawn in or, drawn the other
-        // way about at every frame, each looked up. One that goes out is marked no more, which
-        // builds the cells about it once.
+        // way about at every frame, each looked up. Its cells lend no light with it out either, so
+        // one switched off and on builds nothing.
         var (built, plan, eye) = (0, Lit(carried: true), new Vector3(0.1f, 0.1f, 0.1f));
         for (int frame = 0; frame < 40; frame++) built += Step(plan, eye, 1 + frame % 7, reordered && frame % 2 == 1);
         built.Should().Be(0, "the field keeps the lamp as it was built");
         plan.StillCount.Should().Be(2, "both meshes are still");
         plan.Shapes.Should().BeEmpty("neither is stamped as a box");
 
-        for (int frame = 0; frame < 4; frame++) built += Step(plan, eye, 0, false);
-        built.Should().Be(2, "each of the two cascades is built once with the lamp out");
+        for (int frame = 0; frame < 40; frame++) built += Step(plan, eye, frame % 20 < 10 ? 0 : 1, reordered && frame % 2 == 1);
+        built.Should().Be(0, "the field keeps the lamp as it was built, out and lit again");
+        plan.StillCount.Should().Be(2, "the lamp is still while it is out");
     }
 
     [Fact]
@@ -84,6 +85,10 @@ public sealed partial class SceneFieldTests
         var plan = Lit(carried: false);
         Enumerable.Range(0, 8).Sum(frame => Step(plan, new Vector3(0.1f, 0.1f, 0.1f), 1 + frame % 7, false))
             .Should().BeGreaterThan(4, "its light in the field follows the mesh's");
+
+        foreach (var (light, why) in new[] { (0f, "out"), (1f, "lit again") })
+            Enumerable.Range(0, 4).Sum(frame => Step(plan, new Vector3(0.1f, 0.1f, 0.1f), light, false))
+                .Should().Be(2, $"each of the two cascades is built once with it {why}");
     }
 
     // A plan whose two cascades are built with a cube and, beside it, one that emits.

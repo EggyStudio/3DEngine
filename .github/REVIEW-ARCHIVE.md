@@ -7,6 +7,27 @@ batch.
 
 ## Items done
 
+369. **The rows that need the device's rays, run on lavapipe.** Done at `03c8a5a9`, pushed on
+    2026-12-26, its run green on every job. Written on 2026-12-26. No runner's device has ray
+    queries for the engine: macOS draws on a GPU without them, and the engine leaves them off on
+    every device that draws on its CPU, since lavapipe of Mesa 25.2 crashed at them. So the tests of
+    the ray scene run before a push alone. With the gate open on a newer lavapipe nothing crashed
+    and nothing failed, 15 passed and 3 skipped in about 38 minutes: the ray scene 2:45, its corners
+    1:04, the top level 4:20, the glow faces 1:19, the threshold 6:03, the lamps' ends 9:44 and the
+    glow tier 12:42 for one row.
+
+    After item 364, a small commit. The gate stays shut by default on such a device, so that every
+    other test there goes on reading the field's march. The four short classes, about nine and a
+    half minutes, ask for the rays themselves, from Mesa 26.3 on and in the Linux job that runs the
+    suite in order alone. The three long ones stay with a GPU. The gate's comment and its log line
+    name the Mesa release that crashes and no longer say that every such device does. The classes'
+    times on the runner are read from the first run, and a class past 10 minutes there goes back to
+    a GPU.
+
+    In the run the job in order took 31 minutes and 43 seconds, 2,429 tests passing and 171 skipped.
+    The longest test, the ray scene's memory held level while its meshes come and go, took 2 minutes
+    and 37 seconds, under the limit of ten minutes a test, so the classes stay on lavapipe.
+
 368. **RENDERING.md tells of passes that are gone.** Done at `67ed84ff`, pushed on 2026-12-26, its
     run green on every job. Found on 2026-12-25. 165 of its lines speak of the screen's probes, and
     no shader or C# file has them any more; TODO.md has one such line. Its global illumination
@@ -15333,6 +15354,42 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+260. Item 377's first mend. `SceneFieldPlan.SameLight` takes two meshes as the same where the
+field's cells lend none of the light of either, each being dark or a lamp that global illumination
+carries as a glow light. A carried lamp that goes out or comes on stays the still mesh it is, so
+none of the cells about it is built again. The light about it is let go once, at the switch, where
+the builds of cascades 1 to 4 let it go four more times over the 380 frames after.
+
+Nothing reads the difference the mend leaves out. A ray that marches the field always marches to the
+glow lights too, whatever `GlowMarched` says, and a ray that meets a mesh takes the mesh's own
+light. My earlier note to the review said that a hit reads the cells with `GlowMarched` off, and
+that was wrong. So the mend has no exception and the setting's comment stays as it is.
+
+In Sponza each of 32 switches over four starts let the store go once, and no build of the field
+followed. Those starts ran in two trees of their own with the module at 58510b4, two of them with
+its patches for item 105. A fifth start with the mend alone taken out settles on the same light, as
+near as two starts lie. Its frames after a switch lie further from it. At the 64th, 0.0105 of view
+1's squares of 8 pixels are over a twentieth off without the mend and 0.0012 with it. In the bounced
+light alone at the door it is 0.1578 against 0.0016. The picture shows both views.
+
+Two rows without a GPU hold the mend. A carried lamp switched off and on over 40 frames builds
+nothing, drawn in either order among the meshes, and the old code builds 8 times there. A lamp too
+large to be carried is built again when it goes out and when it is lit, and that row fails where the
+mend is widened to every lamp. RENDERING.md says that a carried lamp that is switched builds no cell
+again.
+
+The item stays open for the glow pass. Recorded twice in each frame over two starts, it cost the
+same both times in all 5,376 frames read, and both went from one cost to the other in the same
+frame, five times in each start. The card's state read four times a second beside them, its clocks
+and its link among it, does not part the two. So the cost follows something the frame holds or the
+driver keeps, and what that is has not been found.
+
+The suite on the development GPU passes 2,601 rows and skips 65, and two fail, those of
+`PackageContentsTests` that read a package older than the tree. The four glow classes pass with the
+device's rays left off, 30 rows with 2 skipped, in a tree with the mend. Nothing ran on lavapipe,
+since the rows of the mend need no GPU. The norms and the document links pass. The review's working
+copy is carried as it stands, with items 377 to 380, its archive and the devlog.
 
 259. The 26 rows held under `OverTheGrid` ran three times each at `03c8a5a9`, their skips lifted in
 a tree of their own. Six meet their bounds in all three starts and 20 do not. The readings then are
@@ -31155,6 +31212,16 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `03c8a5a9`, the short classes of the ray scene run on lavapipe in the Linux job in
+order, pushed on 2026-12-26 with its run green on every job. Items 375, 371, 376 and 373 come after
+it in this order. Item 374 goes ahead of them as the module's items 101 and 99 are green. The heads
+before it stand in REVIEW-ARCHIVE.md under Head records.
+
+Reviewed up to `67ed84ff`, the global illumination section of RENDERING.md written again as what the
+engine does today, pushed on 2026-12-26 with its run green on every job. Items 369, 371 and 373 come
+after it, with item 374 ahead of them once the module's item 99 is green. The heads before it stand
+in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `ac9fdda0`, the store's own agreement setting out, pushed on 2026-12-26 with its run
 green on every job. Item 368 is committed after it, then come items 369, 371 and 373, with item 374

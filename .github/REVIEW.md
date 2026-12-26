@@ -1,9 +1,11 @@
 # Review
 
-Reviewed up to `67ed84ff`, the global illumination section of RENDERING.md written again as what the
-engine does today, pushed on 2026-12-26 with its run green on every job. Items 369, 371 and 373 come
-after it, with item 374 ahead of them once the module's item 99 is green. The heads before it stand
-in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `e765c95e`, the six held rows that meet their bounds run again, pushed on 2026-12-26
+with its run green on every job. Item 377's mend comes next, then item 379, the kernels loaded again
+as they are saved, then items 371, 378, 380, 376 and 373 in this order. The pointer to the module
+waits for its item 105 and goes ahead of them once that is green, and item 375 closes with it. Item
+374 goes ahead as the module's items 101 and 99 are green. The heads before it stand in
+REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -316,20 +318,14 @@ changes.
     split's reading at the pin and its reading with the seam, and its skip is lifted as it is met,
     one commit a reading with the figures in the reply. The item closes when the list is empty.
 
-    Held over the grid's bound with the cause unread, to be read one by one against the module's
-    items as they close. The rooms' view 2 at Low, Medium and High, bound 0.082, 0.082 and 0.064,
-    the split 0.1286, 0.1286 and 0.1435 at the pin and 0.1867, 0.1867 and 0.2006 with the seam; view
-    3 at High 0.164 against 0.2126 and 0.2004; view 4, bound 0.100, 0.101 and 0.091, against 0.1107,
-    0.1108 and 0.0971 and 0.1518, 0.1518 and 0.1365; view 6, bound 0.225, 0.225 and 0.215, against
-    0.2907, 0.2907 and 0.2933 and 0.3339, 0.3339 and 0.3362; view 7, bound 0.052, 0.055 and 0.051,
-    against 0.1209, 0.1220 and 0.1318 and 0.2101, 0.2101 and 0.2209; view 8, bound 0.067, 0.067 and
-    0.060, against 0.1258, 0.1258 and 0.1379 and 0.1946, 0.1946 and 0.2072; the grazing floor at Low
-    0.13 against 0.2101 with the seam; the gloss room's rise over 300 frames 1.01 against 1.1587 and
-    1.1944; the pillar's step 0.085 against 0.1089 and 0.1179; the distant light at High 0.015
-    against 0.0234 and 0.0231 and at Low 0.01 against 0.0913 and 0.0823; the floor's sky fade at Low
-    0.06 against 0.0910 and 0.0925, 0.1154 in a run of its own; the cascade end's fade at Low 0.06
-    against 0.2072 with the seam, 0.1545 in a run of its own; the world moved by a whole step at Low
-    on a device without rays, bound 1.5, passing with rays in both runs at `e716ed5`.
+    Held over the grid's bound with the cause unread, under `SplitHolds.OverTheGrid`, 20 rows of the
+    26 read again at `03c8a5a9`. Reply 259 in REVIEW-ARCHIVE.md holds each row's bound, its two
+    readings of 2026-12-02 and today's, and six rows met their bounds and run. The rooms' ten rows
+    lie nearer their reference than they did with the seam but view 3 at High, 0.2123 against
+    0.2004, and are read one by one as the module's items close. The gloss room's rise is 1.0201
+    against 1.01. The rows of the field's end are item 376's. A held row that meets its bound at a
+    later pin loses its skip in the next commit of tests, and one of the six that goes over its
+    bound is reported and not held again without a word here, view 4 at High having 0.0003 of room.
 
     Held for the module's causes. Light through, where a floor under a slab reads -0.0028 to 0.0097
     of the sky against at least 0.33 to 0.38, the canopy about -0.0017 against 0.11 to 0.28 and the
@@ -349,10 +345,8 @@ changes.
     with the unweighted figures and the two measured alternatives in reply 172 for 310 to start
     from.
 
-    Those readings are of 2026-12-02, before the points at half size and the store's later rules.
-    After item 369 the rows held under `SplitHolds.OverTheGrid` are run once with their skips lifted
-    in a tree of their own, and one table holds each row's bound, its reading then and its reading
-    at the pin. A row that meets its bound loses its skip in the next commit of tests.
+    The readings of the two paragraphs before this one are of 2026-12-02, before the points at half
+    size and the store's later rules.
 
 337. **The door's speck read at its pixels, from run to run.** Written on 2026-12-06 from reply 200.
     At `2028895` the door's left wall's top right third reads 1.60 of its reference in one run and
@@ -667,34 +661,20 @@ changes.
     Read beside it: a lantern's panes seen through, far brighter than the trace's, and a white dash
     at the gallery's jamb, about (1052, 508) to (1052, 569), both on main before `0cf983f9` too.
 
-369. **The rows that need the device's rays, run on lavapipe.** Written on 2026-12-26. No runner's
-    device has ray queries for the engine: macOS draws on a GPU without them, and the engine leaves
-    them off on every device that draws on its CPU, since lavapipe of Mesa 25.2 crashed at them. So
-    the tests of the ray scene run before a push alone. With the gate open on a newer lavapipe
-    nothing crashed and nothing failed, 15 passed and 3 skipped in about 38 minutes: the ray scene
-    2:45, its corners 1:04, the top level 4:20, the glow faces 1:19, the threshold 6:03, the lamps'
-    ends 9:44 and the glow tier 12:42 for one row.
-
-    After item 364, a small commit. The gate stays shut by default on such a device, so that every
-    other test there goes on reading the field's march. The four short classes, about nine and a
-    half minutes, ask for the rays themselves, from Mesa 26.3 on and in the Linux job that runs the
-    suite in order alone. The three long ones stay with a GPU. The gate's comment and its log line
-    name the Mesa release that crashes and no longer say that every such device does. The classes'
-    times on the runner are read from the first run, and a class past 10 minutes there goes back to
-    a GPU.
-
 371. **The first frame after a cut is black.** Written on 2026-12-26 from item 364. After a cut of
     the eye to a place whose probes are not in the store, the probes' light is missing for one frame
     over much of the near floor and walls. Three tenths of the picture at Sponza's door and four
     tenths at the gallery hold less than half of their settled light. By the fourth frame it is
     gone.
 
-    It stood before the rays were sent from the points, over 0.16 of the door's picture and 0.42 of
-    the gallery's, and by frame 4 no part of either picture is a quarter off save 0.002 of the
-    gallery's. First the cause is named, whether the probes asked at a frame are lit only at the
-    next or the gather finds none of them. A pixel that finds no finest probe with light may read
-    the cascade above it, whose probes reach wider and mostly stand. If the mend lies in the gather
-    it is written in the module. It comes after item 364.
+    The cause is read. In the frame of the cut the finest pool has 1,024 entries free, and 945
+    probes at the door and 2,832 at the gallery are refused a place. With the bounced light alone
+    0.30 and 0.43 of the picture's squares then hold under half their settled light. A quarter of
+    the pool kept free refuses none and leaves no square under half, but the gallery settles 2.9%
+    darker and the door's split takes 1.5 ms more, so that form is not taken. Two are read next: a
+    pixel that finds no finest probe with light reads the cascade above it, whose probes reach wider
+    and mostly stand, a mend of the gather that is written in the module; and the entries the view
+    does not read are given back in the frame that refuses a probe.
 
     It holds when the first frame after either cut lies no further from the settled light than the
     fourth does today, or when no part of it holds less than half its settled light, and a still
@@ -712,12 +692,21 @@ changes.
     0.3, its frame time and its grain against the same screen standing still. It comes after item
     371.
 
-374. **The probes a cut leaves behind cost as much as those in view.** Written on 2026-12-26 from
-    item 364. The merges and the facings work on every probe that holds light, in view or not. At
-    1920 by 1080 with the lamps on, a plain cut from the first view to the door leaves the frame at
-    21.3 ms, where it takes 16.6 once the lamps were put off and on, which lets that light go. The
-    merges take 6.1 against 2.7 and the facings 3.1 against 1.2. The module's item 99 passes over a
-    probe nothing reads, and this item binds it.
+374. **The probes a cut leaves behind are merged with those in view.** Written on 2026-12-26 from
+    item 364 and read by pass the same day. The merges and the facings work on every probe that
+    holds light, in view or not. At the door at 1920 by 1080 with the lamps on, 100 frames after a
+    plain cut from the first view, the merges take 6.1 ms and the facings 3.1. Where the store is
+    emptied at the cut they take 4.9 and 2.3. The frame is 21.3 ms against 21.0, since the emptied
+    store still asks for seeds, 2.5 ms against 0.9.
+
+    The 2.7 and 1.2 ms read once the lamps were put off and on are no yardstick. 10,409 of the
+    finest probes were then never lit again, and the middle square of the picture stays 0.6% darker,
+    its darkest twentieth 1.5%, still so 1,360 frames after. That is the module's item 101, and the
+    run stays at hand to be read again on its mend. The probes nothing reads merge 6% of the ways,
+    so passing over them gives little. The merges' time follows the finest's groups of 64 threads
+    that hold a way that merges, half of whose threads are empty after the cut. The module's item 99
+    packs them, and this item binds it, a buffer and a dispatch by its count more, if the door's
+    merges fall by at least 1 ms.
 
     The cost stands unchanged 1,100 frames after the cut. With the rest on the frame falls to 16.0
     there, of which the merges take 3.5 and the facings 2.6. A slow walk through the corridor leaves
@@ -732,23 +721,141 @@ changes.
 375. **One start in thirteen draws a step on the far wall.** Written on 2026-12-26 from the suite
     run for item 369. The test of a floor and a wall across the field's edge at `High` draws one
     still scene for 60 frames. Over 40 starts in one process, 37 read a largest step on the wall
-    between 0.0061 and 0.0089, and three read 0.0240, 0.0253 and 0.0253, over the bound of 0.015,
-    each 30.3 units from the eye. The floor stays at 0.0015 or under in all of them. The fault is
-    older than item 369, and no runner draws the test, since it is held where the device traces no
-    rays.
+    between 0.0061 and 0.0089, and three read about 0.025, over the bound of 0.015, each 30.3 units
+    from the eye. The fault is older than item 369, and no runner draws the test, since it is held
+    where the device traces no rays.
 
-    The three failing readings are nearly the same, so the light there takes one of two states and
-    does not scatter. The scene and the eye never change, so what differs is the order or the frame
-    in which something finishes: the scene field's builds, the ray scene's, or the frame the probes
-    there are first lit. First a failing start is set beside a passing one, by what each has built
-    and lit at each of the 60 frames, and by whether the step is gone some frames later. A step that
-    goes is light that came late, and one that stays is a state the store keeps, which is the graver
-    of the two. The corridor's step in the module's item 100 may have the same cause, so what either
-    finds is told to the other.
+    The cause was found the same day. The scene asks for 1,041 probes of the fourth cascade and its
+    pool holds 1,031, so 7 or 8 takes a frame are refused, and the order of the threads picks which
+    probe goes without. The three failing starts are the three that lack the one beside that wall.
+    It lies up to 2.8% dark at frames 60 and 120, and by 180 the probe has its place and the step is
+    gone. So it is light that comes late and no state the store keeps. The field's builds and the
+    frames they end in are the same in all 40 starts. With wider pools for the third to the sixth
+    cascade 100 of 100 starts pass, their steps within 0.0062, and the split takes 0.38 to 0.43 ms
+    more, so only the fourth cascade's grows.
 
-    It holds when 100 starts in one process all read under 0.015, the bound as it is and the count
-    of frames too. Until then a report names the row where it fails. It comes after the readings of
-    the rows held under `OverTheGrid` and before item 371.
+    The mend is the module's item 102, that pool's share from 213 to 269 hundredths. Read alone
+    here, all 100 starts pass, their steps within 0.0062, and no take is refused in any frame. It
+    costs 34 MiB, and 0.01 to 0.08 ms in the three views, so it is taken. With the rays marching the
+    field four pools are full, with up to 235 takes a frame refused, and patches come and go. What a
+    probe does whose parent was refused is the module's item 103.
+
+    It holds when 100 starts in one process at the pointer that carries the share all read under
+    0.015, the bound as it is and the count of frames too. Until then a report names the row where
+    it fails.
+
+    The pointer that carries the share waits for the module's item 105. At `57d007bb`, on which the
+    share stands, the seen points' trace in Sponza's first view takes 11.6 ms 300 frames after the
+    lamps came on and 9.0 after 2,300, against 3.95 with the store emptied, and the settled light is
+    the same. The rows read there: 195 pass and 18 fail, 17 of them held before with nearly the same
+    figures. The new one is the rooms' fourth view at `High`, 0.0932 against 0.091. It is not held
+    and its bound stays, and it is read again at the pointer that carries item 105.
+
+376. **The floor's light steps where the field ends.** Written on 2026-12-26 from reply 259. In the
+    canyon of `CascadeEdgeTests` the floor's light changes from one row of pixels to the next by
+    0.075 under an even light and by 0.139 under a sky map, against a bound of 0.06 for both, at Low
+    and at High without rays alike. With rays at High both rows pass. The step under a sky map has
+    grown, from 0.0925 on 2026-12-02. On the floor and the wall across the field's edge the floor
+    steps by 0.0246 at Low against 0.01.
+
+    A step of a seventh of the light is a line across a floor that a walking eye sees move with it.
+    First each step's distance is set beside the ends of the field's cascades and of the probes', so
+    that its place names what ends there, and the light just before and just past it is read with
+    what the rays found: a face, the sky, or the field's end. If the place does not tell why the sky
+    map's step grew, the commits since 2026-12-02 are halved on that one row. A mend in the rays'
+    march or the store is the module's, and the figures go to its session.
+
+    Two of its steps stand still and do not come from a full pool. With the rays marching the field
+    and pools that refuse nothing, all 16 starts at High step alike, by 0.040 on the wall at 32.9
+    units and by 0.024 on the floor at 55.1. The wide pools stay in a scratch copy for this item,
+    since they draw the scene without the patches.
+
+    It holds when the held rows of `CascadeEdgeTests` meet their bounds as they stand and lose their
+    skips, with a picture of the canyon's floor before and after. It comes after item 371 and before
+    item 373.
+
+377. **One lamp switch lets nearly every way go four times.** Written on 2026-12-26 from readings in
+    Sponza's first view at 1080p, the cause read the same day. The lights are told once, in the
+    frame of the switch, and all 491,520 ways of the finest go. Then the scene field builds its four
+    cascades again, at frames 53, 152, 266 and 380, and 103,290, 418,972, 436,876 and 454,036 ways
+    go with them. Switched off, the lamps do the same.
+
+    The field builds since `SceneFieldPlan.SameLight` takes a lit lamp and the same lamp dark as two
+    meshes, though the rays read no light of a carried lamp from the cells while the glow lights are
+    marched to. So many ways go since a build reports one box around every mesh that changed, 31 by
+    9 by 19 units for the 23 bulbs, which item 378 mends.
+
+    The mend here is that a mesh whose cells would lend no light, lit or dark, counts as the same,
+    so a carried lamp that goes out or comes on builds nothing. No setting needs the cells' light of
+    a carried lamp: where the rays march the field the glow lights are marched to whatever
+    `GlowMarched` says, and a ray that meets a mesh takes the mesh's own light. Read in the same
+    view, each of 32 switches lets the store go once and no build follows. On the code before, the
+    carried lamp's row gives 8 builds where it asks for none, and a mend made too wide fails the row
+    of the lamp too large to be carried.
+
+    The glow pass has two costs and no cause yet. It takes 3.65 ms or 2.85, goes from one to the
+    other and back at frames that follow neither the start nor the switch, while its lights and the
+    other passes stay as they are. It is recorded twice in a frame next, with the ray scene's
+    instances beside it.
+
+    It holds when one switch of the lamps lets each way go once, rows without a GPU read that a
+    carried lamp switched off and on gives no build and that a lamp too large to be carried still
+    does, and the glow pass's two costs have a cause.
+
+378. **A build of the field reports a box for each mesh that changed.** Written on 2026-12-26 from
+    item 377. `SceneFieldPlan.Builds.cs` joins the boxes of all changed meshes into one, so two
+    doors that move at two ends of a hall let go the light of the whole hall between them. Each
+    changed mesh gives its own box, those that overlap joined, and a build with more boxes than the
+    store takes in a frame joins the nearest first and does not let the whole store go. It comes
+    after item 371.
+
+    It holds when a row without a GPU reads two boxes for two meshes far apart, and the ways let go
+    in a view with two moving doors are those near the doors.
+
+379. **The engine's kernels are loaded again as they are saved, and many forms are read in one
+    run.** Written on 2026-12-26 by direction, so that a form of the lighting is tried in the
+    running picture. A program's own shaders and behaviors are live today and the engine's are not
+    (docs/editing-while-running.md). A form tried in the split costs a build of the tree and a start
+    for each version, and the module's long readings of a form run on the CPU for one to three
+    hours. A kernel of `gi_split.slang` takes slangc about two seconds, and there are six in a
+    build.
+
+    One mechanism serves both halves, a form being a set of files laid over the kernels a program
+    was started with. The kernels that import a changed file are found, compiled side by side and
+    made into pipelines off the frame's thread, and all are swapped at the start of one frame. If
+    one fails none is swapped, and slangc's reason is logged. A save is a form of one file: a live
+    program watches the engine's kernels and the module's in its checkout, or the folder named at
+    the start.
+
+    A command then reads a list, a form a line: settings, a folder of files, or a constant of a
+    kernel with its value. For each the store is emptied, a number of frames pass, and one line of a
+    table takes the passes' times, the light's error against a reference of `gi.reference` by region
+    and the difference of two frames in a still view, with the picture beside it. A second command
+    empties the store, by itself or after each save.
+
+    It holds when a line saved in `gi_split.slang` or in a file of the module shows in the running
+    window with no restart, the log says how long it took from the save, a save with a fault keeps
+    the picture, and twenty values of one constant are read in one start as one table. A form that
+    changes a kernel's bindings, its push bytes or a constant the C# side holds too is refused with
+    that reason, and a constant not found once in its file is refused too. A row without a GPU reads
+    which kernels a file belongs to, and a program that is not live watches nothing. It comes in two
+    commits right after item 377's mend and before item 371.
+
+    From then on a form is tried on the device first and with no test written for it. The rows, the
+    module's readings on the CPU and the whole suite are for the form that is taken.
+
+380. **A square at the door far too bright after the lamps come on.** Written on 2026-12-26 from the
+    readings of the module's item 105. In two of four starts one square of 8 pixels at the door
+    reads 14 times its settled light until about frame 68 after the lamps come on, the store's code
+    before that item and with it alike. It stands in the whole picture and not in the bounced light.
+
+    First comes which part of the picture holds it: the glow lights' direct light, the lamps'
+    shadows, the occlusion or the surface itself, each read alone at that square through those
+    frames, and why two starts of four are free of it. The mend follows from that.
+
+    It holds when in eight starts no square at the door or in Sponza's first view reads more than
+    twice its settled light from the second frame after a switch on, and a row reads the cause that
+    is found.
 
 ## Verdicts
 
@@ -959,4 +1066,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 259 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 260 stand in REVIEW-ARCHIVE.md under Replies archived.
