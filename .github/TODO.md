@@ -153,8 +153,8 @@ physics, text and fonts, audio, audio streams and waves, and files
 
 - **Indirect light is traced, and a glossy surface reflects the light from all around.** The scene's
   distance field (`SetSceneField`) and global illumination through it (`SetGlobalIllumination`),
-  Radiance Cascades of world probes whose rays march the field or, at `High` on a GPU that traces
-  rays, meet the meshes' own triangles, are built (RENDERING.md §4). A glossy surface reflects a
+  split radiance cascades whose rays march the field or, at `High` on a GPU that traces rays, meet
+  the meshes' own triangles, are built (RENDERING.md §4). A glossy surface reflects a
   reflection probe's capture inside its box and the environment outside one, and none of the light
   the cascades hold along its mirror way. A device that draws on its CPU traces no rays, since
   lavapipe crashes in a fragment shader that reads a uniform buffer in a loop after a ray query, on
@@ -165,20 +165,13 @@ physics, text and fonts, audio, audio streams and waves, and files
   illumination alike, a uniform buffer read in a loop in a branch some invocations skip, very likely
   the same fault, whose reproduction and issue text are in `build/mesa/uniform-loop-compute`, so
   that code is kept in the shape lavapipe draws. In global illumination a point or spot light that
-  casts shadows lights a surface only where the field lets it through, a probe's ray that meets a
-  surface before its interval is blocked, and the world's probes take indirect light from the probes
-  they see, so a closed room is dark to a lamp outside it. A skinned or moving mesh is boxes of its
+  casts shadows lights a surface only where the field lets it through, and what a ray meets takes
+  its indirect light from the probes it sees, so a closed room is dark to a lamp outside it. A
+  skinned or moving mesh is boxes of its
   color and its emission in the field, of its joints or of its parts. A render texture that draws
   meshes through a camera and each face a reflection probe captures gather the probes' light onto
   their own pixels in the same frame, and where the window draws no mesh the field follows the first
-  render texture's camera. Against path-traced references of `shaders_bounce_rooms`' eight views,
-  held by `BounceRoomsTests` where the GPU traces rays, a view's pixels differ from its reference by
-  0.02 of its light among the red walls to 0.5 in the strip's room at each quality. Four things are
-  left (RENDERING.md §4). A corridor narrower than the second cascade's probe spacing, whose probes
-  stand in its walls, carries no light along it from past the first cascade's reach, 21% under; a
-  small bright strip's room reads a quarter under, its light within a few of a probe's directions;
-  the Cornell box reads 9% over, which the loop's gain, its walls' share, does not account for; and
-  light that newly comes takes some ten frames to build its bounces, one a frame.
+  render texture's camera. What is left stands under Where the method stops (RENDERING.md §4).
 
 - **Particles meet the meshes that cast shadows, and nothing else.** A `ParticleEmitter` emits
   particles a compute shader steps, drawn as round dots or the program's texture facing the camera
@@ -208,12 +201,10 @@ physics, text and fonts, audio, audio streams and waves, and files
   view's size and from the scene's distance field where it is built, so a mesh that casts none
   closes nothing off, and probe captures are drawn without it.
 
-- **An effect that spreads black through the light on purpose is not written.** A value that is
-  not a number at the screen's probes once spread through their history frame by frame into every
-  probe around until the land was black (RENDERING.md §4), which a program could take as an effect
-  of its own, a world that glitches out under a call, as a horror game might use it. The guard that
-  takes a light a float does not hold as none stands in its way, so the effect would seed the
-  spread itself and let the blends carry it, its reach and how long it lasts set by the call.
+- **An effect that spreads black through the light on purpose is not written.** A program could take
+  it as an effect of its own, a world that glitches out under a call, as a horror game might use it.
+  It would seed a value that is not a number and let a pass's history carry it from pixel to pixel,
+  its reach and how long it lasts set by the call.
 
 - **Light scatters under a surface in the window and comes through its thin parts.** A
   material's `SubsurfaceRadius` and `SubsurfaceColor` spread the diffuse light of the window's

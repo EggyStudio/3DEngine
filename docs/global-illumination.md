@@ -199,9 +199,10 @@ marches read on through it. Its cells are coarse, so it holds land and buildings
 thinner than they are, and it is built under the budgets as the others are. It takes 5.5 MB of the
 GPU's memory beside the 27 of four cascades, as `field.state` says.
 
-Each cascade lies mostly ahead of the eye, its middle 0.35 of its width in front, so its side behind
-the eye is between 1.6 and 9.6 of its cells back. What stands behind the camera farther than that is
-held by the coarser cascades alone. `./e3d command field.show 0` draws the first cascade over the
+The eye stands 28 to 36 cells from each side of a cascade that lies around it, and what stands
+farther off is held by the coarser cascades alone. Where a program holds the field ahead of the
+camera, the sides behind the eye lie nearer by as much. `./e3d command field.show 0` draws the first
+cascade over the
 window as the field holds the scene, and `field.state` says where each cascade lies.
 
 Past the probes' reach a surface takes a sky over a ground in place of their light, the sky's light
@@ -485,13 +486,10 @@ mirror plane](materials-light-and-shadows.md#a-mirror-plane) says.
 
 ## Where it falls short
 
-- **Behind the eye.** A cascade's side behind the eye is a few of its cells back, so a
-  split ray that leaves the field through that side takes the sky's light unhidden, and a cave
-  reaching past it lets a little in.
-- **A space wider than the field.** A split ray of the last cascade goes on until it meets a
-  surface or leaves the field, and one that leaves takes the sky, so a cave lets the sky in only
-  where it reaches past the field, 128 units across at the default cell, or past its side behind
-  the eye (above).
+- **A space wider than the field.** A split ray of the last cascade goes on until it meets a surface
+  or leaves the field, and one that leaves takes the sky unhidden, so a cave lets the sky in where
+  it reaches past the field, 128 units across at the default cell. Where the field is held ahead of
+  the camera its side behind the eye lies nearer by as much.
 - **Moving meshes.** A mesh that moves reflects and gives light as the boxes the field holds it
   as.
 - **Mirrors.** A glossy surface reflects the light from all around alone, so a mirror in a room
