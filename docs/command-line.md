@@ -151,9 +151,9 @@ flickers as the rays move, and the setting stays on until the module samples suc
 rays. The split cascades are the RadianceCascades module's, kept near the points of the window's
 depth the eye sees, two pixels apart, and each of those points sends a ray a frame, four while the
 finest probe at it is under 16 frames old, until the points of a probe have sent it 32 in the frame,
-128 while it is that young and 256 along ways whose light a change let go. A view smaller than 1920
-by 1080 has few points for each probe, so each of its points sends more, up to four times as many at
-960 by 540 and under, held to the same bounds. What those rays meet takes its bounce from the
+128 while it is that young and 256 along ways whose light a change let go. A view smaller than 1280
+by 720 has few points for each probe, so each of its points sends more, up to four times as many at
+640 by 360 and under, held to the same bounds. What those rays meet takes its bounce from the
 store's own probes. The probes are gathered at each point about the normal the model pass shades it
 with, and a pixel takes the light of the point nearest it that lies on its own surface.
 Once the bounce has settled they read a wall beside a door at
@@ -163,17 +163,12 @@ meet reads the light each way of the store keeps, the mean of its last rays, whi
 follow a change, so a room seen open and then closed keeps 0.096 of its open light in the frame it
 closes at `High` and under 0.0001 of it 16 frames after. On a device whose driver ends the process
 in the split's kernels, as lavapipe's before Mesa 26.3 does, the engine makes no split stage, and
-its frames take the light from all around alone. `gi.split_agree on` has each way of the split
-cascades' probes let the light it keeps go and start again from the frame once its frames lie past
-that light by their spread, a step that stays off since a way that takes few rays a frame starts
-again on noise, the corridor's points before its lintel swinging by 0.116 of their light as the
-cascades walk it against 0.043, and a lamp switched on gives its reach as a box the frame changed
-either way, the first of the bounce rooms seen at 320 by 180 lying 0.087 off its settled light 32
-frames after with the ways starting again and 0.062 keeping their mean, and `off` has each way keep
-the mean of its last 256 rays. `gi.split_rest on` has the probes rest once their light has settled,
-sending no rays until something in the scene moves, a light changes by over a hundredth and past the
-range it flickers in, or a point comes into view, and it stays off since a room lit through a narrow
-gap comes to rest darker than its probes read it awake, one of the research scenes at 0.94 of that
+its frames take the light from all around alone. A lamp switched on gives its reach as a box the
+frame changed, the first of the bounce rooms seen at 320 by 180 lying 0.011 off its settled light 32
+frames after. `gi.split_rest on` has the probes rest once their light has settled, sending no rays
+until something in the scene moves, a light changes by over a hundredth and past the range it
+flickers in, or a point comes into view, and it stays off since a room lit through a narrow gap
+comes to rest darker than its probes read it awake, one of the research scenes at 0.94 of that
 light.
 
 `entity.set` writes vectors, quaternions and colors as numbers joined by commas, enums by name,

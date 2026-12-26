@@ -3012,7 +3012,7 @@ most 32 rays a frame together, one along each of its ways, 128 in the 16 frames 
 and 256 where their first ray goes along a way whose light a change let go. Points that would send
 more each send their share of that bound, the fraction by a draw of the point and the frame
 (`traceSeenRays`). A small view has few points for each probe, so its points take as many turns as
-bring it to the rays of a view of 1920 by 1080, up to one turn for each of the four pixels a point
+bring it to the rays of a view of 1280 by 720, up to one turn for each of the four pixels a point
 stands for, each turn held to its share of the bound (`raysEach`).
 
 Each cascade traces its own stretch of a ray. Every stretch is traced from the ray's own start and

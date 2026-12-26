@@ -8,22 +8,21 @@ namespace Engine;
 
 internal sealed unsafe partial class GlobalIlluminationStages
 {
-    // What gi_split.slang is pushed, the pass and its cascade, the store's shape, whether each way
-    // starts again from the frame once its frames disagree with its light, the window's eye in the
-    // store's places and the frame's origin against the eye, where the own light's and the coarser
-    // cascades' merged light's parts from the cut start, and the pools' layout
-    // (GpuSplitStore.Pools), the side of the finest pool's square and the first entries of the
-    // pools of cascades 1 to 8.
+    // What gi_split.slang is pushed, the pass and its cascade, the store's shape, whether its
+    // probes rest once their light has settled, the window's eye in the store's places and the
+    // frame's origin against the eye, where the own light's and the coarser cascades' merged
+    // light's parts from the cut start, and the pools' layout (GpuSplitStore.Pools), the side of
+    // the finest pool's square and the first entries of the pools of cascades 1 to 8.
     [StructLayout(LayoutKind.Sequential)]
     private struct SplitPush
     {
         public uint Pass, Cascade, OwnLights, FinestLights;
-        public uint Slots, Cascades, Agree, Side;
+        public uint Slots, Cascades, Rest, Side;
         public float Spacing;
         public Vector3 Eye;
         public Vector3 Origin;
         public float Unused7;
-        public uint OwnCut, CoarseCut, Rest, Unused11;
+        public uint OwnCut, CoarseCut, Unused10, Unused11;
         public uint First1, First2, First3, First4;
         public uint First5, First6, First7, First8;
     }
@@ -103,7 +102,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
     /// <returns>What the recording holds, to free once no frame in flight reads it.</returns>
     public IDisposable RecordSplitGather(ICommandBuffer commandBuffer, GpuGiLights lights, GpuSurfaceGather surface, GpuSplitStore store, GpuSceneField field,
         IImageView depth, ISampler depthSampler, IImageView normals, ReadOnlySpan<byte> view, IImageView environment, ISampler environmentSampler,
-        GpuRayScene? rays, Vector3 origin, Vector3 eye, ReadOnlySpan<byte> changes, bool agree = false, IReadOnlyList<SplitView>? others = null,
+        GpuRayScene? rays, Vector3 origin, Vector3 eye, ReadOnlySpan<byte> changes, IReadOnlyList<SplitView>? others = null,
         bool glowing = true, (int X, int Y, int Z) steps = default, bool rest = false)
     {
         var meshes = rays is not null && SplitTracesRays;
@@ -140,7 +139,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
         // (gi_split.slang), the passes over the points run over the other views' after the
         // window's.
         var shape = store.Shape;
-        var push = StorePush(store, eye, origin) with { Agree = agree ? 1u : 0u, Rest = rest ? 1u : 0u };
+        var push = StorePush(store, eye, origin) with { Rest = rest ? 1u : 0u };
         var points = PointsOf(surface);
         void Pass(uint pass, int cascade, long threads) => SplitPass(cmd, layout, ref push, pass, cascade, threads);
         void Viewed(uint pass)

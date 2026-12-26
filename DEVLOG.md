@@ -8,9 +8,24 @@ of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
 ## 2026-12-26
 
+![](.github/assets/readings/2026-12-26-item-364-rays-by-the-probes.webp)
+Sponza with its lamps on, the door, the foot of the wall beside it, the gallery and the hall from
+its end, each a crop at its own size from 1920 by 1080 at High, drawn on the development GPU in a
+tree at the engine's ce4c8419 with a ray sent from every pixel, the RadianceCascades module at its
+17fc867, and in the same tree with the rays sent from the depth's points and held to the ways of the
+probes they reach, the module at its e9d2b40 and its probes never at rest. In each row the path
+trace at 16,384 paths a pixel, before, after, before less the trace, after less the trace and after
+less before on white, red brighter and blue darker, full at 64 levels, the grain being the trace's.
+Over blocks of 8 by 8 pixels, on the surfaces the trace holds under 0.05 and as the mean of two
+starts, the picture lies 0.130 of the trace's light away before and 0.132 after at the door, 0.166
+and 0.167 in the gallery and 0.172 and 0.171 in the hall, and no difference shows between the two
+side by side. Glass is drawn solid. Sponza is Intel Sponza (2022) by Frank Meinl and Anton
+Kaplanyan, from Intel's Sample Library, under CC BY 4.0.
+
 Done that day
 
 - Item 366 at `ce4c8419`. The lamps' light on the vaults over the lanterns.
+- Item 372 at `a73ec471`. A lamp that flickers is not told at every frame.
 
 ## 2026-12-25
 

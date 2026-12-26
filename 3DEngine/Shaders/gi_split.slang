@@ -215,10 +215,9 @@ struct SplitPush
     // probes' own light ends in the store's light (SplitStoreShape.OwnLights). w: where the finest
     // probes' merged light ends past it (OwnLights with FinestMergedLights added).
     uint4 pass;
-    // x: the most probes of the finest cascade the store holds. y: its cascades. z: 1 where each
-    // way starts again from the frame once its frames disagree with its light (gi.split_agree).
-    // w: the probes along a side of the square the finest pool's slots cover
-    // (SplitStoreShape.PoolSide).
+    // x: the most probes of the finest cascade the store holds. y: its cascades. z: 1 where a
+    // store whose light has settled rests (gi.split_rest). w: the probes along a side of the
+    // square the finest pool's slots cover (SplitStoreShape.PoolSide).
     uint4 shape;
     // x: the finest cascade's spacing. yzw: the window's eye in the store's places, about which the
     // store holds its probes whichever view's points a pass runs over.
@@ -229,8 +228,7 @@ struct SplitPush
     float4 origin;
     // x: where the probes' own light's part from the cut starts in the store's light
     // (SplitStoreShape.LightFirst at LightCut). y: where the coarser cascades' merged light's part
-    // from the cut starts (OwnLights with MergedFirst at LightCut added). z: 1 where a store whose
-    // light has settled rests (gi.split_rest).
+    // from the cut starts (OwnLights with MergedFirst at LightCut added).
     uint4 cuts;
     // The first entries of the pools of cascades 1 to 4 in low and of 5 to 8 in high
     // (SplitStoreShape.PoolFirst), laid out once by the CPU, from which each pass works out where
@@ -251,7 +249,7 @@ StoreLightParts storeLight()
 
 // The frames from a change, or from a probe's taking, after which a way whose light holds enough
 // rays takes none, or 0 where every way takes its rays at every frame.
-uint restingAfter() { return push.cuts.z != 0u ? SplitRestFrames : 0u; }
+uint restingAfter() { return push.shape.z != 0u ? SplitRestFrames : 0u; }
 
 #if defined(RAY_QUERY)
 // A field that holds no place, for rays that meet the window's meshes, whose light no cell's width
@@ -272,9 +270,9 @@ struct NoField : IFieldVolume
 }
 #endif
 
-// The rays a view sends a frame where its points are fewer than that. A small view has few points
-// for each of its probes, so each point sends more than one.
-static const uint ViewRays = 960u * 540u;
+// The rays a view sends a frame where its points are fewer than that, the points of a view of 1280
+// by 720. A smaller view has few points for each of its probes, so each point sends more than one.
+static const uint ViewRays = 640u * 360u;
 
 // How many rays each of a view's points sends a frame, as many as bring the view to ViewRays and
 // no more than the pixels a point stands for.
@@ -713,8 +711,9 @@ void computeMain(uint3 id : SV_DispatchThreadID)
         askCascadeProbes(store, at, shape, cascade, index);
     else if (pass == 5u)
     {
+        // A spread of 0, so a way keeps the mean of its last rays until a change lets it go.
         FrameChanges changes;
-        keepSplitLight(store, sums, kept, at, shape, index, push.shape.z != 0u ? SplitAgreeSpread : 0.0, changes);
+        keepSplitLight(store, sums, kept, at, shape, index, 0.0, changes);
     }
     else if (pass == 6u)
         mergeSplitCascade(hits, store, sums, kept, sky, at, shape, cascade, index);

@@ -133,7 +133,6 @@ internal static class GlobalIlluminationCommands
         if (settings.NormalMapsOff) off.Add("the surfaces' normal maps");
         if (settings.PointsOff) off.Add("the faint glow lights at a hit taken as one point");
         var said = off.Count == 0 ? "every part of global illumination is on" : $"{string.Join(", ", off)} left out";
-        if (settings.SplitAgree) said += ", each split way starting again once its frames disagree with its light";
         if (settings.SplitRest) said += ", the split probes at rest once their light has settled";
         if (settings.Quality != GlobalIllumination.High) return said;
         var device = ConsoleHost.World is { } world && world.TryGetResource<Renderer>(out var renderer) && renderer.Context.Graphics is GraphicsDevice { CanQueryRays: true };
