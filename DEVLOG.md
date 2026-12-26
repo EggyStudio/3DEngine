@@ -6,6 +6,23 @@ under `.github/assets/readings` as WebP files named by their day, each on the da
 the notes written beside them as Markdown files named the same way. A line under Done names the item
 of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
+## 2026-12-25
+
+![](.github/assets/readings/2026-12-25-item-364-lamps-half-size.webp)
+Sponza with its lamps on, the door, the gallery and the hall from its end, each a crop at its own
+size from 1920 by 1080 at High, drawn on the development GPU in a tree at the engine's e44620a2 and
+in the same tree with the lamps' rays, the split's asks and its gather run at the depth's half size,
+the RadianceCascades module at its 17fc867 in both. In each row the path trace at 16,384 paths a
+pixel, before, after, before less the trace, after less the trace and after less before on white,
+red brighter and blue darker, full at 64 levels, the grain being the trace's. Over blocks of 8 by 8
+pixels, on the surfaces the trace holds under 0.05 and as the mean of four starts, the picture lies
+0.240 of the trace's light away before and 0.130 after at the door, 0.503 and 0.167 in the gallery
+and 0.496 and 0.172 in the hall. The last row is the door on a slow walk, two frames a centimeter
+apart before and the same two after, then the later frame less the earlier of each over squares of
+16 pixels, full at 6 levels, where a band of shadow drops over the right wall in one frame before
+and the wall holds after. Glass is drawn solid. Sponza is Intel Sponza (2022) by Frank Meinl and
+Anton Kaplanyan, from Intel's Sample Library, under CC BY 4.0.
+
 ## 2026-12-24
 
 ![](.github/assets/readings/2026-12-24-pin-room-corners.webp)

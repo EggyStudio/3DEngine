@@ -223,9 +223,10 @@ the pixel weighed by how much of it the points of the depth about the pixel see.
 that traces rays a point finds that by rays to places on the faces the light shows it, four to a
 light seen small and eight to one within eight of its half diagonals, which turn over each two by
 two points, so the four points a pixel reads hold four times as many. Elsewhere it marches the field
-to the halves of each of the box's faces. A pixel with none of those points on its own surface, as
-at an edge or on a thin rod, marches the field once to each light it keeps, and so does every pixel
-of a surface the depth does not hold whole, one that casts no shadow or is seen through.
+to the halves of each of the box's faces. The mean of the points a pixel reads softens a shadow's
+edge by up to two pixels. A pixel with none of those points on its own surface, as at an edge or on
+a thin rod, marches the field once to each light it keeps, and so does every pixel of a surface the
+depth does not hold whole, one that casts no shadow or is seen through.
 
 With `gi.march off`, where the split's rays meet the window's meshes, at `High` on a GPU that traces
 rays, a ray that meets an emitter carried as a glow light takes that emitter's own light, as it

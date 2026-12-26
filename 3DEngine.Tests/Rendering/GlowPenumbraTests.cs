@@ -107,12 +107,17 @@ public sealed class GlowPenumbraTests(ITestOutputHelper output) : IDisposable
     {
         // How much of the lamp a pixel sees is found over its faces, and the floor from 1.3 to 1.7
         // blocks out, from which the wall hides the lamp whole, reads under a fiftieth of the
-        // line's peak.
+        // line's peak. The mean of the half-size points about a pixel carries light up to two
+        // pixels over a shadow's edge, and marched through the field the shadow ends hard between
+        // 1.7 and 1.8, so where no ray of the device finds it the floor is read to 1.6.
         using var scene = new Scene();
         scene.Frames(Warm / 2);
         var line = scene.Read();
         var peak = line.Max();
-        line.Take(5).Should().OnlyContain(light => light < 0.02 * peak, "the floor from 1.3 to 1.7 blocks out lies in the wall's shadow, the lamp hidden from it");
+        var (points, end) = Probes.RayQuery.Value ? (5, "1.7") : (4, "1.6");
+        var shares = string.Join(' ', line.Select(light => $"{light / peak:0.0000}"));
+        line.Take(points).Should().OnlyContain(light => light < 0.02 * peak,
+            $"the floor from 1.3 to {end} blocks out lies in the wall's shadow, the lamp hidden from it, the line's peak {peak:0.000000} and its points as shares of it {shares}");
     }
 
     [NeedsVulkanFact(SplitAtWindowSize = true)]
