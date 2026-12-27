@@ -1,12 +1,11 @@
 # Review
 
-Reviewed up to `bf11838e`, item 377's mend, by which a carried lamp switched off or on builds
-nothing in the field, pushed on 2026-12-27 with its run green on every job. The first part of item
-379 follows it, the kernels loaded again as they are saved. The pointer to the module's last green
-commit, `810c0893` or later, comes next and closes item 375. Then come item 379's second part, the
-many forms in one run, and items 371, 378, 380, 376 and 373 in this order. Item 374 goes ahead as
-the module's items 101 and 99 are green. The heads before it stand in REVIEW-ARCHIVE.md under Head
-records.
+Reviewed up to `3fda29c8`, the first part of item 379, the kernels loaded again as they are saved,
+pushed on 2026-12-27 with its run green on every job. The pointer to the module's `52db539d` moves
+in the commit that carries these lines, and it closes item 375 once its run is green. Then come item
+379's second part, the many forms in one run, and items 371, 378, 380, 376 and 373 in this order.
+Item 374 goes ahead as the module's items 101 and 99 are green. The heads before it stand in
+REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -319,14 +318,21 @@ changes.
     split's reading at the pin and its reading with the seam, and its skip is lifted as it is met,
     one commit a reading with the figures in the reply. The item closes when the list is empty.
 
-    Held over the grid's bound with the cause unread, under `SplitHolds.OverTheGrid`, 20 rows of the
-    26 read again at `03c8a5a9`. Reply 259 in REVIEW-ARCHIVE.md holds each row's bound, its two
-    readings of 2026-12-02 and today's, and six rows met their bounds and run. The rooms' ten rows
-    lie nearer their reference than they did with the seam but view 3 at High, 0.2123 against
-    0.2004, and are read one by one as the module's items close. The gloss room's rise is 1.0201
-    against 1.01. The rows of the field's end are item 376's. A held row that meets its bound at a
-    later pin loses its skip in the next commit of tests, and one of the six that goes over its
-    bound is reported and not held again without a word here, view 4 at High having 0.0003 of room.
+    Held over the grid's bound with the cause unread, under `SplitHolds.OverTheGrid`, 21 rows, 20 of
+    them from the 26 read again at `03c8a5a9`. Reply 259 in REVIEW-ARCHIVE.md holds each row's
+    bound, its two readings of 2026-12-02 and those of that day, and six rows met their bounds and
+    ran. The rooms' ten rows lie nearer their reference than they did with the seam but view 3 at
+    High, 0.2123 against 0.2004, and are read one by one as the module's items close. The gloss
+    room's rise is 1.0201 against 1.01. The rows of the field's end are item 376's. A held row that
+    meets its bound at a later pin loses its skip in the next commit of tests, and one of the five
+    that run and goes over its bound is reported and not held again without a word here.
+
+    The sixth is view 4 at High, which met its 0.091 by 0.0003 with the module at `e9d2b40`. It
+    reads 0.0932 or 0.0933 since `57d007bb`, the same in every set, so it is held again with the
+    pointer to `52db539d` and its bound stays, since a bound taken from the split's own reading
+    would guard nothing. Its Low and Medium run on. Every pointer reads the held rows and names one
+    that moved by more than 0.001. Which of the module's `fb4ca3f` and `57d007b` moved this one is
+    read in a scratch copy, on that row alone.
 
     Held for the module's causes. Light through, where a floor under a slab reads -0.0028 to 0.0097
     of the sky against at least 0.33 to 0.38, the canopy about -0.0017 against 0.11 to 0.28 and the
@@ -745,12 +751,12 @@ changes.
     0.015, the bound as it is and the count of frames too. Until then a report names the row where
     it fails.
 
-    The pointer that carries the share moves to the module's `810c0893` or later, where its item 105
-    stands. At `57d007bb`, which has the share and not that item, the seen points' trace in Sponza's
+    The pointer that carries the share moves to the module's `52db539d`, where 100 starts in one
+    process step by at most 0.0015 on the floor and 0.0062 on the wall. It passed by `57d007bb`,
+    which has the share and not the module's item 105, and where the seen points' trace in Sponza's
     first view takes 11.6 ms 300 frames after the lamps came on, against 3.95 with the store
-    emptied, so no pointer stops there. Of the rows read there 195 pass and 18 fail, 17 of them held
-    before with nearly the same figures. The new one is the rooms' fourth view at `High`, 0.0932
-    against 0.091. It is not held and its bound stays, and it is read again at the new pointer.
+    emptied. At `52db539d` that trace takes 3.98, and 6.71 at the pin before. The one row that reads
+    over its bound since, the rooms' fourth view at `High`, stands in item 330.
 
 376. **The floor's light steps where the field ends.** Written on 2026-12-26 from reply 259. In the
     canyon of `CascadeEdgeTests` the floor's light changes from one row of pixels to the next by
@@ -770,6 +776,14 @@ changes.
     and pools that refuse nothing, all 16 starts at High step alike, by 0.040 on the wall at 32.9
     units and by 0.024 on the floor at 55.1. The wide pools stay in a scratch copy for this item,
     since they draw the scene without the patches.
+
+    The floor's step at Low is not the same in every start. Of nine readings at the module's
+    `810c0893` and `52db539d`, alone and among the other rows, eight lie from 0.0239 to 0.0250 and
+    one is 0.0558, and that start took 3.0 seconds where the others took 2.6 to 2.7. The row reads
+    its 60th frame, so the field may not be whole by then. Before the step's place is read, the row
+    is drawn from 40 starts in one process with the frame each build of the field ended in and the
+    takes refused beside each reading. Where the field came late, the row waits for the field and no
+    longer for a count of frames, and what the picture shows meanwhile is named.
 
     It holds when the held rows of `CascadeEdgeTests` meet their bounds as they stand and lose their
     skips, with a picture of the canyon's floor before and after. It comes after item 371 and before
@@ -1052,4 +1066,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 261 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 262 stand in REVIEW-ARCHIVE.md under Replies archived.

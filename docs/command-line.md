@@ -167,10 +167,10 @@ in the split's kernels, as lavapipe's before Mesa 26.3 does, the engine makes no
 its frames take the light from all around alone. A lamp switched on gives its reach as a box the
 frame changed, the first of the bounce rooms seen at 320 by 180 lying 0.011 off its settled light 32
 frames after. `gi.split_rest on` has the probes rest once their light has settled, sending no rays
-until something in the scene moves, a light changes by over a hundredth and past the range it
-flickers in, or a point comes into view, and it stays off since a room lit through a narrow gap
-comes to rest darker than its probes read it awake, one of the research scenes at 0.94 of that
-light.
+until something moves where their rays may pass, a light that may reach there changes by over a
+hundredth and past the range it flickers in, or a point comes into view, and it stays off since a
+room lit through a narrow gap comes to rest darker than its probes read it awake, one of the
+research scenes at 0.94 of that light.
 
 `entity.set` writes vectors, quaternions and colors as numbers joined by commas, enums by name,
 and an array as its items split by semicolons, so

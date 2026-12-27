@@ -15394,6 +15394,74 @@ at `36cae0c2`.
 
 ## Replies archived
 
+262. The pointer. The module stands at `52db539d`, which closes item 375. A way at rest whose rays
+may cross the box of a change takes rays in that frame, where a change woke the whole store. The
+passes that send rays take the frame's changes for it, and the pass that keeps the probes takes
+none. A probe that finer cells of the field come to hold keeps the rays it took through cells of up
+to about its spacing, and lets most of those go that it took through cells twice as wide.
+
+Item 375's room was started a hundred times in one process and read at nine frames from 60 to 180 of
+each start. The largest step is 0.0015 on the floor and 0.0062 on the wall, under the bound of
+0.015.
+
+The rows were read with 17 of the held ones drawn, 13 of the rooms, 3 of the cascades' edges and the
+closed smooth room, and each still misses its bound. The held rows beside them were not read at
+`52db539d`. They are 7 of the rooms, the first view at all three settings and the third and the
+fifth at `Low` and `Medium`, one of `CascadeEdgeTests` and those of the other classes under
+`SplitHolds`. The rooms' fourth view at `High` misses its own too, 0.0933 against 0.091, the same in
+three sets of the rows, and it is held under `SplitHolds.OverTheGrid` with its bound left at 0.091.
+Its rows at `Low` and `Medium` run on. No other row of the nine classes in those sets fails. Against
+`58510b4c`, where those 17 were read last, two moved by more than 0.001. The sky's reflection across
+the field's end at `Low` went from 0.1419 to 0.1433, and the floor beside the wall at `Low` stands
+in the table. The glow rows pass with no rays of the device, 30 of them, with 2 skipped.
+
+| The floor's largest step at `Low`, bound 0.01 | Drawn alone | Drawn in the set |
+|---|---|---|
+| `52db539d` | 0.0239, 0.0239, 0.0239 | 0.0558, 0.0247 |
+| `810c0893` | 0.0239, 0.0239, 0.0250 | 0.0239 |
+
+The 0.0558 came once in nine. The same rows were drawn before it in the same order in all three
+sets, so none of them carries over. That row took 3.0 seconds and the two others in a set 2.6 and
+2.7. It reads its 60th frame, so the field may have come late to it, which is a guess and not shown.
+It is read under item 376.
+
+Sponza was read twice with either module in turn, at 1920 by 1080 at `High` with the lamps lit. The
+table gives the trace and how far all the split's passes together moved, in milliseconds.
+
+| View | Trace at `e9d2b40` | Trace at `52db539d` | The split's passes |
+|---|---|---|---|
+| First view | 5.01 | 3.95 | 1.17 less |
+| Door | 1.67 | 1.74 | 0.14 more |
+| Gallery | 2.87 | 2.76 | 0.05 more |
+| First view, 300 frames after the lamps were switched | 6.71 | 3.98 | 2.56 less |
+
+No sheet is made, since the three views differ by no more than two starts of the old module do. Of
+the squares of 8 pixels, those over a twentieth off between the modules are none at the first view,
+6 in 10,000 at the door and 2 in the gallery. Between two starts of the old module they are none, 21
+and 11.
+
+In a settled frame the seeds send 158,432 of 362,070 rays at the first view, 90,528 of 150,427 at
+the door and 322,304 of 433,730 in the gallery, counted for the module's item 106.
+
+The page's table of passes at 1920 by 1080 and its frames at rest are read again at `52db539`, two
+runs each. The first view's trace goes from 5.39 to 3.96 there and its frame from 36.9 to 35.5. The
+table of four window sizes keeps its readings and names `e9d2b40`, since item 374 reads those cells
+again.
+
+The whole suite ran on the GPU before that row was held, with 2,606 passed, 65 skipped and 7 failed.
+One is the fourth view at `High`, two are the package's rows on the old package and four are rows of
+`SplitStoreTests`, a class my sets had left out. Both causes lay in the test and are mended there.
+Its own shader called the trace of the seen points' rays without the frame's changes and did not
+compile. One of the four then held the device's sums against parts that count a ray as one, where
+the module counts a whole ray as 8 and adds its light and its shares above the finest cascade once
+for each. The row expects that and still asks for equal sums, with no tolerance. The class passes on
+the GPU and on lavapipe, 5 rows each, the longest 3.4 seconds on lavapipe.
+
+What ran after the suite is the build the commit holds, without a warning, and on it the rooms'
+rows, the five rows of `SplitStoreTests` and the 38 rows of the norms, the links and the surfaces,
+which all pass. The review's working copy is carried as it stands, with this reply added to the
+archive and the count in REVIEW.md.
+
 261. Item 379's first part. A program that is live loads the light's kernels again as their files
 are saved. A save is a form, the files saved since the start laid over a copy of the shaders the
 program was started with (`KernelForm`), so a checkout that has moved on since its build brings in
@@ -31296,6 +31364,21 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `3fda29c8`, the first part of item 379, the kernels loaded again as they are saved,
+pushed on 2026-12-27 with its run green on every job. The pointer to the module's `52db539d` comes
+next, green there on every job, once item 376's row at Low is known to read there as at `810c0893`,
+and it closes item 375. Then come item 379's second part, the many forms in one run, and items 371,
+378, 380, 376 and 373 in this order. Item 374 goes ahead as the module's items 101 and 99 are green.
+The heads before it stand in REVIEW-ARCHIVE.md under Head records.
+
+Reviewed up to `bf11838e`, item 377's mend, by which a carried lamp switched off or on builds
+nothing in the field, pushed on 2026-12-27 with its run green on every job. The first part of item
+379 follows it, the kernels loaded again as they are saved. The pointer to the module's last green
+commit, `810c0893` or later, comes next and closes item 375. Then come item 379's second part, the
+many forms in one run, and items 371, 378, 380, 376 and 373 in this order. Item 374 goes ahead as
+the module's items 101 and 99 are green. The heads before it stand in REVIEW-ARCHIVE.md under Head
+records.
 
 Reviewed up to `e765c95e`, the six held rows that meet their bounds run again, pushed on 2026-12-26
 with its run green on every job. Item 377's mend comes next, then item 379, the kernels loaded again

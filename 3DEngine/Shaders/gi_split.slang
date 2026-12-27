@@ -198,7 +198,8 @@ RWStructuredBuffer<Atomic<uint>> corners;
 [format("rgba16f")]
 RWTexture2D<float4> glowShares;
 
-// The frame's changes as the store's light takes them, each way whose rays may cross a box letting
+// The frame's changes as the store takes them, each way at rest whose rays may cross a box taking
+// them at the frame (traceSeenRays, traceSeedRays) and each way whose rays may cross one letting
 // what it kept go (keepSplitLight).
 struct FrameChanges : ISplitChanges
 {
@@ -612,26 +613,26 @@ float splitSkyAlong(StoreLightParts kept, SplitFrame at, SplitStore shape, Depth
 // The passes of a frame in the order the module runs them, each a thread an index of what it runs
 // over, 1024 groups of 64 a row of the dispatch. Pass 0 empties the table over four slots a probe
 // and counts the probes by how long ago each was asked for, 1 keeps those asked for within the
-// frames their pool has room for over the entries and wakes the store where the frame changed, 2
-// asks for the finest probe each seen point adds its rays to over the points, 3 asks for a
-// cascade's probes from the one below over that cascade's entries, 4 traces the seen points' rays
-// over the points, 5 keeps the ways' light over every cascade's ways, letting go the light of each
-// whose rays may cross a box the frame changed, 6 merges a cascade's light over its ways from the
-// coarsest down, marching the field across the gap to each probe above, 7 gathers at the points
-// from the finest probes with the sky's share along each one's mirror way, and 8 reads each point's
-// gather by its causes where gi.split_cause asks. Pass 12 runs after 6 merges the finest cascade
-// and keeps each finest probe's light facing each of the facing normals over the finest pool's
-// entries times those normals, which a ray's hit reads. Passes 10 and 11 run after 4 over the
-// table's slots, 10 counting the seeds the hits of the seen points' rays asked for by their order
-// and 11 taking an entry of the finest pool for each it has room for, so the same seeds are taken
-// in any order the threads run. Pass 9 runs after them and traces the rays of the finest probes
-// holding a seed over their ways, their own hits seeding none. Pass 13 runs before them all over
-// the entries in a frame whose store's origin stepped, moving each probe the store keeps by the
-// steps the push hands in the origin's place (moveSplitOrigin). Pass 14 runs after them all over
-// the points where the frame holds glow lights and finds the share of their light let through to
-// each (glowLightsShare). Pass 4 runs in the build with SEEN_HITS, passes 13, 10, 11 and 9 in the
-// build with SEED_HITS, pass 14 in the build with GLOW_SHARES and the rest in the plain build, each
-// build's other passes doing nothing.
+// frames their pool has room for over the entries, 2 asks for the finest probe each seen point
+// adds its rays to over the points, 3 asks for a cascade's probes from the one below over that
+// cascade's entries, 4 traces the seen points' rays over the points, those of a way at rest where
+// they may cross a box the frame changed, 5 keeps the ways' light over every cascade's ways,
+// letting go the light of each whose rays may cross such a box, 6 merges a cascade's light over its
+// ways from the coarsest down, marching the field across the gap to each probe above, 7 gathers at
+// the points from the finest probes with the sky's share along each one's mirror way, and 8 reads
+// each point's gather by its causes where gi.split_cause asks. Pass 12 runs after 6 merges the
+// finest cascade and keeps each finest probe's light facing each of the facing normals over the
+// finest pool's entries times those normals, which a ray's hit reads. Passes 10 and 11 run after 4
+// over the table's slots, 10 counting the seeds the hits of the seen points' rays asked for by
+// their order and 11 taking an entry of the finest pool for each it has room for, so the same seeds
+// are taken in any order the threads run. Pass 9 runs after them and traces the rays of the finest
+// probes holding a seed over their ways, their own hits seeding none. Pass 13 runs before them all
+// over the entries in a frame whose store's origin stepped, moving each probe the store keeps by
+// the steps the push hands in the origin's place (moveSplitOrigin). Pass 14 runs after them all
+// over the points where the frame holds glow lights and finds the share of their light let through
+// to each (glowLightsShare). Pass 4 runs in the build with SEEN_HITS, passes 13, 10, 11 and 9 in
+// the build with SEED_HITS, pass 14 in the build with GLOW_SHARES and the rest in the plain build,
+// each build's other passes doing nothing.
 [shader("compute")]
 [numthreads(64, 1, 1)]
 void computeMain(uint3 id : SV_DispatchThreadID)
@@ -649,11 +650,14 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     if (pass == 4u && seenHere)
     {
         WindowHits<true> seen = { at, shape, true };
+        // A way at rest whose rays may cross a box of the frame's changes takes rays at the frame,
+        // which pass 5 then keeps alone.
+        FrameChanges changes;
         uint turns = raysEach(seenPoints);
         [loop]
         for (uint turn = 0u; turn < turns; turn++)
             traceSeenRays(points, seen, store, sums, storeLight(), at, shape, index + turn * seenPoints, SplitFreshFrames,
-                max(SplitProbeRays / turns, 1u), max(SplitLetGoRays / turns, 1u), restingAfter());
+                max(SplitProbeRays / turns, 1u), max(SplitLetGoRays / turns, 1u), restingAfter(), changes);
     }
 #elif defined(SEED_HITS)
     if (pass == 13u)
@@ -665,7 +669,8 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     else if (pass == 9u)
     {
         WindowHits<true> seeded = { at, shape, false };
-        traceSeedRays(seeded, store, sums, storeLight(), at, shape, index, restingAfter());
+        FrameChanges changes;
+        traceSeedRays(seeded, store, sums, storeLight(), at, shape, index, restingAfter(), changes);
     }
 #elif defined(GLOW_SHARES)
     if (pass == 14u && seenHere)
@@ -694,16 +699,14 @@ void computeMain(uint3 id : SV_DispatchThreadID)
         clearSplitTable(store, at, shape, index);
     else if (pass == 1u)
     {
-        // The frame's changes wake a store at rest before its rays go out.
-        FrameChanges changes;
 #if defined(RAY_QUERY)
         NoField field;
 #else
-        // The rays march the field, so a probe lets most of its rays go as finer cells of the field
-        // come to hold it.
+        // The rays march the field, so a probe lets the rays go that it took through cells much
+        // coarser than its spacing as finer cells of the field come to hold it.
         let field = FieldOf<SheetVolume>(SheetVolume(sceneField, fieldSecond), fieldInfo);
 #endif
-        keepSplitProbes(field, store, at, shape, index, changes);
+        keepSplitProbes(field, store, at, shape, index);
     }
     else if (pass == 2u && seenHere)
         askSeenProbes(points, hits, store, at, shape, index);

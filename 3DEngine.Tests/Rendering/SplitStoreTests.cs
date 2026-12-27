@@ -168,6 +168,7 @@ public sealed class SplitStoreTests : IDisposable
             StoreLight kept = { light };
             BoxHits hits;
             EvenSky even;
+            NoSplitChanges still;
             if (pass == 0u)
                 clearSplitTable(store, at, shape, index);
             else if (pass == 1u)
@@ -177,7 +178,7 @@ public sealed class SplitStoreTests : IDisposable
             else if (pass == 3u)
                 askCascadeProbes(store, at, shape, cascade, index);
             else if (pass == 4u && index < count)
-                traceSeenRays(seen, hits, store, sums, kept, at, shape, index, 0u, 0u, 0u, 0u);
+                traceSeenRays(seen, hits, store, sums, kept, at, shape, index, 0u, 0u, 0u, 0u, still);
             else if (pass == 5u)
                 keepSplitLight(store, sums, kept, at, shape, index);
             else if (pass == 6u)
@@ -515,7 +516,10 @@ public sealed class SplitStoreTests : IDisposable
         // where it reached its interval's end and apart from it the share it carries where it left
         // the world, or where it passed and the march from the point's start met a face within the
         // interval that face's light and none let through, and nothing past the part that let none
-        // through. Every part finds its probe and some of the starts above the finest move.
+        // through. A whole ray counts for the module's SplitRayParts, and above the finest its part
+        // is added once for each of them. Every part finds its probe and some of the starts above
+        // the finest move.
+        const uint rayParts = 8;
         var points = CorridorFaces();
         var count = points.Length / 8;
         var eye = new Vector3(0, 1.5f, 0);
@@ -543,11 +547,12 @@ public sealed class SplitStoreTests : IDisposable
                 else
                 {
                     var sums = 2 * SplitStoreShape.SumUints * LightAt(c, entry, way);
+                    var times = c == 0 ? 1 : rayParts;
                     for (int i = 0; i < 3; i++)
-                        expected[sums + i] += Parts(parts[at + i]);
-                    expected[sums + 3] += ended == 2 ? (uint)(Math.Clamp(carried, 0, 1) * 1024 + 0.5f) : 0;
-                    expected[sums + 4] += ended == 1 ? (uint)(Math.Clamp(carried, 0, 1) * 1024 + 0.5f) : 0;
-                    expected[sums + 5]++;
+                        expected[sums + i] += times * Parts(parts[at + i]);
+                    expected[sums + 3] += ended == 2 ? times * (uint)(Math.Clamp(carried, 0, 1) * 1024 + 0.5f) : 0;
+                    expected[sums + 4] += ended == 1 ? times * (uint)(Math.Clamp(carried, 0, 1) * 1024 + 0.5f) : 0;
+                    expected[sums + 5] += rayParts;
                 }
                 stopped += ended == 4 ? 1 : 0;
                 if (ended != 1)

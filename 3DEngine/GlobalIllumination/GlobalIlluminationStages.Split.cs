@@ -96,8 +96,8 @@ internal sealed unsafe partial class GlobalIlluminationStages
     /// closed form through the traces built with them where <paramref name="glowing"/> says, and
     /// else through those built without, and the share of their light let through to each point is
     /// found where it says (<see cref="GpuSurfaceGather.GlowShares"/>). Where <paramref
-    /// name="rest"/> says, a way whose light has settled takes no ray until a box of
-    /// <paramref name="changes"/> wakes the store.
+    /// name="rest"/> says, a way whose light has settled takes no ray until its rays may cross a
+    /// box of <paramref name="changes"/>.
     /// </summary>
     /// <returns>What the recording holds, to free once no frame in flight reads it.</returns>
     public IDisposable RecordSplitGather(ICommandBuffer commandBuffer, GpuGiLights lights, GpuSurfaceGather surface, GpuSplitStore store, GpuSceneField field,

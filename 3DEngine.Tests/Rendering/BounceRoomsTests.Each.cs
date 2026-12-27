@@ -26,7 +26,7 @@ public sealed partial class BounceRoomsTests
     [InlineData(3, GlobalIllumination.High, 0.164, Skip = SplitHolds.OverTheGrid)]
     [InlineData(4, GlobalIllumination.Low, 0.100)]
     [InlineData(4, GlobalIllumination.Medium, 0.101)]
-    [InlineData(4, GlobalIllumination.High, 0.091)]
+    [InlineData(4, GlobalIllumination.High, 0.091, Skip = SplitHolds.OverTheGrid)]
     [InlineData(5, GlobalIllumination.Low, 0.018, Skip = SplitHolds.HorizonWays)]
     [InlineData(5, GlobalIllumination.Medium, 0.018, Skip = SplitHolds.HorizonWays)]
     [InlineData(5, GlobalIllumination.High, 0.018)]

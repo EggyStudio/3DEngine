@@ -1445,9 +1445,9 @@ once. The scene field takes two meshes that differ in their light alone for one 
 none of either's, each dark or carried as a glow light (`SceneFieldPlan.SameLight`), so a lamp that
 flickers or is switched builds no cell again.
 
-`gi.split_rest on` lets a way that has settled for 128 frames send no rays until a change is told or
-a point comes into view. It is off by default, since a room lit through a narrow gap comes to rest
-darker than its probes read it awake.
+`gi.split_rest on` lets a way that has settled for 128 frames send no rays until its rays may cross
+the box of a change or a point comes into view. It is off by default, since a room lit through a
+narrow gap comes to rest darker than its probes read it awake.
 
 **The glow lights.**
 
