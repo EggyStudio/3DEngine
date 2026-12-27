@@ -103,6 +103,9 @@ A line of the table holds, from the left:
   folder holds a `reference.png` that `gi.reference` traced of the same view.
 - **Why it was refused**, for a line that was. The lines after it are read all the same.
 
+Compare the lines of one table alone, read in one start of the program. The same pass of the same
+form can take a quarter longer in one start than in another.
+
 A form is refused where a setting is not known, where a constant is not declared once in its file,
 where a kernel does not compile, and where it changes what C# has a part in, as a save does.
 

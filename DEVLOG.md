@@ -23,6 +23,8 @@ Done that day
 
 - Item 375 at `7f91ba5d`. One start in thirteen draws a step on the far wall.
 - Item 377 at `bf11838e`. One lamp switch lets nearly every way go four times.
+- Item 379 at `f89f2330`. The engine's kernels are loaded again as they are saved, and many forms
+  are read in one run.
 
 ## 2026-12-26
 

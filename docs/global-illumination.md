@@ -90,7 +90,8 @@ takes the light from beyond the probes alone, which fades in across the box's ou
 whose gather took none, as where its texel of the depth shows the sky past an edge, takes the light
 of the nearest of the eight texels around it whose gather took any, and the light from beyond the
 probes where none did. The engine gives the split cascades the boxes of the world each frame
-changed, the box of what came or went in each build of the scene's distance field grown by its cell,
+changed, a box for each mesh that came or went in a build of the scene's distance field, grown by
+the field's cell, those that overlap as one and the nearest joined past 16,
 the reach of a lamp or a glow light that changed about its place before and after, and the field's
 whole extent where the sun, the sky, the gain or a setting that a hit reads did. A light is held
 against what it was when last told and told again once it lies a hundredth of itself from it, so a

@@ -27,6 +27,10 @@ internal sealed partial class SceneFieldPlan
             (m.M41, m.M42, m.M43) = ((float)(m.M41 + x), (float)(m.M42 + y), (float)(m.M43 + z));
             return m;
         }
+        void MoveBoxes(List<Box>? boxes)
+        {
+            for (int i = 0; i < boxes?.Count; i++) boxes[i] = MovedBox(boxes[i]);
+        }
         Instance MovedInstance(Instance instance) => instance with { World = MovedMatrix(instance.World) };
         void Rekey<T>(Dictionary<Instance, T> set, Func<T, T>? value = null)
         {
@@ -58,7 +62,7 @@ internal sealed partial class SceneFieldPlan
         if (_job is { } job)
         {
             (job.Origin, job.Reach) = (Moved(job.Origin), MovedBox(job.Reach));
-            if (job.Changed is { } changed) job.Changed = MovedBox(changed);
+            MoveBoxes(job.Changed);
             for (int i = 0; i < job.Left.Count; i++) job.Left[i] = (job.Left[i].Distance, MovedInstance(job.Left[i].Instance));
             for (int i = 0; i < job.Took.Count; i++) job.Took[i] = MovedInstance(job.Took[i]);
         }
@@ -68,8 +72,8 @@ internal sealed partial class SceneFieldPlan
         var rebuilt = 0;
         for (int c = 0; c < Cascades; c++)
         {
-            if (_changed[c] is { } changed) _changed[c] = MovedBox(changed);
-            if (_regions[c] is { } region) _regions[c] = MovedBox(region);
+            MoveBoxes(_changed[c]);
+            MoveBoxes(_regions[c]);
             if (_built[c] is not { } origin) continue;
             var cell = (double)CellOf(c);
             static bool Whole(double by, double cell) => Math.Abs(by / cell - Math.Round(by / cell)) < 1e-6;

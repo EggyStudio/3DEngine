@@ -9,7 +9,7 @@ namespace Engine;
 internal sealed partial class SceneFieldPlan
 {
     // A cascade's build that runs over frames, its corner and reach, the still meshes left to splat
-    // into it, nearest the eye first by the distance each was put in at, the box around what came or
+    // into it, nearest the eye first by the distance each was put in at, the boxes of what came or
     // went within it, and whether it splatted anything yet or has to start again, a mesh it splatted
     // having left. A build of a region or a shift's holds the cells it builds alone, and the frame
     // its meshes were gathered in, which every mesh that settled by then is among. A shift's holds
@@ -26,7 +26,7 @@ internal sealed partial class SceneFieldPlan
         public int Triangles;
         // Where the meshes not yet splatted begin in Left.
         public int Next;
-        public Box? Changed;
+        public List<Box>? Changed;
         public bool Started, Restart;
         public long Gathered;
         // The meshes that settled after the gather and were taken into Left, built into the cascade
@@ -191,7 +191,7 @@ internal sealed partial class SceneFieldPlan
             }
             var last = job.Next == job.Left.Count && Ends(job);
             if (batch.Count == 0 && !last) break;
-            Builds.Add(new Build(c, job.Origin, CellOf(c), [.. batch], last ? job.Changed : null, !job.Started, last, job.Cells,
+            Builds.Add(new Build(c, job.Origin, CellOf(c), [.. batch], last ? job.Changed?.ToArray() : null, !job.Started, last, job.Cells,
                 last ? job.ShiftAxis : -1, last ? job.ShiftCells : 0));
             job.Started = true;
             if (job.Cells is null) cascades--;
@@ -232,7 +232,7 @@ internal sealed partial class SceneFieldPlan
     private int Follow(Instance instance, Box bounds, bool came)
     {
         if (_job is not { } job || !bounds.Overlaps(job.Reach)) return -1;
-        job.Changed = job.Changed is { } box ? box.With(bounds) : bounds;
+        ChangedBoxes.Join(job.Changed ??= [], bounds, ChangedBoxes.Most);
         if (job.Cells is { } cells && CellsAround(job.Cascade, job.Origin, bounds) is var around && !cells.Holds(around))
         {
             job.Cells = cells.With(around);

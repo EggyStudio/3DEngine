@@ -7,6 +7,52 @@ batch.
 
 ## Items done
 
+379. **The engine's kernels are loaded again as they are saved, and many forms are read in one
+    run.** Done at `f89f2330`, pushed on 2026-12-27, its run green on every job. Written on
+    2026-12-26 by direction, so that a form of the lighting is tried in the running picture. A
+    program's own shaders and behaviors are live today and the engine's are not
+    (docs/editing-while-running.md). A form tried in the split costs a build of the tree and a start
+    for each version, and the module's long readings of a form run on the CPU for one to three
+    hours. A kernel of `gi_split.slang` takes slangc about two seconds, and there are six in a
+    build.
+
+    One mechanism serves both halves, a form being a set of files laid over the kernels a program
+    was started with. The kernels that import a changed file are found, compiled side by side and
+    made into pipelines off the frame's thread, and all are swapped at the start of one frame. If
+    one fails none is swapped, and slangc's reason is logged. A save is a form of one file: a live
+    program watches the engine's kernels and the module's in its checkout, or the folder named at
+    the start.
+
+    A command then reads a list, a form a line: settings, a folder of files, or a constant of a
+    kernel with its value. For each the store is emptied, a number of frames pass, and one line of a
+    table takes the passes' times, the light's error against a reference of `gi.reference` by region
+    and the difference of two frames in a still view, with the picture beside it. A second command
+    empties the store, by itself or after each save.
+
+    It was to hold when a line saved in `gi_split.slang` or in a file of the module showed in the
+    running window with no restart, the log said how long it took from the save, a save with a fault
+    kept the picture, and twenty values of one constant were read in one start as one table. A form
+    that changes a kernel's bindings, its push bytes or a constant the C# side holds too is refused
+    with that reason, and a constant not found once in its file is refused too. A row without a GPU
+    reads which kernels a file belongs to, and a program that is not live watches nothing. It came
+    in two commits right after item 377's mend and before item 371.
+
+    The first part is done, read in reply 261 of REVIEW-ARCHIVE.md. In a running window of Sponza a
+    constant saved in the module's `rc_split.slang` shows after 12.6 s, twelve kernels compiled in
+    3.6 of them and their pipelines made in 8.7, and a file put back shows after 0.9 s. A buffer
+    whose fields change their order is not seen, and such a form is started anew. Most of the wait
+    is the driver's making of the pipelines, and six of the twelve belong to the rays the window
+    does not draw with. A list of forms makes the drawn ones alone.
+
+    The second part is `gi.forms` and `gi.split_empty`, read in reply 263. Twenty-four forms of the
+    first Sponza view were read in one start in twelve minutes. As started the split's passes take
+    22.5 ms at 1920 by 1080 with the lamps on, and 2 to 128 rays a probe take 19.6 to 23.8 with the
+    light barely changed, so the rays a probe are not where the time goes. Resting probes take 18.6.
+    No constant changes.
+
+    From then on a form is tried on the device first and with no test written for it. The rows, the
+    module's readings on the CPU and the whole suite are for the form that is taken.
+
 375. **One start in thirteen draws a step on the far wall.** Done at `7f91ba5d`, pushed on
     2026-12-27, its run green on every job. Written on 2026-12-26 from the suite run for item 369.
     The test of a floor and a wall across the field's edge at `High` draws one still scene for 60
@@ -15426,6 +15472,118 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+266. Item 367's reading, with no mend. The light the picture is short of is the lanterns' bulbs seen
+directly, and two causes hold nearly all of it. The model pass writes its light encoded for the
+screen, and both the blend of a pane over what is behind it and the average of a pixel's two samples
+are taken on those encoded values. Before a bulb far brighter than its surroundings each takes away
+much more than its share. The trace leaves the panes out, since their material's `BouncesLight` is
+false, so of a bulb behind a pane neither picture is right.
+
+The bulb itself is right in both. The file gives it a factor of 1 with no texture and no strength,
+so there are no coarser levels to look at, and the example gives it 300 and a color by its
+temperature. With the panes taken away, the pixels wholly inside a bulb read 0.998 to 1.001 of the
+trace, but for one bulb that has a single such pixel.
+
+A pane's alpha is 40 of 255, so it should leave 0.843 of the light behind it. On encoded values it
+leaves that to the power of 2.4, which is 0.664, and the door's 182 pixels inside its bulb all read
+0.665. A pixel half covered by a bulb should hold half its light and holds 0.19 of it by the same
+rule. The bulbs' edge pixels at the door hold 28.4 whole pixels of light in the trace and 20.0 as
+drawn, and 22.9 and 14.9 at the gallery's nearest bulb.
+
+| View | Drawn, of the trace | Panes taken away | Short by the panes | Short in the bulbs' squares without panes | Short in the rest |
+|---|---|---|---|---|---|
+| First view | 0.952 | 1.003 | 0.051 | 0.024 | brighter by 0.028 |
+| Door | 0.705 | 0.965 | 0.260 | 0.031 | 0.004 |
+| Gallery | 0.720 | 0.885 | 0.165 | 0.109 | 0.006 |
+
+The last three columns are parts of the whole view's traced light, one start of the program and 256
+paths a pixel. The rest is every square but those that hold a bulb and the ones about them. In the
+first view it reads 1.034 of the trace, most of that in the bounced light, and this reading does not
+say why.
+
+The panes that looked far brighter than the trace's are panes the trace does not have. The white
+dash at the gallery's jamb is not in this picture, where the pixels from (1052, 508) to (1052, 569)
+read as those beside them. A mend would blend and average the light itself, and the trace would have
+to hold the panes to judge it. `docs/global-illumination.md` gives no figure of a whole view's
+light, so nothing is changed there.
+
+265. Item 378. Each mesh that changed gives the field's build a box of its own (`ChangedBoxes`).
+Boxes that overlap are joined, and past 16, the most the store takes in a frame, the nearest two are
+joined first, so the store is never let go whole for the number of its changes. The nearest two are
+those whose common box adds the least surface to their own, since as many rays cross a box as its
+surface is large.
+
+It was read in a closed hall 40 units long, with a door near each end and both starting to slide in
+one frame. In that frame 371,612 of the store's 12,090,496 ways are let go, and 705,536 with the one
+box around both doors. The table gives the share let go in the stretches between the doors. The
+three coarser cascades let none go in either form.
+
+| Cascade | One box | A box each |
+|---|---|---|
+| Finest | 0.53 to 0.58 | 0.00 to 0.01 |
+| Second | 0.63 to 0.64 | 0.00 to 0.01 |
+| Third | 0.77 to 0.81 | 0.04 to 0.26 |
+
+The picture gains less than the count. In the far part of the hall 0.613 of the squares of 8 pixels
+are over a twentieth off their light at rest in the first frame, and 0.660 with one box. In the
+fourth frame it is 0.074 and 0.097. The noise in the middle of the hall is gone, and the end about
+the far door is too dark for a frame in both forms. The sheet is
+`2026-12-27-item-378-two-doors.webp`.
+
+The cells a build fills are still those of the one box around all the boxes, so two doors far apart
+cost the field what they did. Joining 2,000 boxes that lie apart takes 1.8 to 3.7 ms in the tests'
+build, which is not optimized.
+
+Seven rows without a GPU hold it, and no drawing row is added. Each part of the mend was taken out
+alone and a row failed for each. One of my rows passed at first with its part taken out, so I
+corrected it after the suite had run and ran its class again. The page on editing while it runs says
+to compare the lines of one table alone.
+
+Checks. The whole suite ran once on the development GPU with 2,621 rows passed, 66 skipped and 2
+failed, the two that read the old packages. The corrected row's class and the field's ran again
+after it, 101 rows passed. The four glow classes without the device's rays gave 30 passed and 2
+skipped in the scratch tree with the same change. The norms, the links and the two surface lists
+passed. The review's working copy is carried as it stands, with what it says of items 371 and 367
+and its reply 264.
+
+264. Item 371, a third form, tried on the device with the module at `52db539d` and one kernel's file
+changed. A probe refused a place takes that of one the view does not ask for, in the same frame. The
+table is the share of lit squares of 8 pixels that hold under half their settled light in the first
+frame after the cut, Sponza at 1920 by 1080 with the bounced light alone, in three readings.
+
+| View | Today | The form | A store emptied at the cut |
+|---|---|---|---|
+| Door | 0.313, 0.300, 0.303 | 0.0000, 0.0000, 0.0000 | not read |
+| Gallery | 0.408, 0.421, 0.425 | 0.0000, 0.0001, 0.0001 | 0.0013 |
+
+By the mean size of the logarithm of the picture over its settled light, the gallery's first frame
+is nearer than today's fourth, 0.081 to 0.091 against 0.119 to 0.145, and the door's is level with
+it, 0.063 to 0.067 against 0.052 to 0.068. With the field marched, the first frame reads 0.0000 at
+the door against 0.385 and 0.0009 at the gallery against 0.399. No validation error with either.
+
+Without the second step, which lets a refused probe in the finest pool take one no seen point asks
+for, the door stays at 0.042 to 0.050, since the old view's last frame asked ahead for its 10,409
+probes.
+
+The slowest whole frame of the 40 about the cut is 48.2 ms against 47.9 at the door and 55.2 against
+54.8 at the gallery, one reading each. The split at rest, two readings each: 22.5 and 22.6 ms
+against 24.0 and 22.4 in the first view, 17.3 and 17.3 against 17.5 and 16.8 at the door, 20.4 and
+20.3 against 24.5 and 24.4 at the gallery, where today keeps 10,071 of the finest seeds after the
+cut and an emptied store 1,021. The other form, which reads the cascade above where no finest probe
+stands, leaves 0.008 at the door and 0.003 at the gallery and costs 1.6 to 1.9 ms more at rest.
+
+For item 367: on the gallery's floor, over the 2,950 squares wholly in it and against 256 paths a
+pixel, the picture is 2.0% dark today, 3.3% with the form and 5.2% from an emptied store, all of the
+spread in the bounced light the split gathers. The gallery's missing 28% is not indirect light. The
+trace holds it with no bounce, in six squares on the lanterns' glowing parts seen directly, blocks
+53, 55 and 57, which the engine draws at 0.49 to 0.62 of the trace. The indirect light over the view
+is short by 1.2% today, by 2.9% with the form and by 6.0% emptied. The door and the first view are
+not read so, nor why the glowing parts draw darker.
+
+Not read: the form while the eye walks, and the settled levels after the module's item 104. In the
+coarser pools the patch claims an entry by its key before it writes the frame, so two threads could
+claim one.
 
 263. Item 379's second part. To try a form of the light, write it as a line of a text file, run
 `gi.forms <list> <frames> <folder>` on that file with `./e3d command` while the program draws the
@@ -31523,6 +31681,11 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `7f91ba5d`, the pointer to the module's `52db539d`, which closes item 375, pushed on
+2026-12-27 with its run green on every job. Then come item 379's second part, the many forms in one
+run, and items 371, 378, 380, 376 and 373 in this order. Item 374 goes ahead as the module's items
+101 and 99 are green. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `3fda29c8`, the first part of item 379, the kernels loaded again as they are saved,
 pushed on 2026-12-27 with its run green on every job. The pointer to the module's `52db539d` moves

@@ -110,9 +110,10 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         foreach (var build in plan?.Builds ?? [])
             if (build.Changed is { } changed)
             {
-                _fieldChanged = _fieldRebuilt == 0 ? changed : _fieldChanged.With(changed);
+                var around = ChangedBoxes.Around(changed);
+                _fieldChanged = _fieldRebuilt == 0 ? around : _fieldChanged.With(around);
                 _fieldRebuilt |= 1u << build.Cascade;
-                _splitChanges.Add(changed.Grown(build.Cell));
+                foreach (var box in changed) ChangedBoxes.Put(_splitChanges, box.Grown(build.Cell), GpuSplitStore.MostChanges);
             }
         GlobalIlluminationStages.Of(device).GlobalIlluminationPassesTimed = renderWorld.TryGet<GlobalIlluminationSettings>()!.PassesTimed;
         RecordRays(renderContext, renderWorld, device, plan);

@@ -108,6 +108,9 @@ internal sealed partial class SceneFieldPlan
 
         public Box Grown(float by) => new(Min - new Vector3(by), Max + new Vector3(by));
 
+        /// <summary>Whether all of <paramref name="other"/> lies within this one.</summary>
+        public bool Holds(Box other) => Vector3.Min(Min, other.Min) == Min && Vector3.Max(Max, other.Max) == Max;
+
         /// <summary>The box around this one and <paramref name="other"/>.</summary>
         public Box With(Box other) => new(Vector3.Min(Min, other.Min), Vector3.Max(Max, other.Max));
 
@@ -146,10 +149,10 @@ internal sealed partial class SceneFieldPlan
 
     /// <summary>
     /// A cascade's build, or the part of it this frame splats, which cascade it is, its corner, its
-    /// cells' width, the still meshes within its band it splats, on its last part the box around
-    /// the meshes that came or went within it since it was last built, the whole cascade at its first
-    /// build, or null where nothing did, as where the eye moved it, and the cells it builds where it
-    /// builds those alone.
+    /// cells' width, the still meshes within its band it splats, on its last part the boxes of the
+    /// meshes that came or went within it since it was last built, those that overlap as one
+    /// (<see cref="ChangedBoxes.Join"/>), the whole cascade at its first build, or null where
+    /// nothing did, as where the eye moved it, and the cells it builds where it builds those alone.
     /// </summary>
     /// <remarks>
     /// A build of more triangles than a frame's budget is splatted over as many frames as it takes,
@@ -163,7 +166,7 @@ internal sealed partial class SceneFieldPlan
     /// passes read the cascade where it was until the slab is built and at
     /// <paramref name="Origin"/> from that frame on.
     /// </remarks>
-    internal sealed record Build(int Cascade, Vector3 Origin, float Cell, Instance[] Instances, Box? Changed = null, bool First = true, bool Last = true,
+    internal sealed record Build(int Cascade, Vector3 Origin, float Cell, Instance[] Instances, Box[]? Changed = null, bool First = true, bool Last = true,
         CellBox? Cells = null, int ShiftAxis = -1, int ShiftCells = 0);
 
     private readonly Func<ModelVertex[], Box> _bounds;
@@ -209,7 +212,7 @@ internal sealed partial class SceneFieldPlan
     // for the way the eye went in this frame alone, as a cut takes it.
     private readonly bool[] _jumped;
     // The box around the meshes that came or went within each cascade since it was last built.
-    private readonly Box?[] _changed;
+    private readonly List<Box>?[] _changed;
     // How many shapes come within each brick of each cascade this frame and the frame before, the
     // cascades one after another, which a figure of many boxes that come within the same bricks
     // counts at the cost of an add each, where a set of the bricks would cost a hash each, and the
@@ -276,8 +279,8 @@ internal sealed partial class SceneFieldPlan
         _dirty = Enumerable.Repeat(true, Cascades).ToArray();
         _strayed = new bool[Cascades];
         _jumped = new bool[Cascades];
-        _changed = new Box?[Cascades];
-        _regions = new Box?[Cascades];
+        _changed = new List<Box>?[Cascades];
+        _regions = new List<Box>?[Cascades];
     }
 
     /// <summary>How many cascades, the far one among them where there is one.</summary>

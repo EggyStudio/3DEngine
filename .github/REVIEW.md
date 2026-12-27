@@ -1,9 +1,10 @@
 # Review
 
-Reviewed up to `7f91ba5d`, the pointer to the module's `52db539d`, which closes item 375, pushed on
-2026-12-27 with its run green on every job. Then come item 379's second part, the many forms in one
-run, and items 371, 378, 380, 376 and 373 in this order. Item 374 goes ahead as the module's items
-101 and 99 are green. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `f89f2330`, item 379's second part, which closes that item, pushed on 2026-12-27 with
+its run green on every job. Then come items 378, 367's reading, 380, 376 and 373 in this order. Item
+371 is read and waits for the module's item 107. The next pointer carries the module's items 101,
+done at its `4198a0de`, 104 and 107 together. Item 374 goes ahead as the module's item 99 is green.
+The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -664,6 +665,23 @@ changes.
     cloth and glass, each traced alone and drawn alone at the three views, as one sheet with the
     difference panels.
 
+    The gallery is read, in reply 264. What is missing there is not indirect light. The trace holds
+    all of it with no bounce, in six squares of 8 pixels on the lanterns' glowing parts seen
+    directly, which the engine draws at 0.49 to 0.62 of the trace. The indirect light over that view
+    is short by 1.2%, by 2.9% with item 371's form and by 6.0% from a store emptied at the cut.
+
+    Next, the door and the first view are read the same way from the references at hand, the glowing
+    parts seen directly apart from the rest. Then one glowing part is worked out by hand from the
+    file's own values, its factor, strength and texture, to say which of the two pictures is right,
+    with the glass before it and the texture's coarser levels looked at first. The mend is an item
+    of its own once that is known. What docs/global-illumination.md says of a view's light names the
+    two parts apart.
+
+    The split's own shortfall is the second part. On the gallery's floor it is 2.0% today, 3.3% with
+    item 371's form and 5.2% from an emptied store, all of it in the bounced light the split
+    gathers. Light kept from the eye's earlier place hides a part of it today. It is read by pass at
+    the pointer that carries the module's items 104 and 107, when the store keeps no such light.
+
     Read beside it: a lantern's panes seen through, far brighter than the trace's, and a white dash
     at the gallery's jamb, about (1052, 508) to (1052, 569), both on main before `0cf983f9` too.
 
@@ -677,14 +695,24 @@ changes.
     probes at the door and 2,832 at the gallery are refused a place. With the bounced light alone
     0.30 and 0.43 of the picture's squares then hold under half their settled light. A quarter of
     the pool kept free refuses none and leaves no square under half, but the gallery settles 2.9%
-    darker and the door's split takes 1.5 ms more, so that form is not taken. Two are read next: a
-    pixel that finds no finest probe with light reads the cascade above it, whose probes reach wider
-    and mostly stand, a mend of the gather that is written in the module; and the entries the view
-    does not read are given back in the frame that refuses a probe.
+    darker and the door's split takes 1.5 ms more, so that form is not taken.
+
+    A third form is taken and is the module's item 107: a probe refused a place takes, in the same
+    frame, that of one the view does not ask for. By reply 264 no square at the door and at most
+    three in 29,500 at the gallery then hold under half their settled light in the first frame, in
+    three readings, with the device's rays and nearly so with the field marched. The slowest frame
+    about the cut is 48.2 ms against 47.9 at the door and 55.2 against 54.8 at the gallery, one
+    reading each. A still view costs the same in the first view and at the door within today's own
+    spread, and 4 ms less in the gallery, whose store keeps fewer of the old view's seeds. A form
+    that reads the cascade above where no finest probe stands leaves 0.8% and 0.3% of the squares
+    dark and costs 1.6 to 1.9 ms more at rest, and is not taken.
 
     It holds when the first frame after either cut lies no further from the settled light than the
     fourth does today, or when no part of it holds less than half its settled light, and a still
     view stays as it is and costs no more.
+
+    With the pointer that carries the module's item both cuts are read again, by the share of dark
+    squares, by the cost of the cut's frame and at rest.
 
 373. **A bright surface too large to be a glow light flickers without building the field each
     frame.** Written on 2026-12-26 from item 372. The rays read the light of a screen or a panel
@@ -707,12 +735,12 @@ changes.
 
     The 2.7 and 1.2 ms read once the lamps were put off and on are no yardstick. 10,409 of the
     finest probes were then never lit again, and the middle square of the picture stays 0.6% darker,
-    its darkest twentieth 1.5%, still so 1,360 frames after. That is the module's item 101, and the
-    run stays at hand to be read again on its mend. The probes nothing reads merge 6% of the ways,
-    so passing over them gives little. The merges' time follows the finest's groups of 64 threads
-    that hold a way that merges, half of whose threads are empty after the cut. The module's item 99
-    packs them, and this item binds it, a buffer and a dispatch by its count more, if the door's
-    merges fall by at least 1 ms.
+    its darkest twentieth 1.5%, still so 1,360 frames after. That was the module's item 101, done at
+    its `4198a0de`, and the run is read again at the pointer that carries it. The probes nothing
+    reads merge 6% of the ways, so passing over them gives little. The merges' time follows the
+    finest's groups of 64 threads that hold a way that merges, half of whose threads are empty after
+    the cut. The module's item 99 packs them, and this item binds it, a buffer and a dispatch by its
+    count more, if the door's merges fall by at least 1 ms.
 
     The cost stands unchanged 1,100 frames after the cut. With the rest on the frame falls to 16.0
     there, of which the merges take 3.5 and the facings 2.6. A slow walk through the corridor leaves
@@ -770,45 +798,6 @@ changes.
 
     It holds when a row without a GPU reads two boxes for two meshes far apart, and the ways let go
     in a view with two moving doors are those near the doors.
-
-379. **The engine's kernels are loaded again as they are saved, and many forms are read in one
-    run.** Written on 2026-12-26 by direction, so that a form of the lighting is tried in the
-    running picture. A program's own shaders and behaviors are live today and the engine's are not
-    (docs/editing-while-running.md). A form tried in the split costs a build of the tree and a start
-    for each version, and the module's long readings of a form run on the CPU for one to three
-    hours. A kernel of `gi_split.slang` takes slangc about two seconds, and there are six in a
-    build.
-
-    One mechanism serves both halves, a form being a set of files laid over the kernels a program
-    was started with. The kernels that import a changed file are found, compiled side by side and
-    made into pipelines off the frame's thread, and all are swapped at the start of one frame. If
-    one fails none is swapped, and slangc's reason is logged. A save is a form of one file: a live
-    program watches the engine's kernels and the module's in its checkout, or the folder named at
-    the start.
-
-    A command then reads a list, a form a line: settings, a folder of files, or a constant of a
-    kernel with its value. For each the store is emptied, a number of frames pass, and one line of a
-    table takes the passes' times, the light's error against a reference of `gi.reference` by region
-    and the difference of two frames in a still view, with the picture beside it. A second command
-    empties the store, by itself or after each save.
-
-    It holds when a line saved in `gi_split.slang` or in a file of the module shows in the running
-    window with no restart, the log says how long it took from the save, a save with a fault keeps
-    the picture, and twenty values of one constant are read in one start as one table. A form that
-    changes a kernel's bindings, its push bytes or a constant the C# side holds too is refused with
-    that reason, and a constant not found once in its file is refused too. A row without a GPU reads
-    which kernels a file belongs to, and a program that is not live watches nothing. It comes in two
-    commits right after item 377's mend and before item 371.
-
-    The first part is done, read in reply 261 of REVIEW-ARCHIVE.md. In a running window of Sponza a
-    constant saved in the module's `rc_split.slang` shows after 12.6 s, twelve kernels compiled in
-    3.6 of them and their pipelines made in 8.7, and a file put back shows after 0.9 s. A buffer
-    whose fields change their order is not seen, and such a form is started anew. Most of the wait
-    is the driver's making of the pipelines, and six of the twelve belong to the rays the window
-    does not draw with. A list of forms makes the drawn ones alone.
-
-    From then on a form is tried on the device first and with no test written for it. The rows, the
-    module's readings on the CPU and the whole suite are for the form that is taken.
 
 380. **A square at the door far too bright after the lamps come on.** Written on 2026-12-26 from the
     readings of the module's item 105. In two of four starts one square of 8 pixels at the door
@@ -1038,4 +1027,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 263 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 266 stand in REVIEW-ARCHIVE.md under Replies archived.

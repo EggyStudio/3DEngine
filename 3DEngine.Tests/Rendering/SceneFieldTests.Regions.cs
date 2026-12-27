@@ -29,10 +29,39 @@ public sealed partial class SceneFieldTests
         (origin.X + cells.X0 * 0.25f).Should().BeInRange(-5.25f, -5, "its cells reach the band past the third's side");
         (origin.Z + (cells.Z1 + 1) * 0.25f).Should().BeInRange(4.5f, 4.75f);
         (origin.X + (cells.X1 + 1) * 0.25f).Should().BeLessThan(1, "the far cube's band, which begins a unit past its side, is not among them");
-        build.Changed.Should().Be(new SceneFieldPlan.Box(new Vector3(-4, -1, 1.5f), new Vector3(-2, 1, 3.5f)));
+        build.Changed.Should().Equal(new SceneFieldPlan.Box(new Vector3(-4, -1, 1.5f), new Vector3(-2, 1, 3.5f)));
         plan.Whole.Should().BeTrue("the region's build holds the third");
         plan.Update(eye, [near, far, beside]);
         plan.Builds.Should().BeEmpty();
+    }
+
+    [Theory]
+    [Trait("Category", "Unit")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Two_Meshes_That_Change_Far_Apart_In_One_Frame_Are_Reported_By_A_Box_Each(bool whole)
+    {
+        // One cascade of quarter-unit cells and two cubes that settle six units apart in one frame,
+        // a third beside the second overlapping it, as two doors that move at two ends of a hall,
+        // built with the cells around them or with the cascade whole.
+        var plan = new SceneFieldPlan(1, 0.25f, 1);
+        var eye = new Vector3(0.1f, 0.1f, 0.1f);
+        var (one, other, beside) = (At(new Vector3(-3, 0, 0)), At(new Vector3(3, 0, 0)), At(new Vector3(3, 0, 1.5f)));
+        for (int frame = 0; frame <= SceneFieldPlan.SettleFrames + 1; frame++) plan.Update(eye, []);
+
+        for (int frame = 1; frame < SceneFieldPlan.SettleFrames; frame++) plan.Update(eye, [one, other, beside]);
+        if (whole) plan.Rebuild(1);
+        plan.Update(eye, [one, other, beside]);
+        var came = plan.Builds.Should().ContainSingle("the three settled in one frame").Which;
+        (came.Cells is null).Should().Be(whole);
+        came.Changed.Should().BeEquivalentTo([new SceneFieldPlan.Box(new Vector3(-4, -1, -1), new Vector3(-2, 1, 1)),
+            new SceneFieldPlan.Box(new Vector3(2, -1, -1), new Vector3(4, 1, 2.5f))], "nothing between the two changed");
+
+        plan.Update(eye, [other]);
+        for (int frame = 0; frame < SceneFieldPlan.SettleFrames && plan.Builds.Count == 0; frame++) plan.Update(eye, [other]);
+        plan.Builds.Should().ContainSingle("two of them left in one frame").Which.Changed.Should().BeEquivalentTo(
+            [new SceneFieldPlan.Box(new Vector3(-4, -1, -1), new Vector3(-2, 1, 1)),
+                new SceneFieldPlan.Box(new Vector3(2, -1, 0.5f), new Vector3(4, 1, 2.5f))], "the one that stayed is not among them");
     }
 
     [NeedsVulkanFact]

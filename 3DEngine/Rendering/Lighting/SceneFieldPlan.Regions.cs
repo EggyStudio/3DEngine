@@ -8,9 +8,10 @@ namespace Engine;
 // triangles the field took to hold a change.
 internal sealed partial class SceneFieldPlan
 {
-    // The box around the still meshes that came or went within each built cascade since its last
-    // build or the last build of its region.
-    private readonly Box?[] _regions;
+    // The boxes of the still meshes that came or went within each built cascade since its last
+    // build or the last build of its region, which is the cells around all of them, or null for
+    // none.
+    private readonly List<Box>?[] _regions;
 
     // Marks the region a box comes within the band of in every built cascade, but for one whose
     // build in progress has taken the change in.
@@ -18,7 +19,7 @@ internal sealed partial class SceneFieldPlan
     {
         for (int c = 0; c < Cascades; c++)
             if (c != followed && _built[c] is { } origin && bounds.Overlaps(CascadeBox(c, origin).Grown(Band * CellOf(c))))
-                _regions[c] = With(_regions[c], bounds);
+                ChangedBoxes.Join(_regions[c] ??= [], bounds, ChangedBoxes.Most);
     }
 
     // The finest cascade to be built whole or to have a region built, or -1 for none.
@@ -53,11 +54,11 @@ internal sealed partial class SceneFieldPlan
         {
             var at = PlaceOf(cascade, eye);
             var reach = CascadeBox(cascade, at).Grown(Band * CellOf(cascade));
-            job = new Job { Cascade = cascade, Origin = at, Reach = reach, Changed = _built[cascade] is null ? reach : With(_changed[cascade], _regions[cascade]) };
+            job = new Job { Cascade = cascade, Origin = at, Reach = reach, Changed = _built[cascade] is null ? [reach] : With(_changed[cascade], _regions[cascade]) };
         }
         else
         {
-            var cells = CellsAround(cascade, origin, region);
+            var cells = CellsAround(cascade, origin, ChangedBoxes.Around(region));
             job = new Job { Cascade = cascade, Origin = origin, Cells = cells, Reach = ReachOf(cascade, origin, cells), Changed = region };
         }
         (_changed[cascade], _regions[cascade]) = (null, null);
@@ -79,7 +80,13 @@ internal sealed partial class SceneFieldPlan
         }
     }
 
-    private static Box? With(Box? a, Box? b) => a is { } one && b is { } other ? one.With(other) : a ?? b;
+    // The boxes of both lists, those of the second joined into the first where there are two.
+    private static List<Box>? With(List<Box>? a, List<Box>? b)
+    {
+        if (a is null || b is null) return a ?? b;
+        foreach (var box in b) ChangedBoxes.Join(a, box, ChangedBoxes.Most);
+        return a;
+    }
 
     // The cells of a cascade within the band of a box, every cell a triangle within the box splats.
     private CellBox CellsAround(int cascade, Vector3 origin, Box box)

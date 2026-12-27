@@ -26,10 +26,10 @@ internal sealed class GpuSplitStore : IDisposable
     private readonly IBuffer[] _buffers;
 
     /// <summary>
-    /// The most boxes of changes a frame gives the store, a frame of more giving the box around
-    /// those past the last but one as its last.
+    /// The most boxes of changes a frame gives the store, a frame of more joining the nearest
+    /// (<see cref="ChangedBoxes"/>).
     /// </summary>
-    public const int MostChanges = 16;
+    public const int MostChanges = ChangedBoxes.Most;
 
     /// <summary>
     /// The bytes of <see cref="Changes"/>, a count and the least and greatest corners of
@@ -144,28 +144,23 @@ internal sealed class GpuSplitStore : IDisposable
     public IBuffer Changes { get; }
 
     /// <summary>
-    /// The bytes <see cref="Changes"/> holds for <paramref name="boxes"/>, each taken from the
-    /// frame's places to those against the window's eye by <paramref name="origin"/>, the frame's
-    /// origin against the eye.
+    /// The bytes <see cref="Changes"/> holds for <paramref name="boxes"/>, no more of them than
+    /// <see cref="MostChanges"/>, each taken from the frame's places to those against the window's
+    /// eye by <paramref name="origin"/>, the frame's origin against the eye.
     /// </summary>
     public static byte[] ChangesOf(IReadOnlyList<SceneFieldPlan.Box> boxes, Vector3 origin)
     {
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(boxes.Count, MostChanges);
         var bytes = new byte[ChangesBytes];
         var floats = MemoryMarshal.Cast<byte, float>(bytes.AsSpan());
-        var count = Math.Min(boxes.Count, MostChanges);
-        BitConverter.TryWriteBytes(bytes, (uint)count);
+        BitConverter.TryWriteBytes(bytes, (uint)boxes.Count);
         for (int k = 0; k < boxes.Count; k++)
         {
             var (min, max) = (boxes[k].Min + origin, boxes[k].Max + origin);
-            var at = Math.Min(k, MostChanges - 1);
-            if (k >= MostChanges)
-                (min, max) = (Vector3.Min(min, Corner(floats, 4 + 4 * at)), Vector3.Max(max, Corner(floats, 4 + 4 * (MostChanges + at))));
-            (floats[4 + 4 * at], floats[5 + 4 * at], floats[6 + 4 * at]) = (min.X, min.Y, min.Z);
-            (floats[4 + 4 * (MostChanges + at)], floats[5 + 4 * (MostChanges + at)], floats[6 + 4 * (MostChanges + at)]) = (max.X, max.Y, max.Z);
+            (floats[4 + 4 * k], floats[5 + 4 * k], floats[6 + 4 * k]) = (min.X, min.Y, min.Z);
+            (floats[4 + 4 * (MostChanges + k)], floats[5 + 4 * (MostChanges + k)], floats[6 + 4 * (MostChanges + k)]) = (max.X, max.Y, max.Z);
         }
         return bytes;
-
-        static Vector3 Corner(Span<float> floats, int at) => new(floats[at], floats[at + 1], floats[at + 2]);
     }
 
     /// <summary>

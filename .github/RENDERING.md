@@ -639,8 +639,8 @@ A program that moves its world back near the origin by a whole step says so with
 (`WorldMove`, handed to the render world as `WorldMoved` for the frame drawn next), and what the
 engine keeps by place moves with it. The field's plan knows every mesh by its matrix moved, its
 cascades' corners and boxes moved and their cells kept where the step is a whole count of a
-cascade's cell (`SceneFieldPlan.Move`). Global illumination moves its probes' corners, the box of
-what changed, the lights' places the frame before and the glow lights' keys
+cascade's cell (`SceneFieldPlan.Move`). Global illumination moves its probes' corners, the boxes
+of what changed, the lights' places the frame before and the glow lights' keys
 (`GlobalIlluminationRenderer.Move`), and the passes read the cameras their histories were made
 through moved (`WindowView.Moved`), the temporal resolve's, the motion blur's and the occlusion's.
 The reflection probes' places and captures move, the particles
@@ -1436,11 +1436,14 @@ window's frame after.
 
 **Changes of the scene.**
 
-A way at rest or holding old light has to be told what changed. The boxes of the field built again
-and the reach of each lamp and glow light that changed go to the store, 16 at most, with the field's
-whole extent where the sun, the sky, the gain or a setting a hit reads did
-(`GlobalIllumination.Changes`, `GpuSplitStore.ChangesOf`). A way whose rays may cross a box lets its
-light go and takes the frame's rays.
+A way at rest or holding old light has to be told what changed. The boxes of the meshes each build of
+the field took in or left out and the reach of each lamp and glow light that changed go to the
+store, 16 at most, with the field's whole extent where the sun, the sky, the gain or a setting a hit
+reads did (`GlobalIllumination.Changes`, `GpuSplitStore.ChangesOf`). A way whose rays may cross a box
+lets its light go and takes the frame's rays. A build gives a box for each mesh, those that overlap
+as one, so where two doors move at two ends of a hall the ways between them keep their light, but
+for those whose rays reach a door. Past 16 the two boxes are joined whose common box has the least
+surface past their own (`ChangedBoxes`).
 
 Each light is held against what it was when last told (`ToldLights`), and told once a value of it
 lies a hundredth of itself away, or a hundredth of a unit where it is under one, so a slow dimming
