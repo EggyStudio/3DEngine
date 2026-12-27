@@ -211,7 +211,8 @@ internal sealed partial class SceneFieldPlan
     // past by their whole box since they were last built, and those to be built whole (GoesWhole)
     // for the way the eye went in this frame alone, as a cut takes it.
     private readonly bool[] _jumped;
-    // The box around the meshes that came or went within each cascade since it was last built.
+    // A box for each of the meshes that came or went within each cascade since it was last built,
+    // those that overlap as one.
     private readonly List<Box>?[] _changed;
     // How many shapes come within each brick of each cascade this frame and the frame before, the
     // cascades one after another, which a figure of many boxes that come within the same bricks

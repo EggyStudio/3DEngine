@@ -571,43 +571,71 @@ struct WindowSky : ISky
     float3 skyAlong(float3 way) { return lights.sky.w > 0.5 ? environment.SampleLevel(way, 0).rgb * lights.sky.rgb : lights.sky.rgb; }
 }
 
-// The share of the sky the store lets through along the way the point at index reflects the eye's
-// way, read of the finest probes about it as the module's gather reads their light
-// (splitSeenLight), each probe's merged share along the way of cascade 1 the mirror falls in, the
-// finest probes keeping their merged light along cascade 1's ways (splitMergedWays), the share of
-// the sky's light along that way that left the world within each cascade's interval or passed
-// every cascade (mergeSplitCascade), weighed by its
-// trilinear weight times how much of it the point sees, and where the point sees none by its
-// trilinear weight alone. A probe whose way no ray reached is left out, and the share is all of it
-// where none tells one. Each probe's entry and how much of it the point sees come from the corner
-// sights the gather was handed (splitCornerSights), so the pass finds each probe in the table and
-// marches toward it once for the gather and the share together, and the weights come from place,
-// the point's place against the eye the sights were taken at (HeldPoint), within its finest cell of
-// the frame at (splitFinestCell).
-float splitSkyAlong(StoreLightParts kept, SplitFrame at, SplitStore shape, DepthPoints points,
-    uint index, float3 place, SplitCornerSights sights)
+// A mean of shares by weight, of those a point sees where it sees any and else of all of them.
+struct SeenShares
 {
-    uint way = splitWayOf(1u, points.mirrorAt(index));
-    float3 f;
-    splitFinestCell(at, shape, place, f);
-    float seen = 0.0, seenWeights = 0.0, all = 0.0, allWeights = 0.0;
+    float2 seen;
+    float2 all;
+
+    [mutating]
+    void take(float share, float weight, float sight)
+    {
+        all += float2(share, 1.0) * weight;
+        seen += float2(share, 1.0) * (weight * sight);
+    }
+}
+
+// Takes into shares the share of the sky at slot of the merged light of each of the finest probes
+// about a point, by its trilinear weight at f times weight and by how much of it the point sees, a
+// probe whose rays reached none of the slot's ways left out.
+void takeSkyShares(inout SeenShares shares, StoreLightParts kept, SplitStore shape, SplitCornerSights sights, float3 f, uint slot,
+    float weight)
+{
     for (int corner = 0; corner < 8; corner++)
     {
         uint entry = sights.entryAt(corner);
         if (entry == SplitNone)
             continue;
-        float3 lerps = lerp(1.0 - f, f, float3(int3(corner & 1, (corner >> 1) & 1, corner >> 2)));
-        float weight = lerps.x * lerps.y * lerps.z;
-        float through = kept.lightAt(splitLightAt(shape, entry, way, true)).w;
+        float through = kept.lightAt(splitLightAt(shape, entry, slot, true)).w;
         if (through < 0.0)
             continue;
-        all += through * weight;
-        allWeights += weight;
-        weight *= sights.sightAt(corner);
-        seen += through * weight;
-        seenWeights += weight;
+        float3 lerps = lerp(1.0 - f, f, float3(int3(corner & 1, (corner >> 1) & 1, corner >> 2)));
+        shares.take(through, weight * lerps.x * lerps.y * lerps.z, sights.sightAt(corner));
     }
-    return seenWeights > 0.0 ? seen / seenWeights : allWeights > 0.0 ? all / allWeights : 1.0;
+}
+
+// The share of the sky the store lets through along the way the point at index reflects the eye's
+// way, read of the finest probes about it as the module's gather reads their light
+// (splitSeenLight), each probe's merged share along the way of cascade 1 the mirror falls in, the
+// finest probes keeping their merged light along cascade 1's ways (splitMergedWays), the share of
+// the sky's light along that way that left the world within each cascade's interval or passed
+// every cascade (mergeSplitCascade), weighed by its trilinear weight times how much of it the point
+// sees, and where the point sees none by its trilinear weight alone. A change lets go the ways
+// whose rays may cross it, and none of the probes tells the share along such a way until a ray is
+// sent along it again. The share is then the mean over the finest's own ways, which lie past the
+// merged ones, by the eighth power of the cosine of each off the mirror, so a sealed room reflects
+// none of the sky meanwhile and a floor under it goes on reflecting it. It is all of it where no
+// probe holds a ray facing the mirror at all. Each probe's entry and how much of it the point sees
+// come from the corner sights the gather was handed (splitCornerSights), so the pass finds each
+// probe in the table and marches toward it once for the gather and the share together, and the
+// weights come from place, the point's place against the eye the sights were taken at (HeldPoint),
+// within its finest cell of the frame at (splitFinestCell).
+float splitSkyAlong(StoreLightParts kept, SplitFrame at, SplitStore shape, DepthPoints points,
+    uint index, float3 place, SplitCornerSights sights)
+{
+    float3 mirror = points.mirrorAt(index);
+    float3 f;
+    splitFinestCell(at, shape, place, f);
+    SeenShares shares = { float2(0.0), float2(0.0) };
+    takeSkyShares(shares, kept, shape, sights, f, splitWayOf(1u, mirror), 1.0);
+    if (shares.all.y <= 0.0)
+        for (uint way = 0u; way < splitWays(0u); way++)
+        {
+            float cosine = dot(mirror, splitWay(0u, way));
+            if (cosine > 0.0)
+                takeSkyShares(shares, kept, shape, sights, f, splitMergedWays(0u) + way, pow(cosine, 8.0));
+        }
+    return shares.seen.y > 0.0 ? shares.seen.x / shares.seen.y : shares.all.y > 0.0 ? shares.all.x / shares.all.y : 1.0;
 }
 
 // The passes of a frame in the order the module runs them, each a thread an index of what it runs

@@ -1,10 +1,11 @@
 # Review
 
-Reviewed up to `f89f2330`, item 379's second part, which closes that item, pushed on 2026-12-27 with
-its run green on every job. Then come items 378, 367's reading, 380, 376 and 373 in this order. Item
-371 is read and waits for the module's item 107. The next pointer carries the module's items 101,
-done at its `4198a0de`, 104 and 107 together. Item 374 goes ahead as the module's item 99 is green.
-The heads before it stand in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `add5c8d7`, which closes item 378 and carries item 367's reading, pushed on
+2026-12-27 with its run green on every job. Then come items 380, 376, 373 and 381 in this order. The
+next pointer carries the module's items 101, done at its `4198a0de`, 104 and 107 together, and goes
+ahead of whatever is not begun when it comes. Item 371 waits for the module's item 107, and item 374
+goes ahead as the module's item 99 is green. The heads before it stand in REVIEW-ARCHIVE.md under
+Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -665,25 +666,24 @@ changes.
     cloth and glass, each traced alone and drawn alone at the three views, as one sheet with the
     difference panels.
 
-    The gallery is read, in reply 264. What is missing there is not indirect light. The trace holds
-    all of it with no bounce, in six squares of 8 pixels on the lanterns' glowing parts seen
-    directly, which the engine draws at 0.49 to 0.62 of the trace. The indirect light over that view
-    is short by 1.2%, by 2.9% with item 371's form and by 6.0% from a store emptied at the cut.
+    The cause is read, in replies 264 and 266 of REVIEW-ARCHIVE.md, and it is not the bounced light.
+    Nearly all that is missing is the light of the lanterns' bulbs seen directly. The model pass
+    writes its light encoded for the screen, and the blend of a pane over a bulb and the average of
+    a pixel's two samples are both taken on those encoded values, so before a bright bulb each takes
+    away far more than its share. A pane that should leave 0.843 of the bulb behind it leaves 0.664.
+    The trace leaves the panes out, so of a bulb behind one neither picture is right. With the panes
+    taken away the views hold 1.003, 0.965 and 0.885 of the trace. The mend is item 381.
 
-    Next, the door and the first view are read the same way from the references at hand, the glowing
-    parts seen directly apart from the rest. Then one glowing part is worked out by hand from the
-    file's own values, its factor, strength and texture, to say which of the two pictures is right,
-    with the glass before it and the texture's coarser levels looked at first. The mend is an item
-    of its own once that is known. What docs/global-illumination.md says of a view's light names the
-    two parts apart.
+    Two readings stay here, both by pass at the pointer that carries the module's items 104 and 107,
+    when the store keeps no light of the eye's earlier place. Outside the squares about the bulbs
+    the first view reads 1.034 of the trace, too bright by 0.028 of the whole, most of it in the
+    bounced light. A part of it may be the light item 104 lets go. On the gallery's floor the split
+    is 2.0% short today, 3.3% with item 371's form and 5.2% from an emptied store, all of it in the
+    bounced light the split gathers.
 
-    The split's own shortfall is the second part. On the gallery's floor it is 2.0% today, 3.3% with
-    item 371's form and 5.2% from an emptied store, all of it in the bounced light the split
-    gathers. Light kept from the eye's earlier place hides a part of it today. It is read by pass at
-    the pointer that carries the module's items 104 and 107, when the store keeps no such light.
-
-    Read beside it: a lantern's panes seen through, far brighter than the trace's, and a white dash
-    at the gallery's jamb, about (1052, 508) to (1052, 569), both on main before `0cf983f9` too.
+    It is done when both are read and each that stays has its cause named and an item of its own.
+    The panes that looked brighter than the trace's are panes the trace does not have, and the white
+    dash at the gallery's jamb is in the picture no more.
 
 371. **The first frame after a cut is black.** Written on 2026-12-26 from item 364. After a cut of
     the eye to a place whose probes are not in the store, the probes' light is missing for one frame
@@ -789,16 +789,6 @@ changes.
     skips, with a picture of the canyon's floor before and after. It comes after item 371 and before
     item 373.
 
-378. **A build of the field reports a box for each mesh that changed.** Written on 2026-12-26 from
-    item 377. `SceneFieldPlan.Builds.cs` joins the boxes of all changed meshes into one, so two
-    doors that move at two ends of a hall let go the light of the whole hall between them. Each
-    changed mesh gives its own box, those that overlap joined, and a build with more boxes than the
-    store takes in a frame joins the nearest first and does not let the whole store go. It comes
-    after item 371.
-
-    It holds when a row without a GPU reads two boxes for two meshes far apart, and the ways let go
-    in a view with two moving doors are those near the doors.
-
 380. **A square at the door far too bright after the lamps come on.** Written on 2026-12-26 from the
     readings of the module's item 105. In two of four starts one square of 8 pixels at the door
     reads 14 times its settled light until about frame 68 after the lamps come on, the store's code
@@ -817,6 +807,34 @@ changes.
     It holds when in eight starts no square at the door or in Sponza's first view reads more than
     twice its settled light from the second frame after a switch on, and a row reads the cause that
     is found.
+
+381. **The window's picture holds its light linear until it is shown.** Written on 2026-12-27 from
+    item 367. A probe's faces already hold linear light, while the model pass encodes the window's
+    for the screen (`toDisplay` in `modelpass.slang`), so whatever is blended or averaged after it
+    is wrong before bright light: panes, see-through shapes, particles and the samples of a pixel at
+    an edge. The window's frame holds light as a probe's does, and it is encoded once, at the end.
+    The decoding of the whole frame in `decode.slang` and the one in `particles.slang` then have
+    nothing left to do and go.
+
+    Opaque colors in 2D and 3D stay byte for byte what they are, and render textures stay at eight
+    bits and encoded. A program's own shader goes on returning its color encoded, decoded in the one
+    place that holds it to eight bits today (`ShaderProgram.HeldToEightBits`). A pixel's samples are
+    averaged as they are, as the trace averages its paths, and the edges are looked at with FXAA on
+    and off before any weight is thought of. In the reference the rays from the eye meet the blended
+    panes whatever their `BouncesLight` says, and the bounced rays go on as today, so that the two
+    pictures can be compared at a pane.
+
+    First a trial by live forms with no test: the three views' light against the trace, the edges,
+    and what the frame costs. Then the change whole, with its sheet, since every picture with glass
+    or a bright edge changes. See-through shapes in 3D will differ from raylib's, which
+    docs/compared-with-raylib.md gains a row for, and .github/RENDERING.md and docs/upgrading.md say
+    how the frame is held.
+
+    It holds when a pane of a known alpha before a bright face leaves the share of its light the
+    alpha says, a pixel half covered by a bright face holds half its light, the rows that read
+    opaque colors stand unchanged, and the three views' light is read again against the trace with
+    the panes in both. It comes after items 380, 376 and 373, since it is no fault of the bounced
+    light.
 
 ## Verdicts
 
@@ -1027,4 +1045,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 266 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 267 stand in REVIEW-ARCHIVE.md under Replies archived.

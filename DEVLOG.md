@@ -19,10 +19,20 @@ a fifth of it. The part of the squares over a twentieth off falls from 0.0105 to
 and from 0.1578 to 0.0016 at the door. Intel Sponza (2022) by Frank Meinl and Anton Kaplanyan, from
 Intel's Sample Library, under CC BY 4.0.
 
+![](.github/assets/readings/2026-12-27-item-378-two-doors.webp)
+A closed gray hall 40 units long with two lamps and a door near each end, the bounced light alone as
+both doors start to slide in one frame, drawn offscreen at 1280 by 720 at High on the development
+GPU in a tree at the engine's f89f2330 with the RadianceCascades module at its 52db539d, with the
+one box around both doors told as changed, and in the same tree with a box for each door. In each
+row, for frame 1, 2 and 4 after the start, the light at rest, the mean of the 32 frames before it,
+then the two frames less that mean over squares of 8 pixels, red too bright and blue too dark, in
+full at a fifth of it. The part of the squares over a twentieth off stands under each.
+
 Done that day
 
 - Item 375 at `7f91ba5d`. One start in thirteen draws a step on the far wall.
 - Item 377 at `bf11838e`. One lamp switch lets nearly every way go four times.
+- Item 378 at `add5c8d7`. A build of the field reports a box for each mesh that changed.
 - Item 379 at `f89f2330`. The engine's kernels are loaded again as they are saved, and many forms
   are read in one run.
 

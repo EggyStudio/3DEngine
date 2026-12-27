@@ -1428,11 +1428,12 @@ would light a closed room with the sky.
 
 Each point gathers the finest probes about it by the normal the model pass shades with, each weighed
 by its place and by how much of the point its own rays see (`splitCornerSights`). The same sights
-give the share of the sky along the point's mirror way. A pixel takes the light of the point nearest
-it that lies on its own surface, else of the nearest of the eight texels about it that took any
-(`windowGathered` in `windowgather.slang`). A render target and each face of a reflection probe
-gather the same store over their own depth, and their points ask for probes and send rays in the
-window's frame after.
+give the share of the sky along the point's mirror way (`splitSkyAlong`), and where none of the
+probes holds a ray along it, as after a change let it go, the mean about that way. A pixel takes the
+light of the point nearest it that lies on its own surface, else of the nearest of the eight texels
+about it that took any (`windowGathered` in `windowgather.slang`). A render target and each face of
+a reflection probe gather the same store over their own depth, and their points ask for probes and
+send rays in the window's frame after.
 
 **Changes of the scene.**
 
@@ -1498,7 +1499,10 @@ Each of these stands in the build. The guide's
 
 - **The lamps' light at Sponza.** At `High` at 1920 by 1080 with its lamps lit Sponza holds 0.951 of
   its reference's light at the first view, 0.705 at the door and 0.717 in the gallery. With them off
-  it holds 1.037, 0.900 and 0.985. What takes the lamps' share is not named yet.
+  it holds 1.037, 0.900 and 0.985. What is missing with them lit is bulbs seen directly. A pane
+  before a bulb blends over it, and a pixel at a bulb's edge averages its samples, on the color as
+  encoded for the screen, which leaves 0.66 of the bulb's light behind a pane that covers 0.16 of it
+  and 0.19 in a pixel it half covers.
 - **The bounce rooms.** Of the rows of `BounceRoomsTests` 13 are skipped, since the split reads over
   the bound set there before it, for a cause not yet read (`SplitHolds.OverTheGrid`).
 - **Light through leaves.** The field and the solid copies hold a surface that lets light through as

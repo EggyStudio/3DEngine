@@ -7,6 +7,21 @@ batch.
 
 ## Items done
 
+378. **A build of the field reports a box for each mesh that changed.** Done at `add5c8d7`, pushed
+    on 2026-12-27, its run green on every job. Written on 2026-12-26 from item 377.
+    `SceneFieldPlan.Builds.cs` joined the boxes of all changed meshes into one, so two doors that
+    moved at two ends of a hall let go the light of the whole hall between them. Each changed mesh
+    was to give its own box, those that overlap joined, and a build with more boxes than the store
+    takes in a frame to join the nearest first and not let the whole store go.
+
+    It was to hold when a row without a GPU read two boxes for two meshes far apart, and the ways
+    let go in a view with two moving doors were those near the doors.
+
+    Read in reply 265 of REVIEW-ARCHIVE.md. In the frame two doors of a hall start to slide 371,612
+    of the store's 12,090,496 ways are let go, and 705,536 with one box around both, and the noise
+    in the middle of the hall is gone. The end about the far door is too dark for a frame in both
+    forms, and the cells a build fills are still those of the one box around all.
+
 379. **The engine's kernels are loaded again as they are saved, and many forms are read in one
     run.** Done at `f89f2330`, pushed on 2026-12-27, its run green on every job. Written on
     2026-12-26 by direction, so that a form of the lighting is tried in the running picture. A
@@ -15472,6 +15487,56 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+267. Item 380. The bright squares are the sky's reflection. The model pass weighs it by the share of
+the sky the store lets through along the way a point mirrors (`splitSkyAlong` in `gi_split.slang`),
+and that share was all of it where none of the eight probes about the point holds a ray along that
+way. A lamp switched on lets such ways go, so stone indoors reflected the whole sky until a ray was
+sent along them again. The other terms of the picture stood at their settled light in the squares
+read. It comes in every start I read and not in two of four.
+
+Where none tells the share along the mirror, it is read as the mean over the finest probes' own
+ways, by the eighth power of the cosine of each off the mirror. The gather costs the same in the
+three views, 0.80 to 1.03 ms. The sheet is `2026-12-27-item-380-sky-after-switch.webp`.
+
+| Squares over twice their settled light, from the second frame | Before | With the mend, eight starts |
+|---|---|---|
+| Door | 147 in one start, worst 61 times, last at frame 419 | none in seven starts, 3 in one, worst 7.4 times, last at frame 2 |
+| First view | 156 and 162 in two switches, worst 144 times, last at frame 34 | 5 to 11, worst 2.9 times, last at frame 10 |
+
+So your bar is not met to the letter. The three squares at the door hold 0.0005 of light, where the
+view holds 0.014. Most of those in the first view lie on the upper walls beside the open sky, and
+the reflection holds the excess in those I read by term. I take it for the few rays a way holds in
+its first frames, each of which sees the sky or does not, and have not shown that by a run.
+
+A few squares read darker at rest too, where no probe ever tells the way and the whole sky was
+reflected for good. Of 23 in the first view 20 lie nearer the trace than before, and of 19 at the
+door 10 do.
+
+Three other forms were read. A wider mean, by the square of the cosine, reads the same. Filling in
+the missing way of each probe by itself leaves 19 squares against 26 over four switches and costs
+0.3 ms a frame. A mean over every way, those behind the mirror with them, gains nothing.
+
+One choice is yours. In the first frame after the lamp comes some probes hold no ray at all, and
+there the share is still all of the sky. The sealed hall of the new row then reflects 28 of 255 in a
+square for that one frame, and 33 before the mend. Read as none of the sky there, the hall stays
+dark and the open floor beside it loses 41 of 255 in a square for that frame. I left it at all of
+it, which is also what a point the store does not hold takes.
+
+The new row is in `GlobalIlluminationTests.Gloss.cs`. A red lamp is placed in a sealed hall and over
+an open floor under a blue sky. From the second frame the hall reads 22 of 255 of blue over its
+settled light with the shader before and none with the mend. With an untold way read as none of the
+sky the floor loses 41, over the row's bound of 30. The row gave the same figures in three runs of
+each. It takes 8 seconds on the GPU and is skipped on lavapipe as the rows about the mirror's sky
+beside it are, so there is no time of it to give.
+
+Two stale lines go with it, the comment above `_changed` in `SceneFieldPlan.cs` and the line of
+`RENDERING.md` that said the lamps' missing share had no name yet.
+
+The whole suite ran on the GPU on this code, 2,622 passed and 66 skipped, and the two rows of
+`PackageContentsTests` failed on the old package. The four lamp classes ran without rays as well, 30
+passed and 2 skipped. The eight starts met no validation error. The review's working copy is carried
+as it stands, with item 381 in it and this reply under Replies archived.
 
 266. Item 367's reading, with no mend. The light the picture is short of is the lanterns' bulbs seen
 directly, and two causes hold nearly all of it. The model pass writes its light encoded for the
@@ -31681,6 +31746,12 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `f89f2330`, item 379's second part, which closes that item, pushed on 2026-12-27 with
+its run green on every job. Then come items 378, 367's reading, 380, 376 and 373 in this order. Item
+371 is read and waits for the module's item 107. The next pointer carries the module's items 101,
+done at its `4198a0de`, 104 and 107 together. Item 374 goes ahead as the module's item 99 is green.
+The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `7f91ba5d`, the pointer to the module's `52db539d`, which closes item 375, pushed on
 2026-12-27 with its run green on every job. Then come item 379's second part, the many forms in one
