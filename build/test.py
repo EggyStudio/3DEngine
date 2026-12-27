@@ -11,28 +11,29 @@
     build/test.py --read DIR                           # the page of results already in a folder
     build/test.py --digest DIR ...                     # one page from several systems' digests
 
-The suite runs whole, as one process, held to a time and a memory. A process that ends by itself,
-passing or failing, is read from its results file. One that is lost, by a crash, a hang, its time
-or its memory, is said first on the page, with how far a test that prints its progress, as
-`[leak test] app 37 of 100`, had got, and the minidump a test host that died left in
-TestResults/dumps, with the stack of the thread it was written for where dotnet-dump, named by
-E3D_DOTNET_DUMP or on the path, reads it, and the times of its slowest tests. The suite then runs
-again in parts, each a process of its own under the same limits, so a part that is lost costs only
-its own tests, and only the parts holding a test the whole run gave no result run again, each
-running those tests alone, the rest counted from what the whole run printed, so a run lost a test
-short of its end goes on from where it was rather than starting over. A part is a name after
-`Engine.Tests.` that holds thirty tests or more, as `Rendering`, and everything else is one more,
-whose filter is the negation of the others, so no test falls between two parts. A part named in
---split runs in as many processes as it says, its test classes sorted by name and dealt to them in
-turn, the last taking every class the others do not name, so a class added later runs there. A
-class named after a + runs in a process of its own, as Rendering=2+GlobalIlluminationTests, and is
-dealt to none of the others, so a class that takes as long as the rest of its part together does
-not hold them back past their limit. Named with a count after a /, as GlobalIlluminationTests/2, it
-runs in as many processes, its methods sorted by name and dealt to them in turn, the last taking
-every method the others do not name, and the page reports them as the one class, their times added
-and their slowest tests taken together. --only runs the parts of those labels alone and --except every
-part but those, so two jobs given the same labels, one with each, run the whole suite between them,
-a part added later in the second, and --system names the job on its page.
+The suite runs whole, as one process, held to a time and a memory, and the line on a process names
+the test it was in when it held the most. A process that ends by itself, passing or failing, is read
+from its results file. One that is lost, by a crash, a hang, its time or its memory, is said first
+on the page, with how far a test that prints its progress, as `[leak test] app 37 of 100`, had got,
+and the minidump a test host that died left in TestResults/dumps, with the stack of the thread it
+was written for where dotnet-dump, named by E3D_DOTNET_DUMP or on the path, reads it, and the times
+of its slowest tests. The suite then runs again in parts, each a process of its own under the same
+limits, so a part that is lost costs only its own tests, and only the parts holding a test the whole
+run gave no result run again, each running those tests alone, the rest counted from what the whole
+run printed, so a run lost a test short of its end goes on from where it was rather than starting
+over. A part is a name after `Engine.Tests.` that holds thirty tests or more, as `Rendering`, and
+everything else is one more, whose filter is the negation of the others, so no test falls between
+two parts. A part named in --split runs in as many processes as it says, its test classes sorted by
+name and dealt to them in turn, the last taking every class the others do not name, so a class added
+later runs there. A class named after a + runs in a process of its own, as
+Rendering=2+GlobalIlluminationTests, and is dealt to none of the others, so a class that takes as
+long as the rest of its part together does not hold them back past their limit. Named with a count
+after a /, as GlobalIlluminationTests/2, it runs in as many processes, its methods sorted by name
+and dealt to them in turn, the last taking every method the others do not name, and the page reports
+them as the one class, their times added and their slowest tests taken together. --only runs the
+parts of those labels alone and --except every part but those, so two jobs given the same labels,
+one with each, run the whole suite between them, a part added later in the second, and --system
+names the job on its page.
 
 A test whose message says a pipeline's compile failed, as MoltenVK logs it, may leave Metal's
 compiler dead for the rest of its process, so that each test after it fails to make its pipelines.
@@ -71,6 +72,7 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 from collections import Counter
+from datetime import datetime
 
 sys.dont_write_bytecode = True
 from page import ANNOTATIONS, LINE_WIDTH, PAGE_LINES, annotate, fit, summarize
@@ -124,6 +126,7 @@ class Process:
         self.exit_code = None
         self.seconds = 0.0
         self.peak_mb = 0
+        self.peak_in = None       # the test it was in when it held that, or the one it came after
         self.lost = None          # None, or "crash", "hang", "time" or "memory"
         self.running = []         # the tests it was in, where the blame collector says
         self.after = None         # the last test to end before it was lost
@@ -138,7 +141,7 @@ class Process:
 
     def summary(self):
         how = LOSSES[self.lost] if self.lost else "ended"
-        held = f", {self.peak_mb:,} MB at most" if self.peak_mb else ""
+        held = f", {self.peak_mb:,} MB at most{f' {self.peak_in}' if self.peak_in else ''}" if self.peak_mb else ""
         tests = f"{self.counts['Passed']:,} passed, {self.counts['Failed']:,} failed, {self.counts['NotExecuted']:,} skipped, "
         return f"{self.label}: {tests}{how} after {duration(self.seconds)}{held}, exit code {self.exit_code}, its output in {self.output}"
 
@@ -184,11 +187,12 @@ def run(dotnet, process, args, results, seed=None):
         environment.setdefault("__GL_SHADER_DISK_CACHE_SIZE", str(2 << 30))
         child = subprocess.Popen(command, stdout=output, stderr=subprocess.STDOUT, cwd=ROOT, env=environment, **options)
         limit_seconds = args.timeout_minutes * 60
+        peak_at, peak_read = None, 0
         while child.poll() is None:
             time.sleep(0.25)
             held = largest_in_tree(child.pid)
-            if held is not None:
-                process.peak_mb = max(process.peak_mb, held)
+            if held is not None and held > process.peak_mb:
+                process.peak_mb, peak_at, peak_read = held, time.time(), os.path.getsize(output_path)
             if time.monotonic() - started > limit_seconds:
                 process.lost = "time"
             elif held is not None and held > args.memory_mb:
@@ -210,6 +214,13 @@ def run(dotnet, process, args, results, seed=None):
     # is read from a run that passed as from one cut short, which reads them from its output.
     process.times = durations_of(os.path.join(results, process.name + ".trx"))
     process.slowest = slowest_of(process.times)
+    # The test the process was in when it held the most, by the results file's times, or for a lost
+    # process, which leaves none, the last test it had said ended by then.
+    if peak_at is not None:
+        with open(output_path, "rb") as printed:
+            last = last_ended(printed.read(peak_read).decode("utf-8", errors="replace"))
+        within = running_at(os.path.join(results, process.name + ".trx"), peak_at)
+        process.peak_in = f"in `{within}`" if within else f"after `{last}`" if last else None
     if process.lost:
         process.finished, times = ended_in(text)
         process.counts = Counter(outcome for outcome, _, _ in process.finished.values())
@@ -726,6 +737,23 @@ def durations_of(path):
     return times
 
 
+def running_at(path, moment):
+    """The test in a results file that ran at a moment, in Unix seconds, or None where none did or the file is gone."""
+    try:
+        run_ = ET.parse(path).getroot()
+    except (OSError, ET.ParseError):
+        return None
+    for result in run_.iterfind("t:Results/t:UnitTestResult", NS):
+        try:
+            # Python before 3.11 reads no more than six digits of a second.
+            start, end = (datetime.fromisoformat(re.sub(r"(\.\d{6})\d+", r"\1", result.get(name, ""))).timestamp() for name in ("startTime", "endTime"))
+        except ValueError:
+            continue
+        if start <= moment <= end:
+            return result.get("testName", "?")
+    return None
+
+
 def first_line(text):
     for line in (text or "").splitlines():
         if line.strip():
@@ -863,7 +891,8 @@ def as_classes(processes):
             reported.append(whole)
         whole = merged[p.group]
         whole.seconds += p.seconds
-        whole.peak_mb = max(whole.peak_mb, p.peak_mb)
+        if p.peak_mb > whole.peak_mb:
+            whole.peak_mb, whole.peak_in = p.peak_mb, p.peak_in
         whole.counts += p.counts
         whole.exit_code = whole.exit_code or p.exit_code
         whole.output = whole.output if whole.output == p.output else f"{whole.output} and {p.output}"

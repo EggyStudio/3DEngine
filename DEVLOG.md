@@ -28,6 +28,17 @@ row, for frame 1, 2 and 4 after the start, the light at rest, the mean of the 32
 then the two frames less that mean over squares of 8 pixels, red too bright and blue too dark, in
 full at a fifth of it. The part of the squares over a twentieth off stands under each.
 
+![](.github/assets/readings/2026-12-27-item-380-sky-after-switch.webp)
+Sponza at High after its lamps are switched on with a still eye, the door 3 and 11 frames after and
+the first view 3 frames after, the whole picture drawn on the development GPU at 1920 by 1080 in a
+tree at the engine's f89f2330 with item 378's sources and the RadianceCascades module at its
+52db539d, with the share of the sky taken whole where no probe holds a ray along the way a point
+mirrors, and in the same start with the mean of the ways about the mirror there. In each row the
+settled light about 900 frames after the switch, then the two frames less their own settled light
+over squares of 8 pixels, red too bright and blue too dark, in full at the whole of it. The number
+of squares over twice their settled light stands under each. Intel Sponza (2022) by Frank Meinl and
+Anton Kaplanyan, from Intel's Sample Library, under CC BY 4.0.
+
 Done that day
 
 - Item 375 at `7f91ba5d`. One start in thirteen draws a step on the far wall.
@@ -35,6 +46,7 @@ Done that day
 - Item 378 at `add5c8d7`. A build of the field reports a box for each mesh that changed.
 - Item 379 at `f89f2330`. The engine's kernels are loaded again as they are saved, and many forms
   are read in one run.
+- Item 380 at `1bb7dc5e`. A square at the door far too bright after the lamps come on.
 
 ## 2026-12-26
 

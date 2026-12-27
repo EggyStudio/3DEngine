@@ -7,6 +7,30 @@ batch.
 
 ## Items done
 
+380. **A square at the door far too bright after the lamps come on.** Done at `1bb7dc5e`, pushed on
+    2026-12-27, its run green on every job. Written on 2026-12-26 from the readings of the module's
+    item 105. In two of four starts one square of 8 pixels at the door read 14 times its settled
+    light until about frame 68 after the lamps come on, the store's code before that item and with
+    it alike. It stood in the whole picture and not in the bounced light.
+
+    A larger step came with the field's builds. Without item 377's mend the door's largest steps
+    stand right after ways were let go, one square by 499 times its settled light between frames 64
+    and 71 and by 59 times between 300 and 307. With the mend the largest over those frames is
+    0.074. A build that a moving mesh brings lets ways go too, so whether such a step can still come
+    is read with the cause.
+
+    First came which part of the picture held it: the glow lights' direct light, the lamps' shadows,
+    the occlusion or the surface itself, each read alone at that square through those frames, and
+    why two starts of four were free of it.
+
+    It was to hold when in eight starts no square at the door or in Sponza's first view read more
+    than twice its settled light from the second frame after a switch on, and a row read the cause
+    found.
+
+    The mend stands at `7c3cfc3c` and holds with traced rays (reply 267). Its row was red on the
+    device that marches the scene field, since the row's field ended before the hall did (Verdict
+    166); the row sets a field that holds the hall, its bound unchanged (reply 268).
+
 378. **A build of the field reports a box for each mesh that changed.** Done at `add5c8d7`, pushed
     on 2026-12-27, its run green on every job. Written on 2026-12-26 from item 377.
     `SceneFieldPlan.Builds.cs` joined the boxes of all changed meshes into one, so two doors that
@@ -14322,6 +14346,25 @@ at `36cae0c2`.
     Settled on 2026-12-26: run 51874848824 of `ce4c8419` is green on every job, the row's own on
     macos (3) among them. Its macos (1) had passed every test and was red on the first try alone,
     since the upload of its results timed out, and the job run again is green.
+
+166. **Run 52094853995 of `7c3cfc3c`, red on macos (3) alone.** 448 passed and one failed, item
+    380's new row of the sealed hall and the open floor. The hall reads 47.8, 19.9, 22.5, 13.5,
+    11.4, 12.6, 11.5, 11.6, 9.1 and 10.3 over its settled blue in the ten frames after the lamp
+    came, under a bound of 4 from the second on, where the device that traces rays reads 27.9 and
+    then none. The floor holds its bound.
+
+    The macOS device traces no rays from a shader, so the split's rays march the scene field there,
+    and the row had been read with traced rays alone, the jobs on a CPU skipping it. The cause is
+    the row's own field: two cascades in cells of 0.15 end 9.6 units from the eye, the hall's far
+    wall stands at 15.5, and a marched ray that leaves the field takes the sky, the limit
+    docs/global-illumination.md names under "A space wider than the field". The mend has no part in
+    it, the code before it reading the same there. In a field that holds the hall the row reads none
+    of the sky with traced and with marched rays, and fails both ways without the mend. A new row
+    that a software device skips is read with traced and with marched rays before its commit from
+    here on (N 7.7).
+
+    Settled on 2026-12-27: macos (3) of run 52108007656 of `1bb7dc5e` is green, the row's field
+    holding the hall and its bound unchanged.
 
 ## Decisions
 
@@ -31779,6 +31822,13 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `add5c8d7`, which closes item 378 and carries item 367's reading, pushed on
+2026-12-27 with its run green on every job. Then come items 380, 376, 373 and 381 in this order. The
+next pointer carries the module's items 101, done at its `4198a0de`, 104 and 107 together, and goes
+ahead of whatever is not begun when it comes. Item 371 waits for the module's item 107, and item 374
+goes ahead as the module's item 99 is green. The heads before it stand in REVIEW-ARCHIVE.md under
+Head records.
 
 Reviewed up to `f89f2330`, item 379's second part, which closes that item, pushed on 2026-12-27 with
 its run green on every job. Then come items 378, 367's reading, 380, 376 and 373 in this order. Item

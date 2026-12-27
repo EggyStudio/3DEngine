@@ -231,14 +231,33 @@ internal sealed class GpuSplitStore : IDisposable
         {
             buffers[i] = device.CreateBuffer(new BufferDesc(bytes[i], BufferUsage.Storage | BufferUsage.TransferDst));
             device.Name(buffers[i], names[i]);
-            device.Api.vkCmdFillBuffer(cmd, ((VulkanBuffer)buffers[i]).Buffer, 0, Vulkan.VK_WHOLE_SIZE, 0);
         }
-        device.MemoryBarrier(cmd, VkPipelineStageFlags2.Transfer, VkAccessFlags2.TransferWrite, VkPipelineStageFlags2.ComputeShader,
-            VkAccessFlags2.ShaderRead | VkAccessFlags2.ShaderWrite);
+        Clear(device, cmd, buffers);
         if (own is null) device.EndSingleTimeCommands(cmd);
         var changes = device.CreateBuffer(new BufferDesc(ChangesBytes, BufferUsage.Uniform | BufferUsage.TransferDst));
         device.Name(changes, "Split cascades' changes");
         return new GpuSplitStore(shape, buffers, changes);
+    }
+
+    /// <summary>
+    /// Sets every uint and every light to 0 in a frame's own commands, once the passes of the
+    /// frames before it are done with them, so a store is emptied with no second one beside it.
+    /// </summary>
+    public void Empty(GraphicsDevice device, ICommandBuffer frame)
+    {
+        var cmd = ((VulkanCommandBuffer)frame).Handle;
+        device.MemoryBarrier(cmd, VkPipelineStageFlags2.ComputeShader, VkAccessFlags2.ShaderRead | VkAccessFlags2.ShaderWrite,
+            VkPipelineStageFlags2.Transfer, VkAccessFlags2.TransferWrite);
+        Clear(device, cmd, _buffers);
+    }
+
+    // Fills the buffers with 0 for the frame's passes to read and write after.
+    private static void Clear(GraphicsDevice device, VkCommandBuffer cmd, IBuffer[] buffers)
+    {
+        foreach (var buffer in buffers)
+            device.Api.vkCmdFillBuffer(cmd, ((VulkanBuffer)buffer).Buffer, 0, Vulkan.VK_WHOLE_SIZE, 0);
+        device.MemoryBarrier(cmd, VkPipelineStageFlags2.Transfer, VkAccessFlags2.TransferWrite, VkPipelineStageFlags2.ComputeShader,
+            VkAccessFlags2.ShaderRead | VkAccessFlags2.ShaderWrite);
     }
 
     /// <inheritdoc />

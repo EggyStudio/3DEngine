@@ -48,6 +48,10 @@ public sealed class LightFormsDrawTests(ITestOutputHelper output) : IDisposable
         Draw(block, SceneFieldPlan.SettleFrames + 24);
         var started = Light(LoadImageFromScreen());
 
+        var lit = app.World.Resource<Engine.Renderer>().RenderWorld.TryGet<GlobalIlluminationRenderer>()!;
+        var store = lit.Split;
+        store.Should().NotBeNull();
+
         var said = Read(app, block, $"gi.forms {_folder.File("forms.txt")} 8 {_folder.File("read")}");
         output.WriteLine(said);
         said.Should().Contain("01 bright, ").And.Contain($"02 {forms[1]}, refused.").And.Contain("the light's passes at 96 by 64");
@@ -71,6 +75,7 @@ public sealed class LightFormsDrawTests(ITestOutputHelper output) : IDisposable
         (settings.PassesTimed, settings.SplitRest).Should().Be((false, false), "the settings are as they were");
         Draw(block, 48);
         Light(LoadImageFromScreen()).Should().BeApproximately(started, started * 0.01, "the light fills anew by the kernels as started");
+        lit.Split.Should().BeSameAs(store, "each form fills the store that stood, emptied, and none stands beside it");
         UnloadLight(light);
         UnloadModel(block);
     }

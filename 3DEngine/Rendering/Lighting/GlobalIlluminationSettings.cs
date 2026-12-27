@@ -56,7 +56,7 @@ internal sealed class GlobalIlluminationSettings
     public bool SplitCauseRead { get; set; }
 
     /// <summary>
-    /// Whether the split cascades' store is let go at the next frame and filled anew, which
+    /// Whether the split cascades' store is emptied at the next frame and filled anew, which
     /// <c>gi.split_empty</c> sets and the frame that does it unsets.
     /// </summary>
     public bool SplitEmptied { get; set; }

@@ -183,6 +183,9 @@ public sealed class TestScriptTests : IDisposable
             .And.Contain(line => line.StartsWith("- Rendering: 40 passed", StringComparison.Ordinal))
             .And.Contain(line => line.StartsWith("- everything else: 5 passed", StringComparison.Ordinal));
         log.TrimEnd().Should().EndWith("end of the page " + new string('=', 30), "the page ends the log");
+        if (mode == "grow")
+            page.Should().Contain(line => line.Contains(" MB at most after `Engine.Tests.Api.Calls.Answers_0`"),
+                "the test the process had ended last when it held the most is named beside it");
         if (mode == "die")
         {
             // createdump says the thread the crash came on and its signal, which the dump is read at.
@@ -369,6 +372,17 @@ public sealed class TestScriptTests : IDisposable
             ["`Engine.Tests.NormTests.N_1_4` 9 m 13 s", "`Engine.Tests.NormTests.N_1_3` 9 m 6 s", "`Engine.Tests.NormTests.N_1_2` 8 m 59 s",
              "`Engine.Tests.NormTests.N_1_1` 8 m 52 s", "`Engine.Tests.NormTests.N_1_0` 8 m 45 s"],
             "the stand-in gives each test seven seconds for each place it stands at in its list");
+    }
+
+    [NeedsPythonFact]
+    public void A_Run_Names_The_Test_It_Was_In_When_It_Held_The_Most_Memory()
+    {
+        var (exit, _) = Script("large", "--dotnet", $"{Probes.Python.Value} 3DEngine.Tests/Scripts/dotnet_standin.py", "--results", _folder.Path);
+
+        exit.Should().Be(0, "every test passed");
+        var process = JsonDocument.Parse(File.ReadAllText(_folder.File("digest.json"))).RootElement.GetProperty("processes").EnumerateArray().Single();
+        process.GetProperty("summary").GetString().Should().Contain(" MB at most in `Engine.Tests.NormTests.N_1_2`",
+            "the stand-in holds a hundred megabytes while that test runs");
     }
 
     /// <summary>

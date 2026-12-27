@@ -1,11 +1,10 @@
 # Review
 
-Reviewed up to `add5c8d7`, which closes item 378 and carries item 367's reading, pushed on
-2026-12-27 with its run green on every job. Then come items 380, 376, 373 and 381 in this order. The
-next pointer carries the module's items 101, done at its `4198a0de`, 104 and 107 together, and goes
-ahead of whatever is not begun when it comes. Item 371 waits for the module's item 107, and item 374
-goes ahead as the module's item 99 is green. The heads before it stand in REVIEW-ARCHIVE.md under
-Head records.
+Reviewed up to `1bb7dc5e`, which closes item 380, pushed on 2026-12-27 with its run green on every
+job once its one Linux job in order had been run again (Verdict 167). Then come item 376 with item
+382, the pointer to the module's `8480a191` (its items 101, 104 and 107), item 383, item 373 and
+item 381 in this order. Item 371 is read with that pointer, and item 374 goes ahead as the module's
+item 99 is green. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -786,31 +785,7 @@ changes.
     of.
 
     It holds when the held rows of `CascadeEdgeTests` meet their bounds as they stand and lose their
-    skips, with a picture of the canyon's floor before and after. It comes after item 371 and before
-    item 373.
-
-380. **A square at the door far too bright after the lamps come on.** Written on 2026-12-26 from the
-    readings of the module's item 105. In two of four starts one square of 8 pixels at the door
-    reads 14 times its settled light until about frame 68 after the lamps come on, the store's code
-    before that item and with it alike. It stands in the whole picture and not in the bounced light.
-
-    A larger step came with the field's builds. Without item 377's mend the door's largest steps
-    stand right after ways were let go, one square by 499 times its settled light between frames 64
-    and 71 and by 59 times between 300 and 307. With the mend the largest over those frames is
-    0.074. A build that a moving mesh brings lets ways go too, so whether such a step can still come
-    is read with the cause.
-
-    First comes which part of the picture holds it: the glow lights' direct light, the lamps'
-    shadows, the occlusion or the surface itself, each read alone at that square through those
-    frames, and why two starts of four are free of it. The mend follows from that.
-
-    It holds when in eight starts no square at the door or in Sponza's first view reads more than
-    twice its settled light from the second frame after a switch on, and a row reads the cause that
-    is found.
-
-    The mend stands at `7c3cfc3c` and holds with traced rays (reply 267). Its row was red on the
-    device that marches the scene field, since the row's field ended before the hall did (Verdict
-    166); the row sets a field that holds the hall, its bound unchanged (reply 268).
+    skips, with a picture of the canyon's floor before and after. It comes before item 382.
 
 381. **The window's picture holds its light linear until it is shown.** Written on 2026-12-27 from
     item 367. A probe's faces already hold linear light, while the model pass encodes the window's
@@ -837,28 +812,66 @@ changes.
     It holds when a pane of a known alpha before a bright face leaves the share of its light the
     alpha says, a pixel half covered by a bright face holds half its light, the rows that read
     opaque colors stand unchanged, and the three views' light is read again against the trace with
-    the panes in both. It comes after items 380, 376 and 373, since it is no fault of the bounced
+    the panes in both. It comes after items 376, 382 and 373, since it is no fault of the bounced
     light.
+
+382. **The suite holds nearly all the memory it may on Linux.** Written on 2026-12-27 from Verdict
+    167. The suite's process is ended at 4,096 MB. Before `f89f2330` nine runs held 2,437 to 3,554
+    MB at most in order and 2,502 to 3,206 shuffled. The four runs since hold 3,651, 4,068, 3,682
+    and 4,110 in order and 3,673, 3,570, 3,374 and 3,801 shuffled. That commit brought
+    `LightFormsDrawTests`, whose forms each build six of the split's pipelines at once on the CPU's
+    device, right after `LiveKernelsDrawTests` has built its own. The folder Rendering by itself
+    holds 2,674 MB at most, so some 1.4 GB more stands in the process from the tests before.
+
+    First is read on lavapipe, with two arenas as the job has them, what the process holds before,
+    during and after those two rows, and whether it comes back once their app has closed. The likely
+    mend is that a device that draws on its CPU builds a form's kernels one after another, or that
+    the row lays fewer forms there with its claims unchanged. The limit stays. Where it is cheap,
+    `build/test.py` says which test ran when the most memory was read.
+
+    It holds when three runs in a row on Linux, in order and shuffled, hold under 3,600 MB at most,
+    or the reading names what else holds the memory and that has an item of its own. It comes with
+    item 376's commit if the reading is short, or right after it, since any push can meet it.
+
+383. **A wide view loses the bounced light in its foreground.** Written on 2026-12-27 from a reading
+    made for item 376's picture. In the canyon of CascadeEdgeTests, seen from 20 units above its
+    floor at 1920 by 1080, High, traced rays, 240 frames after the start, 72% of the picture's lower
+    half reads under 0.05 where the floor above that line holds about 0.15. It is black under an
+    even light and about 0.02 under a sky map. It reads the same at `1bb7dc5e` and with item 376.
+
+    The finest cascade's pool holds 16,384 probes at the default slots whatever the window's size,
+    and here it refuses 10,965 more in every frame counted. At 960 by 540 it refuses 2,363, which
+    600 frames do not heal at Low or High, marched or traced. At 640 by 360 and under it refuses
+    none, so no row sees it.
+
+    The pointer to `8480a191` comes first, since its item 107 changes which probes a full pool turns
+    away. The canyon is read again with it at 640 by 360, 960 by 540, 1920 by 1080 and 3840 by 2160:
+    the probes refused in the finest pool, how many of those that stand hold a seed, and the dark
+    share of the lower half. The same counts are read in Sponza's three views and the research rooms
+    at 1920 by 1080 and 3840 by 2160, which tells whether a real scene meets it.
+
+    Then the engine's half. By the code, not tested, a point none of whose probes stands is kept as
+    light 0 and not as untaken, so the light from beyond the probes does not step in. It is to be
+    kept as untaken and take that light as a point past the store does. The module's item 109 is the
+    other half, what such a point takes from the cascades that do stand.
+
+    It holds when a row at 1920 by 1080, or at a size and slots that refuse as large a share, has no
+    point of the canyon's floor under half its settled light, with traced and with marched rays, and
+    no view that refuses nothing changes by a bit.
 
 ## Verdicts
 
-Verdicts up to 165 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
+Verdicts up to 166 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
 
-166. **Run 52094853995 of `7c3cfc3c`, red on macos (3) alone.** 448 passed and one failed, item
-    380's new row of the sealed hall and the open floor. The hall reads 47.8, 19.9, 22.5, 13.5,
-    11.4, 12.6, 11.5, 11.6, 9.1 and 10.3 over its settled blue in the ten frames after the lamp
-    came, under a bound of 4 from the second on, where the device that traces rays reads 27.9 and
-    then none. The floor holds its bound.
+167. **Run 52108007656 of `1bb7dc5e`, red on linux (order) alone.** No test failed. The suite passed
+    2,275 and was ended at its memory limit after 14 m 10 s, holding 4,110 MB of the 4,096 it may,
+    and the parts run after it passed all theirs. It was in `LightFormsDrawTests`, whose second list
+    of kernels had just been made into six pipelines at once on the CPU's device.
 
-    The macOS device traces no rays from a shader, so the split's rays march the scene field there,
-    and the row had been read with traced rays alone, the jobs on a CPU skipping it. The cause is
-    the row's own field: two cascades in cells of 0.15 end 9.6 units from the eye, the hall's far
-    wall stands at 15.5, and a marched ray that leaves the field takes the sky, the limit
-    docs/global-illumination.md names under "A space wider than the field". The mend has no part in
-    it, the code before it reading the same there. In a field that holds the hall the row reads none
-    of the sky with traced and with marched rays, and fails both ways without the mend. A new row
-    that a software device skips is read with traced and with marched rays before its commit from
-    here on (N 7.7).
+    The commit changes the field of one row that this device skips, so it has no part in it. The
+    suite has stood near its limit since `f89f2330` brought that row, 4,068 MB in the run of
+    `add5c8d7`. The job run again passed all 2,450, holding 3,836 MB at most. The cause is read in
+    item 382, and the limit is not raised.
 
 ## Decisions
 

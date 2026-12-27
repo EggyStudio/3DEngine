@@ -3,27 +3,29 @@
 
 Its tests are 40 under Rendering, 30 of the class Drawing and 5 each of Lighting and Shadows, 35
 under Api and 5 of NormTests, each passing test's results giving it seven seconds for each place it
-stands at in the list. Asked for them with
---list-tests it lists them. Asked to run them with no filter, as the suite whole, it does what
-E3D_STANDIN says: hang, grow until it is ended, or die with exit code 134, leaving a minidump where
-the runtime is asked to and saying, as createdump does, the thread it crashed on and its signal, or
-die-unsaid, the same without that line, or most, ending every test of Api, each in under a
-millisecond, and of NormTests, one of those failing with its message, and ten of Rendering, each
-longer than the one before, and then hanging. With a filter, as a part, it passes the tests the
-filter takes and writes their results file, a filter of clauses joined by | taking a test any of
-them takes. Told shuffle-fails, the suite whole passes, unless E3D_SCHEDULE_SHUFFLE_SEED is set,
-when one test of NormTests fails, as a test leaning on the order of an app's systems does in
-another order. Where E3D_STANDIN_HANG names a class, a part whose tests are all that class's ends
-each of them, the later in the list the longer each took, and then hangs. Told compile, a run that
-holds Drawing's fourth test fails it as a pipeline's failed compile does, and every test of
-Rendering after it as a process whose compiler died fails them, and Drawing's second with a cause
-of its own, and a run that does not hold the fourth passes. Each result says when its test started,
-a second after the one before it.
+stands at in the list. Asked for them with --list-tests it lists them. Asked to run them with no
+filter, as the suite whole, it does what E3D_STANDIN says: hang, grow until it is ended, or die with
+exit code 134, leaving a minidump where the runtime is asked to and saying, as createdump does, the
+thread it crashed on and its signal, or die-unsaid, the same without that line, or most, ending
+every test of Api, each in under a millisecond, and of NormTests, one of those failing with its
+message, and ten of Rendering, each longer than the one before, and then hanging. With a filter, as
+a part, it passes the tests the filter takes and writes their results file, a filter of clauses
+joined by | taking a test any of them takes. Told large, the suite whole holds a hundred megabytes
+for two seconds while the third test of NormTests runs, as that test's result says by its times, and
+passes. Told shuffle-fails, the suite whole passes, unless E3D_SCHEDULE_SHUFFLE_SEED is set, when
+one test of NormTests fails, as a test leaning on the order of an app's systems does in another
+order. Where E3D_STANDIN_HANG names a class, a part whose tests are all that class's ends each of
+them, the later in the list the longer each took, and then hangs. Told compile, a run that holds
+Drawing's fourth test fails it as a pipeline's failed compile does, and every test of Rendering
+after it as a process whose compiler died fails them, and Drawing's second with a cause of its own,
+and a run that does not hold the fourth passes. Each result says when its test started, a second
+after the one before it.
 """
 
 import os
 import sys
 import time
+from datetime import datetime, timezone
 
 TESTS = ([f"Engine.Tests.Rendering.Drawing.Draws_{i}" for i in range(30)]
          + [f"Engine.Tests.Rendering.Lighting.Shines_{i}" for i in range(5)]
@@ -137,13 +139,22 @@ def main():
     path = os.path.join(results, logger.split("=", 1)[1])
     shuffled = os.environ.get("E3D_STANDIN") == "shuffle-fails" and os.environ.get("E3D_SCHEDULE_SHUFFLE_SEED")
     compiled = os.environ.get("E3D_STANDIN") == "compile" and "Engine.Tests.Rendering.Drawing.Draws_3" in names
+    large = None
+    if filter_ is None and os.environ.get("E3D_STANDIN") == "large":
+        begun, held = time.time(), os.urandom(100 * 1024 * 1024)
+        time.sleep(2)
+        large = "Engine.Tests.NormTests.N_1_2", begun, time.time()
+        del held
     rows = ""
     for i, name in enumerate(names):
         started = f"2000-01-01T00:{i // 60:02}:{i % 60:02}.0000000+00:00"
+        ended = started
+        if large and name == large[0]:
+            started, ended = (datetime.fromtimestamp(at, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f0+00:00") for at in large[1:])
         message = failure(name, shuffled, compiled)
         rows += (f'<UnitTestResult testName="{name}" outcome="Failed" startTime="{started}"><Output><ErrorInfo><Message>{message}'
                  f'</Message><StackTrace>   at {name}()</StackTrace></ErrorInfo></Output></UnitTestResult>' if message
-                 else f'<UnitTestResult testName="{name}" outcome="Passed" startTime="{started}" duration="{duration_of(name)}" />')
+                 else f'<UnitTestResult testName="{name}" outcome="Passed" startTime="{started}" endTime="{ended}" duration="{duration_of(name)}" />')
     with open(path, "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="utf-8"?><TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">'
                 f"<Results>{rows}</Results></TestRun>")

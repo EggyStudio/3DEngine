@@ -102,7 +102,7 @@ internal static class GlobalIlluminationCommands
         return Shown(settings);
     }
 
-    [Command("gi.split_empty", "Lets the split cascades' store go, so its light fills anew from the next frame on, or with a word turns whether each save of a kernel does too: gi.split_empty [on|off]")]
+    [Command("gi.split_empty", "Empties the split cascades' store, so its light fills anew from the next frame on, or with a word turns whether each save of a kernel does too: gi.split_empty [on|off]")]
     internal static string SplitEmpty(string saves = "")
     {
         if (!ConsoleHost.World!.TryGetResource<GlobalIlluminationSettings>(out var settings) || settings.Quality == GlobalIllumination.Off)

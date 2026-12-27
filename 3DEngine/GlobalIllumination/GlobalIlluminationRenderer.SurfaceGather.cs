@@ -212,7 +212,14 @@ internal sealed partial class GlobalIlluminationRenderer
         if (settings.SplitEmptied)
         {
             settings.SplitEmptied = false;
-            RetireSplit();
+            // Emptied where it stands, since a store let go keeps its memory until no frame in
+            // flight reads it and the one made in its place would stand beside it until then.
+            if (_split is { } store && renderWorld.TryGet<SceneFieldRenderer>()?.Plan is { Whole: true })
+            {
+                ForgetSplit();
+                store.Empty(device, renderContext.CommandBuffer);
+            }
+            else RetireSplit();
         }
         // A way of the split's keeps the mean of its rays, and a ray marched through a field that
         // does not yet hold the scene meets none of it, so the store is made once the field is
@@ -275,6 +282,13 @@ internal sealed partial class GlobalIlluminationRenderer
     {
         if (_split is not null) _retired.Add((_frame, _split));
         _split = null;
+        ForgetSplit();
+    }
+
+    // Forgets where the split cascades' store stood and what it was told, and lets go the views it
+    // gathered once no frame in flight reads them.
+    private void ForgetSplit()
+    {
         _splitOrigin = null;
         _splitRan = null;
         ForgetSplitChanges();
