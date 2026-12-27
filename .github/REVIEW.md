@@ -808,6 +808,10 @@ changes.
     twice its settled light from the second frame after a switch on, and a row reads the cause that
     is found.
 
+    The mend stands at `7c3cfc3c` and holds with traced rays (reply 267). Its row was red on the
+    device that marches the scene field, since the row's field ended before the hall did (Verdict
+    166); the row sets a field that holds the hall, its bound unchanged (reply 268).
+
 381. **The window's picture holds its light linear until it is shown.** Written on 2026-12-27 from
     item 367. A probe's faces already hold linear light, while the model pass encodes the window's
     for the screen (`toDisplay` in `modelpass.slang`), so whatever is blended or averaged after it
@@ -839,6 +843,22 @@ changes.
 ## Verdicts
 
 Verdicts up to 165 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
+
+166. **Run 52094853995 of `7c3cfc3c`, red on macos (3) alone.** 448 passed and one failed, item
+    380's new row of the sealed hall and the open floor. The hall reads 47.8, 19.9, 22.5, 13.5,
+    11.4, 12.6, 11.5, 11.6, 9.1 and 10.3 over its settled blue in the ten frames after the lamp
+    came, under a bound of 4 from the second on, where the device that traces rays reads 27.9 and
+    then none. The floor holds its bound.
+
+    The macOS device traces no rays from a shader, so the split's rays march the scene field there,
+    and the row had been read with traced rays alone, the jobs on a CPU skipping it. The cause is
+    the row's own field: two cascades in cells of 0.15 end 9.6 units from the eye, the hall's far
+    wall stands at 15.5, and a marched ray that leaves the field takes the sky, the limit
+    docs/global-illumination.md names under "A space wider than the field". The mend has no part in
+    it, the code before it reading the same there. In a field that holds the hall the row reads none
+    of the sky with traced and with marched rays, and fails both ways without the mend. A new row
+    that a software device skips is read with traced and with marched rays before its commit from
+    here on (N 7.7).
 
 ## Decisions
 
@@ -1045,4 +1065,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 267 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 268 stand in REVIEW-ARCHIVE.md under Replies archived.

@@ -78,8 +78,10 @@ public sealed partial class GlobalIlluminationTests
         // them. Read as all of the sky, the hall would flash with it, and read as none, the floor
         // would lose its reflection there. The hall holds no blue but the sky's, and is read from
         // the second frame, a probe the lamp left without a ray facing the mirror telling nothing
-        // in the first.
+        // in the first. The scene's field holds the whole hall, a ray that marches the field and
+        // leaves it reading the sky.
         Open();
+        SetSceneField(4, 0.25f);
         SetGlobalIllumination(GlobalIllumination.High);
         SetAmbientLight(Color.Black, 0);
         SetEnvironmentMap(GenImageColor(64, 32, new Color(0, 0, 255)));

@@ -15488,6 +15488,39 @@ at `36cae0c2`.
 
 ## Replies archived
 
+268. Item 380, the red row. The fault is the row's own field. `Open()` of the test class sets a
+field of two cascades with cells of 0.15, which ends 9.6 units from the eye, and the hall's far wall
+stands at 15.5. Rays that march the field leave it in front of that wall and read the sky, as
+`docs/global-illumination.md` says of a space wider than the field. The sky was in the hall before
+the lamp came and stayed after it.
+
+| Marched on the development GPU | Settled blue | Over it from the second frame, with the mend | Without the mend |
+|---|---|---|---|
+| The field as it was | 163.8 | 19.9, 13.9, 9.8, 12.9 | 19.9, 13.9, 9.8, 12.9 |
+| Walls of 3 units in place of 0.5 | 163.8 | 19.6, 13.9, 9.9, 13.0 | 19.6, 13.9, 9.9, 13.0 |
+| Four cascades with cells of 0.25 | 0.0 | 0.0 | 22.0, 14.6, 12.1, 6.3 |
+
+The first line is near the runner's 19.9, 22.5, 13.5 and 11.4, so what it read is reproduced.
+Thicker walls change nothing, so the row is not one of the thin walls. In the third line the field
+holds the hall, and the mend does there what it does with traced rays, which read 0.0 with it and
+22.0, 15.4, 12.1 and 6.3 without.
+
+So the row sets the field of the third line and is held nowhere. Its bounds stand as they were. With
+an untold way read as none of the sky the floor loses 41 of 255 both ways, over its bound of 30, so
+each half of the row fails without the mend it is for, traced and marched alike. The marched
+readings are of a scratch copy with the tree's shader and row, since the tree has no switch by which
+a test asks for them.
+
+I had read the row with traced rays alone, and the field it stood in was not looked at. Both are my
+miss.
+
+The row as it stands passed three times with traced rays and three times with marched ones, the same
+figures each time, and failed once each way with the shader before the mend and with an untold way
+read as none. It takes 5 seconds on the GPU and is skipped on lavapipe. The whole suite on the GPU
+has 2,622 passed, 66 skipped and the two tests of the package's contents failed, which wait for a
+fresh package. The review's working copy is carried as it stands, with Verdict 166 and the new
+sentence of N 7.7.
+
 267. Item 380. The bright squares are the sky's reflection. The model pass weighs it by the share of
 the sky the store lets through along the way a point mirrors (`splitSkyAlong` in `gi_split.slang`),
 and that share was all of it where none of the eight probes about the point holds a ray along that
