@@ -62,7 +62,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
     {
         if (kernels.Count != SweepKernelCount || kernels.Any(kernel => kernel is not { Length: > 0 })) return;
         var made = new ComputeStage[SweepKernelCount];
-        Parallel.For(0, made.Length, i => made[i] = device.MakeComputeStage(kernels[i]!, SweepTypes, (uint)sizeof(SweepPush)));
+        Parallel.For(0, made.Length, i => made[i] = Make(SweepStage + i, kernels[i]!));
         made.CopyTo(_giStages, SweepStage);
     }
 

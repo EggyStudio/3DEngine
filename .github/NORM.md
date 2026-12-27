@@ -411,10 +411,12 @@ checks, the detail in the commit's words and the devlog note; no log, table or f
 message, a path is given. Before a batch and before a commit a session reads REVIEW.md's head, the
 items it works on and the Replies, not the whole file, and reads a file's part by a search rather
 than the file. A proposal is made once an item in a few lines and answered once; a reading is taken
-once and recorded once. The whole suite runs once a commit, filtered runs while working. The
-reviewing session records a commit in a few lines, the detail in the archive's item, the note and
-the commit, and its watch wakes once an hour, the runs' ends reported by waits. By review, the
-reviewer reading each report's and each record's length.
+once and recorded once. The whole suite runs once a commit on the device that traces rays, and a
+software device draws only the rows the commit adds or touches, since the runners draw them all.
+Filtered runs serve while working, and a form on trial gets no test until it is taken. The reviewing
+session records a commit in a few lines, the detail in the archive's item, the note and the commit,
+and its watch wakes once an hour, the runs' ends reported by waits. By review, the reviewer reading
+each report's and each record's length.
 
 **N 7.8 A session runs a program offscreen or headless, and opens a window only to read what a
 window alone shows.** Decided on 2026-10-30. A test, a reading, a capture and a drive run offscreen

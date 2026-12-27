@@ -1,11 +1,12 @@
 # Review
 
-Reviewed up to `e765c95e`, the six held rows that meet their bounds run again, pushed on 2026-12-26
-with its run green on every job. Item 377's mend comes next, then item 379, the kernels loaded again
-as they are saved, then items 371, 378, 380, 376 and 373 in this order. The pointer to the module
-waits for its item 105 and goes ahead of them once that is green, and item 375 closes with it. Item
-374 goes ahead as the module's items 101 and 99 are green. The heads before it stand in
-REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `bf11838e`, item 377's mend, by which a carried lamp switched off or on builds
+nothing in the field, pushed on 2026-12-27 with its run green on every job. The first part of item
+379 follows it, the kernels loaded again as they are saved. The pointer to the module's last green
+commit, `810c0893` or later, comes next and closes item 375. Then come item 379's second part, the
+many forms in one run, and items 371, 378, 380, 376 and 373 in this order. Item 374 goes ahead as
+the module's items 101 and 99 are green. The heads before it stand in REVIEW-ARCHIVE.md under Head
+records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -744,12 +745,12 @@ changes.
     0.015, the bound as it is and the count of frames too. Until then a report names the row where
     it fails.
 
-    The pointer that carries the share waits for the module's item 105. At `57d007bb`, on which the
-    share stands, the seen points' trace in Sponza's first view takes 11.6 ms 300 frames after the
-    lamps came on and 9.0 after 2,300, against 3.95 with the store emptied, and the settled light is
-    the same. The rows read there: 195 pass and 18 fail, 17 of them held before with nearly the same
-    figures. The new one is the rooms' fourth view at `High`, 0.0932 against 0.091. It is not held
-    and its bound stays, and it is read again at the pointer that carries item 105.
+    The pointer that carries the share moves to the module's `810c0893` or later, where its item 105
+    stands. At `57d007bb`, which has the share and not that item, the seen points' trace in Sponza's
+    first view takes 11.6 ms 300 frames after the lamps came on, against 3.95 with the store
+    emptied, so no pointer stops there. Of the rows read there 195 pass and 18 fail, 17 of them held
+    before with nearly the same figures. The new one is the rooms' fourth view at `High`, 0.0932
+    against 0.091. It is not held and its bound stays, and it is read again at the new pointer.
 
 376. **The floor's light steps where the field ends.** Written on 2026-12-26 from reply 259. In the
     canyon of `CascadeEdgeTests` the floor's light changes from one row of pixels to the next by
@@ -773,34 +774,6 @@ changes.
     It holds when the held rows of `CascadeEdgeTests` meet their bounds as they stand and lose their
     skips, with a picture of the canyon's floor before and after. It comes after item 371 and before
     item 373.
-
-377. **One lamp switch lets nearly every way go four times.** Written on 2026-12-26 from readings in
-    Sponza's first view at 1080p, the cause read the same day. The lights are told once, in the
-    frame of the switch, and all 491,520 ways of the finest go. Then the scene field builds its four
-    cascades again, at frames 53, 152, 266 and 380, and 103,290, 418,972, 436,876 and 454,036 ways
-    go with them. Switched off, the lamps do the same.
-
-    The field builds since `SceneFieldPlan.SameLight` takes a lit lamp and the same lamp dark as two
-    meshes, though the rays read no light of a carried lamp from the cells while the glow lights are
-    marched to. So many ways go since a build reports one box around every mesh that changed, 31 by
-    9 by 19 units for the 23 bulbs, which item 378 mends.
-
-    The mend here is that a mesh whose cells would lend no light, lit or dark, counts as the same,
-    so a carried lamp that goes out or comes on builds nothing. No setting needs the cells' light of
-    a carried lamp: where the rays march the field the glow lights are marched to whatever
-    `GlowMarched` says, and a ray that meets a mesh takes the mesh's own light. Read in the same
-    view, each of 32 switches lets the store go once and no build follows. On the code before, the
-    carried lamp's row gives 8 builds where it asks for none, and a mend made too wide fails the row
-    of the lamp too large to be carried.
-
-    The glow pass has two costs and no cause yet. It takes 3.65 ms or 2.85, goes from one to the
-    other and back at frames that follow neither the start nor the switch, while its lights and the
-    other passes stay as they are. It is recorded twice in a frame next, with the ray scene's
-    instances beside it.
-
-    It holds when one switch of the lamps lets each way go once, rows without a GPU read that a
-    carried lamp switched off and on gives no build and that a lamp too large to be carried still
-    does, and the glow pass's two costs have a cause.
 
 378. **A build of the field reports a box for each mesh that changed.** Written on 2026-12-26 from
     item 377. `SceneFieldPlan.Builds.cs` joins the boxes of all changed meshes into one, so two
@@ -841,6 +814,13 @@ changes.
     which kernels a file belongs to, and a program that is not live watches nothing. It comes in two
     commits right after item 377's mend and before item 371.
 
+    The first part is done, read in reply 261 of REVIEW-ARCHIVE.md. In a running window of Sponza a
+    constant saved in the module's `rc_split.slang` shows after 12.6 s, twelve kernels compiled in
+    3.6 of them and their pipelines made in 8.7, and a file put back shows after 0.9 s. A buffer
+    whose fields change their order is not seen, and such a form is started anew. Most of the wait
+    is the driver's making of the pipelines, and six of the twelve belong to the rays the window
+    does not draw with. A list of forms makes the drawn ones alone.
+
     From then on a form is tried on the device first and with no test written for it. The rows, the
     module's readings on the CPU and the whole suite are for the form that is taken.
 
@@ -848,6 +828,12 @@ changes.
     readings of the module's item 105. In two of four starts one square of 8 pixels at the door
     reads 14 times its settled light until about frame 68 after the lamps come on, the store's code
     before that item and with it alike. It stands in the whole picture and not in the bounced light.
+
+    A larger step came with the field's builds. Without item 377's mend the door's largest steps
+    stand right after ways were let go, one square by 499 times its settled light between frames 64
+    and 71 and by 59 times between 300 and 307. With the mend the largest over those frames is
+    0.074. A build that a moving mesh brings lets ways go too, so whether such a step can still come
+    is read with the cause.
 
     First comes which part of the picture holds it: the glow lights' direct light, the lamps'
     shadows, the occlusion or the surface itself, each read alone at that square through those
@@ -1066,4 +1052,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 260 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 261 stand in REVIEW-ARCHIVE.md under Replies archived.

@@ -28,6 +28,12 @@ internal static class LiveCommands
         var text = new StringBuilder(live.On ? "live" : "not live");
         if (world.TryGetResource<AssetServer>(out var server))
             text.Append(server.WatchForChanges ? ", the asset server watching" : ", the asset server not watching");
+        if (world.TryGetResource<LiveKernels>(out var kernels) && kernels.Watched is { Count: > 0 } folders)
+        {
+            text.Append($"\nkernels {string.Join(", ", folders)}");
+            var (taken, refused) = kernels.Saves;
+            if (taken > 0 || refused is not null) text.Append($" reloads {taken} ").Append(refused is null ? "ok" : "failed " + refused);
+        }
         foreach (var entry in live.Entries)
         {
             text.Append($"\n{entry.Kind} {entry.Id} {entry.Path}");

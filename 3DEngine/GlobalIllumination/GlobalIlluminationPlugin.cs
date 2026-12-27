@@ -25,7 +25,7 @@ internal sealed class GlobalIlluminationPlugin : IPlugin
         var renderer = app.World.Resource<Renderer>();
         var extract = new SettingsExtract();
         renderer.AddExtractSystem(extract);
-        renderer.AddPart(new Part());
+        renderer.AddPart(new Part(app.World));
     }
 
     // The settings copied into the render world each frame, or taken out where the program has
@@ -42,8 +42,9 @@ internal sealed class GlobalIlluminationPlugin : IPlugin
         }
     }
 
-    private sealed class Part : IRendererPart
+    private sealed class Part(World world) : IRendererPart
     {
+        private LiveKernels? _kernels;
         private GlobalIlluminationRenderer? _illumination;
         private BounceViewRenderer? _view;
 
@@ -63,6 +64,9 @@ internal sealed class GlobalIlluminationPlugin : IPlugin
                     () => [.. Renderer.SweepKernels.Select(kernel => kernel.Length == 0
                         ? server.LoadSync<ShaderProgram>("shaders/gi_sweep.slang").Compute
                         : Renderer.Build("gi_sweep.slang", kernel, "The light is not swept through the field")?.Compute)]);
+            if (device is not null)
+                world.InsertResource(_kernels = new LiveKernels(world.TryGetResource<Config>(out var config) && RunMode.IsLive(config),
+                    LiveKernels.Folders(RunMode.Kernels(), AppContext.BaseDirectory), GlobalIlluminationStages.Of(device).Lay));
             _illumination = new GlobalIlluminationRenderer();
             renderer.RenderWorld.Set(_illumination);
             renderer.RenderWorld.Set<IIlluminationPasses>(_illumination);
@@ -85,6 +89,7 @@ internal sealed class GlobalIlluminationPlugin : IPlugin
 
         public void Dispose()
         {
+            _kernels?.Dispose();
             _illumination?.Dispose();
             _view?.Dispose();
         }

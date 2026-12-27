@@ -116,6 +116,14 @@ there. Linking Slang into the engine would add a native library of tens of megab
 game for the sake of compiling while it runs, and running `slangc` as a process does the same with
 nothing shipped.
 
+A live program loads the kernels of global illumination again as their files are saved
+(`LiveKernels`). A save is a form, files laid over a copy of the shaders the program was started
+with. The kernels that import one of them are found by the search the cache's key follows
+(`KernelForm`), then compiled and made into pipelines on workers, and the next frame takes them all
+before it records a pass of the light, the old pipelines freed once no frame in flight reads them.
+A kernel that does not compile, or whose bindings, push constants or shared constants differ from
+what C# fills, leaves every kernel as it is.
+
 Slang is chosen over GLSL because one language covers vertex, fragment and compute with modules,
 generics and interfaces, and because the same source can later target Metal or Direct3D without a
 second set of files.

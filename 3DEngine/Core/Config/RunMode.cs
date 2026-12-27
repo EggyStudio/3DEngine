@@ -86,6 +86,18 @@ internal static class RunMode
     }
 
     /// <summary>
+    /// The folder a live program loads the light's kernels again from as they are saved, from
+    /// <c>--kernels FOLDER</c> or <c>E3D_KERNELS</c>, or <c>null</c> for those of the checkout it
+    /// runs in.
+    /// </summary>
+    public static string? Kernels()
+    {
+        var arguments = Arguments();
+        var at = Array.IndexOf(arguments, "--kernels");
+        return at >= 0 && at + 1 < arguments.Length ? arguments[at + 1] : Variable("E3D_KERNELS") is { Length: > 0 } folder ? folder : null;
+    }
+
+    /// <summary>
     /// The seed <c>E3D.InitWindow</c> gives the random generator, from <c>--seed N</c>
     /// or <c>E3D_SEED</c>, or <c>null</c> for the clock's, as raylib's takes it.
     /// </summary>

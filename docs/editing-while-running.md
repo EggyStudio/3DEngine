@@ -3,7 +3,7 @@
 A program in development loads again, in place, the files it loaded by name as they are saved, so a
 shader, a texture, a model, a level or a behavior is changed in its editor and seen in the running
 program at the next frame, with no restart. The engine's own code and shaders are not reloaded, and
-a change to them needs the program run again.
+a change to them needs the program run again, but for [the kernels of the light](#the-kernels-of-the-light).
 
 ## Where it holds
 
@@ -38,11 +38,31 @@ A file is read once it has been quiet a moment, since an editor saves in more th
 each reload is said in the log under `Engine.Live`. An asset server's handles are reloaded too,
 with the scenes spawned from them.
 
+## The kernels of the light
+
+A live program that runs in a checkout of the engine watches the shaders global illumination is
+built from too, `3DEngine/Shaders` and `modules/RadianceCascades/RadianceCascades/Shaders`, or the
+one folder `--kernels` names. A file saved there is laid over the kernels the program was started
+with, together with those saved before it. Each kernel that holds the file is compiled again while
+the frames go on, and one frame takes them all at once, the log saying which files, how many
+kernels and how long after the save.
+
+A save that does not compile changes none of them, slangc's reason in the log. Neither does one
+that changes what C# has a part in, a kernel's bindings, its push constants or a constant C# holds
+too such as the size of an entry of the store, and the log names what it was. How a buffer's fields
+lie is not checked, so a change to that needs the program built and run again.
+
+```bash
+./e3d open scenes_sponza --live                      # the checkout's shaders
+./e3d open scenes_sponza --live --kernels ~/forms    # the files of one folder, laid over
+```
+
 ## Seeing it from the command line
 
 `e3d`'s `live` command says whether the program is live and lists each file it watches, a line each
-with its kind, its id, the file and its last reload, and the setting `live.reload on` or
-`live.reload off` turns it for the run, where `E3D_LIVE` does not hold it:
+with its kind, its id, the file and its last reload, the folders of the kernels before them, and the
+setting `live.reload on` or `live.reload off` turns it for the run, where `E3D_LIVE` does not hold
+it:
 
 ```bash
 ./e3d command live

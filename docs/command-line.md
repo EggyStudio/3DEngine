@@ -31,6 +31,7 @@ a program given by its path, serving, and returns once it is ready:
 | `--samples N` | `E3D_SAMPLES=N` | Draws a window with N samples a pixel where its program asks for none, over `window.samples` for the run, 1 drawing as raylib does |
 | `--seed N` | `E3D_SEED=N` | Seeds the random generator with N as the window opens, in place of the clock, so a program that sets no seed places things alike each run |
 | `--live`, `--no-live` | `E3D_LIVE=1`, `E3D_LIVE=0` | Loads again the files it loaded by name as they are saved, or does not, whatever its config says ([Editing while it runs](editing-while-running.md)) |
+| `--kernels FOLDER` | `E3D_KERNELS=FOLDER` | Loads the light's kernels again from FOLDER where it is live, in place of its checkout's ([The kernels of the light](editing-while-running.md#the-kernels-of-the-light)) |
 
 Each flag's value is a setting a running program reads back. `run.serve`, `run.hidden`,
 `run.offscreen`, `run.headless`, `run.frames` and `run.seed` only read, the seed

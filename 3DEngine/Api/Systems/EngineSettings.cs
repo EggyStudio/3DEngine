@@ -175,6 +175,7 @@ internal static partial class EngineSettings
     {
         if (ConsoleHost.SettingsWorld is not { } world || !world.TryGetResource<LiveFiles>(out var live)) return;
         live.Turn(on);
+        if (world.TryGetResource<LiveKernels>(out var kernels)) kernels.Turn(on);
         if (!world.TryGetResource<AssetServer>(out var server)) return;
         if (on) server.EnableWatching();
         else server.DisableWatching();

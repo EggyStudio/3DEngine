@@ -6,6 +6,23 @@ under `.github/assets/readings` as WebP files named by their day, each on the da
 the notes written beside them as Markdown files named the same way. A line under Done names the item
 of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
+## 2026-12-27
+
+![](.github/assets/readings/2026-12-27-item-377-lamp-switched.webp)
+Sponza at High 64 frames after its lamps are switched on with a still eye, the whole picture at view
+1 and the bounced light alone at the door, drawn on the development GPU at 1920 by 1080 in a tree at
+the engine's e765c95e with the RadianceCascades module at its 58510b4, and in the same tree with a
+lamp carried as a glow light kept as the same still mesh in the field, lit or dark. In each row the
+settled light, the mean of 16 frames 1,401 to 1,416 frames after the switch, then the two frames
+less their own settled light over squares of 8 pixels, red too bright and blue too dark, in full at
+a fifth of it. The part of the squares over a twentieth off falls from 0.0105 to 0.0012 at view 1
+and from 0.1578 to 0.0016 at the door. Intel Sponza (2022) by Frank Meinl and Anton Kaplanyan, from
+Intel's Sample Library, under CC BY 4.0.
+
+Done that day
+
+- Item 377 at `bf11838e`. One lamp switch lets nearly every way go four times.
+
 ## 2026-12-26
 
 ![](.github/assets/readings/2026-12-26-item-364-rays-by-the-probes.webp)

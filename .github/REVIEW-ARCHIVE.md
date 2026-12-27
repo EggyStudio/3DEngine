@@ -7,6 +7,45 @@ batch.
 
 ## Items done
 
+377. **One lamp switch lets nearly every way go four times.** Done at `bf11838e`, pushed on
+    2026-12-27, its run green on every job. Written on 2026-12-26 from readings in Sponza's first
+    view at 1080p, the cause read the same day. The lights are told once, in the frame of the
+    switch, and all 491,520 ways of the finest go. Then the scene field builds its four cascades
+    again, at frames 53, 152, 266 and 380, and 103,290, 418,972, 436,876 and 454,036 ways go with
+    them. Switched off, the lamps do the same.
+
+    The field builds since `SceneFieldPlan.SameLight` takes a lit lamp and the same lamp dark as two
+    meshes, though the rays read no light of a carried lamp from the cells while the glow lights are
+    marched to. So many ways go since a build reports one box around every mesh that changed, 31 by
+    9 by 19 units for the 23 bulbs, which item 378 mends.
+
+    The mend here, done at `bf11838e`, is that a mesh whose cells would lend no light, lit or dark,
+    counts as the same, so a carried lamp that goes out or comes on builds nothing. No setting needs
+    the cells' light of a carried lamp: where the rays march the field the glow lights are marched
+    to whatever `GlowMarched` says, and a ray that meets a mesh takes the mesh's own light. Read in
+    the same view, each of 32 switches lets the store go once and no build follows. On the code
+    before, the carried lamp's row gives 8 builds where it asks for none, and a mend made too wide
+    fails the row of the lamp too large to be carried. At the 64th frame after a switch 0.12% of the
+    first view's squares lie more than 5% off the settled light, where 1.05% do without the mend,
+    and of the door's bounced light 0.16% where 15.8% do.
+
+    The glow pass has two costs, and their cause was not found. It takes 3.64 ms or 2.86, and goes
+    from one to the other and back while its lights and the other passes stay as they are. Recorded
+    twice in each of 5,376 frames over two starts, both recordings took the same cost in every
+    frame, and the card's clocks and link did not part the two. The same kernel made into a second
+    pipeline and run in the same frames then took the same cost as the first in 5,897 of 6,081
+    frames, 496 of them slow and 5,401 fast, and in the other 184 one or both lay between. So it is
+    not the driver's compiled form. The cost changed five times, at frames 910, 937, 946, 982 and
+    985, in both at once, and none of those frames held anything the frame before did not: no build
+    of the field, no lamp told or carried, and no buffer, image or pipeline made. The count of
+    marked cells was not in the log. All three starts open slow, change five times and stay fast
+    from there, 487, 605 and 1,179 frames after the field's last build. It is recorded and not
+    worked on, since it lasts for a start's first seconds.
+
+    It holds as read for the mend: one switch of the lamps lets each way go once, and rows without a
+    GPU read that a carried lamp switched off and on gives no build and that a lamp too large to be
+    carried still does.
+
 369. **The rows that need the device's rays, run on lavapipe.** Done at `03c8a5a9`, pushed on
     2026-12-26, its run green on every job. Written on 2026-12-26. No runner's device has ray
     queries for the engine: macOS draws on a GPU without them, and the engine leaves them off on
@@ -15354,6 +15393,51 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+261. Item 379's first part. A program that is live loads the light's kernels again as their files
+are saved. A save is a form, the files saved since the start laid over a copy of the shaders the
+program was started with (`KernelForm`), so a checkout that has moved on since its build brings in
+nothing but what was saved. The kernels that hold a changed file are found by the search the cache's
+key follows, compiled side by side and made into pipelines on workers
+(`GlobalIlluminationStages.Lay`). The frame that finds them ready takes them all before it records a
+pass of the light, and the old pipelines go once no frame in flight reads them.
+
+`LiveKernels` watches `3DEngine/Shaders` and the module's folder in the checkout the program runs
+in, or the one folder that `--kernels` or `E3D_KERNELS` names, with the quiet time of the other live
+files. `live.reload` turns it on and off with them, and `live` tells its folders, how many saves it
+took and why it refused the last. A program that is not live watches nothing.
+
+A form is refused as a whole, with its reason in the log and in `live`, where a kernel does not
+compile, where its bindings or its push constants differ from those it was started with, or where a
+constant that C# holds too has another value. The push constants are read from the SPIR-V, each
+field's type and offset. The constants are those of `SplitStoreShape` and `SweepShape` by their
+shader names, and five by hand, `MostSplitChanges`, `SplitFreshFrames`, `MostGlowLights`,
+`GlowKeptVectors` and `GlowLightsHead`. One thing is not seen. A buffer whose fields lie in another
+order compiles with the same bindings, so such a form is taken and reads the buffer wrong. The page
+says so.
+
+In Sponza at 1920 by 1080 at `High` five saves went into one running window under validation, with
+no error. A constant changed in the module's `rc_split.slang` built 12 kernels, compiled in 3.6
+seconds and made into pipelines in 8.7, and showed 12.6 seconds after the save. A line changed in
+`gi_split.slang` showed after 11.5 seconds. A save with a fault and one with another
+`SplitEntryUints` left the picture as it was. The two files as they had been showed again after 0.9
+seconds, both caches holding them. So a changed kernel costs mostly the driver's compile of the 12,
+six of which that window does not draw with, and they are built all the same so that turning
+`gi.rays` meets the form.
+
+Ten rows are new, nine of them without a GPU. They read which kernels a file belongs to, by itself
+and through another, that the program's own shaders are not written, that a shared constant is named
+and one of the shader's alone is not, that changed bindings and push constants are refused, that a
+program that is not live watches nothing, that a refused save keeps its reason until one takes, and
+which folders are watched. The tenth draws. It saves a kernel that adds one to the light every
+surface receives, then one that does not compile, one with a shared constant changed and the file as
+it was, and reads the picture's light after each. It joins the part Rendering, and the ten take 34
+seconds together on lavapipe here.
+
+The whole suite ran once on the GPU, 2,611 passed, 65 skipped and 2 failed, the two rows of
+PackageContentsTests that read the old package. On lavapipe the ten new rows ran and passed. The
+norms, the links and the two listings pass. The review's working copy is carried as it stands, with
+only the line that counts the replies changed.
 
 260. Item 377's first mend. `SceneFieldPlan.SameLight` takes two meshes as the same where the
 field's cells lend none of the light of either, each being dark or a lamp that global illumination
@@ -31212,6 +31296,13 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `e765c95e`, the six held rows that meet their bounds run again, pushed on 2026-12-26
+with its run green on every job. Item 377's mend comes next, then item 379, the kernels loaded again
+as they are saved, then items 371, 378, 380, 376 and 373 in this order. The pointer to the module
+waits for its item 105 and goes ahead of them once that is green, and item 375 closes with it. Item
+374 goes ahead as the module's items 101 and 99 are green. The heads before it stand in
+REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `03c8a5a9`, the short classes of the ray scene run on lavapipe in the Linux job in
 order, pushed on 2026-12-26 with its run green on every job. Items 375, 371, 376 and 373 come after
