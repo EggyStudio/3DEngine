@@ -78,6 +78,30 @@ internal static partial class KernelForm
         return names.FirstOrDefault(name => was.GetValueOrDefault(name) != stands.GetValueOrDefault(name));
     }
 
+    /// <summary>
+    /// <paramref name="source"/> with the constant <paramref name="name"/> given
+    /// <paramref name="value"/> in the place of its own, where it declares it exactly once.
+    /// </summary>
+    /// <param name="source">A shader's text.</param>
+    /// <param name="name">The constant's name.</param>
+    /// <param name="value">The value, as the shader would write it.</param>
+    /// <param name="refused">How often it is declared where that is not once, or null.</param>
+    /// <returns>The text, or null where the constant is not declared once.</returns>
+    /// <remarks>A name mistyped would otherwise read as a value that changes nothing.</remarks>
+    internal static string? WithConstant(string source, string name, string value, out string? refused)
+    {
+        var declared = ConstantPattern().Matches(source).Where(match => match.Groups["name"].Value == name).ToArray();
+        refused = declared.Length switch
+        {
+            1 => null,
+            0 => $"The constant {name} is not declared",
+            var times => $"The constant {name} is declared {times} times",
+        };
+        if (refused is not null) return null;
+        var held = declared[0].Groups["value"];
+        return $"{source[..held.Index]} {value}{source[(held.Index + held.Length)..]}";
+    }
+
     // Each constant a shader declares with the text of its value.
     private static Dictionary<string, string> Constants(string source)
     {

@@ -1,11 +1,9 @@
 # Review
 
-Reviewed up to `3fda29c8`, the first part of item 379, the kernels loaded again as they are saved,
-pushed on 2026-12-27 with its run green on every job. The pointer to the module's `52db539d` moves
-in the commit that carries these lines, and it closes item 375 once its run is green. Then come item
-379's second part, the many forms in one run, and items 371, 378, 380, 376 and 373 in this order.
-Item 374 goes ahead as the module's items 101 and 99 are green. The heads before it stand in
-REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `7f91ba5d`, the pointer to the module's `52db539d`, which closes item 375, pushed on
+2026-12-27 with its run green on every job. Then come item 379's second part, the many forms in one
+run, and items 371, 378, 380, 376 and 373 in this order. Item 374 goes ahead as the module's items
+101 and 99 are green. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -330,9 +328,10 @@ changes.
     The sixth is view 4 at High, which met its 0.091 by 0.0003 with the module at `e9d2b40`. It
     reads 0.0932 or 0.0933 since `57d007bb`, the same in every set, so it is held again with the
     pointer to `52db539d` and its bound stays, since a bound taken from the split's own reading
-    would guard nothing. Its Low and Medium run on. Every pointer reads the held rows and names one
-    that moved by more than 0.001. Which of the module's `fb4ca3f` and `57d007b` moved this one is
-    read in a scratch copy, on that row alone.
+    would guard nothing. Its Low and Medium run on. The module's `fb4ca3f` took it to 0.0918 and
+    `57d007bb` the rest of the way, and item 376 reads why. All 77 held rows were read once at
+    `7f91ba5d`, and 14 of them met their bounds. They stay held until a second reading agrees. Every
+    pointer names a held row that moved by more than 0.001 or meets its bound.
 
     Held for the module's causes. Light through, where a floor under a slab reads -0.0028 to 0.0097
     of the sky against at least 0.33 to 0.38, the canopy about -0.0017 against 0.11 to 0.28 and the
@@ -725,39 +724,6 @@ changes.
     With the module's commit the cells are read once more, beside a slow walk through the first
     view, the door and the gallery, by pass.
 
-375. **One start in thirteen draws a step on the far wall.** Written on 2026-12-26 from the suite
-    run for item 369. The test of a floor and a wall across the field's edge at `High` draws one
-    still scene for 60 frames. Over 40 starts in one process, 37 read a largest step on the wall
-    between 0.0061 and 0.0089, and three read about 0.025, over the bound of 0.015, each 30.3 units
-    from the eye. The fault is older than item 369, and no runner draws the test, since it is held
-    where the device traces no rays.
-
-    The cause was found the same day. The scene asks for 1,041 probes of the fourth cascade and its
-    pool holds 1,031, so 7 or 8 takes a frame are refused, and the order of the threads picks which
-    probe goes without. The three failing starts are the three that lack the one beside that wall.
-    It lies up to 2.8% dark at frames 60 and 120, and by 180 the probe has its place and the step is
-    gone. So it is light that comes late and no state the store keeps. The field's builds and the
-    frames they end in are the same in all 40 starts. With wider pools for the third to the sixth
-    cascade 100 of 100 starts pass, their steps within 0.0062, and the split takes 0.38 to 0.43 ms
-    more, so only the fourth cascade's grows.
-
-    The mend is the module's item 102, that pool's share from 213 to 269 hundredths. Read alone
-    here, all 100 starts pass, their steps within 0.0062, and no take is refused in any frame. It
-    costs 34 MiB, and 0.01 to 0.08 ms in the three views, so it is taken. With the rays marching the
-    field four pools are full, with up to 235 takes a frame refused, and patches come and go. What a
-    probe does whose parent was refused is the module's item 103.
-
-    It holds when 100 starts in one process at the pointer that carries the share all read under
-    0.015, the bound as it is and the count of frames too. Until then a report names the row where
-    it fails.
-
-    The pointer that carries the share moves to the module's `52db539d`, where 100 starts in one
-    process step by at most 0.0015 on the floor and 0.0062 on the wall. It passed by `57d007bb`,
-    which has the share and not the module's item 105, and where the seen points' trace in Sponza's
-    first view takes 11.6 ms 300 frames after the lamps came on, against 3.95 with the store
-    emptied. At `52db539d` that trace takes 3.98, and 6.71 at the pin before. The one row that reads
-    over its bound since, the rooms' fourth view at `High`, stands in item 330.
-
 376. **The floor's light steps where the field ends.** Written on 2026-12-26 from reply 259. In the
     canyon of `CascadeEdgeTests` the floor's light changes from one row of pixels to the next by
     0.075 under an even light and by 0.139 under a sky map, against a bound of 0.06 for both, at Low
@@ -784,6 +750,12 @@ changes.
     is drawn from 40 starts in one process with the frame each build of the field ended in and the
     takes refused beside each reading. Where the field came late, the row waits for the field and no
     longer for a count of frames, and what the picture shows meanwhile is named.
+
+    The rooms' fourth view at High is read here too, since the module moved it. It lay under its
+    bound of 0.091 at `e9d2b40`, read 0.0918 at `fb4ca3f`, and reads 0.0932 or 0.0933 from
+    `57d007bb` on. What each of the two changed for that view, the light, its place in the picture
+    and the probes beside it, is read by a difference of the two pictures before any mend is thought
+    of.
 
     It holds when the held rows of `CascadeEdgeTests` meet their bounds as they stand and lose their
     skips, with a picture of the canyon's floor before and after. It comes after item 371 and before
@@ -1066,4 +1038,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 262 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 263 stand in REVIEW-ARCHIVE.md under Replies archived.

@@ -7,6 +7,39 @@ batch.
 
 ## Items done
 
+375. **One start in thirteen draws a step on the far wall.** Done at `7f91ba5d`, pushed on
+    2026-12-27, its run green on every job. Written on 2026-12-26 from the suite run for item 369.
+    The test of a floor and a wall across the field's edge at `High` draws one still scene for 60
+    frames. Over 40 starts in one process, 37 read a largest step on the wall between 0.0061 and
+    0.0089, and three read about 0.025, over the bound of 0.015, each 30.3 units from the eye. The
+    fault is older than item 369, and no runner draws the test, since it is held where the device
+    traces no rays.
+
+    The cause was found the same day. The scene asks for 1,041 probes of the fourth cascade and its
+    pool holds 1,031, so 7 or 8 takes a frame are refused, and the order of the threads picks which
+    probe goes without. The three failing starts are the three that lack the one beside that wall.
+    It lies up to 2.8% dark at frames 60 and 120, and by 180 the probe has its place and the step is
+    gone. So it is light that comes late and no state the store keeps. The field's builds and the
+    frames they end in are the same in all 40 starts. With wider pools for the third to the sixth
+    cascade 100 of 100 starts pass, their steps within 0.0062, and the split takes 0.38 to 0.43 ms
+    more, so only the fourth cascade's grows.
+
+    The mend is the module's item 102, that pool's share from 213 to 269 hundredths. Read alone
+    here, all 100 starts pass, their steps within 0.0062, and no take is refused in any frame. It
+    costs 34 MiB, and 0.01 to 0.08 ms in the three views, so it is taken. With the rays marching the
+    field four pools are full, with up to 235 takes a frame refused, and patches come and go. What a
+    probe does whose parent was refused is the module's item 103.
+
+    It was to hold when 100 starts in one process at the pointer that carries the share all read
+    under 0.015, the bound as it is and the count of frames too.
+
+    At the module's `52db539d` 100 starts in one process step by at most 0.0015 on the floor and
+    0.0062 on the wall. The pointer passed by `57d007bb`, which has the share and not the module's
+    item 105, and where the seen points' trace in Sponza's first view takes 11.6 ms 300 frames after
+    the lamps came on, against 3.95 with the store emptied. At `52db539d` that trace takes 3.98, and
+    6.71 at the pin before. The one row that reads over its bound since, the rooms' fourth view at
+    `High`, stands in item 330.
+
 377. **One lamp switch lets nearly every way go four times.** Done at `bf11838e`, pushed on
     2026-12-27, its run green on every job. Written on 2026-12-26 from readings in Sponza's first
     view at 1080p, the cause read the same day. The lights are told once, in the frame of the
@@ -15393,6 +15426,132 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+263. Item 379's second part. To try a form of the light, write it as a line of a text file, run
+`gi.forms <list> <frames> <folder>` on that file with `./e3d command` while the program draws the
+view, and read `forms.tsv` in the folder named, which has a picture of each form beside it. No file
+of the engine is edited and nothing is built. The table's cost column is the light's passes at the
+window's size and not the frame's cost. In the table below it is the split's passes at 1920 by 1080
+in the first view of Sponza with the lamps on, where the frame took 35.4 ms.
+
+A line is one form, made of settings, of constants of a kernel's file with their values and of
+folders of files (`LightForm`). Each form is laid alone over the shaders the program was started
+with, starts from an empty store and draws the frames named before it is read (`LightForms`). The
+first line is always the light as started. A line that is refused holds its reason and the others
+are read. After the last form the settings and the kernels are as they were, and a file saved
+meanwhile is laid over then. A list is read to its end where the caller's time runs out first.
+`gi.split_empty` empties the store by itself, and `gi.split_empty on` has each save of a kernel do
+so. The page on editing while it runs says how to use both.
+
+A form of a list makes the pipelines of the six kernels the frames draw with, and those of the other
+six once a form turns the frames to them, as you asked. A single save in a live window still makes
+all twelve.
+
+The list below holds 29 forms, twenty values of one constant among them, read in one start of Sponza
+over 300 frames each. From the program's start to the end of the list it took 12 minutes, a
+reference of 256 paths a pixel among it, with no validation error.
+
+| Form | The split's passes at 1920 by 1080, ms | Their trace, ms | From the reference | Two frames apart |
+|---|---|---|---|---|
+| As started | 22.54 | 3.97 | 4.8% darker | 0.027% |
+| `SplitProbeRays=2u` | 19.61 | 1.32 | 5.1% darker | 0.030% |
+| `SplitProbeRays=4u` | 20.38 | 1.86 | 5.0% darker | 0.030% |
+| `SplitProbeRays=6u` | 20.75 | 2.21 | 4.8% darker | 0.027% |
+| `SplitProbeRays=8u` | 21.05 | 2.50 | 4.9% darker | 0.026% |
+| `SplitProbeRays=10u` | 21.28 | 2.72 | 4.9% darker | 0.027% |
+| `SplitProbeRays=12u` | 21.34 | 2.91 | 4.9% darker | 0.026% |
+| `SplitProbeRays=14u` | 21.70 | 3.07 | 4.8% darker | 0.026% |
+| `SplitProbeRays=16u` | 21.75 | 3.25 | 4.8% darker | 0.026% |
+| `SplitProbeRays=20u` | 22.09 | 3.47 | 4.8% darker | 0.026% |
+| `SplitProbeRays=24u` | 22.19 | 3.67 | 4.8% darker | 0.026% |
+| `SplitProbeRays=28u` | 22.43 | 3.82 | 4.9% darker | 0.026% |
+| `SplitProbeRays=32u` | 22.60 | 4.00 | 4.8% darker | 0.028% |
+| `SplitProbeRays=40u` | 22.79 | 4.18 | 4.8% darker | 0.027% |
+| `SplitProbeRays=48u` | 22.93 | 4.34 | 4.8% darker | 0.027% |
+| `SplitProbeRays=56u` | 23.22 | 4.46 | 4.8% darker | 0.029% |
+| `SplitProbeRays=64u` | 23.28 | 4.60 | 4.8% darker | 0.028% |
+| `SplitProbeRays=80u` | 23.45 | 4.74 | 4.8% darker | 0.030% |
+| `SplitProbeRays=96u` | 23.50 | 4.86 | 4.8% darker | 0.029% |
+| `SplitProbeRays=112u` | 23.64 | 4.96 | 4.8% darker | 0.029% |
+| `SplitProbeRays=128u` | 23.83 | 5.10 | 4.8% darker | 0.030% |
+| `gi.split_rest=on` | 18.58 | 1.54 | 4.8% darker | 0.022% |
+| `gi.rays=off` | 44.95 | 14.76 | 9.6% brighter | 0.025% |
+| `gi.rays=off` with `SplitProbeRays=8u` | 38.40 | 8.51 | 9.5% brighter | 0.025% |
+| `gi.march=on` | 22.55 | 3.97 | 4.8% darker | 0.029% |
+
+The other five are refused with their reasons, a constant whose name is mistyped, one that C# holds
+too, a setting there is none of, a file that does not compile and one written for the module before
+the pointer. The twenty values move the cost by 4.2 ms and the light over the whole view by 3 in
+1,000, and the still view's mean alone chooses none of them, so no constant changes. Lines are to be
+compared within one start. The glow pass took about 3.57 ms in every line here and about 2.84 in
+every line of an earlier start.
+
+I first gave each line the frame's time by the clock too. It went from 32 to 53 ms while the light's
+passes stood still, since it follows the CPU's pace, so the column holds the sum of all the GPU's
+passes in its place. The list above was read before that change and the table leaves the column out.
+
+Every held row was drawn at `52db539d` with its hold lifted, 77 rows of 66 entries, in 354 seconds
+on the GPU, so the whole set is read at every pointer from here on. It is the baseline the next
+pointer is read against. 14 rows meet their bounds, in one reading each, and no hold is lifted on
+that. A row stops at the first bound it misses, so it may miss more than the table gives, and one
+that passes prints no figure. The floor beside the wall at `Low` read 0.0159 here, after 0.0239,
+0.0247 and 0.0558 in other sets, which belongs to item 376.
+
+| Held row | Hold | Reads at `52db539d` | Bound |
+|---|---|---|---|
+| `A_Slab_Whose_Colors_Are_Written_In_Place_Bounces_Them_Onto_A_Wall_As_The_Reference_Does` | `ReflectsAlone` | 0.1081 | 0.06 |
+| `Each_Room_Reads_Within_Its_Measured_Difference_From_Its_Reference`, view 1 | `ReflectsAlone` | High 0.0985, Low 0.107, Medium 0.107 | High 0.092, Low 0.093, Medium 0.093 |
+| `Each_Room_Reads_Within_Its_Measured_Difference_From_Its_Reference`, view 2 | `OverTheGrid` | High 0.0702, Low 0.1026, Medium 0.1026 | High 0.064, Low 0.082, Medium 0.082 |
+| `Each_Room_Reads_Within_Its_Measured_Difference_From_Its_Reference`, view 3 | `OverTheGrid` | High 0.2034 | 0.164 |
+| `Each_Room_Reads_Within_Its_Measured_Difference_From_Its_Reference`, view 3 | `ReflectsAlone` | meets it in all 2 | 0.295 |
+| `Each_Room_Reads_Within_Its_Measured_Difference_From_Its_Reference`, view 4 | `OverTheGrid` | High 0.0933 | 0.091 |
+| `Each_Room_Reads_Within_Its_Measured_Difference_From_Its_Reference`, view 5 | `HorizonWays` | meets it in all 2 | 0.018 |
+| `Each_Room_Reads_Within_Its_Measured_Difference_From_Its_Reference`, view 6 | `OverTheGrid` | High 0.2583, Low 0.2885, Medium 0.2885 | High 0.215, Low 0.225, Medium 0.225 |
+| `Each_Room_Reads_Within_Its_Measured_Difference_From_Its_Reference`, view 7 | `OverTheGrid` | High 0.1031, Low 0.1157, Medium 0.1157 | High 0.051, Low 0.052, Medium 0.055 |
+| `Each_Room_Reads_Within_Its_Measured_Difference_From_Its_Reference`, view 8 | `OverTheGrid` | 0.1112 in all 3 | High 0.06, Low 0.067, Medium 0.067 |
+| `A_Closed_Rooms_Walls_Stay_Dark_At_Every_Heading_Of_An_Eye_Inside` | `BounceLag` | meets it in all 2 |  |
+| `A_Floor_And_A_Wall_Along_It_Take_Their_Light_Across_The_Fields_Edge_With_No_Step` | `OverTheGrid` | Low 0.0159 | 0.01 |
+| `The_Floors_Light_Fades_Across_Each_Cascades_End_Rather_Than_Stepping` | `OverTheGrid` | Low 0.0738 | 0.06 |
+| `The_Floors_Reflection_Of_The_Sky_Fades_Across_The_Fields_End_Rather_Than_Stepping` | `OverTheGrid` | Low 0.1433 | 0.06 |
+| `A_Closed_Room_Of_Smooth_White_Walls_Under_A_Lamp_Holds_Its_Light_Steady` | `OverTheGrid` | 1.0177 | 0.99 to 1.01 |
+| `A_Floor_Under_A_Canopy_Of_Leaf_Blocks_Takes_The_Sky_Light_Their_Faces_Let_Through` | `LightThrough` | High 2.5 up 0.0007, High 5.5 up 0.0009, Low 2.5 up -0.0007 | High 2.5 up 0.125 to 0.23, High 5.5 up 0.18 to 0.28, Low 2.5 up 0.11 to 0.2 |
+| `A_Floor_Under_A_Slab_Letting_All_Light_Through_Reflects_The_Sky_As_In_The_Open` | `ReflectsAlone` | High 2.5 up -0.0005, High 5.5 up 0.0021, Low 2.5 up 0.0008 | 0.9 |
+| `A_Floor_Under_A_Slab_That_Lets_Light_Through_Takes_The_Sky_Light_Its_Share_Lets_Through` | `LightThrough` | High 2.5 up -0.0001, High 5.5 up -0.0019, Low 2.5 up -0.0006, Low 5.5 up -0.0005 | 0.9 |
+| `A_Floor_Under_Leaves_Five_Units_Up_Takes_The_Sky_Light_They_Let_Through` | `LightThrough` | 0.0016 | 0.33 |
+| `A_Lamp_Carried_Away_Takes_Its_Indirect_Light_With_It` | `BounceLag` | Low meets it |  |
+| `A_Lamp_Outside_A_Closed_Room_Of_Thin_Walls_Lights_None_Of_Its_Floor_Along_A_Walls_Foot` | `ThinWalls` | meets it |  |
+| `A_Lit_Board_Outside_A_Closed_Room_Of_Thin_Walls_Lights_Nothing_Inside` | `ThinWalls` | Medium 0.0031 | 0.002 |
+| `A_Mirror_Reflects_A_Block_Behind_The_Camera_Through_The_Field` | `ReflectsAlone` | 0 | 60 |
+| `A_Mirror_Reflects_A_Block_Past_The_Field_Through_The_Devices_Rays_At_High` | `ReflectsAlone` | 0 | 60 |
+| `A_Mirror_Shows_A_Block_Its_Lamp_Is_Shut_Away_From_In_The_Dark` | `ReflectsAlone` | 0 | 40 |
+| `A_Mirror_Shows_A_Block_Its_Lamp_Is_Shut_Away_From_In_The_Dark_Through_The_Devices_Rays_At_High` | `ReflectsAlone` | 0 | 40 |
+| `A_Polished_Floor_Reflects_A_Red_Block_On_It_Through_The_Window_Where_Global_Illumination_Is_On` | `ReflectsAlone` | 0 | 30 |
+| `A_Reflection_Of_A_Surface_The_Frame_Before_Hid_Shows_The_Surface_And_Not_What_Hid_It` | `ReflectsAlone` | 0 | 20 |
+| `An_Emissive_Panel_Lights_Its_Room_In_A_Render_Texture_Too` | `BounceLag` | 133.4939 | 20 |
+| `Indirect_Light_Follows_A_Lamp_Brought_Into_The_Room_Within_Two_Frames` | `BounceLag` | meets it |  |
+| `Split_A_Floor_s_Points_Take_The_Normal_Its_Surface_Is_Shaded_With_And_Else_The_Depth_s_From_Inside_Its_Edge` | `HorizonWays` | misses it in all 4 |  |
+| `Split_A_Probe_s_Face_Down_Gathers_The_Sky_On_The_Floor_Over_Its_Own_Depth_And_Its_Face_Up_Gathers_None` | `GrazingFace` | misses it |  |
+| `The_Indirect_Light_Goes_Within_Two_Frames_Of_The_Light_That_Went_Out` | `BounceLag` | misses it in all 2 | within 2 frames |
+| `The_Indirect_Light_Of_A_Panel_No_Glow_Light_Carries_Goes_Within_Two_Frames_Of_It` | `BounceLag` | High 159.781, Low 76.4429 | 1 |
+| `The_Light_A_Lamp_Bounces_Onto_The_East_Wall_Is_The_References_Whether_The_Lamp_Is_Set_In_It_Or_Not` | `HorizonWays` | meets it in all 2 |  |
+| `A_Room_Lit_By_Six_Small_Emitters_Reads_As_A_Path_Traced_Reference_Does` | `HorizonWays` | meets it |  |
+| `A_Cornell_Box_Lit_By_Light_That_Bounces_Matches_Its_Reference` | `ReflectsAlone` | 44.4% of its pixels |  |
+| `Glossy_Surfaces_Reflecting_Through_The_Field_Match_Their_Reference` | `ReflectsAlone` | 19.7% of its pixels |  |
+| `A_Camera_Turning_Far_From_The_Worlds_Origin_Reads_As_At_It` | `StoresPace` | at 1,140,736 0.2217, at 4,096 1.0115, at 71,680 0.2217 | 0.1 |
+| `A_Room_Far_From_The_Worlds_Origin_Reads_As_The_Room_At_It` | `StoresPace` | at 1,140,736 0.1145, at 4,096 0.1333, at 71,680 0.1673 | 0.1 |
+| `A_Room_In_Fog_Through_A_Lens_Far_From_The_Worlds_Origin_Reads_As_At_It` | `StoresPace` | at 1,140,736 0.171, at 4,096 0.115, at 71,680 0.171 | 0.1 |
+| `A_Room_With_A_Mirror_A_Probe_And_Soft_Shadows_Far_From_The_Worlds_Origin_Reads_As_At_It` | `FarStore` | meets it in all 2 |  |
+| `A_Scene_Drawn_Against_An_Origin_Away_From_The_Worlds_Reads_As_Against_The_Worlds` | `StoresPace` | High 77, Low 74 |  |
+
+Four rows are new. Three need no GPU and read a line's settings, folders and constants, a constant
+that its file does not declare once, and a file saved while a list is read. The fourth draws, a list
+with a folder's form, two that are refused and a setting, and reads the table, the pictures and the
+light put back. It joins the part Rendering and takes 4 seconds on the GPU and 62 on lavapipe here.
+With the ten rows of the first part they pass on both devices, 14 rows each. The whole suite ran
+once on the GPU on the sources the commit holds, 2,614 passed, 66 skipped and 2 failed, the two rows
+of PackageContentsTests that read the old package. The 38 rows of the norms, the links and the
+surfaces pass on the documents too. The review's working copy is carried as it stands, with this
+reply added to the archive and the count in REVIEW.md.
 
 262. The pointer. The module stands at `52db539d`, which closes item 375. A way at rest whose rays
 may cross the box of a change takes rays in that frame, where a change woke the whole store. The
@@ -31364,6 +31523,13 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `3fda29c8`, the first part of item 379, the kernels loaded again as they are saved,
+pushed on 2026-12-27 with its run green on every job. The pointer to the module's `52db539d` moves
+in the commit that carries these lines, and it closes item 375 once its run is green. Then come item
+379's second part, the many forms in one run, and items 371, 378, 380, 376 and 373 in this order.
+Item 374 goes ahead as the module's items 101 and 99 are green. The heads before it stand in
+REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `3fda29c8`, the first part of item 379, the kernels loaded again as they are saved,
 pushed on 2026-12-27 with its run green on every job. The pointer to the module's `52db539d` comes

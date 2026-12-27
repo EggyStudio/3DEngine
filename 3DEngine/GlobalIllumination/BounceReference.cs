@@ -175,10 +175,18 @@ internal static class BounceReference
     /// <c>-frame.pfm</c>; or null and <paramref name="why"/> where there is no reference or no frame
     /// to compare.
     /// </summary>
-    internal static IReadOnlyList<RegionLight>? Measure(World world, string path, out string? why, out string differencePath)
+    /// <param name="world">The world the window is drawn from.</param>
+    /// <param name="path">The reference's picture.</param>
+    /// <param name="why">Why there is nothing to compare, or null.</param>
+    /// <param name="differencePath">Where the picture of the difference is written.</param>
+    /// <param name="into">
+    /// Where to write that picture in the place of beside the reference, the frame's own light left
+    /// out, or null for both beside it.
+    /// </param>
+    internal static IReadOnlyList<RegionLight>? Measure(World world, string path, out string? why, out string differencePath, string? into = null)
     {
         var full = Path.GetFullPath(path);
-        differencePath = Path.Combine(Path.GetDirectoryName(full)!, Path.GetFileNameWithoutExtension(full) + "-difference.png");
+        differencePath = into ?? Path.Combine(Path.GetDirectoryName(full)!, Path.GetFileNameWithoutExtension(full) + "-difference.png");
         why = null;
         if (!File.Exists(full + ".pfm") || !File.Exists(full + ".regions"))
         {
@@ -227,11 +235,15 @@ internal static class BounceReference
             difference[i * 4 + 3] = 255;
         }
         PngWriter.Write(differencePath, difference, width, height);
-        // The frame's own linear light beside it, so a stretch of it can be read against the reference's.
-        var light = new float[width * height * 3];
-        for (int i = 0; i < width * height; i++)
-            (light[i * 3], light[i * 3 + 1], light[i * 3 + 2]) = (frame[i * 4], frame[i * 4 + 1], frame[i * 4 + 2]);
-        WritePfm(Path.Combine(Path.GetDirectoryName(full)!, Path.GetFileNameWithoutExtension(full) + "-frame.pfm"), new TracedReference(width, height, light, []));
+        // The frame's own linear light beside it, so a stretch of it can be read against the
+        // reference's.
+        if (into is null)
+        {
+            var light = new float[width * height * 3];
+            for (int i = 0; i < width * height; i++)
+                (light[i * 3], light[i * 3 + 1], light[i * 3 + 2]) = (frame[i * 4], frame[i * 4 + 1], frame[i * 4 + 2]);
+            WritePfm(Path.Combine(Path.GetDirectoryName(full)!, Path.GetFileNameWithoutExtension(full) + "-frame.pfm"), new TracedReference(width, height, light, []));
+        }
 
         var measured = sums.Where(s => s.Value.Count >= 50).OrderByDescending(s => s.Value.Count)
             .Select(s => new RegionLight(names.GetValueOrDefault(s.Key, $"region {s.Key}"), s.Value.Count,
@@ -243,6 +255,16 @@ internal static class BounceReference
                 sums.Values.Aggregate(Vector3.Zero, (a, v) => a + v.Frame) / total, sums.Values.Aggregate(Vector3.Zero, (a, v) => a + v.Absolute) / total));
         return measured;
     }
+
+    /// <summary>
+    /// The window's linear light as the frame drawn last holds it, four numbers a pixel, or null
+    /// where its scene is not decoded to linear light.
+    /// </summary>
+    internal static (float[] Light, int Width, int Height)? FrameLight(World world) =>
+        world.TryGetResource<Renderer>(out var renderer) && renderer.Context.Graphics is GraphicsDevice device
+            && renderer.RenderWorld.TryGet<BloomRenderer>()?.Decoded is { } decoded
+            ? (device.ReadFloats(decoded.ColorView.Image), (int)decoded.Extent.Width, (int)decoded.Extent.Height)
+            : null;
 
     private static float Luminance(Vector3 c) => 0.2126f * c.X + 0.7152f * c.Y + 0.0722f * c.Z;
 

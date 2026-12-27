@@ -103,6 +103,9 @@ slowest frame since it was last asked, every stage, system and render phase meas
 stall of one frame shows with what held it, the program's own work or a wait on the GPU or the
 display (BUILDING.md, Timing a program). The setting `gi.passes on` splits global illumination's
 GPU time there by pass, each cascade's trace, the merges and the gather as `gpu.gi_` lines, which `gi.passes off` takes back to the one `gpu.global_illumination`.
+`gi.forms forms.txt 300 tried` reads the forms of the light a list holds into one table with their
+times and their pictures, and `gi.split_empty` lets the split cascades fill anew
+([Trying forms of the light](editing-while-running.md#trying-forms-of-the-light)).
 
 `model.room house 6 3 5 0.2`, `model.select house +z`, `model.cut house window 1.2 1 4.5 1` and the
 other `model.*` commands run the lines of an edit mesh's recipe on a model by its name, each

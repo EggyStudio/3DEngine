@@ -209,6 +209,11 @@ internal sealed partial class GlobalIlluminationRenderer
         }
         RetireSweep(renderWorld.TryGet<SceneFieldRenderer>()?.Plan);
         var settings = renderWorld.TryGet<GlobalIlluminationSettings>()!;
+        if (settings.SplitEmptied)
+        {
+            settings.SplitEmptied = false;
+            RetireSplit();
+        }
         // A way of the split's keeps the mean of its rays, and a ray marched through a field that
         // does not yet hold the scene meets none of it, so the store is made once the field is
         // whole, every view taking the light from beyond the probes alone until then.
@@ -254,6 +259,7 @@ internal sealed partial class GlobalIlluminationRenderer
         // (FrameOrigin.AtEye), so a place near the eye rounds as one near the frame's origin
         // however far the store's origin lies.
         var fromEye = storeAt.AtEye(storeEye).Against(before.X, before.Y, before.Z);
+        if (GlobalIlluminationStages.Of(device).TakeBehind(_rays is not null) is { } behind) _retired.Add((_frame, behind));
         // A hit takes the glow lights in closed form where the pixels march to them, so with none
         // marched to, the rays are traced by the kernels built without them.
         _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordSplitGather(renderContext.CommandBuffer, _lights!, first.Surface, _split, field, first.Depth,

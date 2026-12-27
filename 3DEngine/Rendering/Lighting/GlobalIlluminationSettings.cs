@@ -56,6 +56,18 @@ internal sealed class GlobalIlluminationSettings
     public bool SplitCauseRead { get; set; }
 
     /// <summary>
+    /// Whether the split cascades' store is let go at the next frame and filled anew, which
+    /// <c>gi.split_empty</c> sets and the frame that does it unsets.
+    /// </summary>
+    public bool SplitEmptied { get; set; }
+
+    /// <summary>
+    /// Whether the store is let go too at each frame that draws with kernels saved while the
+    /// program runs, so the light shown is theirs alone, as <c>gi.split_empty on</c> sets it.
+    /// </summary>
+    public bool SplitEmptiesAtSaves { get; set; }
+
+    /// <summary>
     /// Whether the split cascades' probes rest once their light has settled, as
     /// <c>gi.split_rest on</c> sets it, sending no rays until the renderer tells a change of the
     /// scene or of its light or a point comes into view.

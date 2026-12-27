@@ -102,6 +102,46 @@ internal static class GlobalIlluminationCommands
         return Shown(settings);
     }
 
+    [Command("gi.split_empty", "Lets the split cascades' store go, so its light fills anew from the next frame on, or with a word turns whether each save of a kernel does too: gi.split_empty [on|off]")]
+    internal static string SplitEmpty(string saves = "")
+    {
+        if (!ConsoleHost.World!.TryGetResource<GlobalIlluminationSettings>(out var settings) || settings.Quality == GlobalIllumination.Off)
+            return "global illumination is off, and SetGlobalIllumination turns it on";
+        if (saves.Length == 0)
+        {
+            settings.SplitEmptied = true;
+            return "the split cascades' store is let go and filled anew";
+        }
+        if (saves is not ("on" or "off")) return "The word is on, off or nothing.";
+        settings.SplitEmptiesAtSaves = saves == "on";
+        return settings.SplitEmptiesAtSaves ? "each kernel saved empties the split cascades' store" : "a kernel saved leaves the split cascades' store as it is";
+    }
+
+    [Command("gi.forms", "Reads forms of the light one after another into one table, the light as started first, a line of the list a form of settings, constants of a kernel and folders of files, each from an empty store after so many frames, with its passes' times, its error against reference.png in the folder and a picture: gi.forms <list> <frames> <folder>")]
+    internal static string Forms(string list, int frames, string folder)
+    {
+        var world = ConsoleHost.World!;
+        if (!world.TryGetResource<GlobalIlluminationSettings>(out var settings) || settings.Quality == GlobalIllumination.Off)
+            return "global illumination is off, and SetGlobalIllumination turns it on";
+        if (!world.TryGetResource<LiveKernels>(out var kernels) || !world.TryGetResource<FrameProfile>(out var profile)) return "the window has no device";
+        if (!File.Exists(list)) return $"There is no list {Path.GetFullPath(list)}.";
+        if (frames < 1) return "A form takes one frame or more.";
+        var (beside, into) = (Path.GetDirectoryName(Path.GetFullPath(list))!, Directory.CreateDirectory(folder).FullName);
+        var shaders = new SlangLoader().ImportDirectory;
+        var forms = new List<(string, LightForm?, string?)> { (LightForm.AsStarted.Line, LightForm.AsStarted, null) };
+        foreach (var line in LightForm.Lines(File.ReadAllText(list))) forms.Add((line, LightForm.Read(line, beside, shaders, out var refused), refused));
+        kernels.Forms?.Dispose();
+        var reading = kernels.Forms = new LightForms(world, kernels, settings, profile, forms, frames, into).Read();
+        ConsoleHost.Later(() =>
+        {
+            if (!reading.MoveNext()) return "another list is read in the place of this one";
+            if (reading.Current is not { } said) return null;
+            reading.Dispose();
+            return said;
+        }, uint.MaxValue);
+        return $"reading {forms.Count} forms into {into}";
+    }
+
     // Reads the reference at path for the difference to be drawn against, or says why it cannot.
     internal static string? GiveReference(GlobalIlluminationSettings settings, string path)
     {

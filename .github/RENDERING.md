@@ -124,6 +124,12 @@ before it records a pass of the light, the old pipelines freed once no frame in 
 A kernel that does not compile, or whose bindings, push constants or shared constants differ from
 what C# fills, leaves every kernel as it is.
 
+`gi.forms` lays the forms of a list the same way (`LightForms`), each alone over the shaders the
+program was started with, a constant given a value by its file laid over with the declaration's
+value replaced. It makes the pipelines of the split's build the frames draw with, and those of the
+other build once a frame turns to it, since the driver's compiles are most of a form's wait. What is
+saved while a list is read is built after its last form.
+
 Slang is chosen over GLSL because one language covers vertex, fragment and compute with modules,
 generics and interfaces, and because the same source can later target Metal or Direct3D without a
 second set of files.

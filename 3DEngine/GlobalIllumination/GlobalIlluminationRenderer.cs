@@ -79,7 +79,11 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
                 _retired.RemoveAt(i);
             }
         // The kernels saved since the frame before, taken before any pass of the light is recorded.
-        if (renderContext.Device is GraphicsDevice drawing && GlobalIlluminationStages.Of(drawing).TakeForm() is { } old) _retired.Add((_frame, old));
+        if (renderContext.Device is GraphicsDevice drawing && GlobalIlluminationStages.Of(drawing).TakeForm() is { } old)
+        {
+            _retired.Add((_frame, old));
+            if (renderWorld.TryGet<GlobalIlluminationSettings>() is { SplitEmptiesAtSaves: true } saves) saves.SplitEmptied = true;
+        }
         renderWorld.TryGet<TargetIllumination>()?.ByTarget.Clear();
         if (!BouncesIn(renderWorld) || renderContext.Device is not GraphicsDevice device || !GlobalIlluminationStages.Of(device).CanBounceLight
             || renderWorld.TryGet<SceneFieldBinding>() is not { On: true } field)

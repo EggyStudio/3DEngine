@@ -21,12 +21,21 @@ internal sealed unsafe partial class GlobalIlluminationStages
 
     // A form's kernels by their stage, whether the sweep's, which no frame has asked for, are to
     // be loaded from it, and what the log says once a frame draws with them.
-    private sealed record Form(Dictionary<int, FormKernel> Kernels, bool Sweep, long Saved, string Said, string Rest);
+    private sealed record Form(Dictionary<int, FormKernel> Kernels, bool Sweep, long? Saved, string Said, string Rest);
+
+    // The split's kernels the frames do not draw with whose pipelines are of a form before, each
+    // with what it is to be made from once a frame does, and the first kernel of the build the
+    // last frame drew with.
+    private readonly Dictionary<int, byte[]> _behind = [];
+    private volatile int _drawnFrom = SplitStage;
 
     // Held while the sweep's kernels are loaded from the form's folder and while a newer form's
     // takes its place.
     private readonly object _formGate = new();
     private string? _formFolder;
+    // The files the last form laid over those the program was started with, which one that leaves
+    // them out puts back.
+    private IReadOnlyCollection<string> _formFiles = [];
     private Form? _form;
 
     // Every kernel global illumination is built with, its stage, its shader and the names it is
@@ -43,12 +52,17 @@ internal sealed unsafe partial class GlobalIlluminationStages
     /// for the next frame to draw with (<see cref="TakeForm"/>), off the frame's thread and one
     /// call at a time.
     /// </summary>
-    /// <param name="files">The form's files by their names.</param>
-    /// <param name="saved">When they were saved, which the log's line counts from.</param>
+    /// <param name="files">
+    /// Every file of the form by its name, those of the form before that it leaves out taken as the
+    /// program was started with them.
+    /// </param>
+    /// <param name="saved">
+    /// When they were saved, which the log's line counts from, or null for a form of a list.
+    /// </param>
     /// <returns>
     /// Null, or why no kernel is changed, one that does not compile or that C# cannot fill.
     /// </returns>
-    internal string? Lay(IReadOnlyDictionary<string, byte[]> files, long saved)
+    internal string? Lay(IReadOnlyDictionary<string, byte[]> files, long? saved)
     {
         if (_giSpirv is not { } given) return "The device draws no light that bounces.";
         var started = new SlangLoader();
@@ -58,7 +72,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
         {
             KernelForm.Lay(started.ImportDirectory, folder, files);
             var before = _formFolder ?? started.ImportDirectory;
-            var changed = files.Where(file => !Stands(Path.Combine(before, file.Key), file.Value)).Select(file => file.Key).ToHashSet(StringComparer.Ordinal);
+            var changed = files.Keys.Union(_formFiles).Where(name => !Alike(Path.Combine(before, name), Path.Combine(folder, name))).ToHashSet(StringComparer.Ordinal);
             if (changed.Count == 0) return null;
             foreach (var name in changed.Where(name => File.Exists(Path.Combine(started.ImportDirectory, name))))
                 if (KernelForm.SharedChanged(File.ReadAllText(Path.Combine(started.ImportDirectory, name)), File.ReadAllText(Path.Combine(folder, name)), SharedNames) is { } shared)
@@ -77,10 +91,14 @@ internal sealed unsafe partial class GlobalIlluminationStages
             Parallel.For(0, asked.Length, i => (compiled[i], refused[i]) = Compiled(started, loader, asked[i].File, asked[i].Names));
             if (Array.Find(refused, reason => reason is not null) is { } fault) return WorkFolderPattern().Replace(fault, "");
             var making = Stopwatch.GetTimestamp();
+            // A list's form makes the build of the split the frames draw with alone, since the
+            // driver's compiles are most of the wait and each form is drawn for some frames.
+            var late = asked.Count(kernel => saved is null && Rests(kernel.Stage));
             var made = new ComputeStage?[asked.Length];
             try
             {
-                Parallel.For(0, asked.Length, i => made[i] = _giStages[asked[i].Stage].Pipeline.Handle != 0 ? Make(asked[i].Stage, compiled[i]) : null);
+                Parallel.For(0, asked.Length, i =>
+                    made[i] = _giStages[asked[i].Stage].Pipeline.Handle != 0 && (saved is not null || !Rests(asked[i].Stage)) ? Make(asked[i].Stage, compiled[i]) : null);
             }
             catch (AggregateException e)
             {
@@ -91,11 +109,12 @@ internal sealed unsafe partial class GlobalIlluminationStages
             lock (_formGate)
             {
                 if (_formFolder is { } old) Directory.Delete(old, recursive: true);
-                (_formFolder, laid) = (folder, true);
+                (_formFolder, _formFiles, laid) = (folder, [.. files.Keys], true);
             }
-            var said = string.Join(", ", changed.Order(StringComparer.Ordinal)) + (asked.Length == 0 ? " as saved for the kernels no frame has asked for yet"
-                    : $" as saved in {asked.Length} of the light's kernels, compiled in {Stopwatch.GetElapsedTime(compiling, making).TotalMilliseconds:0} ms "
-                    + $"and made into pipelines in {Stopwatch.GetElapsedTime(making).TotalMilliseconds:0}");
+            var by = saved is null ? "as the list gives it" : "as saved";
+            var said = string.Join(", ", changed.Order(StringComparer.Ordinal)) + (asked.Length == 0 ? $" {by} for the kernels no frame has asked for yet"
+                    : $" {by} in {asked.Length} of the light's kernels, compiled in {Stopwatch.GetElapsedTime(compiling, making).TotalMilliseconds:0} ms "
+                    + $"and made into pipelines in {Stopwatch.GetElapsedTime(making).TotalMilliseconds:0}{(late > 0 ? $", {late} of them once a frame draws with them" : "")}");
             var rest = others.Length > 0 ? $" The next start gives it to {string.Join(", ", others)} too." : "";
             Ready(new Form(asked.Select((kernel, i) => (kernel.Stage, Kernel: new FormKernel(compiled[i], made[i]))).ToDictionary(k => k.Stage, k => k.Kernel),
                 !sweeps && held.Any(kernel => kernel.Stage >= SweepStage), saved, said, rest));
@@ -119,7 +138,9 @@ internal sealed unsafe partial class GlobalIlluminationStages
     [System.Text.RegularExpressions.GeneratedRegex(@"\S*engine-slang-[^\\/\s]+[\\/]")]
     private static partial System.Text.RegularExpressions.Regex WorkFolderPattern();
 
-    private static bool Stands(string path, byte[] bytes) => File.Exists(path) && File.ReadAllBytes(path).AsSpan().SequenceEqual(bytes);
+    // Whether a file is the same in two folders, or in neither.
+    private static bool Alike(string one, string other) =>
+        File.Exists(one) && File.Exists(other) ? File.ReadAllBytes(one).AsSpan().SequenceEqual(File.ReadAllBytes(other)) : File.Exists(one) == File.Exists(other);
 
     // A kernel compiled from the form's folder, or why it cannot stand in for the one the program
     // was started with.
@@ -163,17 +184,63 @@ internal sealed unsafe partial class GlobalIlluminationStages
         foreach (var (stage, kernel) in form.Kernels)
         {
             if (stage < SweepStage) given[stage] = kernel.Spirv;
+            _behind.Remove(stage);
             if (_giStages[stage].Pipeline.Handle != 0)
             {
+                // A kernel of the split's with no pipeline keeps the one before until a frame
+                // draws with it (TakeBehind).
+                if (kernel.Stage is null && IsSplit(stage))
+                {
+                    _behind[stage] = kernel.Spirv;
+                    continue;
+                }
                 old.Add(_giStages[stage]);
                 _giStages[stage] = kernel.Stage ?? Make(stage, kernel.Spirv);
             }
             else if (kernel.Stage is { } unused) old.Add(unused);
         }
         if (form.Sweep && _sweepKernels is not null) _sweepKernels = SweepOfTheForm;
-        Live.Info($"{form.Said}, shown {Stopwatch.GetElapsedTime(form.Saved).TotalMilliseconds:0} ms after the save.{form.Rest}");
+        Live.Info(form.Said + (form.Saved is { } saved ? $", shown {Stopwatch.GetElapsedTime(saved).TotalMilliseconds:0} ms after the save." : ".") + form.Rest);
         return new Replaced(this, old);
     }
+
+    /// <summary>
+    /// Makes the kernels of the split's build the frame is about to draw with that a form left
+    /// behind, together, the frame waiting for them, and gives the old ones to be let go once no
+    /// frame in flight reads them, or null where none is behind.
+    /// </summary>
+    /// <param name="meshes">Whether the frame's rays meet the meshes through the device's.</param>
+    internal IDisposable? TakeBehind(bool meshes)
+    {
+        _drawnFrom = meshes ? RaySplitStage : SplitStage;
+        if (_behind.Count == 0) return null;
+        var waiting = _behind.Where(kernel => !Rests(kernel.Key)).ToArray();
+        if (waiting.Length == 0) return null;
+        var made = new ComputeStage?[waiting.Length];
+        foreach (var (stage, _) in waiting) _behind.Remove(stage);
+        try
+        {
+            Parallel.For(0, waiting.Length, i => made[i] = Make(waiting[i].Key, waiting[i].Value));
+        }
+        catch (AggregateException e)
+        {
+            Destroy(made.OfType<ComputeStage>());
+            Live.Warn($"The driver made no pipeline of the form the light turns to, which keeps the one before. {e.InnerExceptions[0].Message}");
+            return null;
+        }
+        var old = new List<ComputeStage>();
+        for (int i = 0; i < waiting.Length; i++)
+        {
+            old.Add(_giStages[waiting[i].Key]);
+            _giStages[waiting[i].Key] = made[i]!.Value;
+        }
+        return new Replaced(this, old);
+    }
+
+    private static bool IsSplit(int stage) => stage is >= SplitStage and < SweepStage;
+
+    // Whether a kernel is one of the split's build the last frame did not draw with.
+    private bool Rests(int stage) => IsSplit(stage) && (stage >= RaySplitStage) != (_drawnFrom == RaySplitStage);
 
     // The sweep's kernels as the last form has them, loaded the first time a frame sweeps the
     // light.
@@ -189,6 +256,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
     // Lets go of a form no frame took and of the folder the last lies in.
     private void ForgetForm()
     {
+        _behind.Clear();
         if (Interlocked.Exchange(ref _form, null) is { } waiting) Destroy(waiting.Kernels.Values.Select(kernel => kernel.Stage).OfType<ComputeStage>());
         lock (_formGate)
         {
