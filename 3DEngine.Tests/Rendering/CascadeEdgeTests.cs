@@ -24,9 +24,9 @@ public sealed partial class CascadeEdgeTests : IDisposable
 
     private const int Width = 320, Height = 180;
 
-    [NeedsVulkanTheory]
-    [InlineData(GlobalIllumination.Low, Skip = SplitHolds.OverTheGrid)]
-    [HeldWithoutRays(SplitHolds.OverTheGrid, GlobalIllumination.High)]
+    [NeedsVulkanTheory(SplitAtWindowSize = true)]
+    [InlineData(GlobalIllumination.Low)]
+    [InlineData(GlobalIllumination.High)]
     public void The_Floors_Light_Fades_Across_Each_Cascades_End_Rather_Than_Stepping(GlobalIllumination quality)
     {
         // Read from one cascade alone, the floor's light would step from one row to the next at the
@@ -37,9 +37,9 @@ public sealed partial class CascadeEdgeTests : IDisposable
         step.Should().BeLessThan(0.06, $"the floor's light at {quality} changes from one row to the next by no step, as it did {at:0} blocks out");
     }
 
-    [NeedsVulkanTheory]
-    [InlineData(GlobalIllumination.Low, Skip = SplitHolds.OverTheGrid)]
-    [HeldWithoutRays(SplitHolds.OverTheGrid, GlobalIllumination.High)]
+    [NeedsVulkanTheory(SplitAtWindowSize = true)]
+    [InlineData(GlobalIllumination.Low)]
+    [InlineData(GlobalIllumination.High)]
     public void The_Floors_Reflection_Of_The_Sky_Fades_Across_The_Fields_End_Rather_Than_Stepping(GlobalIllumination quality)
     {
         // Lit by a sky map, the floor reflects the sky on both sides of the field's end, its light

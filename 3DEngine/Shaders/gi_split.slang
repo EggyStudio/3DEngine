@@ -528,6 +528,16 @@ struct WindowHits<let Lit : bool> : IRayHits
         let field = FieldOf<SheetVolume>(SheetVolume(sceneField, fieldSecond), fieldInfo);
         float t = leaving ? traceLeavingSheets(field, origin, way, end, steps)
             : traceFieldSheets(field, origin, way, max(start, 0.5 * fieldCell(fieldInfo, origin)), end, steps);
+        // A later part may lie within the band of a face beside it that its ray leaves, as one low
+        // over a floor does or one that comes into wider cells with a wider band. It goes on past
+        // that face a quarter of a cell at a time, each place within the band judged anew
+        // (fieldLeaves), where the face would else end it as one met from behind. A part from the
+        // ray's own start is not asked, so its passes hold no such march.
+        for (int again = 0; again < 16 && start > 0.0 && t >= 0.0 && fieldLeaves(SheetVolume(sceneField, fieldSecond), fieldInfo, origin, way, t); again++)
+        {
+            steps.taken = 0;
+            t = traceFieldSheets(field, origin, way, t + MarchStep * fieldCell(fieldInfo, origin + way * t), end, steps);
+        }
         if (t >= 0.0)
         {
             ray.ended = RayMet;

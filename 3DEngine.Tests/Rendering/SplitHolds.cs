@@ -54,6 +54,12 @@ internal static class SplitHolds
         + "through them until the module's leaving march reads the face it leaves to no deeper than a band under the field's "
         + "surface.";
 
+    // A pool of the split store that is full refuses the probes past what it holds.
+    internal const string FullPools = "Where the split's rays march the scene's field in a small window, the store's pools for "
+        + "its wider cascades are full and refuse some probes in each frame, so in some starts a patch of the floor takes its "
+        + "light from the probes around it and the floor's light steps at the patch's edge until the pools hold every probe "
+        + "the view asks for.";
+
     // The split reads over a bound the grid's probes met, for a cause not yet read.
     internal const string OverTheGrid = "The split cascades read over the bound the grid's probes met in this test, for a cause "
         + "not yet read, so the test is held until the split meets that bound.";

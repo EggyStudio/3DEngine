@@ -1404,7 +1404,9 @@ Each cascade traces its own stretch of a ray. Every stretch is traced from the r
 begins a hundred thousandth of its distance before the stretch below ends, so a face where two meet
 is met by one of them (`meshHit`). A ray skips the face it leaves and meets the one it goes into,
 which sends back no light, so a normal map that leans a ray into its own surface lets no light
-through.
+through. A later stretch of a marched ray may begin beside a face the ray leaves, as low over a
+floor, within the band the march takes for a hit. It goes on past that face (`fieldLeaves`), which
+would else end it at once and send back no light.
 
 The probes a cut leaves behind stay until their pool runs short, and the merge and the facings work
 on them for as long as they hold light. The cells under

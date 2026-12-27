@@ -15531,6 +15531,106 @@ at `36cae0c2`.
 
 ## Replies archived
 
+269. Items 382 and 376. Item 382 is in 094ea541. Before the mend `LightFormsDrawTests` held 3,552 MB
+at most on the software device, with a second split store of 838 MB beside the first for about 11
+seconds a form. The store is emptied in place (`gi.split_empty`), and the most is 2,831 MB.
+`LiveKernels` holds 2,775 MB both ways. One kernel at a time would not have lowered it, since 2,965
+MB was read that way. About 1.6 GB of heap from the first app's pipelines stays after it closes and
+is used again by the next. `build/test.py` names the test that ran when the most was read. In a tree
+of 382 alone 154 rows of 156 passed, and the two others are the norms 4.1 and 4.7, which fail on the
+modules folder in a tree outside git. Your run 52160317636 peaked at 3,285 MB in order and 2,911 MB
+shuffled on Linux.
+
+Item 376 takes the march's leaves without the fade box. A later stretch of a marched ray may begin
+within the band the march takes for a hit, beside a face the ray leaves, as low over a floor, and it
+was read as a hit that sends back no light. It goes on past that face (`fieldLeaves`) a quarter of a
+cell at a time, at most 16 times, each place judged anew. The fade box is gone from `modelpass` with
+all that only it read. `SplitField`'s 16 bytes served it alone and are gone, so the lighting uniform
+block and its packing test are those of 094ea541. The store's own fade over the outer eighth of its
+box was there before 376 and stays, and `docs/global-illumination.md` describes that one alone.
+
+The leaves carry the canyon. With 376's sources but for `modelpass` the walk passed 2 times of 2 and
+the canyon 5 of 5. With them but for `gi_split` the walk failed 2 of 2 at 0.0365 and the canyon's
+floor read a step of 0.143.
+
+The closing read. The walk at Low passed 12 times of 12. The four canyon rows lose their holds and
+pass at Low and High marched, and with traced rays. The row of the floor and the wall along it keeps
+its holds, under a reason of its own (`SplitHolds.FullPools`). With every hold lifted it goes from
+0.0244 to passing without rays. With traced rays its start at Low read 0.0159 before and 0.0382
+after against 0.01, one start each, not read apart from the pools' patch. In 12 starts marched at
+Low the floor reads 0.0016 to 0.0028 after 120 frames but for one, whose patch reads 0.0297 at 44.9
+units, and at 60 frames two starts read 0.0507 at 31.1. At High it reads 0.0015 to 0.0076. In the
+form with the fade box 3 starts of 12 had such a patch between 39 and 47 units, at another place in
+each, and with the module's pools made wider for cascades 2 to 5 none of 24 starts had one. So the
+patch is the pools', and the module's to mend. The field was whole at frame 8 in every start.
+
+Two rows came with the fade box and go with it. The wall's step where the marched field ends reads
+0.0129 to 0.0151 at 53.5 units in 12 starts at Low and up to 0.0163 at High, about the bound of
+0.015 that row held it to. The hall with the field held about another point than the eye guarded the
+fade box alone.
+
+The step where the field ends is seen, and `2026-12-27-item-376-canyon-floor.webp` shows the
+canyon's floor on white, before and after with after less before, under an even light and under a
+sky map. Down the middle the largest step from one pixel to the next goes from 0.044 at 46.7 units
+to 0.032 at 48.6 under the even light, and from 0.105 at 44.9 to 0.027 at 48.6 under the sky map.
+After, the floor is brighter from 24 to about 48 units, and the step at 48.6 stands before and
+after.
+
+The board outside a room of thin walls, held at Medium, reads 0.00413 against the held 0.00305, with
+rays and without. With the two shaders of 094ea541 put back in the same tree it reads 0.00305 in 3
+runs of 3, so the rise is 376's. Which ray carries it is not read. The likeliest is a marched ray
+that goes on past a wall thinner than a cell into the room. The row stays held, and at High it
+passes both ways.
+
+The 77 held rows, read with every hold lifted against the reading at 52db539d. With traced rays 60
+fail and 17 pass. The two canyon rows at Low pass, and so does the room far from the origin at x
+1140736, 0.1145 before. The rooms' views 1, 2, 6, 7 and 8 come nearer their references, 0.1070 to
+0.1041, 0.1026 to 0.0887, 0.2885 to 0.2782, 0.1157 to 0.0940 and 0.1112 to 0.0992. The emissive
+panel drawn into a render texture rises from 133.49 to 136.27, the indirect light panel from 76.44
+to 77.67, and the other rooms far from the origin rise a little. Without rays 43 fail, 27 pass and 9
+are skipped, and the closed room of smooth white walls goes from 1.0181 to 1.0228. In the lighting
+classes marched no row that is not held fails, 236 passing and 50 skipped of 286.
+
+The rooms' fourth view at High read 0.0907 at the module's e9d2b40, 0.0918 at fb4ca3f, 0.0932 at
+57d007b and 0.0933 at 52db539d. The rise is spread evenly over the picture, and the view's error is
+its left wall, at 0.62 to 0.92 of the reference.
+
+Your question on the wall at 36.7 units. The brighter side was the nearer to the traced light, 0.537
+marched against 0.555 traced with dips to 0.505, and no field cascade's or probe cascade's end
+stands there.
+
+What it costs. The light's passes at 1920 by 1080 with the device's ray queries hidden, each form
+timed in turn with 094ea541 in the same run, in ms.
+
+| The light's passes | View one | Door |
+|---|---|---|
+| 094ea541, the run of the five forms | 44.7 | 38.5 |
+| The first form, with the fade box | 60.6 | 50.7 |
+| r2, with the fade box | 48.6 | 42.5 |
+| r3, with the fade box | 47.5 | 41.4 |
+| r4, with the fade box | 47.7 | 41.6 |
+| r5, with the fade box | 46.9 | 40.9 |
+| 094ea541, the closing run | 45.0 | 38.9 |
+| 376 as committed | 46.9 | 41.0 |
+
+So 376 costs 1.9 ms at the first view and 2.1 ms at the door, about as much as r5 and less than the
+others. Most of it is `gi_split_trace`, 14.8 to 16.2 at the first view and 6.93 to 7.71 at the door,
+and `gi_split_seeds`, 5.45 to 5.81 and 11.7 to 12.9. Each form with the fade box failed the walk 12
+times of 12.
+
+The whole suite on the working tree with the two rows of the fade box still in it passed 2,626,
+failed 3 and skipped 64 in 22 minutes 37 seconds, and the most it held was 2,678 MB, in
+`AmbientOcclusionTests`. Two failures are the `PackageContentsTests` rows you check against CI. The
+third is
+`SweptLightTests.The_Lamps_Light_Worked_Again_Where_It_Changed_Equals_The_Light_Worked_At_Every_Cell`,
+with 29 cells differing. Alone it passed 3 times of 3 with 376's shaders and 3 of 3 with those of
+094ea541. On the final tree, without those two rows, the suite passed 2,625, failed 2 and skipped 64
+in 23 minutes, with the swept light row among the passing, and the most it held was 3,103 MB, in
+`DaySkyTests`. The two failures are the `PackageContentsTests` rows.
+
+Checks. The build has no warnings, the norms pass 21 of 21, the style grep finds nothing in the
+added lines, and commitcheck passes the change staged and by its hash.
+
 268. Item 380, the red row. The fault is the row's own field. `Open()` of the test class sets a
 field of two cascades with cells of 0.15, which ends 9.6 units from the eye, and the hall's far wall
 stands at 15.5. Rays that march the field leave it in front of that wall and read the sky, as
@@ -31822,6 +31922,12 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `1bb7dc5e`, which closes item 380, pushed on 2026-12-27 with its run green on every
+job once its one Linux job in order had been run again (Verdict 167). Then come item 376 with item
+382, the pointer to the module's `8480a191` (its items 101, 104 and 107), item 383, item 373 and
+item 381 in this order. Item 371 is read with that pointer, and item 374 goes ahead as the module's
+item 99 is green. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `add5c8d7`, which closes item 378 and carries item 367's reading, pushed on
 2026-12-27 with its run green on every job. Then come items 380, 376, 373 and 381 in this order. The

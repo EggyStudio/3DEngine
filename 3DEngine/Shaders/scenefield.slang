@@ -362,6 +362,34 @@ public float3 fieldNormalSheet<S : ISheetVolume>(S field, SceneFieldInfo info, f
     return length2 > 1e-12 ? g * rsqrt(length2) : float3(0, 1, 0);
 }
 
+// How near the distance's growth along a ray at its start must run to its growth at the march's
+// hit, and how many cells the start may read off the plane of the face there and lie behind it, for
+// the face to be the one the ray leaves (fieldLeaves).
+static const float LeavesAlike = 0.1, LeavesOff = 0.25, LeavesBehind = 0.5;
+
+// Whether the face a march from origin along way comes within the band of at t (MarchHit) is the
+// one the ray started beside and leaves, not one it meets. The distance grows along the ray there
+// and as much at the ray's start, and the start reads as far off a face as it lies off this one's
+// plane, next to no way behind it, half a cell at most, since wider cells read the distance to a
+// face short. A ray that stepped across a wall thinner than a cell started farther behind the side
+// it came out on, and beside a wall's foot the distance grows otherwise. Every distance is read
+// through the cascade that holds the hit.
+public bool fieldLeaves<S : ISheetVolume>(S field, SceneFieldInfo info, float3 origin, float3 way, float t)
+{
+    float3 p = origin + way * t;
+    int i = fieldCascade(info, p, 1.0);
+    if (i < 0)
+        return false;
+    float cell = info.cascades[i].originAndCell.w;
+    float3 ahead = 0.5 * cell * way;
+    float along = (fieldDistanceSheetIn(field, info, i, p + ahead) - fieldDistanceSheetIn(field, info, i, p - ahead)) / cell;
+    float behind = fieldDistanceSheetIn(field, info, i, p) - along * t;
+    if (along <= 0.0 || behind < -LeavesBehind * cell)
+        return false;
+    float there = (fieldDistanceSheetIn(field, info, i, origin + ahead) - fieldDistanceSheetIn(field, info, i, origin - ahead)) / cell;
+    return abs(there - along) < LeavesAlike && abs(fieldDistanceSheetIn(field, info, i, origin) - behind) < LeavesOff * cell;
+}
+
 // Where a ray from origin along way first comes within a tenth of a cell of a surface between
 // tMin and tMax, through the finest cascade that holds each point along it, or -1 where it reaches
 // tMax first or leaves every cascade.
