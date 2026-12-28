@@ -45,7 +45,7 @@ public sealed partial class BounceRoomsTests
             EndMode3D();
             EndDrawing();
             device.WhileMakingPipeline = null;
-            var frame = Srgb(device.ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image));
+            var frame = Srgb(device.ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image));
             rooms.Dispose();
             CloseWindow();
             UseApp(null);

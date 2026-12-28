@@ -48,7 +48,7 @@ public sealed partial class GlobalIlluminationTests
             EndDrawing();
         }
         var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+        var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
         double sum = 0;
         for (int i = 0; i < width * height; i++)
             sum += 0.2126 * light[i * 4] + 0.7152 * light[i * 4 + 1] + 0.0722 * light[i * 4 + 2];

@@ -41,7 +41,7 @@ public sealed partial class BounceRoomsTests
         for (int frame = 0; frame < Read; frame++)
         {
             Frame();
-            var light = device.ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+            var light = device.ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
             for (int i = 0; i < Wide * Tall; i++)
             {
                 var y = 0.2126 * light[i * 4] + 0.7152 * light[i * 4 + 1] + 0.0722 * light[i * 4 + 2];

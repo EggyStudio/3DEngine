@@ -34,9 +34,9 @@ internal sealed partial class GlobalIlluminationRenderer
                     plan is not null && fields.Carried(instance, plan.CellSize), instance.LightThrough, instance.Texture, instance.NormalMap, instance.NormalScale, instance.Tint));
             // The blended copies after every solid one, so a solid copy's place among them is the
             // same with them as without.
-            foreach (var (instance, blend) in fields.Blended)
+            foreach (var (instance, blend, eyeAlone) in fields.Blended)
                 copies.Add(new RayInstance(instance.Vertices, instance.World, instance.Color, instance.Emission, instance.Roughness, instance.Metallic, false, 0,
-                    instance.Texture, instance.NormalMap, instance.NormalScale, instance.Tint, blend, instance.DoubleSided));
+                    instance.Texture, instance.NormalMap, instance.NormalScale, instance.Tint, blend, instance.DoubleSided, eyeAlone));
             try
             {
                 _retired.Add((_frame, device.RecordRayScene(renderContext.CommandBuffer, _rays, copies, mesh => fields.CornersOf((ModelVertex[])mesh),

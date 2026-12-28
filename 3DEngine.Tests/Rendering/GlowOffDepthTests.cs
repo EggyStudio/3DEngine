@@ -86,7 +86,7 @@ public sealed class GlowOffDepthTests(ITestOutputHelper output) : IDisposable
             EndDrawing();
         }
         var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var rgba = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+        var rgba = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
         var (low, high) = (GetWorldToScreen(new Vector3(-Half, Half, Before), camera), GetWorldToScreen(new Vector3(Half, -Half, Before), camera));
         var light = new List<float>();
         for (int y = (int)low.Y + 3; y < (int)high.Y - 2; y++)

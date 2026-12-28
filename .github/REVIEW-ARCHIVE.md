@@ -15671,6 +15671,58 @@ at `36cae0c2`.
 
 ## Replies archived
 
+276. Item 381, the window's frame holds linear light. It held the color as encoded for the screen,
+so a see-through surface blended and a pixel at an edge averaged its samples on encoded values,
+which left 0.66 of a bulb's light behind a pane that covers 0.16 of it. The engine's stages write
+light, a program's own shaders go on returning encoded color, held to 8 bits and decoded once as
+they return, and the last pass alone encodes. decode.slang is scene_copy.slang.
+
+Read at 1920 by 1080 at High against gi.reference at 1,024 paths, the mean of three starts, with the
+lamps lit the first view holds 1.027 of the trace, the door 0.947 and the gallery 0.989, where the
+guide's figures were 0.951, 0.705 and 0.717. The sums of the differences read 0.370, 0.366 and 0.438
+against 0.402, 0.555 and 0.596. With the lamps off the views hold 1.045, 0.872 and 0.998. The
+reference meets the panes by the eye's rays in the new figures and did not in the guide's, so the
+two sets differ by that as well. One start of each form against the same trace reads 0.971 and 1.027
+at the first view, 0.771 and 0.947 at the door and 0.762 and 0.990 in the gallery.
+
+The door's squares away from the lamps, 0.845 in the trial, are its lantern's own panes. The lantern
+gives 0.81 of that view's traced light and holds 0.939 of it, and the view past the lantern's
+surroundings holds 0.987. The squares of its panes that hold no bulb read about a hundredth of the
+trace in both forms, where the gallery's lantern agrees with its trace. The cause is not read. It
+stands in RENDERING.md's list of what is missing, and I leave to you whether it is an item.
+
+LinearFrameTests holds the item's rows, a pane of a known alpha before a bright face, a pixel a
+bright face half covers, and the opaque colors in 2D and 3D by each way of drawing at all 256
+levels. BounceReferenceTests holds the reference and the frame alike behind a blended sheet. Of the
+14 new cases 8 fail in the tree without the sources, and the 6 of opaque colors pass there as they
+do with them.
+
+Two committed records moved. The skinned arm's reference is drawn anew on the development GPU, where
+the lines of the grid and of the wires alone differ, their edges averaged as light. The dawn sun's
+square reads 229, 208 and 183 against its record of 227, 199 and 176, on both devices. I told you
+that nothing in that scene is blended, and that was wrong. The day sky lays its sun over the sky as
+quads whose alpha is the share the horizon band leaves clear, and at that square the share is about
+a half. The record's sky and ground read the same in both forms, so the sky, its dithering and its
+rounding do not move, and the pictures differ at the stars, the sun's glow and the part of the sun
+in the band alone.
+
+For weak machines, the frame's format is R16G16B16A16_Float in both forms, 8 bytes a pixel for each
+sample, 16.6 MB at 1920 by 1080 and 66.4 MB at 3840 by 2160, so no frame grew. The scene pass at
+3840 by 2160 reads 23.84 and 23.86 ms encoded and 23.89 and 23.79 ms linear at the first view, and
+24.01 and 23.99 against 24.01 and 23.79 ms in the gallery. The pass that copies the scene's light
+still runs where only a later pass reads it, and a frame with no fog, particles or scattering could
+go without it, which I have not done.
+
+The reference skips a blended copy whose alpha is 0, which it met as a solid surface until this
+commit. A program that blends in 3D sees its see-through shapes change, which upgrading.md and the
+page beside raylib say.
+
+The suite in one process passes 2,648 rows on the development GPU with 63 skipped and 2,474 on
+lavapipe with 164 skipped, and the same 2 fail on both, PackageContentsTests rows that read the
+newest package in build/package, packed on 2026-12-02, before model_depth.slang was added. The glow
+classes without rays pass 30 of 32 with 2 skipped. BUILDING.md says a slow runner where it named a
+processor. The picture is 2026-12-28-item-381-linear-frame.webp.
+
 275. Item 373, the field holds an emissive surface too large to be a glow light at the middle of its
 light's range of late, told as a lamp's is. Both rows were drawn at 1920 by 1080 with the device's
 rays on and with them off, two starts each, in a tree at the engine's 9bcc008e with the

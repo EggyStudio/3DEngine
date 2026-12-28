@@ -122,10 +122,10 @@ internal sealed class Renderer : IDisposable
         var exposure = server.LoadSync<ShaderProgram>("shaders/exposure.slang");
         RenderWorld.Set(new BloomRenderer(bloom, composite, fxaa, exposure,
             server.LoadSync<ShaderProgram>("shaders/dof.slang"), server.LoadSync<ShaderProgram>("shaders/motion_blur.slang"),
-            server.LoadSync<ShaderProgram>("shaders/velocity.slang"), server.LoadSync<ShaderProgram>("shaders/decode.slang")));
+            server.LoadSync<ShaderProgram>("shaders/velocity.slang"), server.LoadSync<ShaderProgram>("shaders/scene_copy.slang")));
         RenderWorld.Set(new AmbientOcclusionRenderer(server.LoadSync<ShaderProgram>("shaders/ao.slang")));
         RenderWorld.Set(new TemporalRenderer(server.LoadSync<ShaderProgram>("shaders/taa.slang")));
-        RenderWorld.Set(new VolumetricFogRenderer(server.LoadSync<ShaderProgram>("shaders/decode.slang")));
+        RenderWorld.Set(new VolumetricFogRenderer(server.LoadSync<ShaderProgram>("shaders/scene_copy.slang")));
         RenderWorld.Set(new SceneFieldRenderer());
         RenderWorld.Set(new MirrorRenderer());
         RenderWorld.Set(new SceneFieldViewRenderer(server.LoadSync<ShaderProgram>("shaders/field_view.slang")));
@@ -173,7 +173,7 @@ internal sealed class Renderer : IDisposable
         Graph.AddNode("mirror", new MirrorNode());
         Graph.AddNodeEdge("probes", "mirror");
         // The fog in front of the window's camera, lit through the window's shadow and laid over
-        // its scene as the scene is decoded.
+        // its scene as the scene is copied.
         Graph.AddNode("fog", new VolumetricFogNode());
         Graph.AddNodeEdge("mirror", "fog");
         // The window's scene is drawn into the HDR target, and spread where bloom is on, before the

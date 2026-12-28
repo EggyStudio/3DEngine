@@ -84,7 +84,7 @@ public sealed class OpenBoxTests(ITestOutputHelper output) : IDisposable
         if (traced is null)
         {
             var renderer = GetApp().World.Resource<Engine.Renderer>();
-            var rgba = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+            var rgba = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
             light = new float[Size * Size * 3];
             for (int i = 0; i < Size * Size; i++)
                 for (int c = 0; c < 3; c++)

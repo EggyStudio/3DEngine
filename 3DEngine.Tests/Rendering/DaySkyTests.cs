@@ -387,7 +387,8 @@ public sealed class DaySkyTests : IDisposable
         }
     }
 
-    // The dawn frame's rectangles as lavapipe reads them, the sun's square dimmed by the horizon band it
-    // is rising through, the sky by it in the dusk's rose and the ground in the low orange light.
-    private static readonly Color SunRecord = new(227, 199, 176), SkyRecord = new(156, 124, 132), GroundRecord = new(95, 80, 66);
+    // The dawn frame's rectangles as lavapipe reads them, the sun's square laid over the sky by the
+    // share of it the horizon band leaves clear, the sky in the dusk's rose dimmed by that band and
+    // the ground in the low orange light.
+    private static readonly Color SunRecord = new(229, 208, 183), SkyRecord = new(156, 124, 132), GroundRecord = new(95, 80, 66);
 }

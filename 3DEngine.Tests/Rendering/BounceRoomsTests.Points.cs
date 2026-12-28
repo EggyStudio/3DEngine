@@ -51,7 +51,7 @@ public sealed partial class BounceRoomsTests
                 EndDrawing();
             }
             var renderer = GetApp().World.Resource<Engine.Renderer>();
-            var bytes = Srgb(((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image));
+            var bytes = Srgb(((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image));
             UnloadModel(slab);
             UnloadModel(glow);
             CloseWindow();

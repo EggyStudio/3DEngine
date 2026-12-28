@@ -58,7 +58,7 @@ public sealed partial class CascadeEdgeTests
                     DrawModelEx(block, new Vector3(0, 1.5f, end), Vector3.UnitY, 0, new Vector3(4, 5, 1), stone);
             EndMode3D();
             EndDrawing();
-            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
             double sum = 0;
             for (int p = 0; p < Width * Height * 4; p += 4)
                 sum += 0.2126 * light[p] + 0.7152 * light[p + 1] + 0.0722 * light[p + 2];

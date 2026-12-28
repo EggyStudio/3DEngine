@@ -72,10 +72,10 @@ internal sealed class WindowJitter
 }
 
 /// <summary>
-/// Temporal antialiasing of the window's HDR frame, which resolves its decoded light against the
+/// Temporal antialiasing of the window's HDR frame, which resolves its light against the
 /// history the frames before left, found through the camera of the frame before without its move,
 /// held to the colors of each pixel's neighbors and blended a part at a time (<c>taa.slang</c>),
-/// and draws the result back into the decoded frame, ahead of bloom, the exposure and the lens.
+/// and draws the result back into the copied frame, ahead of bloom, the exposure and the lens.
 /// </summary>
 /// <remarks>
 /// The two histories, half floats at the window's size each with the frame's depth beside it, are
@@ -120,7 +120,7 @@ internal sealed class TemporalRenderer : IDisposable
     /// <summary>Reads the frame before's camera in a world a program moved by a whole step, so its history is reprojected as before.</summary>
     public void Move(WorldStep step) => _last = _last?.Moved(step);
 
-    // The histories for one decoded frame, and the sets each pass reads through.
+    // The histories for one copied frame, and the sets each pass reads through.
     private sealed class Sized(RenderTarget frame, RenderTarget[] histories, IDescriptorSet[] resolve, IDescriptorSet first,
         IDescriptorSet[] copy) : IDisposable
     {
@@ -147,7 +147,7 @@ internal sealed class TemporalRenderer : IDisposable
         (_vertexSpv, _fragmentSpv, _bindings, _exposureBindings) = (taa.Vertex, taa.Fragment, taa.LayoutOf(0), taa.LayoutOf(1));
 
     /// <summary>
-    /// Resolves <paramref name="frame"/>, the window's decoded light and depth this frame, against
+    /// Resolves <paramref name="frame"/>, the window's light and depth this frame, against
     /// the history through <paramref name="view"/>, and draws the result back into it, or lets the
     /// histories go where temporal antialiasing is off. <paramref name="adapted"/> is the texel of
     /// the exposure that follows the scene as it adapted the frame before, where it does.
@@ -181,7 +181,7 @@ internal sealed class TemporalRenderer : IDisposable
         var exposure = ExposureSet(device, renderWorld, adapted);
         Pass(renderContext, _resolve!, sized.Histories[next], held ? sized.Resolve[next] : sized.First, exposure, push, LoadOp.Clear);
         push.Mode.X = 1;
-        // Drawn back over the decoded frame's light, its depth kept.
+        // Drawn back over the copied frame's light, its depth kept.
         Pass(renderContext, _copy!, sized.Frame, sized.Copy[next], exposure, push, LoadOp.Load);
         (sized.Written, _resolved, _last) = (next, _frame, view);
     }

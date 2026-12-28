@@ -90,7 +90,7 @@ public sealed partial class BounceRoomsTests(ITestOutputHelper output) : IDispos
         SetGlobalIllumination(quality);
         Frames(SceneFieldPlan.SettleFrames + 190);
         var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var decoded = renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!;
+        var decoded = renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!;
         var frame = Averaged(((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(decoded.ColorView.Image), Width, Height, 4);
         var (_, _, reference) = BounceReference.ReadPfm(path);
         double differs = 0, lit = 0;
@@ -125,7 +125,7 @@ public sealed partial class BounceRoomsTests(ITestOutputHelper output) : IDispos
             EndDrawing();
         }
         var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+        var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
         double At(int x, int y) => 0.2126 * light[(y * Wide + x) * 4] + 0.7152 * light[(y * Wide + x) * 4 + 1] + 0.0722 * light[(y * Wide + x) * 4 + 2];
         double brightest = 0, beside = 0;
         for (int y = 150; y < 260; y++)
@@ -161,7 +161,7 @@ public sealed partial class BounceRoomsTests(ITestOutputHelper output) : IDispos
                 EndDrawing();
             }
             var renderer = GetApp().World.Resource<Engine.Renderer>();
-            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
             double sum = 0;
             for (int y = 300; y < 322; y++)
                 for (int x = 430; x < 520; x++)
@@ -204,7 +204,7 @@ public sealed partial class BounceRoomsTests(ITestOutputHelper output) : IDispos
             EndDrawing();
         }
         var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+        var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
         float Luminance(int x, int y)
         {
             var i = (Math.Clamp(y, 0, 449) * 800 + Math.Clamp(x, 0, 799)) * 4;

@@ -95,7 +95,7 @@ public sealed partial class CascadeEdgeTests
         {
             settings.Term = term;
             Draw();
-            return Read(device.ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image), 4);
+            return Read(device.ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image), 4);
         }
         // The light the surfaces gather from all around: the cascades' (term 1), and across the
         // last cascade's outer band, where that light fades out, the light past them that fades

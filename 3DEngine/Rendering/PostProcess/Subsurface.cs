@@ -8,7 +8,7 @@ namespace Engine;
 /// leaf leaving it nearby, made of the window's meshes whose material has a subsurface radius drawn
 /// again into two images of the window's size, their diffuse light and their profile
 /// (<see cref="ModelRenderer.DrawSubsurface"/>), and that light spread across and then down by
-/// <c>subsurface_blur.slang</c>, the pass down adding the change to the decoded frame before the
+/// <c>subsurface_blur.slang</c>, the pass down adding the change to the copied frame before the
 /// window's particles are drawn over it.
 /// </summary>
 /// <remarks>

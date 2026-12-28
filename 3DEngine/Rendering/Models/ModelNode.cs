@@ -364,7 +364,8 @@ internal sealed partial class ModelRenderer : IDisposable
     // The modules of the program's own shaders, by ShaderStore id, and their pipelines by the pass
     // they draw in.
     private readonly Dictionary<int, (IShader Vertex, IShader Fragment, bool ReadsStreams, ShaderInput? Custom0)> _custom = [];
-    // A program's shader's fragment stage with its color held to an eight-bit frame's, for the HDR frame.
+    // A program's shader's fragment stage with its color held to an eight-bit frame's and decoded,
+    // for the HDR frame.
     private readonly Dictionary<int, IShader> _heldFragments = [];
     private readonly Dictionary<(int Shader, IRenderPass Pass, CullMode Cull, bool Points, bool Blend, Streams Streams, bool Depth, bool Held, StreamFeed? Feed, VertexFormat? Positions, bool Solid, bool OffDepth), IPipeline> _customPipelines = [];
 
@@ -430,16 +431,17 @@ internal sealed partial class ModelRenderer : IDisposable
 
     /// <summary>
     /// Draws the meshes meant for <paramref name="target"/> into <paramref name="pass"/>, through
-    /// the cameras they were recorded through, or all through <paramref name="viewProjection"/>,
-    /// as a reflection probe's face draws the window's, with a shader of the program's own's color
-    /// held to what an eight-bit frame keeps of it where <paramref name="held"/>, as the HDR frame
-    /// asks (<see cref="ShaderProgram.HeldToEightBits"/>), leaving out what lies before the near
-    /// plane or past the far one where <paramref name="depth"/>, as the view mirrored in a plane
-    /// does what lies under it, and a batch whose pipeline a worker still makes where <paramref name="waitless"/>.
-    /// Where <paramref name="depthFirst"/>, as the window's scene pass asks, the depth of every
-    /// opaque batch the pass's own shader draws solid or cut out and writes the depth of is drawn
-    /// before any batch is colored, and those batches are colored only where their depth equals
-    /// it, so each pixel is lit by the surface it shows alone.
+    /// the cameras they were recorded through, or all through <paramref name="viewProjection"/>, as
+    /// a reflection probe's face draws the window's, with a shader of the program's own's color
+    /// held to what an eight-bit frame keeps of it and decoded where <paramref name="held"/>, as
+    /// the HDR frame asks (<see cref="ShaderProgram.HeldToEightBits"/>), leaving out what lies
+    /// before the near plane or past the far one where <paramref name="depth"/>, as the view
+    /// mirrored in a plane does what lies under it, and a batch whose pipeline a worker still makes
+    /// where <paramref name="waitless"/>. Where <paramref name="depthFirst"/>, as the window's
+    /// scene pass asks, the depth of every opaque batch the pass's own shader draws solid or cut
+    /// out and writes the depth of is drawn before any batch is colored, and those batches are
+    /// colored only where their depth equals it, so each pixel is lit by the surface it shows
+    /// alone.
     /// </summary>
     public void Draw(TrackedRenderPass pass, IRenderPass renderPass, RenderContext renderContext, RenderWorld renderWorld, int target,
         Matrix4x4? viewProjection = null, int? lights = null, bool held = false, bool depth = false, bool waitless = false, bool depthFirst = false)

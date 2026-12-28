@@ -36,7 +36,7 @@ struct TaaPush
 [[vk::push_constant]]
 ConstantBuffer<TaaPush> push;
 
-// The frame's decoded light, read texel for texel, and the resolved history to copy back.
+// The frame's light, read texel for texel, and the resolved history to copy back.
 [[vk::binding(0, 0)]]
 Sampler2D current;
 

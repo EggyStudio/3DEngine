@@ -48,7 +48,7 @@ public sealed partial class GlobalIlluminationTests
                 EndDrawing();
             }
             var renderer = GetApp().World.Resource<Engine.Renderer>();
-            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
             // The floor a tenth of a unit from the east wall's inside, nine places along its foot.
             var (sum, count) = (0.0, 0);
             foreach (var place in Enumerable.Range(0, 9).Select(i => new Vector3(Up - Half - 0.1f, 0.01f, -0.6f + i * 0.4f)))

@@ -2,7 +2,7 @@
 // of sixteen pixels of the window and FogSlices slices of the distance from the eye, each a share
 // of the way from start to far that grows with its distance, so the near slices are thin and a
 // slice is as deep as it is wide at any distance. fog_scatter.slang lights each cell, and
-// fog_integrate.slang sums them from the eye, which decode.slang lays over the scene's light.
+// fog_integrate.slang sums them from the eye, which scene_copy.slang lays over the scene's light.
 module fog;
 
 public static const uint FogSlices = 64;

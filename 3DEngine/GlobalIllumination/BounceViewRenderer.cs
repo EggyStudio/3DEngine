@@ -9,8 +9,8 @@ namespace Engine;
 /// setting and <c>E3D.DrawBounceWindow</c> set it.
 /// </summary>
 /// <remarks>
-/// The window's decoded light is made again when the window's size changes, so each frame writes
-/// one of a ring of sets that no frame in flight still reads.
+/// The copy of the window's scene is made again when the window's size changes, so each frame
+/// writes one of a ring of sets that no frame in flight still reads.
 /// </remarks>
 internal sealed class BounceViewRenderer : IDisposable
 {
@@ -37,7 +37,7 @@ internal sealed class BounceViewRenderer : IDisposable
         Retire();
         if (renderWorld.TryGet<GlobalIlluminationSettings>() is not { Shown: BounceView.Difference } settings
             || renderWorld.TryGet<IlluminationBinding>() is null || renderWorld.TryGet<BloomFrame>() is null
-            || renderWorld.TryGet<BloomRenderer>()?.Decoded is not { } decoded
+            || renderWorld.TryGet<BloomRenderer>()?.SceneLight is not { } decoded
             || renderWorld.TryGet<ActiveSwapchainPass>() is not { } active || renderWorld.TryGet<SwapchainTarget>() is not { } swapchain
             || renderContext.Device is not GraphicsDevice device
             || Reference(device, settings, decoded.Extent) is not { } reference)

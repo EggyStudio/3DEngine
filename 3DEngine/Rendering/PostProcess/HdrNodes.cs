@@ -2,7 +2,7 @@ namespace Engine;
 
 /// <summary>
 /// Render graph node that draws the window's scene into the HDR target every frame it shows one,
-/// and decodes it where a pass reads its light, before <see cref="BloomNode"/> spreads it and
+/// and copies it where a pass reads its light, before <see cref="BloomNode"/> spreads it and
 /// <see cref="MainPassNode"/> composites it into the window.
 /// </summary>
 /// <remarks>
@@ -39,8 +39,8 @@ internal sealed class HdrSceneNode : INode
         // texture's sort came after the window's, ahead of the pass they are drawn in.
         renderWorld.TryGet<ParticleRenderer>()?.SortFor(renderContext, renderWorld, 0);
         // The scene's light, resolved against the frames before where temporal antialiasing is on.
-        if (BloomRenderer.ReadsLight(renderWorld) && bloom.Decode(renderContext, renderWorld) is not null)
-            temporal?.Resolve(renderContext, renderWorld, bloom.Decoded, renderWorld.TryGet<WindowView>(),
+        if (BloomRenderer.ReadsLight(renderWorld) && bloom.CopyScene(renderContext, renderWorld) is not null)
+            temporal?.Resolve(renderContext, renderWorld, bloom.SceneLight, renderWorld.TryGet<WindowView>(),
                 bloom.AdaptedBefore(renderWorld.TryGet<FrameEffects>()));
         else
         {

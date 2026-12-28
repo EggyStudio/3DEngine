@@ -29,8 +29,13 @@ namespace Engine;
 /// Whether its back faces are drawn, without which a path traced reference meets a blended copy
 /// from its front alone, as the model pass draws it.
 /// </param>
+/// <param name="EyeAlone">
+/// Whether a blended copy takes no part in the bounced light, so the rays from the eye of a path
+/// traced reference alone meet it (<see cref="GpuRayScenes.EyeMask"/>).
+/// </param>
 internal readonly record struct RayInstance(object Mesh, Matrix4x4 World, Vector3 Color, Vector3 Emission, float Roughness = 1, float Metallic = 0, bool Carried = false,
-    float LightThrough = 0, int Texture = 0, int NormalMap = 0, float NormalScale = 0, Vector3 Tint = default, float Blend = 0, bool DoubleSided = true);
+    float LightThrough = 0, int Texture = 0, int NormalMap = 0, float NormalScale = 0, Vector3 Tint = default, float Blend = 0, bool DoubleSided = true,
+    bool EyeAlone = false);
 
 /// <summary>
 /// The window's meshes as the device's ray tracing sees them, a bottom-level acceleration structure
@@ -171,11 +176,17 @@ internal static unsafe class GpuRayScenes
     internal const uint SolidMask = 0x01;
 
     /// <summary>
-    /// The mask of every blended copy, which a path traced reference alone meets, with the chance
-    /// its coverage gives, and every other query of the scene leaves out, as the field leaves it
-    /// out.
+    /// The mask of every blended copy that bounces light, which a path traced reference alone
+    /// meets, with the chance its coverage gives, and every other query of the scene leaves out, as
+    /// the field leaves it out.
     /// </summary>
     internal const uint BlendedMask = 0x02;
+
+    /// <summary>
+    /// The mask of every blended copy that takes no part in the bounced light, which a path traced
+    /// reference's rays from the eye alone meet, by its coverage, as the frame shows it.
+    /// </summary>
+    internal const uint EyeMask = 0x04;
 
     extension(GraphicsDevice device)
     {
@@ -516,7 +527,7 @@ internal static unsafe class GpuRayScenes
                     Row0 = new Vector4(m.M11, m.M21, m.M31, moved.X),
                     Row1 = new Vector4(m.M12, m.M22, m.M32, moved.Y),
                     Row2 = new Vector4(m.M13, m.M23, m.M33, moved.Z),
-                    IndexAndMask = (uint)i | ((instance.Blend > 0 ? BlendedMask : SolidMask) << 24),
+                    IndexAndMask = (uint)i | ((instance.EyeAlone ? EyeMask : instance.Blend > 0 ? BlendedMask : SolidMask) << 24),
                     OffsetAndFlags = (instance.Blend > 0 ? CullDisableAndNotOpaque : CullDisableAndOpaque) << 24,
                     Structure = mesh.Address,
                 };

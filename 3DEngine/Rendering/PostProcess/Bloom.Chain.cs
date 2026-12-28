@@ -52,7 +52,7 @@ internal sealed partial class BloomRenderer
         }
     }
 
-    // A set of the bloom chain's, reading a level, or the decoded scene for the first, and an
+    // A set of the bloom chain's, reading a level, or the copied scene for the first, and an
     // adapted texel.
     private IDescriptorSet BloomSet(GraphicsDevice device, IImageView view, RenderTarget adapted)
     {

@@ -150,28 +150,36 @@ internal sealed class ShaderProgram
     /// <summary>
     /// The fragment stage <paramref name="spirv"/> with the color it writes at location 0 held to
     /// what an eight-bit frame keeps of a color before blending, its alpha between 0 and 1 and each
-    /// channel no less than 0, light past 1 kept, or the stage as it is where that color is not a
-    /// float4 stored whole.
+    /// channel no less than 0, light past 1 kept, and decoded from sRGB to the linear light the
+    /// window's HDR frame holds, or the stage as it is where that color is not one of floats.
     /// </summary>
     /// <remarks>
-    /// A shader of a program's own drawn into the window's HDR frame blends there as it would in an
-    /// eight-bit frame, as raylib's do, so an alpha past 1, as a gamma correction raised to the
-    /// alpha too gives, does not push the color under it below 0. Each store into the output is
-    /// put through GLSL.std.450's FClamp between (0, 0, 0, 0) and (max, max, max, 1).
+    /// A shader of a program's own returns its color encoded wherever it draws, as raylib's do, so
+    /// an alpha past 1, as a gamma correction raised to the alpha too gives, does not push the
+    /// color under it below 0. Before each return of the entry point the output is read back, put
+    /// through GLSL.std.450's FClamp and the decoding <c>color.slang</c> has, and written again,
+    /// whichever way the stage wrote it. The light is held under 60,000, below half floats' last
+    /// value.
     /// </remarks>
     internal static byte[] HeldToEightBits(ReadOnlySpan<byte> spirv)
     {
-        const uint magic = 0x07230203, opExtInstImport = 11, opExtInst = 12, opMemoryModel = 14, opTypeFloat = 22, opTypeVector = 23,
-            opTypePointer = 32, opConstant = 43, opConstantComposite = 44, opVariable = 59, opStore = 62, opCopyMemory = 63,
-            opAccessChain = 65, opInBoundsAccessChain = 66, opPtrAccessChain = 67, opDecorate = 71, location = 30, output = 3, fClamp = 43;
+        const uint magic = 0x07230203, opExtInstImport = 11, opExtInst = 12, opMemoryModel = 14, opEntryPoint = 15, opTypeFloat = 22, opTypeVector = 23,
+            opTypePointer = 32, opConstant = 43, opConstantComposite = 44, opFunction = 54, opFunctionEnd = 56, opVariable = 59, opLoad = 61, opStore = 62,
+            opDecorate = 71, opCompositeExtract = 81, opCompositeInsert = 82, opFAdd = 129, opFDiv = 136, opReturn = 253,
+            fragment = 4, location = 30, output = 3, pow = 26, fClamp = 43, fMix = 46, step = 48;
+        const float most = 60000;
         var words = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(spirv);
         if (words.Length < 5 || words[0] != magic) return spirv.ToArray();
 
-        uint glsl = 0, float32 = 0, vector4 = 0;
-        int vectorAt = -1, memoryModelAt = -1;
-        var pointers = new Dictionary<uint, (uint Class, uint Type)>();
+        uint glsl = 0;
+        int memoryModelAt = -1;
+        // A float type or a vector of them by its id, the width of a float, how many it holds, the
+        // id of the float itself and where the type is declared.
+        var types = new Dictionary<uint, (uint Width, uint Count, uint Scalar, int At)>();
+        var pointers = new Dictionary<uint, uint>();
         var variables = new List<(uint Id, uint Type)>();
         var locations = new Dictionary<uint, uint>();
+        var entries = new HashSet<uint>();
         for (int at = 5, length; at < words.Length; at += length)
         {
             length = (int)(words[at] >> 16);
@@ -180,47 +188,50 @@ internal sealed class ShaderProgram
             {
                 case opExtInstImport when NameOf(words.Slice(at + 2, length - 2)) == "GLSL.std.450": glsl = words[at + 1]; break;
                 case opMemoryModel: memoryModelAt = at; break;
-                case opTypeFloat when words[at + 2] == 32: float32 = words[at + 1]; break;
-                case opTypeVector when float32 != 0 && words[at + 2] == float32 && words[at + 3] == 4: (vector4, vectorAt) = (words[at + 1], at); break;
-                case opTypePointer: pointers[words[at + 1]] = (words[at + 2], words[at + 3]); break;
+                case opEntryPoint when words[at + 1] == fragment: entries.Add(words[at + 2]); break;
+                case opTypeFloat when words[at + 2] is 16 or 32: types[words[at + 1]] = (words[at + 2], 1, words[at + 1], at); break;
+                case opTypeVector when types.TryGetValue(words[at + 2], out var scalar): types[words[at + 1]] = (scalar.Width, words[at + 3], words[at + 2], at); break;
+                case opTypePointer when words[at + 2] == output: pointers[words[at + 1]] = words[at + 3]; break;
                 case opVariable when words[at + 3] == output: variables.Add((words[at + 2], words[at + 1])); break;
                 case opDecorate when length >= 4 && words[at + 2] == location: locations[words[at + 1]] = words[at + 3]; break;
             }
         }
-        var color = variables.FirstOrDefault(v => locations.TryGetValue(v.Id, out var l) && l == 0
-                                                  && pointers.TryGetValue(v.Type, out var p) && p.Type == vector4 && vector4 != 0).Id;
-        if (color == 0 || memoryModelAt < 0) return spirv.ToArray();
-
-        // Only a color stored whole is held, so a stage that writes it a channel at a time is left as it is.
-        var stores = new List<int>();
-        for (int at = 5, length; at < words.Length; at += length)
-        {
-            length = (int)(words[at] >> 16);
-            var opcode = words[at] & 0xffff;
-            if (opcode is opAccessChain or opInBoundsAccessChain or opPtrAccessChain && words[at + 3] == color
-                || opcode == opCopyMemory && words[at + 1] == color)
-                return spirv.ToArray();
-            if (opcode == opStore && words[at + 1] == color) stores.Add(at);
-        }
-        if (stores.Count == 0) return spirv.ToArray();
+        var (color, pointer) = variables.FirstOrDefault(v => locations.TryGetValue(v.Id, out var l) && l == 0
+                                                             && pointers.TryGetValue(v.Type, out var p) && types.ContainsKey(p));
+        if (color == 0 || memoryModelAt < 0 || entries.Count == 0) return spirv.ToArray();
+        var type = pointers[pointer];
+        var (width, count, single, declaredAt) = types[type];
 
         var next = words[3];
         var import = glsl == 0;
         if (import) glsl = next++;
-        uint zero = next++, one = next++, most = next++, low = next++, high = next++;
-        var constants = new List<uint>
+        // The numbers the decoding takes, each a float, and as the color's own type where it is a
+        // vector.
+        var constants = new List<uint>();
+        uint Number(float value, float? alpha = null)
         {
-            Instruction(opConstant, 4), float32, zero, BitConverter.SingleToUInt32Bits(0f),
-            Instruction(opConstant, 4), float32, one, BitConverter.SingleToUInt32Bits(1f),
-            Instruction(opConstant, 4), float32, most, BitConverter.SingleToUInt32Bits(float.MaxValue),
-            Instruction(opConstantComposite, 7), vector4, low, zero, zero, zero, zero,
-            Instruction(opConstantComposite, 7), vector4, high, most, most, most, one,
-        };
+            uint Single(float number)
+            {
+                constants.AddRange([Instruction(opConstant, 4), single, next,
+                    width == 16 ? BitConverter.HalfToUInt16Bits((Half)number) : BitConverter.SingleToUInt32Bits(number)]);
+                return next++;
+            }
+            var each = Single(value);
+            if (count == 1) return each;
+            var last = count == 4 && alpha is { } own ? Single(own) : each;
+            constants.AddRange([Instruction(opConstantComposite, 3 + count), type, next]);
+            for (uint i = 0; i < count; i++) constants.Add(i == 3 ? last : each);
+            return next++;
+        }
+        uint low = Number(0), high = Number(Srgb.Encode(most), 1), knee = Number(0.04045f), slope = Number(12.92f), shift = Number(0.055f),
+            scale = Number(1.055f), power = Number(2.4f);
 
-        var held = new List<uint>(words.Length + 64) { words[0], words[1], words[2], 0, words[4] };
+        var held = new List<uint>(words.Length + 192) { words[0], words[1], words[2], 0, words[4] };
+        var inEntry = false;
         for (int at = 5, length; at < words.Length; at += length)
         {
             length = (int)(words[at] >> 16);
+            var opcode = words[at] & 0xffff;
             if (at == memoryModelAt && import)
             {
                 // "GLSL.std.450" and its terminating zero in four uints, as SPIR-V packs a string.
@@ -230,18 +241,30 @@ internal sealed class ShaderProgram
                 System.Text.Encoding.ASCII.GetBytes("GLSL.std.450").CopyTo(name, 0);
                 held.AddRange(System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(name).ToArray());
             }
-            if (stores.Contains(at))
+            if (opcode == opFunction) inEntry = entries.Contains(words[at + 2]);
+            else if (opcode == opFunctionEnd) inEntry = false;
+            else if (opcode == opReturn && inEntry)
             {
-                var clamped = next++;
-                held.AddRange([Instruction(opExtInst, 8), vector4, clamped, glsl, fClamp, words[at + 2], low, high]);
-                held.Add(words[at]);
-                held.Add(words[at + 1]);
-                held.Add(clamped);
-                for (int i = 3; i < length; i++) held.Add(words[at + i]);
-                continue;
+                uint written = next++, clamped = next++, dark = next++, shifted = next++, scaled = next++, bright = next++, past = next++, light = next++;
+                held.AddRange([Instruction(opLoad, 4), type, written, color]);
+                held.AddRange([Instruction(opExtInst, 8), type, clamped, glsl, fClamp, written, low, high]);
+                held.AddRange([Instruction(opFDiv, 5), type, dark, clamped, slope]);
+                held.AddRange([Instruction(opFAdd, 5), type, shifted, clamped, shift]);
+                held.AddRange([Instruction(opFDiv, 5), type, scaled, shifted, scale]);
+                held.AddRange([Instruction(opExtInst, 7), type, bright, glsl, pow, scaled, power]);
+                held.AddRange([Instruction(opExtInst, 7), type, past, glsl, step, knee, clamped]);
+                held.AddRange([Instruction(opExtInst, 8), type, light, glsl, fMix, dark, bright, past]);
+                if (count == 4)
+                {
+                    uint alpha = next++, whole = next++;
+                    held.AddRange([Instruction(opCompositeExtract, 5), single, alpha, clamped, 3]);
+                    held.AddRange([Instruction(opCompositeInsert, 6), type, whole, alpha, light, 3]);
+                    light = whole;
+                }
+                held.AddRange([Instruction(opStore, 3), color, light]);
             }
             for (int i = 0; i < length; i++) held.Add(words[at + i]);
-            if (at == vectorAt) held.AddRange(constants);
+            if (at == declaredAt) held.AddRange(constants);
         }
         held[3] = next;
         return System.Runtime.InteropServices.MemoryMarshal.AsBytes(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(held)).ToArray();

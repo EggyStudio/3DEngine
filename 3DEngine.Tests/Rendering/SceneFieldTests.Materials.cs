@@ -154,7 +154,7 @@ public sealed partial class SceneFieldTests
                 EndMode3D();
                 EndDrawing();
             }
-            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
             double sum = 0;
             for (int p = 0; p < 160 * 90 * 4; p += 4)
                 sum += 0.2126 * light[p] + 0.7152 * light[p + 1] + 0.0722 * light[p + 2];

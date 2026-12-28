@@ -103,7 +103,7 @@ public sealed class VolumetricFogTests : IDisposable
             EndMode3D();
             EndDrawing();
         }
-        var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+        var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
         var middle = light[(60 * 160 + 80) * 4 + 1];
         var expected = (1 - MathF.Exp(-0.02f * 128)) / (4 * MathF.PI);
         middle.Should().BeApproximately(expected, expected * 0.02f, "the fog scatters the sun's light toward the eye as a single scattering integrates it");
@@ -156,7 +156,7 @@ public sealed class VolumetricFogTests : IDisposable
                 EndMode3D();
                 EndDrawing();
             }
-            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
             double sum = 0;
             for (int y = 50; y < 70; y++)
                 for (int x = 70; x < 90; x++)

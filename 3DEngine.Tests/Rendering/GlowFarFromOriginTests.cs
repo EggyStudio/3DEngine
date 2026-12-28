@@ -88,7 +88,7 @@ public sealed class GlowFarFromOriginTests : IDisposable
             EndDrawing();
         }
         var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+        var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
         var levels = new float[width * height];
         for (int i = 0; i < levels.Length; i++)
         {

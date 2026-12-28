@@ -1,7 +1,6 @@
-// The HDR frame onto the window, drawn every frame the window shows a scene. The scene's light,
-// decoded where the frame holds it encoded as the scene drew it, with the bloom chain's added,
-// scaled by the exposure and the one that follows the scene, brought under 1 by the chosen curve,
-// graded, encoded, and darkened toward the corners.
+// The HDR frame onto the window, drawn every frame the window shows a scene. The scene's light with
+// the bloom chain's added, scaled by the exposure and the one that follows the scene, brought under
+// 1 by the chosen curve, graded, encoded, and darkened toward the corners.
 // With every effect at its default it is the engine's own curve and the encoding, which a render
 // texture's view applies in the model pass, so the window's scene looks as a render texture's.
 // Its inputs and what it does after the curve are frame.slang's, which a shader of the program's

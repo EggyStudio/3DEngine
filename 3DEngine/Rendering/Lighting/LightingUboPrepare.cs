@@ -64,8 +64,8 @@ internal sealed class LightingUboPrepare : IPrepareSystem
             renderWorld.Set(shadow);
             Apply(ref ubo, shadow);
         }
-        // The window's view is drawn into the HDR frame, which holds its light encoded on past 1 for
-        // the pass after the scene to bend.
+        // The window's view is drawn into the HDR frame, which holds linear light for the pass
+        // after the scene to bend and encode.
         var windowUbo = ubo;
         windowUbo.Output.Y = 1;
         // The window's view is darkened by its occlusion.

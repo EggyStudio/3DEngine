@@ -39,7 +39,7 @@ public sealed partial class GlobalIlluminationTests
             DrawModel(block, at, 1, Color.White);
             EndMode3D();
             EndDrawing();
-            var light = device.ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+            var light = device.ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
             double sum = 0;
             for (int py = 40; py < 56; py++)
                 for (int px = 70; px < 90; px++)

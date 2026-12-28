@@ -14,5 +14,5 @@ ModelVertexOutput vertexMain(float3 position : POSITION, float3 normal : NORMAL,
 float4 fragmentMain(ModelVertexOutput input) : SV_Target
 {
     float4 color = alphaTested(baseColor(input), input);
-    return float4(lit(color.rgb, input), color.a);
+    return float4(litForFrame(color.rgb, input), color.a);
 }

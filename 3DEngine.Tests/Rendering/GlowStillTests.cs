@@ -37,7 +37,7 @@ public sealed class GlowStillTests : IDisposable
         var view = new Camera3D(new Vector3(1.5f, 2.6f, 4.3f), new Vector3(8, 2.6f, 0.6f), Vector3.UnitY, 70);
         var renderer = GetApp().World.Resource<Engine.Renderer>();
         var device = (GraphicsDevice)renderer.Context.Graphics!;
-        float[] Frame() => device.ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+        float[] Frame() => device.ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
         float[]? first = null, second = null;
         const int Frames = SceneFieldPlan.SettleFrames + 80;
         for (int frame = 0; frame < Frames; frame++)

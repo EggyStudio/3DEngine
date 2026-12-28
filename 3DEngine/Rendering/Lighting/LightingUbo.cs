@@ -79,7 +79,10 @@ internal struct LightingUbo
     /// <summary>The reflection probes bound this frame, by the slot their cube is bound at.</summary>
     public ProbeUboArray Probes;
 
-    /// <summary>x: 1 when the model pass leaves the view's light linear, a reflection probe's faces. y: 1 when it leaves it encoded on past 1 with no tonemap, the window's, which the pass after the scene bends.</summary>
+    /// <summary>
+    /// x: 1 when the model pass leaves the view's light linear, a reflection probe's faces. y: 1
+    /// for the window's frame, which holds linear light the pass after the scene bends and encodes.
+    /// </summary>
     public Vector4 Output;
 
     /// <summary>x: 1 when the view's ambient light is darkened by the occlusion bound beside the buffer, the window's or a render target's drawn through a camera. y: 1 when the shadowed directional light is darkened by its green channel. zw: the pixels temporal antialiasing moved the window's frame by, which a pixel's place in the screen's images is taken back by.</summary>

@@ -38,7 +38,7 @@ public sealed partial class CascadeEdgeTests
             EndDrawing();
         }
         var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+        var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
         UnloadModel(block);
 
         // The light at each pixel a line of points along the floor and along the wall's face falls

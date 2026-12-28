@@ -229,7 +229,7 @@ public sealed class GlowPenumbraTests(ITestOutputHelper output) : IDisposable
         {
             Frames(1);
             var renderer = GetApp().World.Resource<Engine.Renderer>();
-            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
             return [.. Enumerable.Range(0, 31).Select(i =>
             {
                 var at = GetWorldToScreenEx(new Vector3(1.3f + i * 0.1f, 0, 0), _camera, Width, Height);

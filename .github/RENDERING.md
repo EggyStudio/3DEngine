@@ -489,16 +489,16 @@ one, and the window's lights set as sets 0 and 1 and the particles as set 2, and
 an instance, a square facing the camera's eye that `eyeInWorld` finds from the view-projection, or
 the way the header's eighth value gives, the emitter's normal or the particle's velocity turned as
 the particle is placed, its normal turned toward the eye so it is lit from either side, over
-the window's scene decoded to linear light (§5) or after a target's meshes into the target, depth
+the copy of the window's scene (§5) or after a target's meshes into the target, depth
 tested and not written, added or laid over by alpha. The square is a round dot, or the texture
 tinted where the emitter has one, whole or the frame of a sheet the share of the life gone picks,
 mixed with the next frame by how far the life is through its own where the emitter blends them, the
 branch on the emitter's setting so both samples are taken where every pixel takes them. The look's
 last value packs whether it is lit and textured, the sheet's columns and rows and whether they blend
 into an integer a float holds exactly, since the push block has no room left. A lit particle goes
-through `lit` as a rough surface facing the camera and an unlit one through `toDisplay`, so both
-follow the view's output flag, and the window's particles undo the window's encoding, since they are
-drawn over its decoded light, so an additive cloud adds up in linear light as emitted light does.
+through `litForFrame` as a rough surface facing the camera and an unlit one through `toFrame`, so
+both follow the view's output flag, and an additive cloud adds up in the window's linear frame as
+emitted light does.
 Emitters laid over by alpha are drawn after the additive ones, from the farthest from the camera's
 eye to the nearest by where each emitter is. Within an emitter laid over by alpha,
 `particle_sort.slang` sorts after the step, in the emitter's buffer after its particles, a key a
@@ -680,24 +680,28 @@ power as exp2 of a logarithm, so the fifth power of a base a hair under 0 was no
 lit so read 12,617 of 57,600 pixels black in specks where the development GPU read none
 (`PointLightAtEyeTests`).
 
-The pass lights in linear space. Frames and render targets stay UNORM and hold sRGB-encoded bytes,
-so the immediate pass, text and every 2D color stay byte for byte as raylib draws them. A texture
-image can also be viewed as sRGB, and the model pass samples a base color through that view, so
-the sampler decodes it before filtering. A draw's color bytes are decoded in the shader, and normal
-and metallic-roughness maps are read as linear, as glTF has them. A light's color and intensity
-are linear. The pass encodes what it returns, and `toDisplay` does the same for a model shader of
-the program's own that works out a color itself.
+The pass lights in linear space. The window and the render targets stay UNORM and hold sRGB-encoded
+bytes, so the immediate pass, text and every opaque 2D color stay byte for byte as raylib draws
+them, and the window's scene goes through a half-float frame of linear light first (§5). A texture
+image can also be viewed as sRGB, and the model pass samples a base color through that view, so the
+sampler decodes it before filtering. A draw's color bytes are decoded in the shader, and normal and
+metallic-roughness maps are read as linear, as glTF has them. A light's color and intensity are
+linear. A model shader of the program's own returns its color encoded, as `lit` gives it and as
+`toDisplay` gives one it works out itself, and the pass's own stages write theirs through
+`litForFrame` and `toFrame`, which leave the light as it is for the window's frame.
 
 The sum goes through a tonemap that leaves the brightest channel alone up to 0.9, bends it smoothly
 toward 1 past that, and scales the other two channels with it. A sum past one keeps its hue where a
 clamp per channel turns it white, and a color below the bend is unchanged. A world with no light
 entities and no environment draws its models unlit, so a color near white keeps its shade as
 raylib's does. Where the curve runs depends on the view, which a flag in its lighting buffer,
-`output`, tells `toDisplay` and `unlit`. The window's view, `output.y`, writes its light into the
-HDR frame sRGB-encoded with no curve, carried on past 1 (`linearToSrgbPastWhite`), and the curve
-runs once over the frame in the composite (§5), after the frame's blending, from the module
-`color.slang` both import. A render target's view, neither flag, has eight bits to hold its light,
-so its curve and encoding run at the end of the model pass. A reflection probe's faces, `output.x`,
+`output`, tells `toDisplay`, `unlit` and `toFrame`. The window's view, `output.y`, writes its light
+into the HDR frame as it is, held under 60,000 so no blend meets an infinity, and the curve runs
+once over the frame in the composite (§5), after the frame's blending, from the module `color.slang`
+both import. For a program's shader `toDisplay` encodes that light with no curve, carried on past 1
+(`linearToSrgbPastWhite`), and it is decoded as the shader's color is written. A render target's
+view, neither flag, has eight bits to hold its light, so its curve and encoding run at the end of
+the model pass. A reflection probe's faces, `output.x`,
 keep their light linear.
 
 An `EnvironmentMap`, a world resource set by `SetEnvironmentMap` from an equirectangular image,
@@ -1499,12 +1503,11 @@ distance from the reference at Sponza.
 Each of these stands in the build. The guide's
 [Where it falls short](../docs/global-illumination.md#where-it-falls-short) says what each means to a program.
 
-- **The lamps' light at Sponza.** At `High` at 1920 by 1080 with its lamps lit Sponza holds 0.951 of
-  its reference's light at the first view, 0.705 at the door and 0.717 in the gallery. With them off
-  it holds 1.037, 0.900 and 0.985. What is missing with them lit is bulbs seen directly. A pane
-  before a bulb blends over it, and a pixel at a bulb's edge averages its samples, on the color as
-  encoded for the screen, which leaves 0.66 of the bulb's light behind a pane that covers 0.16 of it
-  and 0.19 in a pixel it half covers.
+- **The lantern by Sponza's door.** At `High` at 1920 by 1080 Sponza holds 1.027 of its reference's
+  light at the first view with its lamps lit, 0.947 at the door and 0.989 in the gallery, and with
+  them off 1.045, 0.872 and 0.998. The lantern by the door gives 0.81 of that view's traced light,
+  and its panes hold about a hundredth of theirs, for a cause not yet read, where the view around it
+  holds 0.99.
 - **The bounce rooms.** Of the rows of `BounceRoomsTests` 13 are skipped, since the split reads over
   the bound set there before it, for a cause not yet read (`SplitHolds.OverTheGrid`).
 - **Light through leaves.** The field and the solid copies hold a surface that lets light through as
@@ -1556,24 +1559,31 @@ particle or a shape drawn inside `BeginMode3D` (`BloomRenderer`, `Rendering/Post
 of 2D alone is drawn straight into the window, where it looks the same. Two nodes run between
 `probes` and `main_pass`. `hdr_scene` draws the window's models and its draw list up to its last
 batch with depth or through a 3D camera, the 3D shapes inside `BeginMode3D`, into a half-float
-target the size of the window at the window's samples, cleared to the clear color. The frame holds
-its light sRGB-encoded, as the eight-bit window does, and carried on past 1. The window's view of
-the model pass writes it so (§4), and the 2D colors and the clear color go in as they are. The
-scene's blending and multisampling are done on encoded light, then, as raylib's are and as the
-window's were, a shape keeps its color, and a shader of the program's own returns its color encoded
-wherever it draws. Such a shader drawn into the frame has the color it writes held to what an
-eight-bit frame keeps of it before blending, its alpha between 0 and 1 and no channel below 0, light
-past 1 kept (`ShaderProgram.HeldToEightBits`, a GLSL.std.450 FClamp put into its SPIR-V before each
-store of the color), so a raylib shader whose gamma correction raises its alpha past 1 blends as
-raylib's frame blends it. A render texture's own formats are left as the program wrote them.
+target the size of the window at the window's samples, cleared to the clear color decoded.
+
+The frame holds linear light carried on past 1, and the composite encodes it once. A see-through
+surface leaves the share of the light behind it its alpha says, and a pixel at an edge holds the
+mean of its samples' light. The model pass writes its light as it is (§4), the immediate pass
+decodes its colors where it draws into the frame (`param(0).y` of `immediate.slang`), and half
+floats bring every byte of an opaque color back as it was (`LinearFrameTests`). raylib blends the
+encoded colors, so a see-through shape in 3D, or one in 2D drawn before the last 3D shape, differs
+from raylib's, and a frame of 2D alone and what is drawn over the scene do not.
+
+A shader of the program's own returns its color encoded wherever it draws. Drawn into the frame,
+that color is held to what an eight-bit frame keeps of it before blending, its alpha between 0 and 1
+and no channel below 0, light past 1 kept, and then decoded (`ShaderProgram.HeldToEightBits`).
+Before each return of the shader's entry point its SPIR-V reads the output back, puts it through
+GLSL.std.450's FClamp and the decoding `color.slang` has, and writes it again, whichever way the
+shader wrote it. A raylib shader whose gamma correction raises its alpha past 1 so covers what is
+behind it whole, as in raylib's frame. A render texture's own formats are left as the program wrote
+them.
 
 Where a pass reads the scene's light, bloom, an exposure that follows the scene, the depth of field
 or motion blur, or the window's particles,
-`hdr_scene` then decodes it texel for texel into a half-float image of one sample (`decode.slang`),
-writing the scene's resolved depth into that image's depth, and draws the window's particles over
-it, so their emission adds up in linear light. Each of those passes reads this image. The scene is
-decoded before any filter reads it, since a filter across an edge before decoding would dim what is
-bright beside what is dark. `bloom` halves the decoded light five times, down to a thirty-second of
+`hdr_scene` then copies it texel for texel into a half-float image of one sample
+(`scene_copy.slang`), the fog laid over it where it is on, writing the scene's resolved depth into
+that image's depth, and draws the window's particles over it. Each of those passes reads this image.
+`bloom` halves its light five times, down to a thirty-second of
 the window, with Jimenez's thirteen-tap filter, keeping on the first step only the light past the
 threshold, eased in over a tenth of it. It then adds each level back onto the one above through a
 tent, so the first level holds the light spread over every size (`bloom.slang`).
@@ -1600,8 +1610,8 @@ default, which a scene its exposure keeps near 1 does not reach, so 256 is the s
 for the half floats and the moon. A sphere 64 times white after the exposure blooms alike at 1,024
 before an exposure of a sixteenth and at 64 before none (`BloomTests`).
 
-`main_pass` draws the composite first, over the whole window, the scene decoded or the decoded image
-read as it is, with the first level added at the intensity over the number of levels, tonemapped and
+`main_pass` draws the composite first, over the whole window, the scene or its copy, with the first
+level added at the intensity over the number of levels, tonemapped and
 encoded (`composite.slang`). The engine's curve gives way to a clamp in a frame where no light past
 white comes about, with no light, sky, probe, global illumination, particle, bloom or exposure, so a
 world drawn as raylib draws one keeps a color near white as it is (`BloomRenderer.Bends`). The
@@ -1624,13 +1634,13 @@ path whatever the effects and after.
 | `games/Wick`, 960 by 540, global illumination on | `hdr_scene` 0.234 | 0.258 |
 
 A frame with every effect off pays some 0.02 to 0.035 ms for the target's clear and resolve and the
-composite, and one that decodes its scene some 0.01 to 0.02 ms more. `textures_bunnymark` draws no
+composite, and one that copies its scene some 0.01 to 0.02 ms more. `textures_bunnymark` draws no
 scene, and `build/raylib-bench/run.sh`'s ramp held 465,168 and 437,806 sprites at sixty frames a
 second after against 478,849 before, its runs' spread, and `models_stress`, whose entities go
 through the frame now, 646,168 and 584,628 against 615,398. The frame's target takes 44 bytes a
 pixel of the GPU's memory at four samples, its multisampled half-float color and the color and the
 depth resolved, 16 MB at 800 by 450 and 91 MB at 1920 by 1080, the bloom chain's levels some 3 bytes
-a pixel more and the decoded image 12 where a pass reads it. It draws into the window's own
+a pixel more and the scene's copy 12 where a pass reads it. It draws into the window's own
 multisampled depth (`GraphicsDevice.CreateRenderTargetOnWindowDepth`), which the window's pass after
 the composite clears and draws nothing into with depth, so a frame holds one multisampled depth and
 not two, and a target made before the window's depth was made again, as a swapchain made again at
@@ -1659,7 +1669,7 @@ Halton's sequence in bases 2 and 3 in turn (`TemporalJitter`), after the project
 global illumination is drawn through the camera without it, and the sun's cascades
 are fitted to that camera, so the light those passes work out holds still under the move, and the
 model pass takes the move back out of a pixel's place where it reads them (`screenPlace`, from the
-lighting block's `ambientOcclusion.zw`). Once the scene is decoded to linear light with its
+lighting block's `ambientOcclusion.zw`). Once the scene is copied with its
 particles, `TemporalRenderer` resolves it against two half-float histories the window's size
 (`taa.slang`). A pixel's light is its 3 by 3 neighbors' weighed by a bell about a third of a pixel
 wide around where its middle lay before the move, and the history is found through the frame
@@ -1674,7 +1684,7 @@ one over the frames the pixel has held its history for, kept in the history's al
 thirty-second where it holds still and an eighth or more where it moves, the more the faster. Both
 are done on light brought under 1 as it will be shown, its luma times the exposure the composite
 works out from the frame before's adapted one, so the edge of a bright light is the mean of what is
-seen and not of the light. A second pass copies the result back into the decoded frame, which the
+seen and not of the light. A second pass copies the result back into the scene's copy, which the
 reflections keep and bloom, the exposure and the lens read, and motion blur reads the cameras
 without their moves.
 
@@ -1708,7 +1718,7 @@ and the ambient lights where it does not, times
 the fog's extinction there, its density thinning above its height by e every one over its falloff
 units. It then sums each column of cells from the eye (`fog_integrate.slang`), each slice's light as
 it fades through the slice, as Hillaire sums Frostbite's, so a thick slice gives no more light than
-its fog scatters. The decode pass lays the sum over each pixel by its distance (`decode.slang`, the
+its fog scatters. The copying pass lays the sum over each pixel by its distance (`scene_copy.slang`, the
 fog's set its second), the cells read between their middles, a pixel nearer than the first slice's
 far edge taking that slice in proportion and the sky the whole volume, so every pass after it,
 bloom, the exposure, temporal antialiasing and the reflections, reads the scene in fog. Particles
@@ -1748,7 +1758,7 @@ of w 0.225, to a model of HDRP's lookup within four levels, and the table's corn
 
 `SetAutoExposure` makes the exposure follow the scene, in two passes of `exposure.slang` before the
 bloom chain, which keep the log2 of luminance since an eye adapts by ratios and a mean of logs is not
-pulled up by one lamp. The first measures the decoded light into a target of 64 by 64, each texel the
+pulled up by one lamp. The first measures the scene's light into a target of 64 by 64, each texel the
 mean of sixteen taps over its part of the frame. The second, one texel, weights those toward the
 middle of the picture, four times as much there as at the edges, holds the mean between the
 luminances the exposure's bounds bring to a mid gray of 0.18, and moves the value of the frame before
@@ -1812,7 +1822,7 @@ off the walls alone, warms past the picture's with each bounce off the warm ston
 
 `SetDepthOfField` and `SetMotionBlur` are passes of their own after the bloom chain, into half-float
 targets the window's size that the composite then reads in place of the scene, both reading the
-decoded light and the HDR target's resolved depth unfiltered and working back to the world through the inverse of the window's
+scene's light and the HDR target's resolved depth unfiltered and working back to the world through the inverse of the window's
 camera (`WindowView`, which `CameraExtract` sets from `MeshEntityDraws.WindowCamera`). The depth of
 field (`dof.slang`) gives each pixel a blur from its distance to the eye against the focus, and
 gathers 32 taps on a golden-angle spiral out to the widest blur, a tap counting once its own blur
@@ -1898,7 +1908,7 @@ field's occlusion took 0.275 and 0.314, three runs of each within 0.002 (`./e3d 
 A material's `SubsurfaceRadius` scatters its diffuse light under its surface over the window's
 frame, as Jimenez's separable screen-space scattering does (`SubsurfaceRenderer`). The material's
 profile, the share of the radius each color travels and the radius, keys its batches, so a batch
-holds one, and once the scene is decoded the window's batches that scatter, opaque or masked and
+holds one, and once the scene is copied the window's batches that scatter, opaque or masked and
 drawn with the model pass's own shader, are drawn again by `subsurface.slang`
 (`ModelRenderer.DrawSubsurface`) into three half-float images of the window's size at one sample,
 their diffuse light, which `litLight` in `modelpass.slang` works out apart from the specular, their
@@ -1914,7 +1924,7 @@ model pass where it is built though light does not bounce. A fragment is kept on
 depth, its first sample's, lies
 within two pixels' change of its own, so a marked surface hidden by another leaves its pixels
 unmarked. `subsurface_blur.slang` then spreads that light, with the light that came through,
-across into an image of its own and down onto the decoded frame, seventeen taps each way out to the radius, each color by a Gaussian a third
+across into an image of its own and down onto the scene's copy, seventeen taps each way out to the radius, each color by a Gaussian a third
 of its share of the radius wide, the radius turned into pixels at the pixel's distance from the eye,
 a tap left out where it is unmarked or lies farther from the eye than the radius from the pixel,
 and the pass down adds the spread light less the pixel's own diffuse light, which the frame held
@@ -2013,7 +2023,8 @@ roughness, so only a mirror's reflection of a scattering surface close to its pr
 Render targets drawn with `BeginTextureMode` stay eight bits, with the curve and the encoding at the
 end of the model pass. A shader of the program's own returns its color encoded in either, so it
 reads the same in the window and in a render texture, with every effect on or off, but for light
-past the curve's knee, which the window bends after blending and a render texture before.
+past the curve's knee, which the window bends after blending and a render texture before, and for a
+see-through surface, which the window blends on linear light and a render texture on encoded color.
 
 ## 6. What a frame costs
 

@@ -82,7 +82,7 @@ public sealed class RenderOriginTests : IDisposable
             EndDrawing();
         }
         var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+        var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
         var levels = new float[Width * Height];
         for (int i = 0; i < levels.Length; i++)
         {
@@ -144,7 +144,7 @@ public sealed class RenderOriginTests : IDisposable
             EndDrawing();
         }
         var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+        var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
         var levels = new float[Width * Height];
         for (int i = 0; i < levels.Length; i++)
         {
@@ -244,7 +244,7 @@ public sealed class RenderOriginTests : IDisposable
             EndDrawing();
         }
         var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+        var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
         float Level(Vector3 point)
         {
             var pixel = GetWorldToScreenEx(point, view, Width, Height);
@@ -341,7 +341,7 @@ public sealed class RenderOriginTests : IDisposable
         }
         var renderer = GetApp().World.Resource<Engine.Renderer>();
         var origin = renderer.RenderWorld.TryGet<RenderOrigin>();
-        var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+        var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
         var levels = new float[Width * Height];
         for (int i = 0; i < levels.Length; i++)
         {
@@ -568,7 +568,7 @@ public sealed class RenderOriginTests : IDisposable
             Frame();
         }
         var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+        var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
         var levels = new float[Width * Height];
         for (int i = 0; i < levels.Length; i++)
         {

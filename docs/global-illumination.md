@@ -401,19 +401,20 @@ by 2160, the mean of four within 0.6 and 1.9 ms. The split store holds 843 MB at
 
 The last two columns set the pictures at 1920 by 1080 beside `gi.reference` traced with a thousand
 samples a pixel, first with each face reflecting the indirect light by its diffuse share alone, and
-then with `gloss`, where every face a path meets reflects it by its gloss too. Each gives the
-picture's light over the reference's, and in brackets the sum of the pixels' differences over the
-reference's light. Each cell is the mean of three starts, which lie within 0.006 of it at the door
-with the lamps off and within 0.001 elsewhere.
+then with `gloss`, where every face a path meets reflects it by its gloss too. The rays from the eye
+meet every see-through surface the frame shows, the lamps' panes among them, whose `BouncesLight` is
+off. Each gives the picture's light over the reference's, and in brackets the sum of the pixels'
+differences over the reference's light. Each cell is the mean of three starts, which lie within
+0.002 of it.
 
 | View | Lamps | 800 by 450 | 1920 by 1080 | 2560 by 1440 | 3840 by 2160 | Against the reference | Against it with `gloss` |
 |---|---|---|---|---|---|---|---|
-| First view | Off | 15.2 | 16.7 | 18.2 | 22.5 | 1.037 (0.111) | 0.955 (0.127) |
-| Door | Off | 13.9 | 14.0 | 14.8 | 17.9 | 0.900 (0.320) | 0.674 (0.410) |
-| Gallery | Off | 15.0 | 18.1 | 19.3 | 22.6 | 0.985 (0.170) | 0.853 (0.226) |
-| First view | On | 17.9 + 3.7 = 21.7 | 20.5 + 11.0 = 31.4 | 23.2 + 16.3 = 39.4 | 29.2 + 30.7 = 60.0 | 0.951 (0.402) | 0.867 (0.396) |
-| Door | On | 15.4 + 0.8 = 16.1 | 15.3 + 2.8 = 18.1 | 16.4 + 4.6 = 21.0 | 20.0 + 9.7 = 29.7 | 0.705 (0.555) | 0.675 (0.566) |
-| Gallery | On | 16.6 + 3.1 = 19.7 | 21.2 + 9.3 = 30.5 | 22.8 + 15.3 = 38.1 | 27.3 + 29.8 = 57.1 | 0.717 (0.596) | 0.645 (0.605) |
+| First view | Off | 15.2 | 16.7 | 18.2 | 22.5 | 1.045 (0.111) | 0.963 (0.126) |
+| Door | Off | 13.9 | 14.0 | 14.8 | 17.9 | 0.872 (0.282) | 0.653 (0.379) |
+| Gallery | Off | 15.0 | 18.1 | 19.3 | 22.6 | 0.998 (0.165) | 0.864 (0.218) |
+| First view | On | 17.9 + 3.7 = 21.7 | 20.5 + 11.0 = 31.4 | 23.2 + 16.3 = 39.4 | 29.2 + 30.7 = 60.0 | 1.027 (0.370) | 0.933 (0.365) |
+| Door | On | 15.4 + 0.8 = 16.1 | 15.3 + 2.8 = 18.1 | 16.4 + 4.6 = 21.0 | 20.0 + 9.7 = 29.7 | 0.947 (0.366) | 0.899 (0.389) |
+| Gallery | On | 16.6 + 3.1 = 19.7 | 21.2 + 9.3 = 30.5 | 22.8 + 15.3 = 38.1 | 27.3 + 29.8 = 57.1 | 0.989 (0.438) | 0.883 (0.463) |
 
 The split's passes but `gi_split_glow` take 1.3 to 1.6 times as long at the largest size as at the
 smallest, of 23 times the pixels, and the glow lights 8.2 to 12.9 times.

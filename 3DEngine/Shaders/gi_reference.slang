@@ -111,6 +111,7 @@ struct CopyLook
 // and the blended ones that the reference alone meets.
 static const uint SolidMask = 0x01u;
 static const uint BlendedMask = 0x02u;
+static const uint EyeMask = 0x04u;
 
 // Each copy's textures, in the order of surfaces (BounceReference).
 [[vk::binding(8, 0)]]
@@ -363,10 +364,9 @@ float3 faceOut(float3x4 toWorld, uint instance, uint primitive)
 // Whether a ray along way meets a blended copy's face where the query offers it, from the face's
 // front unless its back faces are drawn, as the model pass draws it, with the chance its coverage
 // gives, its blend times its texture's alpha there, as the model pass blends it over what lies
-// behind. The model pass blends on sRGB-encoded light, which under a dark layer keeps less of what
-// lies behind than the coverage does, and the chance keeps to the coverage. A face is offered only
-// from the copies the scene holds not opaque, the blended ones. The chance is drawn from seed,
-// which names the ray, with the copy and the face, so a face the query offers twice draws the same.
+// behind. A face is offered only from the copies the scene holds not opaque, the blended ones. The
+// chance is drawn from seed, which names the ray, with the copy and the face, so a face the query
+// offers twice draws the same.
 bool blendedMet(uint instance, uint primitive, float2 between, float3x4 toWorld, float3 way, uint seed)
 {
     CopyLook look = looks[instance];
@@ -475,7 +475,8 @@ float depthInside(float3 origin, float3 way, float t, uint instance)
 
 // The light one path brings back from origin along way, and what its first ray met, the first face
 // lit as the model pass lights one. A path that names what its pixel shows meets the solid copies
-// alone with its first ray, so a blended one over a wall leaves the wall's name on the pixel.
+// alone with its first ray, so a blended one over a wall leaves the wall's name on the pixel. Any
+// other path's first ray meets the blended copies that take no part in the bounced light too.
 float3 trace(float3 origin, float3 way, bool naming, inout uint state, out uint region, out float met)
 {
     float3 throughput = float3(1.0);
@@ -491,7 +492,7 @@ float3 trace(float3 origin, float3 way, bool naming, inout uint state, out uint 
         // The ray's name for the blended faces it meets, drawn from the path's state without moving
         // it, so a scene with no blended copy is traced by the same numbers as without the name.
         uint seed = (state ^ (bounce + 1u) * 2654435769u) * 747796405u;
-        uint mask = naming && bounce == 0u ? SolidMask : SolidMask | BlendedMask;
+        uint mask = bounce > 0u ? SolidMask | BlendedMask : naming ? SolidMask : SolidMask | BlendedMask | EyeMask;
         Met hit = crosses ? nearestEntered(origin, way, 0.0, mask, seed) : nearestFace(origin, way, 0.0, mask, seed);
         for (int crossing = 0; crosses && hit.met && crossing < 32; crossing++)
         {

@@ -86,7 +86,7 @@ public sealed class DaySkyNightTests : IDisposable
         DrawNight(hours, toward, fovy, width, height);
         preExposure = GetApp().World.Resource<PhysicalUnits>().PreExposure;
         var renderer = GetApp().World.Resource<Engine.Renderer>();
-        return ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+        return ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
     }
 
     // Eight frames of the window drawing the night, the last of them left on the device.
@@ -98,7 +98,7 @@ public sealed class DaySkyNightTests : IDisposable
         Made(Earth);
         SetSkyTime(hours);
         SetCameraExposure(100, 1, 1);
-        // A bloom whose threshold nothing reaches, so the scene is decoded to linear light to read.
+        // A bloom whose threshold nothing reaches, so the scene is copied for its light to be read.
         SetBloom(1, 1e9f);
         var camera = new Camera3D(Vector3.Zero, toward, Math.Abs(toward.Y) > 0.99f ? Vector3.UnitZ : Vector3.UnitY, fovy);
         for (int frame = 0; frame < 8; frame++)

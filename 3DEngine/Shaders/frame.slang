@@ -29,10 +29,9 @@ public struct FramePush
     public float4 grade;
     // rgb: the tint, linear. a: where the vignette begins, from the middle toward a corner.
     public float4 tint;
-    // x: 1 when the exposure follows the scene. y: the luminance it brings the scene's mean to.
-    // z: 1 when the scene is read as the scene drew it, encoded on past 1, and 0 when a pass before
-    // decoded it to linear light. w: the exposed light past which the bloom takes the place of the
-    // light, so the frame keeps the light it had, or -1 where it is added.
+    // x: 1 when the exposure follows the scene. y: the luminance it brings the scene's mean to. z:
+    // the exposed light past which the bloom takes the place of the light, so the frame keeps the
+    // light it had, or -1 where it is added.
     public float4 exposure;
     // The chosen curve's numbers. The engine's, the knee past which each channel bends toward 1 on
     // its own and how much (tonemapKnee). The one set by its numbers, its exposure, white curve,
@@ -94,18 +93,16 @@ float3 pastThreshold(float3 c, float threshold)
 public float3 frameLight(float2 uv)
 {
     float3 light = frameScene.SampleLevel(uv, 0).rgb;
-    if (framePush.exposure.z > 0.0)
-        light = srgbToLinear(light);
     float exposure = framePush.bloom.w;
     if (framePush.exposure.x > 0.0)
         exposure *= framePush.exposure.y / exp2(frameAdapted.Load(int3(0, 0, 0)).r);
     float3 spread = framePush.bloom.z > 0.0 ? tent(frameBloom, uv, framePush.bloom.xy) : float3(0.0);
-    if (framePush.exposure.w < 0.0)
+    if (framePush.exposure.z < 0.0)
         light = max((light + spread * framePush.bloom.z) * exposure, 0.0);
     else
     {
         light = max(light * exposure, 0.0);
-        light = lerp(light, light - pastThreshold(light, framePush.exposure.w) + spread * exposure, framePush.bloom.z);
+        light = lerp(light, light - pastThreshold(light, framePush.exposure.z) + spread * exposure, framePush.bloom.z);
     }
     if (framePush.lift.w > 0.0)
         light = pow(max(light * framePush.gain.rgb + framePush.lift.rgb, 0.0), framePush.gamma.rgb);

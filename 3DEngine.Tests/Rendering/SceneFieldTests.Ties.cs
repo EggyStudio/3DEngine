@@ -35,7 +35,7 @@ public sealed partial class SceneFieldTests
             EndDrawing();
         }
         var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+        var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
         UnloadModel(block);
         CloseWindow();
         UseApp(null);

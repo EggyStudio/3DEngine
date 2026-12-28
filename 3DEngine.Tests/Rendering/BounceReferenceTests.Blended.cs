@@ -8,17 +8,19 @@ namespace Engine.Tests.Rendering;
 // chance its coverage gives.
 public sealed partial class BounceReferenceTests
 {
-    [NeedsRayQueryFact]
-    public void A_Blended_Layer_Is_Met_In_The_Reference_By_Its_Coverage()
+    [NeedsRayQueryTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_Blended_Layer_Is_Met_In_The_Reference_By_Its_Coverage(bool bounces)
     {
         // A light slab with a dark sheet blended at 0.35 lying over its middle, as a decal lies on
         // a wall, under a sun from above. Left out of the reference with the field, the sheet left
         // the slab under it as light as the slab past it. Met by its coverage, the slab under it
         // keeps 0.65 of its light and the sheet, its color 0.012 of the slab's, adds 0.35 of its
-        // own, 0.655 of the light past it. The frame blends the sheet on sRGB-encoded light, as
-        // raylib does, which under so dark a sheet keeps 0.48 of the light past it, so the
-        // reference is held to the coverage and not to the frame. The pixels under the sheet keep
-        // the slab's name, which the path naming them reads past the sheet.
+        // own, 0.655 of the light past it, as the frame does, which blends the sheet on linear
+        // light. A sheet that takes no part in the bounced light is met by the rays from the eye
+        // all the same, since the frame shows it. The pixels under the sheet keep the slab's name,
+        // which the path naming them reads past the sheet.
         var config = Config.Default.WithWindow("bounce reference test", 160, 120) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSceneField(2, 0.25f, 1);
@@ -28,7 +30,7 @@ public sealed partial class BounceReferenceTests
         var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         slab.Materials[0] = new ModelMaterial(new Color(200, 200, 200)) { Roughness = 1 };
         var sheet = LoadModelFromMesh(GenMeshPlane(2, 2, 1, 1));
-        sheet.Materials[0] = new ModelMaterial(new Color(20, 20, 20, 89)) { Roughness = 1, AlphaMode = MaterialAlphaMode.Blend, DoubleSided = false };
+        sheet.Materials[0] = new ModelMaterial(new Color(20, 20, 20, 89)) { Roughness = 1, AlphaMode = MaterialAlphaMode.Blend, DoubleSided = false, BouncesLight = bounces };
         var camera = new Camera3D(new Vector3(0, 3, 4), Vector3.Zero, Vector3.UnitY, 45);
         for (int frame = 0; frame < 12; frame++)
         {
@@ -49,16 +51,19 @@ public sealed partial class BounceReferenceTests
 
         // The view's middle shows the sheet and the pixels to its right the slab alone.
         var (width, _, light) = BounceReference.ReadPfm(path + ".pfm");
-        float Block(int left, int right)
+        static float Block(float[] from, int width, int numbers, int left, int right)
         {
             var sum = 0f;
             for (int y = 52; y <= 68; y++)
                 for (int x = left; x <= right; x++)
-                    sum += light[(y * width + x) * 3 + 1];
+                    sum += from[(y * width + x) * numbers + 1];
             return sum / (17 * (right - left + 1));
         }
-        var (under, past) = (Block(70, 90), Block(116, 130));
+        var (under, past) = (Block(light, width, 3, 70, 90), Block(light, width, 3, 116, 130));
         (under / past).Should().BeApproximately(0.655f, 0.02f, $"the reference meets the sheet by its coverage, {under} under it against {past} past it");
+        var drawn = BounceReference.FrameLight(GetApp().World)!.Value;
+        var (shown, beside) = (Block(drawn.Light, drawn.Width, 4, 70, 90), Block(drawn.Light, drawn.Width, 4, 116, 130));
+        (shown / beside).Should().BeApproximately(0.655f, 0.03f, $"the frame blends the sheet by its alpha, {shown} under it against {beside} past it");
         UnloadModel(sheet);
         UnloadModel(slab);
     }

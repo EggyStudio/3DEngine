@@ -47,7 +47,7 @@ public sealed partial class GlobalIlluminationTests
                 EndDrawing();
             }
             var renderer = GetApp().World.Resource<Engine.Renderer>();
-            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
             var (width, sum, count) = ((int)GetScreenWidth(), 0.0, 0);
             for (int y = 40; y < 80; y++)
                 for (int x = width / 2 - 30; x < width / 2 + 30; x++)

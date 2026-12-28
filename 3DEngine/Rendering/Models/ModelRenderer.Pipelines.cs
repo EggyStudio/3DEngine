@@ -83,8 +83,8 @@ internal sealed partial class ModelRenderer
     }
 
     // A material's own shader's pipeline, which leaves out the faces FacesOf names for the draw, its
-    // color held to an eight-bit frame's where it draws into the HDR frame, and CUSTOM0 fed as the
-    // mesh gives it.
+    // color held to an eight-bit frame's and decoded where it draws into the HDR frame, and CUSTOM0
+    // fed as the mesh gives it.
     private IPipeline? CustomPipeline(IGraphicsDevice gfx, IRenderPass renderPass, RenderWorld renderWorld, int id, ShaderProgram program,
         CullMode cull = CullMode.None, bool points = false, bool blend = true, Streams streams = Streams.None, bool depth = true, bool held = false,
         StreamFeed? feed = null, VertexFormat? positions = null, bool solid = false, bool offDepth = false)

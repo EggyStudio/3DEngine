@@ -346,7 +346,7 @@ public sealed class GlowLightsTests : IDisposable
             EndDrawing();
         }
         var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+        var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
         double red = 0, green = 0;
         for (int i = 0; i < 72; i++)
         {
@@ -438,7 +438,7 @@ public sealed class GlowLightsTests : IDisposable
         Frames(30, false);
         Frames(90, true);
         var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+        var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
         linear.Should().Contain(value => value > 0.1f, "the frame was drawn, which reading it back from a lost device would not give");
         UnloadModel(block);
         UnloadModel(lamp);
@@ -490,7 +490,7 @@ public sealed class GlowLightsTests : IDisposable
             EndDrawing();
         }
         var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+        var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
         UnloadModel(block);
         UnloadModel(lamp);
 
@@ -568,7 +568,7 @@ public sealed class GlowLightsTests : IDisposable
                 EndDrawing();
             }
             var renderer = GetApp().World.Resource<Engine.Renderer>();
-            var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+            var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
             UnloadModel(block);
             UnloadModel(lamp);
             CloseWindow();
@@ -691,7 +691,7 @@ public sealed class GlowLightsTests : IDisposable
             EndDrawing();
         }
         var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+        var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
         var at = GetWorldToScreen(Vector3.Zero, camera);
         double sum = 0;
         for (int dy = -1; dy <= 1; dy++)
@@ -737,7 +737,7 @@ public sealed class GlowLightsTests : IDisposable
             EndDrawing();
         }
         var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+        var linear = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
         var rings = new Dictionary<float, (double, double)>();
         foreach (var radius in radii ?? [.. Traced.Select(t => t.Radius)])
         {

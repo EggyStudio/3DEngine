@@ -54,7 +54,7 @@ public sealed partial class CascadeEdgeTests : IDisposable
     {
         var (camera, block) = Canyon(Width, Height, quality, lightUp);
         var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+        var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
         UnloadModel(block);
 
         // Each row's floor light from below the horizon to the picture's foot, the middle sixteen
@@ -183,7 +183,7 @@ public sealed partial class CascadeEdgeTests : IDisposable
                 EndMode3D();
                 EndDrawing();
             }
-            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
             double sum = 0;
             for (int p = 0; p < Width * Height * 4; p += 4)
                 sum += 0.2126 * light[p] + 0.7152 * light[p + 1] + 0.0722 * light[p + 2];
@@ -241,7 +241,7 @@ public sealed partial class CascadeEdgeTests : IDisposable
                 EndMode3D();
                 EndDrawing();
             }
-            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
             double sum = 0;
             for (int p = 0; p < Width * Height * 4; p += 4)
                 sum += 0.2126 * light[p] + 0.7152 * light[p + 1] + 0.0722 * light[p + 2];

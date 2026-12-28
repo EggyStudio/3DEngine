@@ -54,7 +54,7 @@ public sealed partial class GlobalIlluminationTests
             var renderer = GetApp().World.Resource<Engine.Renderer>();
             renderer.RenderWorld.TryGet<SceneFieldRenderer>()!.Plan!.BuiltOrigin(0).Should().Be(new Vector3(-16),
                 "the first cascade stands where the rooms were set against its probes");
-            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
             var (sum, count) = (0.0, 0);
             foreach (var place in new[] { 0.1f, 0.3f, 0.6f }.SelectMany(h => new[] { 0.1f, 0.25f, 0.4f }.Select(f => new Vector3(-Half + f * 2 * Half, Floor + h, 0.59f))))
             {

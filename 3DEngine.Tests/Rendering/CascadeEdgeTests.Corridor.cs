@@ -51,7 +51,7 @@ public sealed partial class CascadeEdgeTests
                 EndMode3D();
                 EndDrawing();
             }
-            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
             var at = GetWorldToScreenEx(new Vector3(0, 1.5f, -30), camera, Width, Height);
             double sum = 0;
             for (int y = (int)at.Y - 3; y < (int)at.Y + 3; y++)

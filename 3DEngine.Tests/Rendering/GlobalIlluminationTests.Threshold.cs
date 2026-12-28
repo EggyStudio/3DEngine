@@ -52,7 +52,7 @@ public sealed partial class GlobalIlluminationTests
                 EndDrawing();
             }
             var renderer = GetApp().World.Resource<Engine.Renderer>();
-            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
             var (sum, count) = (0.0, 0);
             foreach (var place in Enumerable.Range(0, 9).SelectMany(i => new[] { 0.1f, 0.25f, 0.4f }.Select(h => new Vector3(Up - Half - 0.01f, Floor + Rise + h, -0.6f + i * 0.4f))))
             {

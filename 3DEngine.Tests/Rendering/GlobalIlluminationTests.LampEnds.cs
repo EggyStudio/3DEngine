@@ -31,7 +31,7 @@ public sealed partial class GlobalIlluminationTests
             EndDrawing();
         }
         var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+        var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
         var floor = from i in Enumerable.Range(0, 12) from j in Enumerable.Range(0, 12) select new Vector3(-0.6f + i * 0.29f, Floor, -0.7f + j * 0.29f);
         var wall = from i in Enumerable.Range(0, 12) from j in Enumerable.Range(0, 5) select new Vector3(-0.2f + i * 0.25f, 0.3f + j * 0.3f, Low + Half);
         var seen = floor.Concat(wall).Select(place => GetWorldToScreenEx(place, camera, width, height)).Where(at => at.X >= 0 && at.Y >= 0 && at.X < width && at.Y < height)

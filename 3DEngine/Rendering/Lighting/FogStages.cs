@@ -10,7 +10,7 @@ namespace Engine;
 /// </summary>
 /// <remarks>
 /// The cells' light is kept in the general layout, written and read by the two passes alone. The
-/// summed light is read by the window's decode pass, so it is moved to the general layout for the
+/// summed light is read by the window's copying pass, so it is moved to the general layout for the
 /// pass that writes it and back after.
 /// </remarks>
 internal sealed class GpuFog : IDisposable
@@ -36,7 +36,10 @@ internal sealed class GpuFog : IDisposable
 
     internal IImage Summed { get; }
 
-    /// <summary>The light and the share of light through from the eye to each slice's far edge, which the decode pass reads.</summary>
+    /// <summary>
+    /// The light and the share of light through from the eye to each slice's far edge, which the
+    /// copying pass reads.
+    /// </summary>
     public IImageView SummedView { get; }
 
     /// <summary>The sampler <see cref="SummedView"/> is read through, between cells and clamped at the volume's edges.</summary>
@@ -102,7 +105,7 @@ internal sealed unsafe class FogStages(GraphicsDevice device) : IDisposable
 
     /// <summary>
     /// Makes the fog's volume of <paramref name="across"/> by <paramref name="down"/> cells, its
-    /// summed light cleared to none and all the scene's light through, so a decode pass that reads
+    /// summed light cleared to none and all the scene's light through, so a copying pass that reads
     /// it before it is first drawn shows the scene as it is.
     /// </summary>
     public GpuFog CreateFog(uint across, uint down, uint slices)
@@ -156,7 +159,7 @@ internal sealed unsafe class FogStages(GraphicsDevice device) : IDisposable
     /// Records the fog's two passes into <paramref name="commandBuffer"/> outside any render pass,
     /// its numbers written first, each cell lit from <paramref name="shadowMap"/> and the split
     /// cascades' <paramref name="store"/> or the <paramref name="swept"/> light where it is given,
-    /// and the cells summed from the eye, left for the decode pass to read. The sets it took are
+    /// and the cells summed from the eye, left for the copying pass to read. The sets it took are
     /// let go when the run it answers is disposed, once no frame in flight reads them.
     /// </summary>
     public IDisposable RecordFog(ICommandBuffer commandBuffer, GpuFog fog, ReadOnlySpan<byte> uniforms, IImageView shadowMap, ISampler shadowSampler,

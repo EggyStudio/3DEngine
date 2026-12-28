@@ -52,12 +52,13 @@ internal sealed record BloomFrame(int Split);
 /// </summary>
 /// <remarks>
 /// <para>
-/// The scene holds its light sRGB-encoded and carried on past 1, as the model pass and the 2D passes
-/// write it, so its blending and multisampling are done on encoded light as raylib's are and a
-/// program's shader returns its color encoded wherever it draws. The composite decodes it, and
-/// where bloom, an exposure that follows the scene, the lens passes or the commands of global
-/// illumination read the scene, a pass decodes it once into an image of linear light they
-/// all read.
+/// The scene holds linear light carried on past 1, so what is blended over it and a pixel's samples
+/// are taken together as light is. The model pass writes its light as it is, the 2D passes decode
+/// their colors, and a program's shader returns its color encoded wherever it draws, decoded as it
+/// is written (<see cref="ShaderProgram.HeldToEightBits"/>). The composite encodes the frame once.
+/// Where bloom, an exposure that follows the scene, the lens passes or the commands of global
+/// illumination read the scene, a pass copies it once, with the fog laid over it, into an image
+/// they all read.
 /// </para>
 /// <para>
 /// The target and the levels are made at the window's size the first frame the window shows a
@@ -138,17 +139,17 @@ internal sealed partial class BloomRenderer : IDisposable
     private IShader? _dofVertex, _dofFragment, _blurVertex, _blurFragment;
     private IDescriptorSetLayout? _lensLayout;
     private readonly MotionVelocity _velocity;
-    // The pass that decodes the scene into linear light with its depth, and the particles' after it.
-    private readonly ReadOnlyMemory<byte> _decodeVertexSpv, _decodeFragmentSpv;
-    private readonly DescriptorSetLayoutBinding[] _decodeBindings;
-    private IShader? _decodeVertex, _decodeFragment;
-    private IDescriptorSetLayout? _decodeLayout;
-    private IPipeline? _decode;
-    // The image the composite reads this frame, the scene, its decoded light or the last lens
-    // pass's, whether it holds linear light, and the camera of the frame before with the frame it
-    // was seen in, which motion blur measures movement from.
+    // The pass that copies the scene with its depth, the fog laid over it.
+    private readonly ReadOnlyMemory<byte> _copyVertexSpv, _copyFragmentSpv;
+    private readonly DescriptorSetLayoutBinding[] _copyBindings;
+    private IShader? _copyVertex, _copyFragment;
+    private IDescriptorSetLayout? _copyLayout;
+    private IPipeline? _copy;
+    // The image the composite reads this frame, the scene, its copy or the last lens pass's,
+    // whether the scene was copied, and the camera of the frame before with the frame it was seen
+    // in, which motion blur measures movement from.
     private IImageView? _shown;
-    private bool _shownLinear;
+    private bool _copied;
     // Whether the engine's curve bends this frame's light, or gives way to a clamp, as Bends says.
     private bool _bends;
     // The tables by the curve that looks light up in each, read the first time it is chosen, and
@@ -201,24 +202,24 @@ internal sealed partial class BloomRenderer : IDisposable
         public RenderTarget? Shown { get; set; }
         public IDescriptorSet? ShownSet { get; set; }
 
-        // The scene decoded to linear light with its depth, and the set the decoding reads the scene
-        // and its depth through, made the first frame a pass reads it.
+        // The scene's copy with its depth, and the set the copying pass reads the scene and its
+        // depth through, made the first frame a pass reads the scene's light.
         public RenderTarget? Linear { get; set; }
-        public IDescriptorSet? Decode { get; set; }
+        public IDescriptorSet? Copy { get; set; }
 
         public Extent2D Extent { get; } = extent;
         public RenderTarget Scene { get; } = scene;
         public RenderTarget[] Levels { get; } = levels;
         // The sets each level after the first is drawn down from.
         public IDescriptorSet?[] Down { get; } = down;
-        // The sets the first level is drawn down from, reading the decoded scene, made with it, and
+        // The sets the first level is drawn down from, reading the copied scene, made with it, and
         // one of the two adapted exposures, which a threshold after the exposure is moved by.
         public IDescriptorSet[]? First { get; set; }
         // The levels the engine's bloom spreads light over, down to a thirty-second of the window,
         // the others being a scattered bloom's alone.
         public int EngineLevels => Math.Min(MaxLevels, Levels.Length);
         public IDescriptorSet[] Up { get; } = up;
-        // The set the frame is measured through, reading the decoded scene and made with it.
+        // The set the frame is measured through, reading the copied scene and made with it.
         public IDescriptorSet? Measure { get; set; }
 
         public void Dispose()
@@ -236,7 +237,7 @@ internal sealed partial class BloomRenderer : IDisposable
             Measure?.Dispose();
             ShownSet?.Dispose();
             Shown?.Dispose();
-            Decode?.Dispose();
+            Copy?.Dispose();
             Linear?.Dispose();
             foreach (var level in Levels) level.Dispose();
             Scene.Dispose();
@@ -246,12 +247,12 @@ internal sealed partial class BloomRenderer : IDisposable
     /// <summary>
     /// Creates the renderer from <c>bloom.slang</c>, <c>composite.slang</c>, <c>fxaa.slang</c>,
     /// <c>exposure.slang</c>, <c>dof.slang</c>, <c>motion_blur.slang</c>, <c>velocity.slang</c> and
-    /// <c>decode.slang</c>, compiled.
+    /// <c>scene_copy.slang</c>, compiled.
     /// </summary>
     public BloomRenderer(ShaderProgram bloom, ShaderProgram composite, ShaderProgram fxaa, ShaderProgram exposure,
         ShaderProgram dof, ShaderProgram motionBlur, ShaderProgram velocity, ShaderProgram decode)
     {
-        (_decodeVertexSpv, _decodeFragmentSpv, _decodeBindings) = (decode.Vertex, decode.Fragment, decode.LayoutOf(0));
+        (_copyVertexSpv, _copyFragmentSpv, _copyBindings) = (decode.Vertex, decode.Fragment, decode.LayoutOf(0));
         // One layout for both lens passes, the blur's reading the moving entities' movement too.
         (_dofVertexSpv, _dofFragmentSpv, _lensBindings) = (dof.Vertex, dof.Fragment, ShaderProgram.Merge(dof.LayoutOf(0), motionBlur.LayoutOf(0)));
         _velocity = new MotionVelocity(velocity);
@@ -264,10 +265,10 @@ internal sealed partial class BloomRenderer : IDisposable
     }
 
     /// <summary>
-    /// The window's scene decoded to linear light by the last frame that read its light, or null
-    /// where none has, which a measure of global illumination reads back.
+    /// The window's scene as the last frame that read its light copied it, linear, or null where
+    /// none has, which a measure of global illumination reads back.
     /// </summary>
-    internal RenderTarget? Decoded => _sized?.Linear;
+    internal RenderTarget? SceneLight => _sized?.Linear;
 
     /// <summary>
     /// The target the motion blur writes the window's scene into, or null where no lens pass has
@@ -292,10 +293,10 @@ internal sealed partial class BloomRenderer : IDisposable
     /// <summary>
     /// Whether a pass besides the composite reads the scene's light this frame, bloom, an exposure
     /// that follows the scene, the depth of field, motion blur, temporal antialiasing, fog, which
-    /// the decoding lays over it, or global illumination, whose commands read the frame's light
+    /// the copy takes over it, or global illumination, whose commands read the frame's light
     /// against a reference or by its terms, or the window draws particles, which are drawn over it,
     /// or a mesh that scatters light under its surface, which is spread in it, so the scene is
-    /// decoded for them once.
+    /// copied for them once.
     /// </summary>
     public static bool ReadsLight(RenderWorld renderWorld) =>
         renderWorld.TryGet<BloomSettings>() is { On: true } || renderWorld.TryGet<ParticleRenderer>()?.DrawsInWindow(renderWorld) == true
@@ -319,11 +320,11 @@ internal sealed partial class BloomRenderer : IDisposable
 
     /// <summary>
     /// Draws the window's models, and its draw list's batches before <paramref name="split"/>, into
-    /// the HDR target, cleared to the clear color, which is made or remade first at
-    /// <paramref name="extent"/>. The scene writes its light sRGB-encoded, carried on past 1, so the
-    /// clear color and every 2D color are drawn as they are, and a shader of the program's own has
-    /// its color held to what an eight-bit frame keeps of it, so it blends as it does in the
-    /// window. The window's particles are drawn over it once <see cref="Decode"/> has decoded it.
+    /// the HDR target, cleared to the clear color, which is made or remade first at <paramref
+    /// name="extent"/>. The scene writes linear light carried on past 1, so the clear color and
+    /// every 2D color are decoded into it, and a shader of the program's own has its color held to
+    /// what an eight-bit frame keeps of it and decoded. The window's particles are drawn over the
+    /// copy <see cref="CopyScene"/> makes.
     /// </summary>
     /// <returns>False on a device that cannot make the target, which leaves the frame to be drawn without it.</returns>
     public bool DrawScene(RenderContext renderContext, RenderWorld renderWorld, Extent2D extent, int split)
@@ -331,8 +332,10 @@ internal sealed partial class BloomRenderer : IDisposable
         if (renderContext.Device is not GraphicsDevice device) return false;
         Retire();
         var sized = Ensure(device, renderContext, extent);
-        (_shown, _shownLinear, _bends) = (sized.Scene.ColorView, false, Bends(renderWorld));
-        var clear = renderWorld.TryGet<ClearColor>() is { } set ? set : ClearColor.Black;
+        (_shown, _copied, _bends) = (sized.Scene.ColorView, false, Bends(renderWorld));
+        var clear = renderWorld.TryGet<ClearColor>() is { } set
+            ? new ClearColor(SrgbToLinear(set.R), SrgbToLinear(set.G), SrgbToLinear(set.B), set.A)
+            : ClearColor.Black;
 
         var target = sized.Scene;
         using var pass = renderContext.BeginTrackedRenderPass(new RenderPassDescriptor(
@@ -345,24 +348,24 @@ internal sealed partial class BloomRenderer : IDisposable
     }
 
     /// <summary>
-    /// Decodes the scene this frame drew into an image of linear light with the scene's depth,
-    /// made the first time, spreads the light of the meshes that scatter it under their surface
-    /// (<see cref="SubsurfaceRenderer"/>), and draws the window's particles over it, so they add
-    /// and lay their light over the scene's in linear light. The bloom chain, the exposure, the
-    /// lens passes and the composite then read it in the scene's place.
+    /// Copies the scene this frame drew into an image of its own with the scene's depth, the fog
+    /// laid over it, made the first time, spreads the light of the meshes that scatter it under
+    /// their surface (<see cref="SubsurfaceRenderer"/>), and draws the window's particles over it,
+    /// so they add and lay their light over the scene's. The bloom chain, the exposure, the lens
+    /// passes and the composite then read it in the scene's place.
     /// </summary>
-    /// <returns>The decoded image, or null before the scene is drawn.</returns>
-    public IImageView? Decode(RenderContext renderContext, RenderWorld renderWorld)
+    /// <returns>The copy, or null before the scene is drawn.</returns>
+    public IImageView? CopyScene(RenderContext renderContext, RenderWorld renderWorld)
     {
         if (_sized is not { } sized || renderContext.Device is not GraphicsDevice device) return null;
         var linear = EnsureLinear(device, sized);
-        // The fog laid over the scene as it is decoded, its set and numbers the fog's renderer's.
+        // The fog laid over the scene as it is copied, its set and numbers the fog's renderer's.
         var fog = renderWorld.TryGet<VolumetricFogRenderer>()!;
-        _decode ??= device.CreateGraphicsPipeline(new GraphicsPipelineDesc(
-            linear.RenderPass, _decodeVertex!, _decodeFragment!,
+        _copy ??= device.CreateGraphicsPipeline(new GraphicsPipelineDesc(
+            linear.RenderPass, _copyVertex!, _copyFragment!,
             Cull: CullMode.None,
-            PushConstantRanges: [new PushConstantRange(ShaderStageFlags.Fragment, 0, VolumetricFogRenderer.DecodeSize)],
-            DescriptorSetLayouts: [_decodeLayout!, fog.DecodeLayout(device)],
+            PushConstantRanges: [new PushConstantRange(ShaderStageFlags.Fragment, 0, VolumetricFogRenderer.CopySize)],
+            DescriptorSetLayouts: [_copyLayout!, fog.CopyLayout(device)],
             DepthTestEnabled: true,
             DepthWriteEnabled: true,
             DepthCompareOp: CompareOp.Always));
@@ -372,10 +375,10 @@ internal sealed partial class BloomRenderer : IDisposable
             linear.RenderPass, linear.Framebuffer, linear.Extent, LoadOp.Clear, StoreOp.Store, ClearColor.Black));
         pass.SetViewport(0, 0, linear.Extent.Width, linear.Extent.Height, 0, 1);
         pass.SetScissor(0, 0, linear.Extent.Width, linear.Extent.Height);
-        pass.SetPipeline(_decode);
-        pass.SetBindGroup(_decode, sized.Decode!);
-        pass.SetBindGroup(_decode, fog.DecodeSet(device), 1);
-        pass.PushConstants(_decode, ShaderStageFlags.Fragment, 0, fog.DecodeBytes);
+        pass.SetPipeline(_copy);
+        pass.SetBindGroup(_copy, sized.Copy!);
+        pass.SetBindGroup(_copy, fog.CopySet(device), 1);
+        pass.PushConstants(_copy, ShaderStageFlags.Fragment, 0, fog.CopyBytes);
         pass.Draw(3);
         // The light scattered under a surface is spread in passes of their own, the particles then
         // drawn over the frame in one that keeps what it holds, its depth too.
@@ -390,12 +393,12 @@ internal sealed partial class BloomRenderer : IDisposable
         else subsurface?.Skip();
         renderWorld.TryGet<ParticleRenderer>()?.Draw(pass, linear.RenderPass, renderContext, renderWorld);
         pass.Dispose();
-        (_shown, _shownLinear) = (linear.ColorView, true);
+        (_shown, _copied) = (linear.ColorView, true);
         return linear.ColorView;
     }
 
     /// <summary>
-    /// Draws the HDR target into the whole of <paramref name="pass"/>, decoded, with the bloom
+    /// Draws the HDR target into the whole of <paramref name="pass"/>, with the bloom
     /// added, scaled by the exposure, brought under 1 by the curve or through the program's shader
     /// drawn in its place, graded, encoded and vignetted as <paramref name="bloom"/> and
     /// <paramref name="effects"/> say.
@@ -418,7 +421,7 @@ internal sealed partial class BloomRenderer : IDisposable
         };
         // The engine's bloom is added, its levels' sum divided by their number, and a scattered
         // one is mixed past its threshold by its intensity.
-        var blooms = bloom is { On: true } && _shownLinear;
+        var blooms = bloom is { On: true } && _copied;
         var scattered = blooms && bloom!.Scattered;
         var (lift, gamma, gain) = effects.LiftGammaGain();
         var push = new CompositePush
@@ -427,8 +430,8 @@ internal sealed partial class BloomRenderer : IDisposable
                 effects.Exposure),
             Grade = new Vector4(effects.Contrast, effects.Saturation, (float)curve, effects.Vignette),
             Tint = new Vector4(tint, Math.Min(effects.VignetteRadius, 0.99f)),
-            Exposure = new Vector4(effects.AutoExposure && _adaptedFrame == _frame ? 1 : 0, effects.AutoExposureKey, _shownLinear ? 0 : 1,
-                scattered ? bloom!.Threshold : -1),
+            Exposure = new Vector4(effects.AutoExposure && _adaptedFrame == _frame ? 1 : 0, effects.AutoExposureKey,
+                scattered ? bloom!.Threshold : -1, 0),
             Curve = curve switch
             {
                 Tonemap.Curve => effects.Curve,
@@ -512,7 +515,7 @@ internal sealed partial class BloomRenderer : IDisposable
     }
 
     /// <summary>
-    /// Blurs the HDR frame's decoded light by its depth of field and the camera's movement as
+    /// Blurs the HDR frame's light by its depth of field and the camera's movement as
     /// <paramref name="effects"/> says, and by each moving mesh entity's own with per-object blur
     /// on, in passes of their own that the composite then reads in place of the scene.
     /// </summary>
@@ -523,7 +526,7 @@ internal sealed partial class BloomRenderer : IDisposable
         // temporal antialiasing's move, so a still camera does not blur by it.
         var last = _lastViewFrame == _frame - 1 ? _lastView : null;
         (_lastView, _lastViewFrame) = (view, _frame);
-        if (_sized is not { Linear: { } linear } sized || !_shownLinear || view is null || renderContext.Device is not GraphicsDevice device) return;
+        if (_sized is not { Linear: { } linear } sized || !_copied || view is null || renderContext.Device is not GraphicsDevice device) return;
         var focus = effects.FocusBlur > 0;
         var blur = effects.MotionBlur > 0 && last is not null;
         if (!focus && !blur) return;
@@ -678,12 +681,12 @@ internal sealed partial class BloomRenderer : IDisposable
         return _sized = new Sized(extent, scene, [.. levels], down, up, device.WindowDepthGeneration);
     }
 
-    // The image the scene is decoded into and the sets that read it, the first level's and the
+    // The image the scene is copied into and the sets that read it, the first level's and the
     // measure's, made the first frame a pass reads the scene's light.
     private RenderTarget EnsureLinear(GraphicsDevice device, Sized sized)
     {
         if (sized.Linear is { } made) return made;
-        // With a depth of its own, which the decoding writes the scene's into, so the particles
+        // With a depth of its own, which the copy writes the scene's into, so the particles
         // drawn over it are hidden behind what the scene drew.
         var linear = sized.Linear = device.CreateRenderTarget(sized.Extent.Width, sized.Extent.Height, ImageFormat.R16G16B16A16_Float,
             depth: true, multisampled: false);
@@ -694,12 +697,12 @@ internal sealed partial class BloomRenderer : IDisposable
             return set;
         }
         _depthSampler ??= DepthSampler(device);
-        _decodeLayout ??= device.CreateDescriptorSetLayout(_decodeBindings);
-        _decodeVertex ??= device.CreateShader(new ShaderDesc(ShaderStage.Vertex, _decodeVertexSpv));
-        _decodeFragment ??= device.CreateShader(new ShaderDesc(ShaderStage.Fragment, _decodeFragmentSpv));
-        sized.Decode = device.CreateDescriptorSet(_decodeLayout);
-        device.UpdateDescriptorSet(sized.Decode, null, new CombinedImageSamplerBinding(sized.Scene.ColorView, _depthSampler, 0));
-        device.UpdateDescriptorSet(sized.Decode, null, new CombinedImageSamplerBinding(sized.Scene.DepthView!, _depthSampler, 1));
+        _copyLayout ??= device.CreateDescriptorSetLayout(_copyBindings);
+        _copyVertex ??= device.CreateShader(new ShaderDesc(ShaderStage.Vertex, _copyVertexSpv));
+        _copyFragment ??= device.CreateShader(new ShaderDesc(ShaderStage.Fragment, _copyFragmentSpv));
+        sized.Copy = device.CreateDescriptorSet(_copyLayout);
+        device.UpdateDescriptorSet(sized.Copy, null, new CombinedImageSamplerBinding(sized.Scene.ColorView, _depthSampler, 0));
+        device.UpdateDescriptorSet(sized.Copy, null, new CombinedImageSamplerBinding(sized.Scene.DepthView!, _depthSampler, 1));
         sized.First = [.. _adapted!.Select(texel => BloomSet(device, linear.ColorView, texel))];
         sized.Measure = SetOf(_exposureLayout!, linear.ColorView);
         device.UpdateDescriptorSet(sized.Measure, null, new CombinedImageSamplerBinding(_adapted![0].ColorView, _sampler!, 1));
@@ -774,10 +777,10 @@ internal sealed partial class BloomRenderer : IDisposable
         _noTable?.Dispose();
         _blueNoise?.Dispose();
         _lookup?.Texture.Dispose();
-        _decode?.Dispose();
-        _decodeVertex?.Dispose();
-        _decodeFragment?.Dispose();
-        _decodeLayout?.Dispose();
+        _copy?.Dispose();
+        _copyVertex?.Dispose();
+        _copyFragment?.Dispose();
+        _copyLayout?.Dispose();
         _sampler?.Dispose();
         _depthSampler?.Dispose();
     }

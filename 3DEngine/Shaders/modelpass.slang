@@ -15,13 +15,16 @@
 // Uniforms a shader declares at the top level are set by name with SetShaderValue. A shader with no
 // vertexMain uses the one in model.slang.
 //
-// Color is linear inside the pass and sRGB-encoded where it leaves it. baseColor gives linear
-// color, lit takes linear color and gives it encoded, ready to return, and toDisplay encodes a
-// linear color a shader works out itself. A color a shader returns as it is, such as a uniform
+// Color is linear inside the pass, and a program's shader returns it sRGB-encoded. baseColor gives
+// linear color, lit takes linear color and gives it encoded, ready to return, and toDisplay encodes
+// a linear color a shader works out itself. A color a shader returns as it is, such as a uniform
 // set from the program, is taken as already encoded, as the 2D passes take every color, in the
-// window and in a render texture alike. The window's frame holds light past white, encoded on past
-// 1, and one pass after the scene brings it under 1 with the tonemap, so light is bent there once,
-// after it is blended. A render texture holds eight bits, so its view bends the light here.
+// window and in a render texture alike. The window's frame holds linear light past white, so what a
+// program's shader returns is encoded on past 1 and decoded as it is written
+// (ShaderProgram.HeldToEightBits), and the engine's own stages write their light as it is, with
+// litForFrame and toFrame. One pass after the scene brings the frame under 1 with the tonemap and
+// encodes it, so light is bent there once, after it is blended. A render texture holds eight bits,
+// so its view bends and encodes the light here.
 module modelpass;
 
 // sRGB's transfer functions and the tonemap, which a shader importing this module reaches too.
@@ -63,11 +66,11 @@ public float3 emitted(ModelVertexOutput input)
     return materialEmission(input) * emissiveMap.Sample(input.uv).rgb;
 }
 
-// Linear color as the view stores it. The light is scaled by the view's exposure first, 1 for
-// every view but a reflection probe's faces, which draw at a quarter and are scaled back as the
-// capture is read. The window's frame takes it encoded on past 1, the pass after the scene
-// bending it under 1; a render texture's eight bits take it bent and encoded here; and a probe's
-// faces keep it linear.
+// Linear color as a program's shader returns it. The light is scaled by the view's exposure first,
+// 1 for every view but a reflection probe's faces, which draw at a quarter and are scaled back as
+// the capture is read. For the window's frame it is encoded on past 1, decoded again as it is
+// written, and the pass after the scene bends it under 1. A render texture's eight bits take it
+// bent and encoded here, and a probe's faces keep it linear.
 public float3 toDisplay(float3 linear)
 {
     float exposure = lighting.environment.w > 0.0 ? lighting.environment.w : 1.0;
@@ -76,6 +79,20 @@ public float3 toDisplay(float3 linear)
     if (lighting.output.y > 0.0)
         return linearToSrgbPastWhite(linear * exposure);
     return linearToSrgb(tonemapKnee(linear * exposure, lighting.output.z, lighting.output.w));
+}
+
+// Light as the window's frame holds it, no less than 0 and under half floats' last value, so a
+// blend or a pixel's samples never meet an infinity.
+float3 heldLight(float3 linear)
+{
+    return clamp(linear, 0.0, 60000.0);
+}
+
+// Linear color as the engine's own stages write it, as it is into the window's frame, and what
+// toDisplay gives in any other view.
+public float3 toFrame(float3 linear)
+{
+    return lighting.output.y > 0.0 ? heldLight(linear) : toDisplay(linear);
 }
 
 // The material's factors at this point, which its instance carried through the vertex stage.
@@ -493,14 +510,32 @@ public bool drawnUnlit(ModelVertexOutput input)
     return lighting.count == 0 && lighting.environment.z <= 0.0 && lighting.indirect.x <= 0.0 && probeAtPlaced(input.place) < 0;
 }
 
-// A linear color lit at this point, given sRGB-encoded for the frame, its two shares of light
-// with the material's emission, through the tonemap and the encoding. With no light and
-// no environment it is the color unlit, as raylib draws a model before a program makes a light,
+// The light a surface of a linear color sends the eye at this point, linear, its two shares of
+// light with the material's emission.
+float3 lightSent(float3 albedo, ModelVertexOutput input)
+{
+    LitLight light = litLight(albedo, input);
+    return light.diffuse + light.specular + emitted(input) * termTaken(uint(lighting.switches.x + 0.5) >> 8, 13u);
+}
+
+// A linear color lit at this point, given sRGB-encoded for a program's shader to return, its two
+// shares of light with the material's emission, through the tonemap and the encoding. With no light
+// and no environment it is the color unlit, as raylib draws a model before a program makes a light,
 // with the material's emission added.
 public float3 lit(float3 albedo, ModelVertexOutput input)
 {
     if (drawnUnlit(input))
         return unlit(albedo + emitted(input));
-    LitLight light = litLight(albedo, input);
-    return toDisplay(light.diffuse + light.specular + emitted(input) * termTaken(uint(lighting.switches.x + 0.5) >> 8, 13u));
+    return toDisplay(lightSent(albedo, input));
+}
+
+// What lit gives, as the engine's own stages write it, the light as it is into the window's frame.
+public float3 litForFrame(float3 albedo, ModelVertexOutput input)
+{
+    if (drawnUnlit(input))
+    {
+        float3 color = albedo + emitted(input);
+        return lighting.output.y > 0.0 ? heldLight(color) : unlit(color);
+    }
+    return toFrame(lightSent(albedo, input));
 }

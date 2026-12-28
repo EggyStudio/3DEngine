@@ -24,8 +24,8 @@ internal sealed class VolumetricFogSettings
 
 /// <summary>
 /// The fog in front of the window's camera, a volume of cells lit each frame and summed from the
-/// eye (<c>fog_scatter.slang</c>, <c>fog_integrate.slang</c>), which the decode pass lays over the
-/// scene's light by each pixel's depth (<c>decode.slang</c>), so bloom, the exposure, temporal
+/// eye (<c>fog_scatter.slang</c>, <c>fog_integrate.slang</c>), which the copying pass lays over the
+/// scene's light by each pixel's depth (<c>scene_copy.slang</c>), so bloom, the exposure, temporal
 /// antialiasing and the reflections all read the scene in fog.
 /// </summary>
 /// <remarks>
@@ -41,7 +41,7 @@ internal sealed class VolumetricFogSettings
 /// <para>
 /// The volume is made the first frame fog is on and again when the window's size changes, and
 /// the volumes it replaces are destroyed <see cref="GpuTextures.RetireFrames"/> frames later. A
-/// volume of one cell, with no fog in it, stands in for the decode pass where the fog is off.
+/// volume of one cell, with no fog in it, stands in for the copying pass where the fog is off.
 /// </para>
 /// </remarks>
 internal sealed class VolumetricFogRenderer : IDisposable
@@ -55,9 +55,9 @@ internal sealed class VolumetricFogRenderer : IDisposable
     /// <summary>The furthest the volume reaches, in world units, where the camera's far plane is further.</summary>
     public const float Reach = 128;
 
-    // What decode.slang is pushed.
+    // What scene_copy.slang is pushed.
     [StructLayout(LayoutKind.Sequential)]
-    private struct DecodePush
+    private struct CopyPush
     {
         public Matrix4x4 InverseViewProjection;
         public Vector4 Eye, Slices;
@@ -71,27 +71,35 @@ internal sealed class VolumetricFogRenderer : IDisposable
         public Vector4 SunTexels, SunMap, Eye, ToSun, SunColor, Ambient, Density, Grid, Tiles, Store, StoreEye, StoreOrigin;
     }
 
-    private readonly DescriptorSetLayoutBinding[] _decodeBindings;
-    private IDescriptorSetLayout? _decodeLayout;
+    private readonly DescriptorSetLayoutBinding[] _copyBindings;
+    private IDescriptorSetLayout? _copyLayout;
     private (GpuFog Fog, IDescriptorSet Set)? _sized, _standIn;
     private readonly List<(long Frame, IDisposable Disposable)> _retired = [];
     private long _frame;
-    private DecodePush _push;
+    private CopyPush _push;
 
-    /// <summary>Creates the renderer from <c>decode.slang</c>, compiled, whose second set reads the fog.</summary>
-    public VolumetricFogRenderer(ShaderProgram decode) => _decodeBindings = decode.LayoutOf(1);
+    /// <summary>
+    /// Creates the renderer from <c>scene_copy.slang</c>, compiled, whose second set reads the fog.
+    /// </summary>
+    public VolumetricFogRenderer(ShaderProgram decode) => _copyBindings = decode.LayoutOf(1);
 
-    /// <summary>The layout of the set the decode pass reads the fog through, made on first use.</summary>
-    public IDescriptorSetLayout DecodeLayout(GraphicsDevice device) => _decodeLayout ??= device.CreateDescriptorSetLayout(_decodeBindings);
+    /// <summary>
+    /// The layout of the set the copying pass reads the fog through, made on first use.
+    /// </summary>
+    public IDescriptorSetLayout CopyLayout(GraphicsDevice device) => _copyLayout ??= device.CreateDescriptorSetLayout(_copyBindings);
 
-    /// <summary>The set the decode pass reads the fog through this frame, the volume's or the stand-in's.</summary>
-    public IDescriptorSet DecodeSet(GraphicsDevice device) => (_push.Eye.W > 0 && _sized is { } sized ? sized : _standIn ??= Made(device, 1, 1, 1)).Set;
+    /// <summary>
+    /// The set the copying pass reads the fog through this frame, the volume's or the stand-in's.
+    /// </summary>
+    public IDescriptorSet CopySet(GraphicsDevice device) => (_push.Eye.W > 0 && _sized is { } sized ? sized : _standIn ??= Made(device, 1, 1, 1)).Set;
 
-    /// <summary>What the decode pass is pushed this frame, where the fog lies and whether there is any.</summary>
-    public ReadOnlySpan<byte> DecodeBytes => MemoryMarshal.AsBytes(new ReadOnlySpan<DecodePush>(in _push));
+    /// <summary>
+    /// What the copying pass is pushed this frame, where the fog lies and whether there is any.
+    /// </summary>
+    public ReadOnlySpan<byte> CopyBytes => MemoryMarshal.AsBytes(new ReadOnlySpan<CopyPush>(in _push));
 
-    /// <summary>The size of <see cref="DecodeBytes"/>, a matrix and two vectors.</summary>
-    public static uint DecodeSize => (uint)Marshal.SizeOf<DecodePush>();
+    /// <summary>The size of <see cref="CopyBytes"/>, a matrix and two vectors.</summary>
+    public static uint CopySize => (uint)Marshal.SizeOf<CopyPush>();
 
     /// <summary>
     /// Lights and sums the fog's volume for the window's camera this frame where fog is on and the
@@ -156,7 +164,7 @@ internal sealed class VolumetricFogRenderer : IDisposable
         uniforms = Placed(uniforms, renderWorld.TryGet<RenderOrigin>());
         _retired.Add((_frame, FogStages.Of(device).RecordFog(renderContext.CommandBuffer, sized.Fog, MemoryMarshal.AsBytes(new ReadOnlySpan<Uniforms>(in uniforms)),
             shadowView, shadowSampler, store, swept)));
-        _push = new DecodePush { InverseViewProjection = shown, Eye = new Vector4(eye, 1), Slices = new Vector4(start, far, scale.X, scale.Y) };
+        _push = new CopyPush { InverseViewProjection = shown, Eye = new Vector4(eye, 1), Slices = new Vector4(start, far, scale.X, scale.Y) };
     }
 
     // The uniforms with the height the fog thins from taken against the frame's origin, as the
@@ -206,11 +214,11 @@ internal sealed class VolumetricFogRenderer : IDisposable
         return MathF.Abs(far.W) < 1e-12f ? float.PositiveInfinity : Vector3.Distance(new Vector3(far.X, far.Y, far.Z) / far.W, eye);
     }
 
-    // A volume and the decode pass's set reading it.
+    // A volume and the copying pass's set reading it.
     private (GpuFog Fog, IDescriptorSet Set) Made(GraphicsDevice device, uint across, uint down, uint slices)
     {
         var fog = FogStages.Of(device).CreateFog(across, down, slices);
-        var set = device.CreateDescriptorSet(DecodeLayout(device));
+        var set = device.CreateDescriptorSet(CopyLayout(device));
         device.UpdateDescriptorSet(set, null, new CombinedImageSamplerBinding(fog.SummedView, fog.Sampler, 0));
         return (fog, set);
     }
@@ -245,11 +253,14 @@ internal sealed class VolumetricFogRenderer : IDisposable
         if (_sized is { } sized) Disposing(sized).Dispose();
         if (_standIn is { } standIn) Disposing(standIn).Dispose();
         (_sized, _standIn) = (null, null);
-        _decodeLayout?.Dispose();
+        _copyLayout?.Dispose();
     }
 }
 
-/// <summary>Render graph node that lights the fog's volume for the window's camera, after the window's shadow and before its scene is decoded.</summary>
+/// <summary>
+/// Render graph node that lights the fog's volume for the window's camera, after the window's
+/// shadow and before its scene is copied.
+/// </summary>
 internal sealed class VolumetricFogNode : INode
 {
     /// <inheritdoc />

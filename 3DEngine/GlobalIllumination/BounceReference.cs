@@ -194,9 +194,9 @@ internal static class BounceReference
             return null;
         }
         if (!world.TryGetResource<Renderer>(out var renderer) || renderer.Context.Graphics is not GraphicsDevice device
-            || renderer.RenderWorld.TryGet<BloomRenderer>()?.Decoded is not { } decoded)
+            || renderer.RenderWorld.TryGet<BloomRenderer>()?.SceneLight is not { } decoded)
         {
-            why = "the window's scene is not decoded to linear light, which global illumination has it decoded for";
+            why = "the window's scene is not copied for its light to be read, which global illumination has it copied for";
             return null;
         }
         var (width, height, reference) = ReadPfm(full + ".pfm");
@@ -258,11 +258,11 @@ internal static class BounceReference
 
     /// <summary>
     /// The window's linear light as the frame drawn last holds it, four numbers a pixel, or null
-    /// where its scene is not decoded to linear light.
+    /// where its scene is not copied for its light to be read.
     /// </summary>
     internal static (float[] Light, int Width, int Height)? FrameLight(World world) =>
         world.TryGetResource<Renderer>(out var renderer) && renderer.Context.Graphics is GraphicsDevice device
-            && renderer.RenderWorld.TryGet<BloomRenderer>()?.Decoded is { } decoded
+            && renderer.RenderWorld.TryGet<BloomRenderer>()?.SceneLight is { } decoded
             ? (device.ReadFloats(decoded.ColorView.Image), (int)decoded.Extent.Width, (int)decoded.Extent.Height)
             : null;
 

@@ -8,12 +8,12 @@ page counts from 5.1.116, the 5.1 package these changes came after, and the pack
 since carry some of them already.
 
 Each change is a row saying what a game wrote and what it writes. A build of a game of 5.1 against
-6.0 fails at each name a row starts with, so the compiler's errors lead here a line at a time. Seven
+6.0 fails at each name a row starts with, so the compiler's errors lead here a line at a time. Eight
 changes still compile and do something else, and they come first. Until 6.0 is released the
 surface changes with no row here, and the release notes, written from the commits, say what each
 package changed.
 
-## Seven that still compile
+## Eight that still compile
 
 A capsule takes its rings before its slices, as raylib 6's does. Both are numbers, so a call
 written for 5.1 compiles and draws its capsule with the two swapped.
@@ -45,6 +45,13 @@ over the frame on, as it does with every effect off and in a render texture, whe
 linear light while an effect was on. A shader that returns what `lit`, `unlit` or `toDisplay`
 gives, as the guide's do, draws as it did. One that returned a linear color of its own for an
 effect, light past white to bloom, returns `toDisplay(light)` in its place.
+
+A see-through shape or model in the window's 3D scene is blended as light with every effect off too,
+where 5.1 did so only with bloom or another effect over the frame on and otherwise blended the
+encoded colors as raylib does. A black pane at an alpha of 0.4 leaves 0.6 of the light behind it,
+where it left about 0.3 of it, so dark glass, shadow blobs and smoke chosen by eye come out lighter
+and take a higher alpha to look as they did. Opaque colors, 2D drawn over the scene and render
+textures are as they were.
 
 `Tonemap.Reinhard` is Bevy's Reinhard, each channel over one plus itself, where 5.1's took the
 color over one plus its luminance, which is `Tonemap.ReinhardLuminance` now. A gray is drawn the

@@ -43,7 +43,7 @@ internal static class LightTermsCommands
         ConsoleHost.Later(() =>
         {
             if (++waited < Frames) return null;
-            if (renderer.RenderWorld.TryGet<BloomRenderer>()?.Decoded is not { } decoded)
+            if (renderer.RenderWorld.TryGet<BloomRenderer>()?.SceneLight is not { } decoded)
                 failure = "the frame is drawn without its linear light kept, as a scene with no light is";
             else
             {

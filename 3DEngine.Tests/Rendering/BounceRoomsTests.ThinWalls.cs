@@ -37,7 +37,7 @@ public sealed partial class BounceRoomsTests
                 EndDrawing();
             }
             var renderer = GetApp().World.Resource<Engine.Renderer>();
-            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
             // The floor a tenth of a unit from each wall's inside, nine places along each foot.
             var places = Enumerable.Range(0, 9).SelectMany(i => new[]
             {

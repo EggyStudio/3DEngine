@@ -72,7 +72,7 @@ public sealed class GlowPillarTests : IDisposable
         for (int frame = 0; frame < 8; frame++)
         {
             Frames(1);
-            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
+            var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
             for (int i = 0; i < line.Length; i++)
             {
                 var at = GetWorldToScreenEx(new Vector3(9 + i * 0.1f, 56.5f, -33), camera, Width, Height);

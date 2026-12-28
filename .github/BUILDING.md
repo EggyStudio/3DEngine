@@ -36,7 +36,7 @@ since each app compiles every shader it draws with on a system with no shader ca
 test says how many apps its cases start beside its time on lavapipe. Mesa's Windows builds carry no
 disk cache, neither the MSVC nor the MinGW one, so lavapipe there compiles the shaders each app
 draws with on every run, which takes some 56% of the Rendering and Core parts' time on lavapipe, and
-on an EPYC 7763 a whole run ran out its hour before its last third where the parts took 66 minutes.
+on a slow runner a whole run ran out its hour before its last third where the parts took 66 minutes.
 The Linux job keeps Mesa's cache from run to run, restored before the suite and saved after it
 whether the suite passed or not, keyed by the processor's model and a checksum of its flags
 (`build/processor.sh`), since lavapipe compiles for the instructions of the processor it runs on.

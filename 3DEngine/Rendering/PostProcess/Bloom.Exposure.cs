@@ -18,7 +18,7 @@ internal sealed partial class BloomRenderer
     /// </summary>
     public void Adapt(RenderContext renderContext, FrameEffects effects)
     {
-        if (_sized is not { Measure: { } measured } sized || !_shownLinear || _measure is null || _measured is null || _adapted is null
+        if (_sized is not { Measure: { } measured } sized || !_copied || _measure is null || _measured is null || _adapted is null
             || _adaptSets is null) return;
         // All the way on the first frame and after frames without it, so a scene does not fade in
         // from the last one seen, and otherwise by the share the time since the last frame gives.

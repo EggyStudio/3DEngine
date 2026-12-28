@@ -1,15 +1,11 @@
-// The window's scene decoded to linear light, texel for texel, with its depth beside it, for every
-// pass that reads the scene's light and for the particles drawn over it. The scene is drawn
-// sRGB-encoded and carried on past 1, so its blending and multisampling are done on encoded light
-// as raylib's are, and it is decoded here before any filter reads it, since a filter across an edge
-// before decoding would dim what is bright beside what is dark. Where the fog is on, its light and
-// the share of the scene's light through it are laid over each pixel from its depth, so every pass
-// after reads the scene in fog.
-import color;
+// The window's scene copied texel for texel, with its depth beside it, for every pass that reads
+// the scene's light and for the particles drawn over it. The scene holds linear light, as its copy
+// does. Where the fog is on, its light and the share of the scene's light through it are laid over
+// each pixel from its depth, so every pass after reads the scene in fog.
 import fullscreen;
 import fog;
 
-struct DecodePush
+struct CopyPush
 {
     // The window's clip space to the world, through the camera the scene was drawn through.
     float4x4 inverseViewProjection;
@@ -22,7 +18,7 @@ struct DecodePush
 };
 
 [[vk::push_constant]]
-ConstantBuffer<DecodePush> push;
+ConstantBuffer<CopyPush> push;
 
 [[vk::binding(0, 0)]]
 Sampler2D scene;
@@ -54,7 +50,7 @@ float3 fogged(float3 light, float2 uv, float depth)
     return light * seen.a + seen.rgb;
 }
 
-struct Decoded
+struct Copied
 {
     float4 color : SV_Target;
     float depth : SV_Depth;
@@ -67,10 +63,10 @@ FullscreenOutput vertexMain(uint id : SV_VertexID)
 }
 
 [shader("fragment")]
-Decoded fragmentMain(FullscreenOutput input)
+Copied fragmentMain(FullscreenOutput input)
 {
-    Decoded output;
-    float3 light = srgbToLinear(scene.SampleLevel(input.uv, 0).rgb);
+    Copied output;
+    float3 light = scene.SampleLevel(input.uv, 0).rgb;
     output.depth = sceneDepth.SampleLevel(input.uv, 0).r;
     if (push.eye.w > 0.5)
         light = fogged(light, input.uv, output.depth);

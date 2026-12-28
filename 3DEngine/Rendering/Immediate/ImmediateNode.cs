@@ -51,7 +51,8 @@ internal sealed class ImmediateRenderer : IDisposable
     }
 
     private Stages? _engineStages;
-    // A program's shader's stages, and its stages with the color held to an eight-bit frame's for the HDR frame.
+    // A program's shader's stages, and its stages with the color held to an eight-bit frame's and
+    // decoded for the HDR frame.
     private readonly Dictionary<(int Shader, bool Held), Stages> _customStages = [];
     private readonly Dictionary<(int Shader, int Slot, BlendMode Blend, BlendFactors Factors, CullMode Cull, bool DepthMask, IRenderPass Pass, bool Held), IPipeline> _pipelines = [];
     private readonly List<(long Frame, IDisposable Stages)> _retired = [];
@@ -131,10 +132,10 @@ internal sealed class ImmediateRenderer : IDisposable
 
     /// <summary>Draws the batches meant for <paramref name="target"/> into <paramref name="pass"/>, of those from <paramref name="first"/> up to <paramref name="end"/>.</summary>
     /// <remarks>
-    /// The colors are drawn as they are, sRGB-encoded, into the window, a render texture and the HDR
-    /// frame alike, which holds its light encoded too. With <paramref name="held"/>, for the HDR
-    /// frame, a shader of the program's own has its color held to what an eight-bit frame keeps of
-    /// it (<see cref="ShaderProgram.HeldToEightBits"/>), so it blends there as it does in the window.
+    /// The colors are drawn as they are, sRGB-encoded, into the window and a render texture. With
+    /// <paramref name="held"/>, for the HDR frame, which holds linear light, they are decoded, and
+    /// a shader of the program's own has its color held to what an eight-bit frame keeps of it and
+    /// decoded (<see cref="ShaderProgram.HeldToEightBits"/>).
     /// </remarks>
     public void Draw(TrackedRenderPass pass, IRenderPass renderPass, RenderContext renderContext, RenderWorld renderWorld, int target,
         int first = 0, int end = int.MaxValue, bool held = false)
@@ -168,8 +169,9 @@ internal sealed class ImmediateRenderer : IDisposable
             pass.SetPipeline(pipeline);
             pass.SetBindGroup(pipeline, UniformSet(gfx, renderContext, renderWorld, textures, batch) ?? textures.SetFor(gfx, batch.Texture));
 
-            // The engine's own shader is told whether it draws in 3D, where it discards clear texels.
-            var parameters = batch.Shader == 0 ? default(ShaderParams).With(0, batch.DepthTest ? Vector4.UnitX : Vector4.Zero) : batch.Params;
+            // The engine's own shader is told whether it draws in 3D, where it discards clear
+            // texels, and whether it draws into the HDR frame, which it decodes its color for.
+            var parameters = batch.Shader == 0 ? default(ShaderParams).With(0, new Vector4(batch.DepthTest ? 1 : 0, held ? 1 : 0, 0, 0)) : batch.Params;
             var through = i < _placed.Count ? _placed[i] : batch.Transform;
             var transform = batch.Texture == 0 ? through * RowNudge(pass.Extent.Height) : through;
             var push = new Push { Transform = transform, Params = parameters };

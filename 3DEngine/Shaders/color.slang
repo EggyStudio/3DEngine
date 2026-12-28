@@ -16,8 +16,8 @@ public float3 linearToSrgb(float3 c)
     return linearToSrgbPastWhite(saturate(c));
 }
 
-// The same encoding carried on past 1, as the window's HDR frame holds light brighter than white,
-// which srgbToLinear brings back as it was.
+// The same encoding carried on past 1, as a program's shader returns light brighter than white for
+// the window's HDR frame, which srgbToLinear brings back as it was.
 public float3 linearToSrgbPastWhite(float3 c)
 {
     c = max(c, 0.0);
