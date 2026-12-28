@@ -1,8 +1,8 @@
 # Review
 
-Reviewed up to `094ea541`, item 382's first part, pushed on 2026-12-27 with its run green on every
-job. Then come item 376, the pointer to the module's `8480a191` (its items 101, 104 and 107), item
-383, item 373 and item 381 in this order. Item 382 is done when two more pushes hold under 3,600 MB
+Reviewed up to `06a795e1`, which closes item 376, pushed on 2026-12-27 with its run green on every
+job. Then come the pointer to the module's `8480a191` (its items 101, 104 and 107), item 384, item
+383, item 373 and item 381 in this order. Item 382 is done when one more push holds under 3,600 MB
 on Linux. Item 371 is read with that pointer, and item 374 goes ahead as the module's item 99 is
 green. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
@@ -751,42 +751,6 @@ changes.
     With the module's commit the cells are read once more, beside a slow walk through the first
     view, the door and the gallery, by pass.
 
-376. **The floor's light steps where the field ends.** Written on 2026-12-26 from reply 259. In the
-    canyon of `CascadeEdgeTests` the floor's light changes from one row of pixels to the next by
-    0.075 under an even light and by 0.139 under a sky map, against a bound of 0.06 for both, at Low
-    and at High without rays alike. With rays at High both rows pass. The step under a sky map has
-    grown, from 0.0925 on 2026-12-02. On the floor and the wall across the field's edge the floor
-    steps by 0.0246 at Low against 0.01.
-
-    A step of a seventh of the light is a line across a floor that a walking eye sees move with it.
-    First each step's distance is set beside the ends of the field's cascades and of the probes', so
-    that its place names what ends there, and the light just before and just past it is read with
-    what the rays found: a face, the sky, or the field's end. If the place does not tell why the sky
-    map's step grew, the commits since 2026-12-02 are halved on that one row. A mend in the rays'
-    march or the store is the module's, and the figures go to its session.
-
-    Two of its steps stand still and do not come from a full pool. With the rays marching the field
-    and pools that refuse nothing, all 16 starts at High step alike, by 0.040 on the wall at 32.9
-    units and by 0.024 on the floor at 55.1. The wide pools stay in a scratch copy for this item,
-    since they draw the scene without the patches.
-
-    The floor's step at Low is not the same in every start. Of nine readings at the module's
-    `810c0893` and `52db539d`, alone and among the other rows, eight lie from 0.0239 to 0.0250 and
-    one is 0.0558, and that start took 3.0 seconds where the others took 2.6 to 2.7. The row reads
-    its 60th frame, so the field may not be whole by then. Before the step's place is read, the row
-    is drawn from 40 starts in one process with the frame each build of the field ended in and the
-    takes refused beside each reading. Where the field came late, the row waits for the field and no
-    longer for a count of frames, and what the picture shows meanwhile is named.
-
-    The rooms' fourth view at High is read here too, since the module moved it. It lay under its
-    bound of 0.091 at `e9d2b40`, read 0.0918 at `fb4ca3f`, and reads 0.0932 or 0.0933 from
-    `57d007bb` on. What each of the two changed for that view, the light, its place in the picture
-    and the probes beside it, is read by a difference of the two pictures before any mend is thought
-    of.
-
-    It holds when the held rows of `CascadeEdgeTests` meet their bounds as they stand and lose their
-    skips, with a picture of the canyon's floor before and after. It comes before item 382.
-
 381. **The window's picture holds its light linear until it is shown.** Written on 2026-12-27 from
     item 367. A probe's faces already hold linear light, while the model pass encodes the window's
     for the screen (`toDisplay` in `modelpass.slang`), so whatever is blended or averaged after it
@@ -840,6 +804,9 @@ changes.
     first run of the three. The item is archived when the next two pushes hold under 3,600 MB in
     both orders.
 
+    At `06a795e1` the run held 3,338 MB at most in order and 2,806 shuffled. That is the second run
+    of the three.
+
 383. **A wide view loses the bounced light in its foreground.** Written on 2026-12-27 from a reading
     made for item 376's picture. In the canyon of CascadeEdgeTests, seen from 20 units above its
     floor at 1920 by 1080, High, traced rays, 240 frames after the start, 72% of the picture's lower
@@ -865,6 +832,29 @@ changes.
     It holds when a row at 1920 by 1080, or at a size and slots that refuse as large a share, has no
     point of the canyon's floor under half its settled light, with traced and with marched rays, and
     no view that refuses nothing changes by a bit.
+
+384. **A board beside thin walls, and a long floor whose pools refuse.** Written on 2026-12-28 from
+    reply 269. Since `06a795e1` a later stretch of a marched ray goes on past a face it leaves
+    (`fieldLeaves`). The board outside a room of thin walls, held at Medium, reads 0.00413 with rays
+    and without, where the two shaders before it read 0.00305 in 3 runs of 3. At High it passes both
+    ways. Which ray carries the rise is not read. The likeliest is a marched ray that goes on past a
+    wall thinner than a cell into the room.
+
+    `fieldLeaves` reads the distances at the ray's origin through the cascade that holds the hit.
+    Where the origin lies outside that cascade's box, those reads fall outside it too. That is read
+    first: the origin read through a cascade that holds both, or no leave where none does, and the
+    board read again. The canyon's four rows are read with each form, at Low and High, marched and
+    traced.
+
+    The row of the floor and the wall along it keeps its holds under `SplitHolds.FullPools`. In 12
+    starts marched at Low its floor reads 0.0016 to 0.0028 after 120 frames but for one, whose patch
+    reads 0.0297 at 44.9 units, and with the module's pools made wider for cascades 2 to 5 none of
+    24 starts had a patch. With the module at `8480a191` it read 0.0507 against 0.0159. Its holds
+    are lifted when the module's pools hold every probe the view asks for, which is read with the
+    pointer that carries the module's item 109.
+
+    It holds when the board at Medium reads 0.00305 or under with rays and without, the canyon's
+    four rows still pass, and the row of the floor and the wall loses its holds.
 
 ## Verdicts
 
@@ -1085,4 +1075,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 269 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 270 stand in REVIEW-ARCHIVE.md under Replies archived.

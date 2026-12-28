@@ -7,6 +7,52 @@ batch.
 
 ## Items done
 
+376. **The floor's light steps where the field ends.** Done at `06a795e1`, pushed on 2026-12-27, its
+    run green on every job. Written on 2026-12-26 from reply 259. In the canyon of
+    `CascadeEdgeTests` the floor's light changes from one row of pixels to the next by 0.075 under
+    an even light and by 0.139 under a sky map, against a bound of 0.06 for both, at Low and at High
+    without rays alike. With rays at High both rows pass. The step under a sky map has grown, from
+    0.0925 on 2026-12-02. On the floor and the wall across the field's edge the floor steps by
+    0.0246 at Low against 0.01.
+
+    A step of a seventh of the light is a line across a floor that a walking eye sees move with it.
+    First each step's distance is set beside the ends of the field's cascades and of the probes', so
+    that its place names what ends there, and the light just before and just past it is read with
+    what the rays found: a face, the sky, or the field's end. If the place does not tell why the sky
+    map's step grew, the commits since 2026-12-02 are halved on that one row. A mend in the rays'
+    march or the store is the module's, and the figures go to its session.
+
+    Two of its steps stand still and do not come from a full pool. With the rays marching the field
+    and pools that refuse nothing, all 16 starts at High step alike, by 0.040 on the wall at 32.9
+    units and by 0.024 on the floor at 55.1. The wide pools stay in a scratch copy for this item,
+    since they draw the scene without the patches.
+
+    The floor's step at Low is not the same in every start. Of nine readings at the module's
+    `810c0893` and `52db539d`, alone and among the other rows, eight lie from 0.0239 to 0.0250 and
+    one is 0.0558, and that start took 3.0 seconds where the others took 2.6 to 2.7. The row reads
+    its 60th frame, so the field may not be whole by then. Before the step's place is read, the row
+    is drawn from 40 starts in one process with the frame each build of the field ended in and the
+    takes refused beside each reading. Where the field came late, the row waits for the field and no
+    longer for a count of frames, and what the picture shows meanwhile is named.
+
+    The rooms' fourth view at High is read here too, since the module moved it. It lay under its
+    bound of 0.091 at `e9d2b40`, read 0.0918 at `fb4ca3f`, and reads 0.0932 or 0.0933 from
+    `57d007bb` on. What each of the two changed for that view, the light, its place in the picture
+    and the probes beside it, is read by a difference of the two pictures before any mend is thought
+    of.
+
+    It holds when the held rows of `CascadeEdgeTests` meet their bounds as they stand and lose their
+    skips, with a picture of the canyon's floor before and after. It comes before item 382.
+
+    Read at `06a795e1`. A later stretch of a marched ray that begins beside a face the ray leaves,
+    as low over a floor, goes on past that face (`fieldLeaves`) and no longer ends there with no
+    light. The canyon's four rows lose their holds and pass at Low and at High, marched and with
+    traced rays. Down the floor's middle the largest step from one pixel to the next goes from 0.044
+    at 46.7 units to 0.032 at 48.6 under an even light and from 0.105 at 44.9 to 0.027 at 48.6 under
+    a sky map, under the bound of 0.06. The whole frame costs 46.9 ms at view one against 45.0 and
+    41.0 at the door against 38.9. The board beside thin walls that rose with it and the row of the
+    floor and the wall along it go to item 384.
+
 380. **A square at the door far too bright after the lamps come on.** Done at `1bb7dc5e`, pushed on
     2026-12-27, its run green on every job. Written on 2026-12-26 from the readings of the module's
     item 105. In two of four starts one square of 8 pixels at the door read 14 times its settled
@@ -15530,6 +15576,97 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+270. The pointer to the module's 8480a191, its items 101, 104 and 107. The module's main is green on
+every job at that commit. No kernel argument, binding, buffer or public member changed in the
+engine, so the commit carries the gitlink, one lifted hold and your three files.
+
+Held rows. I read all 77 held rows in the scratch copy at 8480a191 and compared them with
+held/52db539d. 17 of 77 meet their bound, against 14 at 52db539d. I read the three newly passing
+rows four more times each and they passed 4 of 4. Two of them are the floor fade rows at Low in
+`CascadeEdgeTests`, whose holds the commit of 376 had lifted already, so only the far room at
+(1140736, 285696) in `RenderOriginTests` loses its `StoresPace` hold here. The nearer far rooms
+still fail, (71680, 17408) at 0.166 and (4096, 1024) at 0.137, and keep theirs. Four held rows read
+worse than at 52db539d. The floor and wall row at Low goes from 0.0159 to 0.0507, the thin walls at
+Medium from 0.00305 to 0.00413, the emissive panel into a render texture from 133.49 to 136.27 and
+the indirect panel over two frames at Low from 76.44 to 77.67. The first two are item 384. The
+BounceRooms come nearer but still fail, v1 at 0.1041, v2 at 0.0887, v6 at 0.2782, v7 at 0.0940 and
+v8 at 0.0992.
+
+The store test without rays ran. `SplitStoreTests` with ray queries off passed 5 of 5, as it does
+with them on.
+
+(a) The door. After the lamps go off and on, every finest probe a seen point leads to has an entry,
+against 10,409 without one at 52db539d. The middle square reads 1.0004 and 1.0000 of a store emptied
+at that frame, and its darkest twentieth 1.000 and 1.002.
+
+(b) Light after a cut against a store that stood there from the start, both cuts of item 371.
+Settled, the four readings differ by +0.0039, +0.0011, +0.0022 and +0.0010. In the first frame after
+the cut 0.0348 and 0.0200 of the squares are a quarter off, against 0.3807 and 0.5602 for a store
+emptied at the cut. The gallery reads +0.0139 with 0.0186 of its squares over 5% off.
+
+(c) Item 367 by pass. The gallery floor reads -0.003 with 0.886 flipped, and the first view's 0.028
+reads 0.033 with 0.954 flipped.
+
+(d) Time. The split pass reads 21.79 to 22.85 ms at the first view, 16.30 to 16.47 ms at the door
+and 22.98 to 23.02 ms in the gallery, against 24.29 to 24.34, 17.61 to 17.66 and 23.91 to 23.93 ms
+at 52db539d. That is 0.9 to 2.5 ms less in all three. The seeds' pass `gi_split_seeds` reads 0.835
+to 1.434 ms against 1.47 at the first view, 0.955 to 1.018 against 0.833 to 0.850 at the door and
+2.52 to 2.55 against 2.27 in the gallery. So the lookups for seeds nobody asks for cost 0.1 to 0.2
+ms at the door and 0.25 to 0.28 ms in the gallery, inside a split that is faster as a whole.
+
+Seeds and seen points. Read back from the store in a settled frame, the seeds' share of the split
+rays is 0.438 at the first view in one run and 0.247 in two others, against 0.426 at 52db539d. At
+the door it is 0.588 to 0.638 against 0.582, and in the gallery 0.696 to 0.697 against 0.695. At the
+first view 4,951 seeds cast 158,432 rays and the 10,409 probes of the seen points 203,638. The
+reader counts 32 rays a seed at both commits, where the module's item 106 names 16 after 16 frames.
+I have not checked whether the reader counts a seed's own rays or the rays of all its ways.
+
+(e) The long floor, read in the floor and wall row at Low at 320 by 180 with a cut of the eye at
+frame 120. The pools at the engine's configuration hold 16,384, 11,613, 4,015, 1,302, 302 and 88
+entries from the finest to the coarsest, the same at Low and High. All 88 of the coarsest stand in
+every frame read and none is free. It refuses 13 at frame 10, 9 at frame 60 and 4 at frame 120,
+where it is asked 4. At the cut it is asked 51 and refuses all 51, then 34 to 52 in the next four
+frames, and from frame 180 to 240 it refuses 12 to 14, which is all it is asked. The module's 107
+says the coarsest cascade keeps room for half its entries, and here it keeps none. Cascade 4 refuses
+153 at the cut and 22 settled, cascades 1 to 3 refuse in every frame, and the finest refuses
+nothing. 232 of the 240 frames refuse in some cascade. So the coarsest pool refuses here both
+settled and after the cut, and the reading does not close. It is the second part of item 384.
+
+The canyon, cut at frame 120. At 960 by 540 and Low the coarsest stands 46 of 88 and refuses nothing
+settled. At the cut it is asked 48, all 88 stand, and it refuses 6 in that frame and the next. After
+that 48 stand and it refuses nothing. At High it refuses 10 in the same two frames, asked 50, and
+cascade 1 refuses 587. At 1920 by 1080 the coarsest stands 38, and 78 at the cut where it is asked
+40, and refuses nothing at Low or High. So in the canyon the coarsest refuses only in the two frames
+of the cut at 960 by 540. The finest refuses in every frame from frame 8, 2,363 at 960 by 540 and
+2,291 after the cut, and at 1920 by 1080 10,961 at Low and 10,965 at High. No finest probe holds a
+seed at either size. Of about 58,000 to 63,000 seen points at 960 by 540, 19,074 to 21,678 find no
+entry, and at 1920 by 1080 about 183,000 to 196,000 of 250,000 to 262,000. The earlier reading at
+High gives 640 by 360 with 15,360 standing, 2,257 seeds and none refused, and 3840 by 2160 with
+15,854 refused. The lower half's share under 0.05 reads 0.2357, 0.3432, 0.7211 and 0.8151 from 640
+by 360 to 3840 by 2160.
+
+The research rooms of item 350 from gltf research scenes v1.4.0, each at its own camera, at High. No
+cascade refuses in any frame at 1920 by 1080 or 3840 by 2160, and every seen point has an entry. At
+the last frame and 1920 by 1080 the finest stands 377 with 14 seeds in the Cornell box, 2,098 with
+794 in the living room, 4,247 with 1,870 on the staircase and 2,839 with 1,894 in the veach ajar
+room. At 3840 by 2160 these are 378 with 11, 2,161 with 812, 4,402 with 1,881 and 2,854 with 1,907.
+The lower half's dark share, counted as black, under a hundredth of its median and under a tenth,
+reads 0.0139, 0.0140 and 0.0528 in the living room, 0.0209 at all three in the veach ajar room and
+0.0017, 0.0017 and 0.0040 on the staircase at 1920 by 1080. At 3840 by 2160 these are the same but
+0.0524 and 0.0047 under a tenth. The Cornell box reads 0.4354 at every threshold at both sizes, all
+of it exactly black, and its upper rows read the same. I take that to be the black beyond the box at
+that camera and not light the cascades lose, and I have not checked it by a picture.
+
+Sponza's three views. The finest stands 15,360 and refuses nothing at either size. The seeds number
+4,951, 3,312 and 8,004 at 1920 by 1080 for the first view, the door and the gallery, and 1,399,
+1,660 and 7,560 at 3840 by 2160. The lower half's share under a hundredth of its median reads 0.0298
+at both sizes at the first view, 0 and 0.0007 at the door and 0.0113 and 0.0163 in the gallery.
+
+In sum, the pointer leaves no finest probe dark at the door, takes time off the split at all three
+views and lifts one hold, and four held rows read worse, two of them item 384. The coarsest pool
+refuses in the floor and wall row, settled and at the cut, and at the canyon's cut at 960 by 540,
+and no pool refuses in the research rooms.
 
 269. Items 382 and 376. Item 382 is in 094ea541. Before the mend `LightFormsDrawTests` held 3,552 MB
 at most on the software device, with a second split store of 838 MB beside the first for about 11
@@ -31922,6 +32059,12 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `094ea541`, item 382's first part, pushed on 2026-12-27 with its run green on every
+job. Then come item 376, the pointer to the module's `8480a191` (its items 101, 104 and 107), item
+383, item 373 and item 381 in this order. Item 382 is done when two more pushes hold under 3,600 MB
+on Linux. Item 371 is read with that pointer, and item 374 goes ahead as the module's item 99 is
+green. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `1bb7dc5e`, which closes item 380, pushed on 2026-12-27 with its run green on every
 job once its one Linux job in order had been run again (Verdict 167). Then come item 376 with item

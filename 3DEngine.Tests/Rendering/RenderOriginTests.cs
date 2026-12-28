@@ -161,7 +161,7 @@ public sealed class RenderOriginTests : IDisposable
     [NeedsVulkanTheory]
     [InlineData(4096f, 1024f, Skip = SplitHolds.StoresPace)]
     [InlineData(71680f, 17408f, Skip = SplitHolds.StoresPace)]
-    [InlineData(1140736f, 285696f, Skip = SplitHolds.StoresPace)]
+    [InlineData(1140736f, 285696f)]
     [InlineData(73728f, 16384f)]
     [InlineData(1142784f, 286720f)]
     public void A_Room_Far_From_The_Worlds_Origin_Reads_As_The_Room_At_It(float x, float z)

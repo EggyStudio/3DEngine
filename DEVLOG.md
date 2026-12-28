@@ -39,9 +39,20 @@ over squares of 8 pixels, red too bright and blue too dark, in full at the whole
 of squares over twice their settled light stands under each. Intel Sponza (2022) by Frank Meinl and
 Anton Kaplanyan, from Intel's Sample Library, under CC BY 4.0.
 
+![](.github/assets/readings/2026-12-27-item-376-canyon-floor.webp)
+A canyon's floor seen along its length across the end of the scene's field, under an even light and
+under a sky map, drawn offscreen at Low 120 frames after the start with the device's ray queries
+hidden, on the development GPU at 960 by 540 in a tree at the engine's 094ea541 with the
+RadianceCascades module at its 52db539d, and in the same tree with item 376's sources, whose marched
+rays go on past a face they leave. In each row the picture before and after, then after less before,
+red brighter and blue darker, in full at a fifth of the light, then the floor's light down the
+middle from 24 to 80 units along. The largest step from one pixel to the next down the middle goes
+from 0.044 to 0.032 of the light under the even light and from 0.105 to 0.027 under the sky map.
+
 Done that day
 
 - Item 375 at `7f91ba5d`. One start in thirteen draws a step on the far wall.
+- Item 376 at `06a795e1`. The floor's light steps where the field ends.
 - Item 377 at `bf11838e`. One lamp switch lets nearly every way go four times.
 - Item 378 at `add5c8d7`. A build of the field reports a box for each mesh that changed.
 - Item 379 at `f89f2330`. The engine's kernels are loaded again as they are saved, and many forms
