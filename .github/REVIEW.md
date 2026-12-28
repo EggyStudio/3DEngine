@@ -1,10 +1,11 @@
 # Review
 
-Reviewed up to `06a795e1`, which closes item 376, pushed on 2026-12-27 with its run green on every
-job. Then come the pointer to the module's `8480a191` (its items 101, 104 and 107), item 384, item
-383, item 373 and item 381 in this order. Item 382 is done when one more push holds under 3,600 MB
-on Linux. Item 371 is read with that pointer, and item 374 goes ahead as the module's item 99 is
-green. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `6031caf3`, the pointer to the module's `8480a191` (its items 101, 104 and 107),
+pushed on 2026-12-28 with its run green on every job. Then come item 384, item 383, item 373 and
+item 381 in this order. Item 371 is closed when the engine's next reply names, at that pointer, the
+share of squares under half their settled light in the first frame after either cut and the cost of
+the cut's frame. Item 374 goes ahead as the module's item 99 is green. The heads before it stand in
+REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -779,34 +780,6 @@ changes.
     the panes in both. It comes after items 376, 382 and 373, since it is no fault of the bounced
     light.
 
-382. **The suite holds nearly all the memory it may on Linux.** Written on 2026-12-27 from Verdict
-    167. The suite's process is ended at 4,096 MB. Before `f89f2330` nine runs held 2,437 to 3,554
-    MB at most in order and 2,502 to 3,206 shuffled. The four runs since hold 3,651, 4,068, 3,682
-    and 4,110 in order and 3,673, 3,570, 3,374 and 3,801 shuffled. That commit brought
-    `LightFormsDrawTests`, whose forms each build six of the split's pipelines at once on the CPU's
-    device, right after `LiveKernelsDrawTests` has built its own. The folder Rendering by itself
-    holds 2,674 MB at most, so some 1.4 GB more stands in the process from the tests before.
-
-    First is read on lavapipe, with two arenas as the job has them, what the process holds before,
-    during and after those two rows, and whether it comes back once their app has closed. The likely
-    mend is that a device that draws on its CPU builds a form's kernels one after another, or that
-    the row lays fewer forms there with its claims unchanged. The limit stays. Where it is cheap,
-    `build/test.py` says which test ran when the most memory was read.
-
-    It holds when three runs in a row on Linux, in order and shuffled, hold under 3,600 MB at most,
-    or the reading names what else holds the memory and that has an item of its own. It comes with
-    item 376's commit if the reading is short, or right after it, since any push can meet it.
-
-    At `094ea541` the store is emptied where it stands when its light fills anew, so no second store
-    stands beside it, and the line on a process names the test it was in at its most. That push's
-    run held 3,285 MB at most in order, in GlobalIlluminationTests' row of the ray scene's corners
-    growing, and 2,911 shuffled, in its row of a lamp put out in a room apart at Low. That is the
-    first run of the three. The item is archived when the next two pushes hold under 3,600 MB in
-    both orders.
-
-    At `06a795e1` the run held 3,338 MB at most in order and 2,806 shuffled. That is the second run
-    of the three.
-
 383. **A wide view loses the bounced light in its foreground.** Written on 2026-12-27 from a reading
     made for item 376's picture. In the canyon of CascadeEdgeTests, seen from 20 units above its
     floor at 1920 by 1080, High, traced rays, 240 frames after the start, 72% of the picture's lower
@@ -1075,4 +1048,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 270 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 271 stand in REVIEW-ARCHIVE.md under Replies archived.

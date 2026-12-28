@@ -58,6 +58,7 @@ Done that day
 - Item 379 at `f89f2330`. The engine's kernels are loaded again as they are saved, and many forms
   are read in one run.
 - Item 380 at `1bb7dc5e`. A square at the door far too bright after the lamps come on.
+- Item 382 at `094ea541`. The suite holds nearly all the memory it may on Linux.
 
 ## 2026-12-26
 

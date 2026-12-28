@@ -7,6 +7,38 @@ batch.
 
 ## Items done
 
+382. **The suite holds nearly all the memory it may on Linux.** Done at `094ea541`, pushed on
+    2026-12-27, its run green on every job. Written on 2026-12-27 from Verdict 167. The suite's
+    process is ended at 4,096 MB. Before `f89f2330` nine runs held 2,437 to 3,554 MB at most in
+    order and 2,502 to 3,206 shuffled. The four runs since hold 3,651, 4,068, 3,682 and 4,110 in
+    order and 3,673, 3,570, 3,374 and 3,801 shuffled. That commit brought `LightFormsDrawTests`,
+    whose forms each build six of the split's pipelines at once on the CPU's device, right after
+    `LiveKernelsDrawTests` has built its own. The folder Rendering by itself holds 2,674 MB at most,
+    so some 1.4 GB more stands in the process from the tests before.
+
+    First is read on lavapipe, with two arenas as the job has them, what the process holds before,
+    during and after those two rows, and whether it comes back once their app has closed. The likely
+    mend is that a device that draws on its CPU builds a form's kernels one after another, or that
+    the row lays fewer forms there with its claims unchanged. The limit stays. Where it is cheap,
+    `build/test.py` says which test ran when the most memory was read.
+
+    It holds when three runs in a row on Linux, in order and shuffled, hold under 3,600 MB at most,
+    or the reading names what else holds the memory and that has an item of its own. It comes with
+    item 376's commit if the reading is short, or right after it, since any push can meet it.
+
+    At `094ea541` the store is emptied where it stands when its light fills anew, so no second store
+    stands beside it, and the line on a process names the test it was in at its most. That push's
+    run held 3,285 MB at most in order, in GlobalIlluminationTests' row of the ray scene's corners
+    growing, and 2,911 shuffled, in its row of a lamp put out in a room apart at Low. That is the
+    first run of the three. The item is archived when the next two pushes hold under 3,600 MB in
+    both orders.
+
+    At `06a795e1` the run held 3,338 MB at most in order and 2,806 shuffled. That is the second run
+    of the three.
+
+    At `6031caf3` the run held 3,109 MB at most in order and 2,915 shuffled. That is the third run
+    of the three in a row under 3,600 MB in both orders, and the item holds.
+
 376. **The floor's light steps where the field ends.** Done at `06a795e1`, pushed on 2026-12-27, its
     run green on every job. Written on 2026-12-26 from reply 259. In the canyon of
     `CascadeEdgeTests` the floor's light changes from one row of pixels to the next by 0.075 under
@@ -15576,6 +15608,41 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+271. Item 384 and the two figures of item 371, at the pointer 6031caf3 with the module's 8480a191.
+
+(1) The board at Medium. Three forms of fieldLeaves ran on the board and on the canyon's four rows,
+each with the device's rays and with them off. Form A reads through the finest cascade from the
+hit's up that holds both the origin and the hit, and gives no leave where none does. Form B gives no
+leave where the origin lies outside the hit's cascade. Both read 0.004131 inside the room, the same
+to the bit as the code unchanged, with rays and without, and the canyon's four rows pass in each. So
+no leave whose origin lies outside the hit's cascade carries the rise. A fourth form with no leave
+at all brings the board back to 0.003054, still over its bound of 0.00184. So the leaves carry the
+rise, and they are leaves whose origin lies inside the hit's cascade. That fourth form fails the
+canyon at Low, its floor's light by a step of 0.0743 and its reflection by 0.1427 against 0.06, and
+at High with the rays off by 0.0743 and 0.1429. Medium reads the same to the bit with the rays and
+without them. The tree is left unchanged.
+
+(2) The coarsest pool in the floor and wall row at Low, read from the dumps of reply 270 at frames
+180 and 240. All 88 entries stand and none is free. At frame 180, 75 were asked for within 16
+frames, 39 of them in that frame, 13 between 16 and 63 frames before, and none earlier. At frame 240
+the counts are 78, 39, 4 and 6. Of the 88, 45 are fed by a seed within 16 frames, the entries item
+104 keeps. No entry has gone 16 frames with neither an ask nor a seed. So in a settled frame the
+pool has no room for the 12 to 14 new asks it refuses. Cascade 4 has the same shape, with 302
+standing, 249 and 259 asked for within 16 frames, and 149 fed by a seed.
+
+(3) The 32 rays a seed against 16. The reader counts neither a seed's own rays nor the rays of its
+ways. It writes 32 for each finest entry with a seed, the ways a probe has, and reads no ray count
+from the store. The seen points' rays are the reader's rule too, the entry's askers up to 32, four
+times that for an entry taken within 16 frames. So the seed shares in reply 270 are shares of that
+rule and not of rays sent.
+
+(4) Item 371 at this pointer, one reading each with the device's rays at 1920 by 1080. In the first
+frame after the cut at the door 0.0000 of 27,509 squares lie under half their settled light, and at
+the gallery 0.0001 of 29,455, against about 0.30 and 0.42 at 52db539d. The slowest frame of the 40
+from the cut costs 48.4 ms at the door and 53.4 ms at the gallery, against medians of 24.0 and 33.8
+ms, and against 47.9 and 54.8 ms at 52db539d. At the gallery the third frame reads the most of the
+first frames, 0.0014 under half and 0.0527 a quarter off.
 
 270. The pointer to the module's 8480a191, its items 101, 104 and 107. The module's main is green on
 every job at that commit. No kernel argument, binding, buffer or public member changed in the
@@ -32059,6 +32126,12 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `06a795e1`, which closes item 376, pushed on 2026-12-27 with its run green on every
+job. Then come the pointer to the module's `8480a191` (its items 101, 104 and 107), item 384, item
+383, item 373 and item 381 in this order. Item 382 is done when one more push holds under 3,600 MB
+on Linux. Item 371 is read with that pointer, and item 374 goes ahead as the module's item 99 is
+green. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `094ea541`, item 382's first part, pushed on 2026-12-27 with its run green on every
 job. Then come item 376, the pointer to the module's `8480a191` (its items 101, 104 and 107), item
