@@ -37,6 +37,19 @@ internal struct LightOfLate
     /// <summary>The light's brightest channel in the range it was told with or since.</summary>
     public readonly float Brightest => MathF.Max(ToldLights.Brightest(_told.Most), ToldLights.Brightest(_since.Most));
 
+    /// <summary>
+    /// The middle of the range the light held over its last two spans, or of the light it stands at
+    /// once it stood for a span, which the field's cells hold of an emitter.
+    /// </summary>
+    public readonly Vector3 Middle
+    {
+        get
+        {
+            var range = _stood.Full ? _stands : _older.With(_younger);
+            return (range.Least + range.Most) / 2;
+        }
+    }
+
     /// <summary>Starts at a light that is told, with no frame before it.</summary>
     public static LightOfLate At(Vector3 light)
     {

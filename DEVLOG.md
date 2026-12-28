@@ -8,9 +8,23 @@ of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
 ## 2026-12-28
 
+![](.github/assets/readings/2026-12-28-item-383-wide-canyon.webp)
+A canyon's floor seen along its length in a wide view where the store refuses some of the finest
+probes, under an even light and under a sky map, drawn offscreen at High with the device's ray
+queries on, 240 frames after the start, on the development GPU at 1920 by 1080 with 16,384 finest
+slots, in a tree at the engine's 41448e71 with the RadianceCascades module at its 8480a191, and in
+the same tree with item 383's sources, which keep a point none of whose probes stands as untaken.
+For each light the picture before and after, the same view from a store of 32,768 finest slots,
+which refuses nothing, and after less that store, red brighter and blue darker, in full at a fifth
+of the light, then the floor's light down the middle from 24 to 80 units along. Before, 0.597 of the
+floor's points under the even light and 0.598 under the sky map read under half the light from the
+store that refuses nothing, and after, none. Down the middle the mean goes from 0.645 to 1.140 of
+that light under the even light and from 0.700 to 1.122 under the sky map.
+
 Done that day
 
 - Item 371 at `6031caf3`. The first frame after a cut is black.
+- Item 383 at `43456e1f`. A wide view loses the bounced light in its foreground.
 
 ## 2026-12-27
 

@@ -98,8 +98,10 @@ against what it was when last told and told again once it lies a hundredth of it
 slow change is told as a quick one is. A lamp or a glow light is held against the range its light
 has had of late, so one that flickers is told by its first swings and again as it stands, the probes
 taking its mean in between, and one that comes on, goes out or moves is told at once. The field does
-not follow how bright a glow light is, and builds an emissive surface too large to be one again at
-each change of its light. Each way whose rays may cross a box lets its light go and takes the
+not follow how bright a glow light is. It holds an emissive surface too large to be one at the
+middle of the range its light has had of late, told as a lamp's is, so a flicker builds the cells
+about it at its first swings and again as it stands, and one that comes on or goes out builds them
+at once. Each way whose rays may cross a box lets its light go and takes the
 frame's rays. What those rays meet takes its bounce from the store's own probes, each way the mean
 of its last rays, which takes frames to follow a change, so a room seen open and then closed keeps
 0.096 of its open light in the frame it closes at `High` and under 0.0001 of it 16 frames after. A

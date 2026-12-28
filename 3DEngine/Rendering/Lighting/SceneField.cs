@@ -104,6 +104,17 @@ internal sealed partial class SceneFieldRenderer : IDisposable
     private readonly List<(SceneFieldPlan.Instance, bool)> _drawn = [];
     private readonly List<(SceneFieldPlan.Instance, float)> _blended = [];
 
+    /// <summary>
+    /// The seconds the frame took, over which an emitter's light of late is kept.
+    /// </summary>
+    internal float FrameSeconds { get; set; }
+
+    /// <summary>
+    /// What hands the cells the light they hold of each emitter in place of the light it is drawn
+    /// with, given the frame's seconds and the first cascade's cell, set where the lights are told.
+    /// </summary>
+    internal Action<List<(SceneFieldPlan.Instance, bool)>, float, float>? HoldLights { get; set; }
+
     // Each skinned mesh's joints as it was last posed, which a frame that does not pose it again
     // keeps, each joint's box around the vertices at rest it holds most, and the parts a mesh that
     // does not bend is cut into, each kept for its vertices.
@@ -333,6 +344,7 @@ internal sealed partial class SceneFieldRenderer : IDisposable
 
         Gather(renderWorld, windowDraws, device);
         var plan = _plan!;
+        HoldLights?.Invoke(_drawn, FrameSeconds, plan.CellSize);
         plan.Raise(settings?.RoomMs ?? 0, settings?.FieldMs ?? 0);
         plan.Update(settings?.Center ?? AheadOf(view, swept is null ? settings?.Ahead ?? 0 : 0, plan.CellSize), _drawn);
         try

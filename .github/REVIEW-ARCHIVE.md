@@ -7,6 +7,33 @@ batch.
 
 ## Items done
 
+383. **A wide view loses the bounced light in its foreground.** Done at `43456e1f`, pushed on
+    2026-12-28, its run green on every job. Written on 2026-12-27 from a reading made for item 376's
+    picture. In the canyon of CascadeEdgeTests, seen from 20 units above its floor at 1920 by 1080,
+    High, traced rays, 240 frames after the start, 72% of the picture's lower half reads under 0.05
+    where the floor above that line holds about 0.15. It is black under an even light and about 0.02
+    under a sky map. It reads the same at `1bb7dc5e` and with item 376.
+
+    The finest cascade's pool holds 16,384 probes at the default slots whatever the window's size,
+    and here it refuses 10,965 more in every frame counted. At 960 by 540 it refuses 2,363, which
+    600 frames do not heal at Low or High, marched or traced. At 640 by 360 and under it refuses
+    none, so no row sees it.
+
+    The pointer to `8480a191` comes first, since its item 107 changes which probes a full pool turns
+    away. The canyon is read again with it at 640 by 360, 960 by 540, 1920 by 1080 and 3840 by 2160:
+    the probes refused in the finest pool, how many of those that stand hold a seed, and the dark
+    share of the lower half. The same counts are read in Sponza's three views and the research rooms
+    at 1920 by 1080 and 3840 by 2160, which tells whether a real scene meets it.
+
+    Then the engine's half. By the code, not tested, a point none of whose probes stands is kept as
+    light 0 and not as untaken, so the light from beyond the probes does not step in. It is to be
+    kept as untaken and take that light as a point past the store does. The module's item 109 is the
+    other half, what such a point takes from the cascades that do stand.
+
+    It holds when a row at 1920 by 1080, or at a size and slots that refuse as large a share, has no
+    point of the canyon's floor under half its settled light, with traced and with marched rays, and
+    no view that refuses nothing changes by a bit.
+
 371. **The first frame after a cut is black.** Done at `6031caf3`, pushed on 2026-12-28, its run
     green on every job. Written on 2026-12-26 from item 364. After a cut of the eye to a place whose
     probes are not in the store, the probes' light is missing for one frame over much of the near
@@ -15643,6 +15670,71 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+275. Item 373, the field holds an emissive surface too large to be a glow light at the middle of its
+light's range of late, told as a lamp's is. Both rows were drawn at 1920 by 1080 with the device's
+rays on and with them off, two starts each, in a tree at the engine's 9bcc008e with the
+RadianceCascades module at its 8480a191, without this commit's sources and with them. The kept
+frames at 64 and 400 are counted from the keep's start, the flicker's 910th frame.
+
+(1) The field's time reads 0.00 ms at the median frame of the still screen, of the flicker and of
+the still screen after it in each of the 8 runs. The flicker's worst frame of its 600 timed frames,
+which start at its 300th, reads 0.01 to 0.02 ms, the same as the still screen's worst in each run
+except the fine row with rays off at start a, where the still screen reads 0.01 and the flicker
+0.02. Without the sources the flicker's field read 0.21 ms in the fine row and 0.29 ms in the
+default one.
+
+(2) The grain at frames 64 and 400 reads 0.0018 and 0.0018 at 64 and 0.0024 and 0.0009 at 400 in the
+fine row with rays on, 0.0016 and 0.0011 and 0.0008 and 0.0005 with rays off, 0.0011 and 0.0013 and
+0.0006 and 0.0012 in the default row with rays on, and 0.0010 and 0.0005 and 0.0004 and 0.0007 with
+rays off, each under the carried screen's 0.0027. The still screen reads 0.0003 to 0.0007. Without
+the sources the fine row read 0.0044 and 0.0052 and the default row 0.0029 to 0.0032.
+
+The squares past a twentieth do not all go. The fine row with rays on holds 0.21 and 1.76 percent
+of the frame at 64 and 400 at start a and 0.24 percent at 64 at start b, the fine row with rays off
+holds 0.14 percent at 64 at start a, and the default row with rays on holds 0.05 percent at 64 at
+start a and 0.45 and 0.85 percent at 64 and 400 at start b. Each of those squares lies within two
+squares of the screen, whose own seen light swings. The default row with rays off holds about 5
+squares in one line away from the screen at 64 at start b, 0.02 percent of the frame. The other
+readings hold none. Away from the screen the grain reads 0.0003 to 0.0007, against 0.0040 and
+0.0045 in the fine row without the sources, with 0.74 percent past a twentieth there, and 0.0027 to
+0.0028 in the default row, with 0.30 percent. The carried 3 m screen at 0.25 cells, read the same
+way, holds 0.27 and 0.07 percent by the screen and 0.14 and 0.03 percent away from it at 400, and
+none at 64. I leave to you whether the squares by the screen meet the bar.
+
+(3) The flicker's mean against the still screen's reads 0.8380 and 0.8378 in the fine row with rays
+on, 0.8377 and 0.8374 with rays off, 0.8375 and 0.8372 in the default row with rays on, and 0.8372
+and 0.8377 with rays off, each within 0.03 of 0.85. Without the sources it read 0.8293 and 0.8292,
+and the carried screen 0.846 and 0.840.
+
+(4) A screen that never flickers reads as at 43456e1f by the code's own form. A light that stands is
+held as its own range, whose middle of l and l is l to the bit, and the drawn list is left as it is.
+The row A_Light_That_Stands_Is_Handed_As_It_Is checks this. Two starts of either tree differ among
+themselves, so the pictures cannot show it to the bit, and the still screen's grain and field time
+read within the tree's spread without the sources.
+
+The told range's first frame is the flicker's frame 7, counting its first frame as frame 0. The
+cells hold the still light at frame 0, are handed 0.8833 of full at frame 1, 0.8667 at frame 4 and
+0.85 from frame 7 on, so the cells about the screen are built at frames 1, 4 and 7 only. A flicker
+that stops is handed the light it stands at once its range has stood, about half a second after it
+stops. A single step holds the middle of old and new for that span and then the new light, so it
+costs two builds. A light that comes on or goes out, or a mesh that moves, is handed as it is at
+once.
+
+The frame's median reads 6.34 to 6.48 ms for the still screen and 6.30 to 6.43 ms under the flicker
+with rays on in both rows. With rays off it reads 9.02 to 9.10 ms still and 9.07 to 9.15 ms under
+the flicker in the fine row, and 8.38 to 8.42 ms and 8.45 to 8.48 ms in the default one.
+
+The four glow classes with HeldLightsTests and ToldLightsTests pass 80 of 81 rows with rays, the
+room of six small emitters skipped for the module's horizon ways, and 79 of 81 without them, the
+floor by five lamps skipped as well. The hook that turns the rays off stands in the scratch tree
+only. The engine's suite at this commit's sources builds with no warnings and passes its 21 norm
+rows, and its GPU part passes 2,634 rows with 63 skipped and 2 failed. Both failures are
+PackageContentsTests rows that read the newest package in build/package, whose packs date from
+2026-10-04, before model_depth.slang was added and before gi_split.slang's latest change. This
+commit changes no shader, and I did not pack again. The picture is
+2026-12-28-item-373-flicker-held.webp, both rows at 64 and 400 with rays on, without the sources and
+with them.
 
 274. Item 384, the most entries each coarse pool holds in the row of the floor and the wall along
 it, at the pointer 43456e1f with the module's 8480a191.
@@ -32252,6 +32344,13 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `1ba4d652`, the engine's reply 271, pushed on 2026-12-28 with its run green on every
+job. The code stands at `6031caf3`, the pointer to the module's `8480a191` (its items 101, 104 and
+107). Then come item 383, the reading of item 384 for the module's item 109, item 373 and item 381
+in this order, and the holds of item 384 with the pointer that carries that item. Item 374 goes
+ahead as the module's item 99 is green. The heads before it stand in REVIEW-ARCHIVE.md under Head
+records.
 
 Reviewed up to `6031caf3`, the pointer to the module's `8480a191` (its items 101, 104 and 107),
 pushed on 2026-12-28 with its run green on every job. Then come item 384, item 383, item 373 and

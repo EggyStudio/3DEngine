@@ -29,7 +29,8 @@ internal sealed class GlobalIlluminationPlugin : IPlugin
     }
 
     // The settings copied into the render world each frame, or taken out where the program has
-    // none, and the seconds the frame took.
+    // none, and the seconds the frame took, over which the lights and the field's emitters
+    // are kept.
     private sealed class SettingsExtract : IExtractSystem
     {
         public void Run(World world, RenderWorld renderWorld)
@@ -37,8 +38,11 @@ internal sealed class GlobalIlluminationPlugin : IPlugin
             if (world.TryGetResource<GlobalIlluminationSettings>(out var settings))
                 renderWorld.Set(settings);
             else renderWorld.Remove<GlobalIlluminationSettings>();
-            if (renderWorld.TryGet<GlobalIlluminationRenderer>() is { } renderer)
-                renderer.FrameSeconds = world.TryGetResource<Time>(out var time) ? (float)time.DeltaSeconds : 0;
+            var seconds = world.TryGetResource<Time>(out var time) ? (float)time.DeltaSeconds : 0;
+            if (renderWorld.TryGet<GlobalIlluminationRenderer>() is { } renderer) renderer.FrameSeconds = seconds;
+            if (renderWorld.TryGet<SceneFieldRenderer>() is not { } field) return;
+            field.FrameSeconds = seconds;
+            field.HoldLights ??= new HeldLights(field.Carried).Hold;
         }
     }
 

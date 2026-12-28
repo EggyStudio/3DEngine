@@ -1,9 +1,9 @@
 # Review
 
-Reviewed up to `1ba4d652`, the engine's reply 271, pushed on 2026-12-28 with its run green on every
-job. The code stands at `6031caf3`, the pointer to the module's `8480a191` (its items 101, 104 and
-107). Then come item 383, the reading of item 384 for the module's item 109, item 373 and item 381
-in this order, and the holds of item 384 with the pointer that carries that item. Item 374 goes
+Reviewed up to `9bcc008e`, the engine's reply 274, pushed on 2026-12-28 with no run, as it changes
+only the review's files. The code stands at `43456e1f`, which closes item 383, pushed on 2026-12-28
+with its run green on every job. Then come item 373 and item 381 in this order, and the holds of
+item 384 with the pointer that carries the module's item 109 and its coarse pools. Item 374 goes
 ahead as the module's item 99 is green. The heads before it stand in REVIEW-ARCHIVE.md under Head
 records.
 
@@ -751,32 +751,6 @@ changes.
     the panes in both. It comes after items 376, 382 and 373, since it is no fault of the bounced
     light.
 
-383. **A wide view loses the bounced light in its foreground.** Written on 2026-12-27 from a reading
-    made for item 376's picture. In the canyon of CascadeEdgeTests, seen from 20 units above its
-    floor at 1920 by 1080, High, traced rays, 240 frames after the start, 72% of the picture's lower
-    half reads under 0.05 where the floor above that line holds about 0.15. It is black under an
-    even light and about 0.02 under a sky map. It reads the same at `1bb7dc5e` and with item 376.
-
-    The finest cascade's pool holds 16,384 probes at the default slots whatever the window's size,
-    and here it refuses 10,965 more in every frame counted. At 960 by 540 it refuses 2,363, which
-    600 frames do not heal at Low or High, marched or traced. At 640 by 360 and under it refuses
-    none, so no row sees it.
-
-    The pointer to `8480a191` comes first, since its item 107 changes which probes a full pool turns
-    away. The canyon is read again with it at 640 by 360, 960 by 540, 1920 by 1080 and 3840 by 2160:
-    the probes refused in the finest pool, how many of those that stand hold a seed, and the dark
-    share of the lower half. The same counts are read in Sponza's three views and the research rooms
-    at 1920 by 1080 and 3840 by 2160, which tells whether a real scene meets it.
-
-    Then the engine's half. By the code, not tested, a point none of whose probes stands is kept as
-    light 0 and not as untaken, so the light from beyond the probes does not step in. It is to be
-    kept as untaken and take that light as a point past the store does. The module's item 109 is the
-    other half, what such a point takes from the cascades that do stand.
-
-    It holds when a row at 1920 by 1080, or at a size and slots that refuse as large a share, has no
-    point of the canyon's floor under half its settled light, with traced and with marched rays, and
-    no view that refuses nothing changes by a bit.
-
 384. **A board beside thin walls, and a long floor whose pools refuse.** Written on 2026-12-28 from
     reply 269. Since `06a795e1` a later stretch of a marched ray goes on past a face it leaves
     (`fieldLeaves`). The board outside a room of thin walls, held at Medium, reads 0.00413 with rays
@@ -810,6 +784,13 @@ changes.
     so none refuses, the reply names for each cascade above the finest the most entries it holds at
     any frame, asked for or fed by a seed, and the frame of that most. Nothing of the copy is
     committed.
+
+    Reply 274 names them. The most entries cascades 1 to 5 hold are 11,996, 4,858, 1,431, 367 and
+    104, reached by frames 15, 14, 13, 12 and 10, against pools of 11,613, 4,015, 1,302, 302 and 88,
+    while the finest holds 15,360 of its 16,384 and the store stands from frame 7. The module's item
+    109 sizes its coarse pools from them in a commit after its item 106. With that pointer the
+    canyon's floor nearest the eye is read again, which past item 383's mend reads 1.34 to 1.36
+    times the light of a store that refuses nothing, 1.14 down the middle, its walls darker.
 
     It holds when the row of the floor and the wall loses its holds, and the canyon's four rows
     still pass.
@@ -1033,4 +1014,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 274 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 275 stand in REVIEW-ARCHIVE.md under Replies archived.
