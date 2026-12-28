@@ -77,9 +77,9 @@ RWStructuredBuffer<Atomic<uint>> uints;
 RWStructuredBuffer<float4> lightOwn;
 
 // rgb: the light the point at each of the depth's texels takes over pi, as the model pass reads it,
-// or -1 where the depth holds no surface or the store holds no probe about the point. a: the
-// point's distance from the eye, by which the model pass tells the gather of its own surface at an
-// edge (windowGathered in windowgather.slang), or -1 where the depth holds no surface.
+// or -1 where the depth holds no surface, the store does not hold the point or none of its probes
+// stands. a: the point's distance from the eye, by which the model pass tells the gather of its own
+// surface at an edge (windowGathered in windowgather.slang), or -1 where the depth holds none.
 [[vk::binding(14, 0)]] [format("rgba16f")]
 RWTexture2D<float4> gathered;
 
@@ -776,7 +776,13 @@ void computeMain(uint3 id : SV_DispatchThreadID)
             {
                 HeldPoint held = { points, place, normal };
                 SplitCornerSights sights = splitCornerSights(hits, store, at, shape, place, normal);
-                gatherSurface(hits, store, kept, at, shape, held, index, sights);
+                // Where none of a point's probes stands it takes no light from them, and it is kept
+                // as untaken as a point past the store is, so the model pass gives it the light of
+                // the points about it or the light from beyond the probes.
+                if (all(sights.entriesLow == SplitNone) && all(sights.entriesHigh == SplitNone))
+                    gathered[points.texelOf(index)] = float4(float3(-1.0), points.distanceAt(index));
+                else
+                    gatherSurface(hits, store, kept, at, shape, held, index, sights);
                 sky = splitSkyAlong(kept, at, splitLaidOut(shape), points, index, place, sights);
             }
         }

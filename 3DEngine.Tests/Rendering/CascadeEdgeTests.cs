@@ -52,26 +52,7 @@ public sealed partial class CascadeEdgeTests : IDisposable
     // says, and how far along it lay.
     private static (double Step, float At) FloorStep(GlobalIllumination quality, Action lightUp)
     {
-        var config = Config.Default.WithWindow("cascade edge", Width, Height) with { Headless = true, Offscreen = true, Samples = 1 };
-        UseApp(new App(config).AddPlugin(new DefaultPlugins()));
-        SetSceneField(4, 0.25f, 2);
-        SetGlobalIllumination(quality);
-        lightUp();
-        var block = LoadModelFromMesh(GenMeshCube(1, 1, 1));
-        var eye = new Vector3(0, 20, 10);
-        var down = 12 * MathF.PI / 180;
-        var camera = new Camera3D(eye, eye + new Vector3(0, -MathF.Sin(down), -MathF.Cos(down)), Vector3.UnitY, 50);
-        for (int frame = 0; frame < 60; frame++)
-        {
-            BeginDrawing();
-            ClearBackground(Color.Black);
-            BeginMode3D(camera);
-            DrawModelEx(block, new Vector3(0, -0.5f, -200), Vector3.UnitY, 0, new Vector3(60, 1, 420), new Color(180, 180, 180));
-            DrawModelEx(block, new Vector3(-11, 6, -200), Vector3.UnitY, 0, new Vector3(2, 12, 420), new Color(160, 160, 160));
-            DrawModelEx(block, new Vector3(11, 6, -200), Vector3.UnitY, 0, new Vector3(2, 12, 420), new Color(160, 160, 160));
-            EndMode3D();
-            EndDrawing();
-        }
+        var (camera, block) = Canyon(Width, Height, quality, lightUp);
         var renderer = GetApp().World.Resource<Engine.Renderer>();
         var light = ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.Decoded!.ColorView.Image);
         UnloadModel(block);
@@ -95,6 +76,63 @@ public sealed partial class CascadeEdgeTests : IDisposable
         }
         rows.Should().HaveCountGreaterThan(40, "the floor is seen out past the last cascade");
         return rows.Zip(rows.Skip(1), (a, b) => (Math.Abs(b.Light / a.Light - 1), a.Along)).MaxBy(s => s.Item1);
+    }
+
+    // The canyon in a window of the size given, lit as light says and drawn for 60 frames from 20
+    // units over its floor looking 12 degrees down its length. It gives the eye and the block the
+    // floor and walls are drawn from.
+    private static (Camera3D Camera, Model Block) Canyon(int width, int height, GlobalIllumination quality, Action lightUp)
+    {
+        var config = Config.Default.WithWindow("cascade edge", width, height) with { Headless = true, Offscreen = true, Samples = 1 };
+        UseApp(new App(config).AddPlugin(new DefaultPlugins()));
+        SetSceneField(4, 0.25f, 2);
+        SetGlobalIllumination(quality);
+        lightUp();
+        var block = LoadModelFromMesh(GenMeshCube(1, 1, 1));
+        var eye = new Vector3(0, 20, 10);
+        var down = 12 * MathF.PI / 180;
+        var camera = new Camera3D(eye, eye + new Vector3(0, -MathF.Sin(down), -MathF.Cos(down)), Vector3.UnitY, 50);
+        for (int frame = 0; frame < 60; frame++)
+        {
+            BeginDrawing();
+            ClearBackground(Color.Black);
+            BeginMode3D(camera);
+            DrawModelEx(block, new Vector3(0, -0.5f, -200), Vector3.UnitY, 0, new Vector3(60, 1, 420), new Color(180, 180, 180));
+            DrawModelEx(block, new Vector3(-11, 6, -200), Vector3.UnitY, 0, new Vector3(2, 12, 420), new Color(160, 160, 160));
+            DrawModelEx(block, new Vector3(11, 6, -200), Vector3.UnitY, 0, new Vector3(2, 12, 420), new Color(160, 160, 160));
+            EndMode3D();
+            EndDrawing();
+        }
+        return (camera, block);
+    }
+
+    [NeedsVulkanTheory(SplitAtWindowSize = true)]
+    [InlineData(GlobalIllumination.Low)]
+    [InlineData(GlobalIllumination.High)]
+    public void A_Floor_Point_None_Of_Whose_Probes_Stands_Is_Kept_As_Untaken_Where_The_Finest_Pool_Is_Full(GlobalIllumination quality)
+    {
+        // Seen at 960 by 540, the canyon asks the finest cascade for more probes than its pool
+        // holds, and many points of the floor find none of the eight about them standing. Each
+        // such point is kept as untaken with its distance, as a point past the store is, so the
+        // model pass gives it the light of the points about it or the light from beyond the
+        // probes and not the light of no probe at all.
+        var (_, block) = Canyon(960, 540, quality, () =>
+        {
+            SetAmbientLight(new Color(140, 170, 220), 1);
+            GetApp().World.Resource<GlobalIlluminationSettings>().SplitCauseRead = true;
+        });
+        var renderer = GetApp().World.Resource<Engine.Renderer>();
+        var stages = GlobalIlluminationStages.Of((GraphicsDevice)renderer.Context.Graphics!);
+        var surface = renderer.RenderWorld.TryGet<GlobalIlluminationRenderer>()!.Surface!;
+        var (causes, gathered) = (stages.ReadSplitCauses(surface), stages.ReadSurfaceGather(surface));
+        UnloadModel(block);
+
+        // A seen point holds its distance in the gather's w, and its causes read -1 for the age of
+        // its youngest probe where none of its eight stands.
+        var seen = Enumerable.Range(0, (int)(surface.Width * surface.Height)).Where(i => gathered[i * 4 + 3] >= 0).ToArray();
+        var bare = seen.Where(i => causes[i * 4 + 3] < 0).ToArray();
+        bare.Length.Should().BeGreaterThan(seen.Length / 10, $"the finest pool at {quality} is too small for the floor seen this wide");
+        bare.Should().AllSatisfy(i => gathered[i * 4].Should().Be(-1, $"a point none of whose probes stands is kept as untaken at {quality}"));
     }
 
     [NeedsVulkanTheory(Skip = SplitHolds.BounceLag)]

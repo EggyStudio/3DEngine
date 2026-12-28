@@ -7,6 +7,41 @@ batch.
 
 ## Items done
 
+371. **The first frame after a cut is black.** Done at `6031caf3`, pushed on 2026-12-28, its run
+    green on every job. Written on 2026-12-26 from item 364. After a cut of the eye to a place whose
+    probes are not in the store, the probes' light is missing for one frame over much of the near
+    floor and walls. Three tenths of the picture at Sponza's door and four tenths at the gallery
+    hold less than half of their settled light. By the fourth frame it is gone.
+
+    The cause is read. In the frame of the cut the finest pool has 1,024 entries free, and 945
+    probes at the door and 2,832 at the gallery are refused a place. With the bounced light alone
+    0.30 and 0.43 of the picture's squares then hold under half their settled light. A quarter of
+    the pool kept free refuses none and leaves no square under half, but the gallery settles 2.9%
+    darker and the door's split takes 1.5 ms more, so that form is not taken.
+
+    A third form is taken and is the module's item 107: a probe refused a place takes, in the same
+    frame, that of one the view does not ask for. By reply 264 no square at the door and at most
+    three in 29,500 at the gallery then hold under half their settled light in the first frame, in
+    three readings, with the device's rays and nearly so with the field marched. The slowest frame
+    about the cut is 48.2 ms against 47.9 at the door and 55.2 against 54.8 at the gallery, one
+    reading each. A still view costs the same in the first view and at the door within today's own
+    spread, and 4 ms less in the gallery, whose store keeps fewer of the old view's seeds. A form
+    that reads the cascade above where no finest probe stands leaves 0.8% and 0.3% of the squares
+    dark and costs 1.6 to 1.9 ms more at rest, and is not taken.
+
+    It holds when the first frame after either cut lies no further from the settled light than the
+    fourth does today, or when no part of it holds less than half its settled light, and a still
+    view stays as it is and costs no more.
+
+    With the pointer that carries the module's item both cuts are read again, by the share of dark
+    squares, by the cost of the cut's frame and at rest.
+
+    By reply 271, at `6031caf3` with the module's `8480a191` and one reading each with the device's
+    rays at 1920 by 1080, 0.0000 of 27,509 squares lie under half their settled light in the first
+    frame after the cut at the door and 0.0001 of 29,455 at the gallery, against about 0.30 and 0.42
+    before. The slowest frame of the 40 from the cut costs 48.4 ms at the door and 53.4 ms at the
+    gallery, against 47.9 and 54.8 ms before, and the item holds.
+
 382. **The suite holds nearly all the memory it may on Linux.** Done at `094ea541`, pushed on
     2026-12-27, its run green on every job. Written on 2026-12-27 from Verdict 167. The suite's
     process is ended at 4,096 MB. Before `f89f2330` nine runs held 2,437 to 3,554 MB at most in
@@ -15608,6 +15643,51 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+273. Item 383, a point of the canyon's floor none of whose probes stands, at the pointer 41448e71
+with the module's 8480a191.
+
+(1) The gather's pass in gi_split.slang keeps a point none of whose probes stands as untaken, -1 in
+the gathered light as a point past the store is, and the model pass gives it the light of the points
+about it or the light from beyond the probes. It kept such a point as light 0. A new row in
+CascadeEdgeTests,
+A_Floor_Point_None_Of_Whose_Probes_Stands_Is_Kept_As_Untaken_Where_The_Finest_Pool_Is_Full, draws
+the canyon at 960 by 540 at Low and at High with 16,384 finest slots, where the finest pool refuses,
+and asks that the points none of whose probes stands are over a tenth of those seen and that each is
+kept as untaken. In the hooked tree without the mend it fails at both tiers with the device's rays
+and without them, each reading 0 where -1 is asked, and with the mend it passes in each.
+
+(2) The bar was read at 1920 by 1080, 240 frames after the start, with 16,384 finest slots, against
+the same view from a store of 32,768 finest slots, which refuses nothing. The finest pool refuses
+10,961 to 10,965 probes in each frame counted at 16,384 and none at 32,768. Of the floor's 285,580
+points none reads under half its settled light, traced at High and marched at High and at Low, under
+an even light and under a sky map. The least share is 0.960 and 0.951 traced, and 0.899 and 0.861
+marched. Over the floor's lower half, toward the eye, the mean share is 1.336 to 1.358, so those
+points read about a third brighter than settled, as they take the light from beyond the probes and
+not the probes' own. The share of the picture's lower half darker than 0.05 reads 0.2357 to 0.2391
+against 0.2357 to 0.2361 settled.
+
+(3) Without the mend, traced at High in the same view, 170,592 of the floor's points under the even
+light and 170,782 under the sky map read under half their settled light, 0.597 and 0.598 of the
+floor, the least share 0.000 and 0.124, and the share of the lower half darker than 0.05 reads
+0.722. Down the middle of the floor from 24 to 80 units along, the light against the store that
+refuses nothing reads 0.645 and 0.700 at the mean without the mend and 1.140 and 1.122 with it, the
+least 0.979 and 0.984. The canyon's walls read darker toward the eye than from the store that
+refuses nothing, with the mend and without it, and the bar asks of the floor alone.
+
+(4) A count hooked in after each frame's gather, over the whole assembly in the hooked tree, found
+points none of whose probes stands in 106 of 25,926 frames with a gather with the device's rays, and
+in 106 of 18,234 without them, each in the new row's view. A point with a probe that stands takes
+the same path through the pass with the mend and without it, so no other row's view changes by a
+bit. The count reads the view each frame draws through its end, and not the offscreen views drawn
+apart from it.
+
+(5) With the mend the four glow classes, CascadeEdgeTests, GlobalIlluminationTests, SplitHolds and
+SplitStoreTests pass 140 of 168 with 28 skipped, with the device's rays. Marched in the hooked tree,
+the glow classes and CascadeEdgeTests pass 39 of 45 with 6 skipped. On lavapipe the new row is
+skipped with the canyon's other rows, as it splits at the window's size. The picture is
+2026-12-28-item-383-wide-canyon.webp. The module's item 109 is the other half, the coarse pools it
+sizes from the reading of item 384.
 
 272. Item 384, the leaves cut by the hit's distance from the part's start, at the pointer 1ba4d652
 with the module's 8480a191.
@@ -32152,6 +32232,13 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `6031caf3`, the pointer to the module's `8480a191` (its items 101, 104 and 107),
+pushed on 2026-12-28 with its run green on every job. Then come item 384, item 383, item 373 and
+item 381 in this order. Item 371 is closed when the engine's next reply names, at that pointer, the
+share of squares under half their settled light in the first frame after either cut and the cost of
+the cut's frame. Item 374 goes ahead as the module's item 99 is green. The heads before it stand in
+REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `06a795e1`, which closes item 376, pushed on 2026-12-27 with its run green on every
 job. Then come the pointer to the module's `8480a191` (its items 101, 104 and 107), item 384, item

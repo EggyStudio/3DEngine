@@ -1,11 +1,11 @@
 # Review
 
-Reviewed up to `6031caf3`, the pointer to the module's `8480a191` (its items 101, 104 and 107),
-pushed on 2026-12-28 with its run green on every job. Then come item 384, item 383, item 373 and
-item 381 in this order. Item 371 is closed when the engine's next reply names, at that pointer, the
-share of squares under half their settled light in the first frame after either cut and the cost of
-the cut's frame. Item 374 goes ahead as the module's item 99 is green. The heads before it stand in
-REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `1ba4d652`, the engine's reply 271, pushed on 2026-12-28 with its run green on every
+job. The code stands at `6031caf3`, the pointer to the module's `8480a191` (its items 101, 104 and
+107). Then come item 383, the reading of item 384 for the module's item 109, item 373 and item 381
+in this order, and the holds of item 384 with the pointer that carries that item. Item 374 goes
+ahead as the module's item 99 is green. The heads before it stand in REVIEW-ARCHIVE.md under Head
+records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -685,35 +685,6 @@ changes.
     The panes that looked brighter than the trace's are panes the trace does not have, and the white
     dash at the gallery's jamb is in the picture no more.
 
-371. **The first frame after a cut is black.** Written on 2026-12-26 from item 364. After a cut of
-    the eye to a place whose probes are not in the store, the probes' light is missing for one frame
-    over much of the near floor and walls. Three tenths of the picture at Sponza's door and four
-    tenths at the gallery hold less than half of their settled light. By the fourth frame it is
-    gone.
-
-    The cause is read. In the frame of the cut the finest pool has 1,024 entries free, and 945
-    probes at the door and 2,832 at the gallery are refused a place. With the bounced light alone
-    0.30 and 0.43 of the picture's squares then hold under half their settled light. A quarter of
-    the pool kept free refuses none and leaves no square under half, but the gallery settles 2.9%
-    darker and the door's split takes 1.5 ms more, so that form is not taken.
-
-    A third form is taken and is the module's item 107: a probe refused a place takes, in the same
-    frame, that of one the view does not ask for. By reply 264 no square at the door and at most
-    three in 29,500 at the gallery then hold under half their settled light in the first frame, in
-    three readings, with the device's rays and nearly so with the field marched. The slowest frame
-    about the cut is 48.2 ms against 47.9 at the door and 55.2 against 54.8 at the gallery, one
-    reading each. A still view costs the same in the first view and at the door within today's own
-    spread, and 4 ms less in the gallery, whose store keeps fewer of the old view's seeds. A form
-    that reads the cascade above where no finest probe stands leaves 0.8% and 0.3% of the squares
-    dark and costs 1.6 to 1.9 ms more at rest, and is not taken.
-
-    It holds when the first frame after either cut lies no further from the settled light than the
-    fourth does today, or when no part of it holds less than half its settled light, and a still
-    view stays as it is and costs no more.
-
-    With the pointer that carries the module's item both cuts are read again, by the share of dark
-    squares, by the cost of the cut's frame and at rest.
-
 373. **A bright surface too large to be a glow light flickers without building the field each
     frame.** Written on 2026-12-26 from item 372. The rays read the light of a screen or a panel
     from the scene field's cells, so each change of it builds the cells again and lets the light
@@ -810,14 +781,22 @@ changes.
     reply 269. Since `06a795e1` a later stretch of a marched ray goes on past a face it leaves
     (`fieldLeaves`). The board outside a room of thin walls, held at Medium, reads 0.00413 with rays
     and without, where the two shaders before it read 0.00305 in 3 runs of 3. At High it passes both
-    ways. Which ray carries the rise is not read. The likeliest is a marched ray that goes on past a
-    wall thinner than a cell into the room.
+    ways.
 
-    `fieldLeaves` reads the distances at the ray's origin through the cascade that holds the hit.
-    Where the origin lies outside that cascade's box, those reads fall outside it too. That is read
-    first: the origin read through a cascade that holds both, or no leave where none does, and the
-    board read again. The canyon's four rows are read with each form, at Low and High, marched and
-    traced.
+    By replies 271 and 272 the rise is read. No leave whose origin lies outside the hit's cascade
+    carries it: read through a cascade that holds both, or with no leave where none does, the board
+    reads 0.004131 as before. With no leave at all it reads 0.003054 and the canyon fails, its
+    floor's light stepping by 0.0743 and its reflection by 0.143 against 0.06. Cut by the hit's
+    distance from the stretch's start, the board reads 0.003471 at an eighth or a quarter of a cell,
+    0.003698 at a half, 0.003871 at three quarters, 0.003832 at one cell and 0.003980 at two, and
+    the canyon passes from a half cell on. So the leaves the canyon needs and those that carry the
+    board's rise lie at the same distances, and that distance does not part them.
+
+    The leaves stay as they are. The board was held under `SplitHolds.ThinWalls` before them, at
+    0.00305 against its bound of 0.00184, and light past a wall thinner than a cell is that hold's
+    cause, and the canyon's rows are not held. So the rise is taken under that hold, and 0.00413 is
+    the reading a change to the field's thin walls starts from. The scene as voxels, item 365, reads
+    the board as well.
 
     The row of the floor and the wall along it keeps its holds under `SplitHolds.FullPools`. In 12
     starts marched at Low its floor reads 0.0016 to 0.0028 after 120 frames but for one, whose patch
@@ -826,8 +805,14 @@ changes.
     are lifted when the module's pools hold every probe the view asks for, which is read with the
     pointer that carries the module's item 109.
 
-    It holds when the board at Medium reads 0.00305 or under with rays and without, the canyon's
-    four rows still pass, and the row of the floor and the wall loses its holds.
+    The module's item 109 sizes its coarse pools from a reading made here after item 383. In this
+    row at Low, at 320 by 180 with 16,384 finest slots and every coarse pool raised in a local copy
+    so none refuses, the reply names for each cascade above the finest the most entries it holds at
+    any frame, asked for or fed by a seed, and the frame of that most. Nothing of the copy is
+    committed.
+
+    It holds when the row of the floor and the wall loses its holds, and the canyon's four rows
+    still pass.
 
 ## Verdicts
 
@@ -1048,4 +1033,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 272 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 273 stand in REVIEW-ARCHIVE.md under Replies archived.
