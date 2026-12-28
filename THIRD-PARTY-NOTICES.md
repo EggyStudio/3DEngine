@@ -2,8 +2,10 @@
 
 3DEngine is under the Mozilla Public License 2.0 (`LICENSE`). The `3DEngine` package carries the
 engine's own code, its generator, the shaders compiled from its own sources, csg.js's partition
-written in C#, three of Bevy's tonemapping tables and CORTAO's shaders and occluder table, below, and it depends on the packages below, which a restore fetches with their own license files. They are named here
-with their licenses, so a game shipped on the engine can say what it carries.
+written in C#, three of Bevy's tonemapping tables, CORTAO's shaders and occluder table and a
+picture made from NASA's map of the moon, below, and it depends on the packages below, which a
+restore fetches with their own license files. They are named here with their licenses, so a game
+shipped on the engine can say what it carries.
 
 | Library | Used for | License | Source |
 |---|---|---|---|
@@ -99,6 +101,26 @@ their supercompression swapped from Zstandard to zlib by `build/bevy-luts.py`, w
 | Blender's filmic table, `blender_filmic.ktx2` | Blender's Filmic view transform, sampled in Blender | https://www.blender.org |
 | The ACES fit, `Tonemap.AcesFitted` | Stephen Hill, from Matt Pettineo's BakingLab | https://github.com/TheRealMJP/BakingLab |
 | The somewhat boring display transform, `Tonemap.SomewhatBoring` | Tomasz Stachowiak | https://github.com/bevyengine/bevy |
+
+## NASA's map of the moon
+
+The package carries one picture made from a map of NASA's, `near_side.png` in
+`source/shaders/moon`, the moon's near side as the day sky draws it through air.
+`build/moon-map.py` makes it from `lroc_color_2k.jpg`, the color map of 2048 by 1024 pixels on the
+page of the CGI Moon Kit (https://svs.gsfc.nasa.gov/4720/), as a disc in gray seen from far off,
+its values divided by their mean. The original's SHA-256 is
+`f7130a1822681fa7512d7dcfd40db8c10b9ba4f06777910348698260ed7a2170`.
+
+Credit is to NASA's Scientific Visualization Studio, by that page Ernie Wright (USRA), visualizer,
+and Noah Petro (NASA/GSFC), scientist. The map is made from the Lunar Reconnaissance Orbiter
+Camera's Hapke Normalized WAC Mosaic, of Arizona State University. The page notes no exception to
+the studio's terms, which stand at https://science.nasa.gov/svs/svs-faq/ and read
+
+> All of our content is in the public domain (unless otherwise noted), meaning that it is free to
+> download, use, and redistribute for whatever purposes you see fit.
+
+NASA asks to be named as the source of what it makes and that no use suggest its endorsement
+(https://www.nasa.gov/nasa-brand-center/images-and-media/). It does not endorse 3DEngine.
 
 The examples in `3DEngine.Examples` that carry raylib's names are raylib's examples
 (https://github.com/raysan5/raylib/tree/master/examples, zlib) written again for the flat API, each

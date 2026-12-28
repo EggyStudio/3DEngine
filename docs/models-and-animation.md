@@ -396,11 +396,11 @@ made and the horizon it set.
 
 On a sky with air `DrawSkybox` draws the sun and the moon round and at their true size, each about
 half a degree across, with the bright stars and the Milky Way at their places by their luminance.
-The moon falls behind the sun by the share of its month gone, its face lit from where the sun
-stands, and is full on the night of the 25th day, when it stands opposite the sun and is up all
-night. `GetSkySunDirection` and `GetSkyMoonDirection` give the ways toward the two, to aim a camera
-or a game's own rays by. A camera set for a sunlit field shows none of the night, so a program sets
-its exposure by the hour or by the sun's height.
+The moon falls behind the sun by the share of its month gone, its face NASA's map of the near
+side, lit from where the sun stands, and is full on the night of the 25th day, when it stands
+opposite the sun and is up all night. `GetSkySunDirection` and `GetSkyMoonDirection` give the ways
+toward the two, to aim a camera or a game's own rays by. A camera set for a sunlit field shows
+none of the night, so a program sets its exposure by the hour or by the sun's height.
 
 On a sky without air it draws pictures of them, each a square body of eight pixels with a glow about
 it, the moon in one of eight phases, full on the first night and a phase a day after, and 3,000
@@ -408,11 +408,12 @@ stars as squares, which come out as the day fades, thin over the lowest 20 degre
 the sun and the moon. They turn with the sky, behind everything the world draws, and dim as they
 sink into the horizon's band.
 
-The `core_day_sky` example stands in a ring of stones under the earth's air, looking toward the sun
-by day and the moon by night, its camera's exposure set by the sun's height. Z looks close through a
-narrow lens, which by night is exposed for the moon's face and shows its phase. `./e3d command
-sky.time 18` sets any program's day sky to an hour, as the example's pictures are taken at noon, a
-quarter to six in the evening and midnight, and close on the moon a week later.
+The `core_day_sky` example stands in a ring of stones under the earth's air, looking toward the
+sun by day and the moon by night, its camera's exposure set by the sun's height. Z looks close
+through a narrow lens, which by night is exposed for the moon's face and shows its seas and its
+phase. `./e3d command sky.time 18` sets any program's day sky to an hour, as the example's
+pictures are taken at noon, a quarter to six in the evening and midnight, and close on the moon a
+week later.
 
 ## Many copies of one mesh
 

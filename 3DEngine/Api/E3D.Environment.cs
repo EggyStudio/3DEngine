@@ -85,6 +85,7 @@ public static partial class E3D
 
     private static ModelMesh _skyMesh;
     private static Texture2D _skySun, _skyMoon;
+    private static Texture2D? _skyMoonMap;
     private static ShaderBuffer _skyStars;
     private static Shader _skyShader;
     private static bool _skyShaderFailed;
@@ -120,14 +121,22 @@ public static partial class E3D
         // stars and the Milky Way by theirs, which the air's daylight outshines by day as it does
         // in the sky (DaySky.Night).
         var moon = daySky?.MoonDisc;
+        // Both are loaded with the first draw of a sky with air, so no later frame waits for them
+        // as the moon rises.
+        if (daySky is { Day.Atmosphere: not null })
+        {
+            if (!_skyStars.IsValid) _skyStars = LoadShaderBuffer<uint>(DaySky.StarGrid());
+            _skyMoonMap ??= MoonMap();
+        }
+        var map = _skyMoonMap ?? default;
+        SetShaderValueTexture(shader, GetShaderLocation(shader, "moonMap"), map);
         SetShaderValue(shader, GetShaderLocation(shader, "moonDisc"),
-            moon is { } m ? new Vector4(m.Toward, MathF.Cos(float.DegreesToRadians(Atmosphere.Moon.AngularDiameter / 2))) : Vector4.Zero);
+            moon is { } m ? new Vector4(m.Toward, MathF.Sin(float.DegreesToRadians(Atmosphere.Moon.AngularDiameter / 2))) : Vector4.Zero);
         SetShaderValue(shader, GetShaderLocation(shader, "moonLight"), moon is { } ml ? new Vector4(ml.Lit, ml.Earthshine) : Vector4.Zero);
-        SetShaderValue(shader, GetShaderLocation(shader, "moonSun"), moon is { } ms ? new Vector4(ms.TowardSun, 0) : Vector4.Zero);
+        SetShaderValue(shader, GetShaderLocation(shader, "moonSun"), moon is { } ms ? new Vector4(ms.TowardSun, map.IsValid ? 1 / DaySky.MoonMapMean : 0) : Vector4.Zero);
         var night = daySky is { Day.Atmosphere: { } air } ? (Air: air, Turn: DaySky.SiderealTurn(daySky.Hour, daySky.Days)) : default((Atmosphere.Air Air, Vector2 Turn)?);
         if (night is { } n)
         {
-            if (!_skyStars.IsValid) _skyStars = LoadShaderBuffer<uint>(DaySky.StarGrid());
             SetShaderValueBuffer(shader, GetShaderLocation(shader, "stars"), _skyStars);
             var zenith = n.Air.Transmittance(0, 1);
             SetShaderValue(shader, GetShaderLocation(shader, "nightSky"),
@@ -181,6 +190,27 @@ public static partial class E3D
         SetTextureFilter(texture, TextureFilter.Point);
         SetTextureWrap(texture, TextureWrap.Clamp);
         return texture;
+    }
+
+    // The picture of the moon's near side, filtered between its levels so a small disc keeps its
+    // mean, or none where the file is not beside the program, which leaves the disc plain.
+    private static Texture2D MoonMap()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "source", "shaders", "moon", "near_side.png");
+        if (!File.Exists(path))
+        {
+            ApiLogger.Warn("DrawSkybox: the picture of the moon is not available, so its disc is drawn plain.");
+            return default;
+        }
+        var picture = LoadImageFromMemory(".png", File.ReadAllBytes(path));
+        // A device may round the bytes of each smaller level down, which the same rounding of the
+        // picture's complement in green takes out again.
+        for (int i = 0; i < picture.Data.Length; i += 4) picture.Data[i + 1] = (byte)(255 - picture.Data[i]);
+        var map = LoadTextureFromImage(picture);
+        GenTextureMipmaps(ref map);
+        SetTextureFilter(map, TextureFilter.Trilinear);
+        SetTextureWrap(map, TextureWrap.Clamp);
+        return map;
     }
 
     /// <summary>Draws the environment map as the sky behind everything, untinted.</summary>
@@ -273,9 +303,9 @@ public static partial class E3D
     private static void ForgetSky()
     {
         _skyMesh = default;
-        foreach (var picture in (ReadOnlySpan<Texture2D>)[_skySun, _skyMoon])
+        foreach (var picture in (ReadOnlySpan<Texture2D>)[_skySun, _skyMoon, _skyMoonMap ?? default])
             if (_app is not null && picture.IsValid && IsTextureValid(picture)) UnloadTexture(picture);
-        (_skySun, _skyMoon) = (default, default);
+        (_skySun, _skyMoon, _skyMoonMap) = (default, default, null);
         if (_app is not null && _skyStars.IsValid && IsShaderBufferValid(_skyStars)) UnloadShaderBuffer(_skyStars);
         _skyStars = default;
         _skyShader = default;

@@ -88,11 +88,11 @@ public static class CoreDaySky
     }
 
     // The eye turned to the sun or the moon itself through a narrow lens, in which either, half a
-    // degree across, fills a fifth of the picture's height.
+    // degree across, fills two fifths of the picture's height.
     private static Camera3D Close(Vector3 toward)
     {
         var eye = new Vector3(0, 1.7f, 0);
-        return new Camera3D(eye, eye + toward, Vector3.UnitY, 2.5f);
+        return new Camera3D(eye, eye + toward, Vector3.UnitY, 1.25f);
     }
 
     // The eye among the stones, looking along the ground toward a way in the sky, tipped up 25

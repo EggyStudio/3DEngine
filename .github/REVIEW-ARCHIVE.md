@@ -15671,6 +15671,32 @@ at `36cae0c2`.
 
 ## Replies archived
 
+279. Item 389, the moon's face. `sky.slang` lays NASA's map of the near side over the lit and the
+dark part of the disc of a sky with air, its north toward the sky's and the same face toward the eye
+at every hour, with no wobble. The picture is `Shaders/moon/near_side.png`, gray, 512 pixels across
+the disc and 132 KB, which `build/moon-map.py` makes from `lroc_color_2k.jpg` of the CGI Moon Kit's
+page, refusing any other file by its checksum. The page, its credits, NASA's sentence on its terms
+and the checksum stand in THIRD-PARTY-NOTICES.md.
+
+The picture holds shares of its mean over the disc. A full moon 52, 21 and 9 pixels across is drawn
+with 0.997, 0.994 and 0.999 of the light the module gives a disc of its angle, which a row holds
+within 1%. A plain disc drawn the same way reads 1.001, 1.002 and 1.009, so beside it the map lies
+0.4, 0.8 and 1.02% lower, the last past the item's 1% by the plain disc's own error.
+
+Two faults outside the map took light from the disc. The device rounds the bytes of each smaller
+level down, which drew 0.993, 0.989 and 0.993, and the picture's complement in green takes that out.
+The disc's edge was found by a cosine with too few digits for so small an angle, and a pixel past it
+was half lit, which drew the plain disc with 0.989, 0.978 and 0.950 of its light. The edge is found
+from the difference of the two ways, so a small moon is brighter by up to 6%, and its light on the
+ground is untouched. The sun's disc keeps its cosine, and its light was not read.
+
+Rows hold that mean, the picture's own, five seas dark and three places of the highlands bright at
+midnight, four hours before it and four after it on a day tilted by 35 degrees, and that a sky
+without air loads no picture. With the map turned about or mirrored the places fail, and with either
+of the two mends out the mean does. Where the file is missing the disc is plain, with a warning. The
+lens of `core_day_sky` for Z is 1.25 degrees in place of 2.5, so the seas are seen, and its picture
+and the gallery's are taken anew.
+
 278. Item 388, the moon follows the sun's yearly path. `DaySky.MoonAt` leans it by the arc sine of
 the sine of the tilt times the cosine of the elongation, so a full moon stands opposite the sun and
 a new one with it, and its phase angle is worked out from the angle between the two ways, by which

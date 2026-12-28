@@ -14,6 +14,13 @@ internal sealed partial class DaySky
     internal const int StarCells = 32;
 
     /// <summary>
+    /// The value the picture of the moon's near side holds for its mean over the disc, by which
+    /// <c>build/moon-map.py</c> writes it, so a disc drawn by it has the mean luminance of a
+    /// plain one.
+    /// </summary>
+    internal const float MoonMapMean = 110f / 255;
+
+    /// <summary>
     /// The day of the year the sky's first day is, the March equinox's, whose sun the day sky's
     /// path, rising due east and setting due west, stands for.
     /// </summary>

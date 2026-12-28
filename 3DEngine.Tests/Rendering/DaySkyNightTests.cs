@@ -161,11 +161,11 @@ public sealed class DaySkyNightTests : IDisposable
     }
 
     // Eight frames of the window drawing the night, the last of them left on the device.
-    private static void DrawNight(float hours, Vector3 toward, float fovy, int width, int height, float tilt = 0)
+    private static void DrawNight(float hours, Vector3 toward, float fovy, int width, int height, float tilt = 0, bool air = true)
     {
         var config = Config.Default.WithWindow("night", width, height) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
-        SetSkyDay(new SkyDay { Minutes = 0, Tilt = tilt, Atmosphere = Earth });
+        SetSkyDay(new SkyDay { Minutes = 0, Tilt = tilt, Atmosphere = air ? Earth : null });
         Made(Earth);
         SetSkyTime(hours);
         SetCameraExposure(100, 1, 1);
@@ -216,24 +216,94 @@ public sealed class DaySkyNightTests : IDisposable
         corner.Should().BeApproximately(0.168, 0.025, "the star is a point, its light on the few pixels about it");
     }
 
-    [NeedsVulkanFact]
+    [NeedsVulkanTheory]
     [Trait("Category", "Render")]
-    public void The_Moon_Is_Drawn_Half_A_Degree_Across_At_Its_Sunlit_Luminance()
+    [InlineData(2f)]
+    [InlineData(5f)]
+    [InlineData(12f)]
+    public void The_Full_Moon_Is_Drawn_Half_A_Degree_Across_With_The_Mean_Of_Its_Sunlit_Luminance(float fovy)
     {
-        // At midnight of the 25th day the moon is a day from full near the meridian. Seen 2 degrees
-        // high in 200 pixels, its disc is some 52 pixels across, and its middle reads the module's
-        // sunlit luminance at its phase through the air along its way.
-        var (toMoon, phaseAngle) = DaySky.MoonAt(0, 0, 24);
-        const int Width = 200, Height = 200;
-        const float Fovy = 2;
-        var light = Night(24 * 24, toMoon, Fovy, Width, Height, out var preExposure);
-        var middle = Luminance(light, Width, Width / 2, Height / 2);
-        var through = Atmosphere.Colorimetry.Luminance(Earth.Transmittance(0, toMoon.Y));
-        var lit = Atmosphere.Moon.LitLuminance(phaseAngle) * through;
-        (middle / preExposure).Should().BeApproximately(lit, lit * 0.05f, "the sunlit face's luminance");
-        var across = Enumerable.Range(0, Width).Count(x => Luminance(light, Width, x, Height / 2) > middle * 0.5f);
-        var expected = Atmosphere.Moon.AngularDiameter / Fovy * Height;
-        across.Should().BeInRange((int)(expected * 0.9f), (int)(expected * 1.1f) + 1, "the disc spans the moon's half degree");
+        // At a midnight whose moon is full, the light of the disc summed over the frame against
+        // that of a plain disc of the moon's angle at the module's sunlit luminance through the
+        // air along its way. In 200 pixels the disc is some 52 across at 2 degrees high, 21 at 5
+        // and 9 at 12, each drawn from smaller levels of the picture.
+        var (toMoon, phaseAngle) = DaySky.MoonAt(0, 0, FullMidnight);
+        Atmosphere.Moon.LitShare(phaseAngle).Should().BeGreaterThan(0.9995f, "the whole face is lit");
+        const int Size = 200;
+        var light = Night(24 * FullMidnight, toMoon, fovy, Size, Size, out var preExposure);
+        var lit = Atmosphere.Moon.LitLuminance(phaseAngle) * Atmosphere.Colorimetry.Luminance(Earth.Transmittance(0, toMoon.Y)) * preExposure;
+        var background = Luminance(light, Size, 2, 2);
+        var sum = Enumerable.Range(0, Size * Size).Sum(i => (double)(Luminance(light, Size, i % Size, i / Size) - background));
+        var across = MathF.Tan(float.DegreesToRadians(Atmosphere.Moon.AngularDiameter / 2)) / MathF.Tan(float.DegreesToRadians(fovy / 2)) * Size;
+        (sum / (Math.PI / 4 * across * across) / lit).Should().BeApproximately(1, 0.01, "the picture of its face moves the disc's mean by nothing");
+        Enumerable.Range(0, Size).Count(x => Luminance(light, Size, x, Size / 2) > lit * 0.2f)
+            .Should().BeInRange((int)(across * 0.9f), (int)(across * 1.1f) + 1, "the disc spans the moon's half degree");
+    }
+
+    // The day of the sky's first year whose midnight is the nearest to a full moon.
+    private static int FullMidnight => Enumerable.Range(0, 365).MinBy(day => DaySky.MoonAt(0, 0, day).PhaseAngle);
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void The_Moons_Picture_Holds_Its_Mean_Over_The_Disc()
+    {
+        var picture = LoadImageFromMemory(".png", File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "source", "shaders", "moon", "near_side.png")));
+        picture.Width.Should().Be(picture.Height);
+        var disc = Enumerable.Range(0, picture.Width * picture.Height)
+            .Where(i => new Vector2(i % picture.Width + 0.5f, i / picture.Width + 0.5f) is var at && Vector2.Distance(at, new Vector2(picture.Width / 2f)) < picture.Width / 2f)
+            .Average(i => picture.Data[i * 4] / 255.0);
+        (disc / DaySky.MoonMapMean).Should().BeApproximately(1, 0.002);
+    }
+
+    [NeedsVulkanTheory]
+    [Trait("Category", "Render")]
+    [InlineData(0f, 0f)]
+    [InlineData(-4f, 0f)]
+    [InlineData(4f, 35f)]
+    public void The_Moons_Seas_Stand_At_Their_Places_Whatever_The_Hour(float hour, float tilt)
+    {
+        // About the full moon high at midnight, low in the east four hours before and in the west
+        // four after, places of the near side by their longitude, east above 0, and latitude, each
+        // the mean of 9 pixels in shares of the disc's. The west of the sky is the way the moon
+        // moves, to which the moon's own east lies.
+        var hours = 24 * FullMidnight + hour;
+        Vector3 Toward(float at) => DaySky.MoonAt(at % 24, tilt, (int)(at / 24)).Toward;
+        var toMoon = Toward(hours);
+        const int Size = 200;
+        const float Fovy = 0.6f;
+        var light = Night(hours, toMoon, Fovy, Size, Size, out var preExposure, tilt);
+        var lit = Atmosphere.Moon.LitLuminance(DaySky.MoonAt(hours % 24, tilt, (int)(hours / 24)).PhaseAngle)
+            * Atmosphere.Colorimetry.Luminance(Earth.Transmittance(0, toMoon.Y)) * preExposure;
+        var west = Vector3.Normalize(Toward(hours + 0.05f) - Toward(hours - 0.05f));
+        var north = Vector3.Normalize(-Vector3.UnitZ - toMoon * Vector3.Dot(-Vector3.UnitZ, toMoon));
+        var right = Vector3.Normalize(Vector3.Cross(toMoon, Math.Abs(toMoon.Y) > 0.99f ? Vector3.UnitZ : Vector3.UnitY));
+        var up = Vector3.Cross(right, toMoon);
+        float Share(float longitude, float latitude)
+        {
+            var (sinLongitude, _) = MathF.SinCos(float.DegreesToRadians(longitude));
+            var (sinLatitude, cosLatitude) = MathF.SinCos(float.DegreesToRadians(latitude));
+            var way = (west * (cosLatitude * sinLongitude) + north * sinLatitude) * MathF.Tan(float.DegreesToRadians(Atmosphere.Moon.AngularDiameter / 2));
+            var scale = Size / 2f / MathF.Tan(float.DegreesToRadians(Fovy / 2));
+            var (x, y) = ((int)(Size / 2f + Vector3.Dot(way, right) * scale), (int)(Size / 2f - Vector3.Dot(way, up) * scale));
+            return Enumerable.Range(0, 9).Average(i => Luminance(light, Size, x + i % 3 - 1, y + i / 3 - 1)) / lit;
+        }
+        foreach (var (sea, longitude, latitude) in new[] { ("Crisium", 59f, 17f), ("Serenitatis", 18f, 27f), ("Imbrium", -16f, 35f), ("Nubium", -16f, -20f), ("Humorum", -39f, -24f) })
+            Share(longitude, latitude).Should().BeLessThan(0.85f, $"Mare {sea} is dark");
+        foreach (var (land, longitude, latitude) in new[] { ("the highlands by Albategnius", 5f, -14f), ("the southern highlands", 16f, -38f), ("Tycho's rim", -11f, -45f) })
+            Share(longitude, latitude).Should().BeGreaterThan(1.1f, $"{land} are bright");
+    }
+
+    [NeedsVulkanTheory]
+    [Trait("Category", "Render")]
+    [InlineData(false, 0)]
+    [InlineData(true, 1)]
+    public void Only_A_Sky_With_Air_Loads_The_Moons_Picture(bool air, int pictures)
+    {
+        DrawNight(24 * FullMidnight, Vector3.UnitY, 60, 32, 32, air: air);
+        var textures = GetApp().World.Resource<TextureStore>();
+        var held = Enumerable.Range(1, 64).Where(id => textures.SizeOf(id) is (512, 512)).ToList();
+        held.Should().HaveCount(pictures);
+        held.All(id => textures.HasMipmaps(id)).Should().BeTrue("a small disc is drawn from the picture's smaller levels");
     }
 
     [NeedsVulkanFact]
@@ -245,9 +315,9 @@ public sealed class DaySkyNightTests : IDisposable
         var (toMoon, phaseAngle) = DaySky.MoonAt(0, 35, 24);
         const int Width = 200, Height = 200;
         const float Fovy = 2;
-        var light = Night(24 * 24, toMoon, Fovy, Width, Height, out _, 35);
-        var middle = Luminance(light, Width, Width / 2, Height / 2);
-        var sunlit = Enumerable.Range(0, Width * Height).Count(i => Luminance(light, Width, i % Width, i / Width) > middle * 0.5f);
+        var light = Night(24 * 24, toMoon, Fovy, Width, Height, out var preExposure, 35);
+        var lit = Atmosphere.Moon.LitLuminance(phaseAngle) * Atmosphere.Colorimetry.Luminance(Earth.Transmittance(0, toMoon.Y)) * preExposure;
+        var sunlit = Enumerable.Range(0, Width * Height).Count(i => Luminance(light, Width, i % Width, i / Width) > lit * 0.2f);
         var across = Atmosphere.Moon.AngularDiameter / Fovy * Height;
         var share = sunlit / (MathF.PI / 4 * across * across);
         share.Should().BeApproximately(Atmosphere.Moon.LitShare(phaseAngle), 0.04f, "the face is lit as its light is");
