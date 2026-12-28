@@ -23,9 +23,9 @@ run gave no result run again, each running those tests alone, the rest counted f
 run printed, so a run lost a test short of its end goes on from where it was rather than starting
 over. A part is a name after `Engine.Tests.` that holds thirty tests or more, as `Rendering`, and
 everything else is one more, whose filter is the negation of the others, so no test falls between
-two parts. A part named in --split runs in as many processes as it says, its test classes sorted by
-name and dealt to them in turn, the last taking every class the others do not name, so a class added
-later runs there. A class named after a + runs in a process of its own, as
+two parts. A part named in --split runs in as many processes as it says, each test class in the one
+a checksum of its name gives, so a class added or taken away moves no other, the last taking every
+class the others do not name. A class named after a + runs in a process of its own, as
 Rendering=2+GlobalIlluminationTests, and is dealt to none of the others, so a class that takes as
 long as the rest of its part together does not hold them back past their limit. Named with a count
 after a /, as GlobalIlluminationTests/2, it runs in as many processes, its methods sorted by name
@@ -71,6 +71,7 @@ import subprocess
 import sys
 import time
 import xml.etree.ElementTree as ET
+import zlib
 from collections import Counter
 from datetime import datetime
 
@@ -511,7 +512,8 @@ def slowest_of(times):
 def parts_of(names, splits=None):
     """A process for each name after Engine.Tests. that holds PART_SIZE tests or more, as many as
     splits gives a name, as 2 or 2+SomeTests, with one more for each class named after a +, or as
-    many as a class's count after a / says, as 2+SomeTests/2, and one for the rest."""
+    many as a class's count after a / says, as 2+SomeTests/2, and one for the rest. A class's
+    process is taken from its own name, so a class added or taken away moves no other."""
     counts = Counter(segment(name) for name in names)
     large = sorted(name for name, count in counts.items() if count >= PART_SIZE and name)
     parts = []
@@ -546,18 +548,28 @@ def parts_of(names, splits=None):
                 part.methods = None if last else set(held)
                 parts.append(part)
         rest = [c for c in classes if c not in alone]
-        dealt = [rest[k::max(1, pieces)] for k in range(max(1, pieces))]
-        for k, held in enumerate(dealt[:-1]):
-            part = Process(f"{name} {k + 1}", "|".join(f"FullyQualifiedName~{PREFIX}{name}.{c}." for c in held))
-            part.part, part.classes = name, set(held)
+        # A process no class falls to is left out, since a filter of no class takes every test, and
+        # the last one kept takes the part but the classes the others name.
+        dealt = {k: [c for c in rest if process_of(c, max(1, pieces)) == k] for k in range(1, max(1, pieces) + 1)}
+        dealt = {k: held for k, held in dealt.items() if held}
+        *named, last = dealt or [max(1, pieces)]
+        for k in named:
+            part = Process(f"{name} {k}", "|".join(f"FullyQualifiedName~{PREFIX}{name}.{c}." for c in dealt[k]))
+            part.part, part.classes = name, set(dealt[k])
             parts.append(part)
-        taken = alone + [c for held in dealt[:-1] for c in held]
-        part = Process(f"{name} {pieces}", "&".join([f"FullyQualifiedName~{PREFIX}{name}."] + [f"FullyQualifiedName!~{PREFIX}{name}.{c}." for c in taken]))
+        taken = alone + [c for k in named for c in dealt[k]]
+        part = Process(f"{name} {last}", "&".join([f"FullyQualifiedName~{PREFIX}{name}."] + [f"FullyQualifiedName!~{PREFIX}{name}.{c}." for c in taken]))
         part.part = name
         parts.append(part)
     rest = "&".join(f"FullyQualifiedName!~{PREFIX}{name}." for name in large)
     parts.append(Process("everything else", rest or None))
     return parts
+
+
+def process_of(name, pieces):
+    """The process of a part's pieces that a class runs in, from 1, by the CRC-32 of its name, which
+    is the same in every run, where Python's own hash of a string changes with each."""
+    return zlib.crc32(name.encode()) % pieces + 1
 
 
 def class_of(name):

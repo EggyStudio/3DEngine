@@ -32345,6 +32345,13 @@ scattering and what follows it, and item 7 for a wait.
 
 ## Head records
 
+Reviewed up to `9bcc008e`, the engine's reply 274, pushed on 2026-12-28 with no run, as it changes
+only the review's files. The code stands at `43456e1f`, which closes item 383, pushed on 2026-12-28
+with its run green on every job. Then come item 373 and item 381 in this order, and the holds of
+item 384 with the pointer that carries the module's item 109 and its coarse pools. Item 374 goes
+ahead as the module's item 99 is green. The heads before it stand in REVIEW-ARCHIVE.md under Head
+records.
+
 Reviewed up to `1ba4d652`, the engine's reply 271, pushed on 2026-12-28 with its run green on every
 job. The code stands at `6031caf3`, the pointer to the module's `8480a191` (its items 101, 104 and
 107). Then come item 383, the reading of item 384 for the module's item 109, item 373 and item 381

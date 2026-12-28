@@ -21,6 +21,14 @@ floor's points under the even light and 0.598 under the sky map read under half 
 store that refuses nothing, and after, none. Down the middle the mean goes from 0.645 to 1.140 of
 that light under the even light and from 0.700 to 1.122 under the sky map.
 
+![](.github/assets/readings/2026-12-28-item-373-flicker-held.webp)
+A screen in a dark room whose light flickers by 0.3, 3 m by 1.7 m at cells of an eighth meter and 5
+m by 2.2 m at the default cells, each at the 64th and the 400th frame kept from the flicker's 910th
+with the device's ray queries on, and each 8 px square of the frame against the flicker's mean less
+the same over the 5 by 5 squares about it, drawn on the development GPU at 1920 by 1080 in a tree at
+the engine's 9bcc008e with the RadianceCascades module at its 8480a191, without item 373's sources
+and with them.
+
 Done that day
 
 - Item 371 at `6031caf3`. The first frame after a cut is black.

@@ -18,8 +18,9 @@ order. Where E3D_STANDIN_HANG names a class, a part whose tests are all that cla
 them, the later in the list the longer each took, and then hangs. Told compile, a run that holds
 Drawing's fourth test fails it as a pipeline's failed compile does, and every test of Rendering
 after it as a process whose compiler died fails them, and Drawing's second with a cause of its own,
-and a run that does not hold the fourth passes. Each result says when its test started, a second
-after the one before it.
+and a run that does not hold the fourth passes. Where E3D_STANDIN_ADDED names a class, five tests of
+it under Rendering are listed and run beside the others. Each result says when its test started, a
+second after the one before it.
 """
 
 import os
@@ -32,6 +33,8 @@ TESTS = ([f"Engine.Tests.Rendering.Drawing.Draws_{i}" for i in range(30)]
          + [f"Engine.Tests.Rendering.Shadows.Falls_{i}" for i in range(5)]
          + [f"Engine.Tests.Api.Calls.Answers_{i}" for i in range(35)]
          + [f"Engine.Tests.NormTests.N_1_{i}" for i in range(5)])
+if os.environ.get("E3D_STANDIN_ADDED"):
+    TESTS += [f"Engine.Tests.Rendering.{os.environ['E3D_STANDIN_ADDED']}.Holds_{i}" for i in range(5)]
 
 
 def duration_of(name):

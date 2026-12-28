@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using FluentAssertions;
 
 namespace Engine.Tests.Scripts;
@@ -270,8 +271,33 @@ public sealed class TestScriptTests : IDisposable
         exit.Should().Be(0);
         File.ReadAllLines(_folder.File("digest.md"))[0].Should().Contain("80 passed, 0 failed, 0 skipped, 0 without a result", "each test runs in one process");
         Lines(log).Should().Contain(line => line.StartsWith("Rendering Lighting: 5 passed", StringComparison.Ordinal), "the class named runs alone")
-            .And.Contain(line => line.StartsWith("Rendering 1: 30 passed", StringComparison.Ordinal), "the rest are dealt by their names, Drawing first")
-            .And.Contain(line => line.StartsWith("Rendering 2: 5 passed", StringComparison.Ordinal), "and the last takes what the others leave but the class named");
+            .And.Contain(line => line.StartsWith("Rendering 1: 5 passed", StringComparison.Ordinal), "the rest are dealt by their names, Shadows to the first")
+            .And.Contain(line => line.StartsWith("Rendering 2: 30 passed", StringComparison.Ordinal), "and the last takes what the others leave but the class named");
+    }
+
+    [NeedsPythonFact]
+    public void A_Class_Added_To_A_Split_Part_Moves_No_Other_To_Another_Process()
+    {
+        // Dealt in turn, a class added would move every class named after it, and two slow classes
+        // could come to share a process and run out its time.
+        var before = Processes(null);
+        before.Select(p => p.Class).Should().BeEquivalentTo(["Drawing", "Lighting", "Shadows"], "each class runs in one process");
+        before.Select(p => p.Process).Distinct().Should().HaveCount(2, "the part runs in two");
+        foreach (var added in new[] { "Ambient", "Fog", "Zoom" })
+            Processes(added).Where(p => p.Class != added).Should().BeEquivalentTo(before, $"{added} takes its own process by its name and leaves the others theirs");
+
+        // The process each of the part's classes ran in, by the results file that holds its tests.
+        (string Class, string Process)[] Processes(string? added)
+        {
+            var results = Path.Combine(_folder.Path, added ?? "before");
+            var environment = new Dictionary<string, string>();
+            if (added is not null) environment["E3D_STANDIN_ADDED"] = added;
+            var (exit, log) = Script(environment, "--parts", "--split", "Rendering=2",
+                "--dotnet", $"{Probes.Python.Value} 3DEngine.Tests/Scripts/dotnet_standin.py", "--results", results);
+            exit.Should().Be(0, log);
+            return [.. Directory.GetFiles(results, "results-Rendering-*.trx").SelectMany(file => Regex.Matches(File.ReadAllText(file), @"testName=""Engine\.Tests\.Rendering\.(\w+)\.")
+                .Select(test => (test.Groups[1].Value, Path.GetFileName(file)))).Distinct()];
+        }
     }
 
     [NeedsPythonFact]

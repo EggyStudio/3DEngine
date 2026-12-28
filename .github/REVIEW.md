@@ -1,11 +1,11 @@
 # Review
 
-Reviewed up to `9bcc008e`, the engine's reply 274, pushed on 2026-12-28 with no run, as it changes
-only the review's files. The code stands at `43456e1f`, which closes item 383, pushed on 2026-12-28
-with its run green on every job. Then come item 373 and item 381 in this order, and the holds of
-item 384 with the pointer that carries the module's item 109 and its coarse pools. Item 374 goes
-ahead as the module's item 99 is green. The heads before it stand in REVIEW-ARCHIVE.md under Head
-records.
+Reviewed up to `6ca798b9`, item 373, pushed on 2026-12-28. Its run is red in macos (2) alone, by
+Verdict 168, whose mend comes first, in a commit of its own. Item 373 is done once that commit's run
+is green. Then come item 381 and the holds of item 384, with the pointer that carries the module's
+item 109, its coarse pools and its item 110. After them comes item 365 by Decision 136, beside the
+module's items 91 and 111. Item 374 and the cascades' other items wait. The heads before it stand in
+REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -28,7 +28,9 @@ By the direction of 2026-10-04 the work here does not stop. A batch that ends is
     than now (Decision 132): the runs that tell the module's item 74 its cause end first, then item
     345 here beside the module's item 75. Since 2026-12-25 item 345 pauses and the split is made
     fast (Decision 134): item 364 here beside the module's item 90, then the scene as voxels, item
-    365 and the module's item 91; every other item waits.
+    365 and the module's item 91. By the direction of 2026-12-28 the world becomes voxels with its
+    light in them (Decision 136): item 381 and item 384's pointer end the cascades' faults, item 365
+    follows, and every other item waits.
 
 1. **What the next page says.** Each push's run and each pack run is read by the reviewing session
     from GitHub's API, and a failure it names is a verdict here and comes first. The runs' record
@@ -657,6 +659,15 @@ changes.
     would read the store, before anything of the field is taken out. Item 355's cubes draw the
     store's cells once it is bound.
 
+    By Decision 136 of 2026-12-28 this comes right after item 384's pointer, with a reach of about 1
+    km. Cells of 1/16 m near the eye double in width with distance, to about 2 m at the far edge.
+    What stands still is filled once as it comes in, and a frame fills what moves alone. The first
+    figure is the time of a million rays by their length. The store is read without the device's
+    rays, and at `Low` as a weak machine would run it, with a shorter reach and wider cells. Its
+    cells are drawn by a debug view, and a picture of that goes with the first figures. Then the
+    module's item 111 keeps the bounced light in the voxels, and a sheet of Sponza's three views
+    shows it beside the split.
+
 367. **The light the whole picture is short of.** Written on 2026-12-25 from reply 256. Over the
     whole of Sponza with the lamps on, the split's picture holds less light than the traced one:
     0.952 of it in the first view, 0.704 at the door and 0.718 in the gallery. The lamps' own light
@@ -795,6 +806,18 @@ changes.
     It holds when the row of the floor and the wall loses its holds, and the canyon's four rows
     still pass.
 
+385. **A scene built from objects, after three.js.** Written on 2026-12-28, parked until the
+    direction starts it, and not before Decision 136's voxels stand. The engine takes raylib's loop
+    and Bevy's ECS, and three.js's third way is a scene of objects made once and then moved. The
+    engine has what lies under it, transforms, parents, meshes, materials, lights and models, and
+    lacks the objects.
+
+    A scene, a mesh, a geometry, a material, a camera and a light become thin handles to entities of
+    the ECS, named as three.js names them where C# has no type of that name. They hold nothing of
+    their own, so the three ways of writing share one world, and a second tree beside the ECS is not
+    built. A trial comes first, about ten types and three of three.js's examples written in C#, with
+    a sample of the names shown before they are settled.
+
 ## Verdicts
 
 Verdicts up to 166 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
@@ -808,6 +831,28 @@ Verdicts up to 166 are settled and stand in REVIEW-ARCHIVE.md under Verdicts set
     suite has stood near its limit since `f89f2330` brought that row, 4,068 MB in the run of
     `add5c8d7`. The job run again passed all 2,450, holding 3,836 MB at most. The cause is read in
     item 382, and the limit is not raised.
+
+168. **Run 52299197281 of `6ca798b9`, red in macos (2) twice.** No test failed in the second run.
+    The part Rendering 1 was ended at its limit of 40 minutes with 340 passed. `parts_of` in
+    build/test.py deals a part's classes by their names in turn, one here and one there. The commit
+    adds the class `HeldLightsTests`, so every class whose name comes after it changed its process.
+    Rendering 1 went from 322 tests in 32 minutes to about 366, and Rendering 2 from 329 in 21
+    minutes to 290 in 9. `WorldMoveTests`, 607 s on this runner, came to stand beside
+    `BounceRoomsTests`, 476 s, and the glow lights' and the cascades' edge tests.
+
+    So every class added or taken away can do it again, on any system that deals a part. The mend
+    gives the heavy classes a process of their own in the macOS job as the Windows job does,
+    `BounceRoomsTests` in the second job and `WorldMoveTests` in the third, by which each job stays
+    near 40 minutes. Then the deal itself stops moving a class when another comes: the process is
+    taken from the class's own name, by a sum that is the same in every run and not Python's own
+    hash, and a test holds that a class added moves no other. The Windows and macOS shares are read
+    again after it, as every class is dealt anew once.
+
+    In the first run the same part was lost after 11 minutes in `SweptLightTests`, where the
+    runner's GPU hung by Metal's own error, the device was lost and the next submit aborted. The
+    class passed in the second run in 117 s, so it is noted as seen once. `FrameAllocationTests`
+    failed once in windows (1) with 4,824 bytes allocated and passed in the second run, as it did
+    after 2,224 bytes on the run of `dac1d193`. A third sight of it is an item.
 
 ## Decisions
 
@@ -1011,6 +1056,25 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
     reference near the eye, nearer to it far away, and the frame no dearer. At `High` on a device
     that traces rays the split's rays meet the triangles themselves, so there the store serves the
     lamps' shadows, and it serves every ray at `Low`, `Medium` and on other devices.
+
+136. **The world is kept as voxels, and its light with them.** The direction of 2026-12-28. The
+    split's cost grows with the picture, and with everything left out that a still scene allows it
+    read 4.1 to 5.1 ms at 1920 by 1080. The engine is to run well on weak machines. So the rays'
+    scene becomes a store of filled voxels fixed in the world, out to about 1 km, and the bounced
+    light is kept in those voxels by a fixed count of rays a frame, which a pixel only reads. About
+    1 ms for the fill and about 1 ms for the light, on the development GPU at 1920 by 1080, are the
+    size of the wish and no cap. It needs no ray tracing hardware, its memory is counted, and the
+    lower qualities take a shorter reach, wider cells and fewer rays.
+
+    Triangles stay what is drawn. The voxels carry light, shadows and reflections, and a debug view
+    shows them. Direct light and shadows follow a change in the same frame. The bounced light may
+    settle over about a quarter of a second, so a history is allowed for it alone.
+
+    The split stays the method shown, and its look is the bar, until a sheet of both is ruled on.
+    Light through thin walls and light in blocks are read first, since a light held in cells fell
+    short there before. Where a ray through the store is no cheaper than one through the field, the
+    plan is ruled on again before more is built. Decision 134's work ends with items 381 and 384,
+    and Decision 135 is settled by this one.
 
 ## Replies
 

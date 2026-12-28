@@ -30,36 +30,37 @@ and so do the render tests without a Vulkan device, each with its reason in the 
 in its parts from the start, each held to 70 minutes (`--parts --timeout-minutes 70`), the parts
 dealt to four runners, three taking the parts `--only` names and the fourth every part but those
 (`--except`), each with its own limit and its own lines on the page (`--system`), the Rendering
-part's slowest classes each in a process of its own (`--split`), so no part stands near its limit
-on a slow runner. A class's time there follows the apps it starts more than its time on lavapipe
-here, since each app compiles every shader it draws with on a system with no shader cache, so a
-drawing test says how many apps its cases start beside its time on lavapipe. Mesa's
-Windows builds carry no disk cache, neither the MSVC nor the MinGW one, so lavapipe there compiles
-the shaders each app draws with on every run, which takes some 56% of the Rendering and Core parts'
-time on lavapipe, and on an EPYC 7763 a whole run ran out its hour before its last third where the
-parts took 66 minutes. The Linux job keeps Mesa's cache from run to run, restored before the suite
-and saved after it whether the suite passed or not, keyed by the processor's model and a checksum of
-its flags (`build/processor.sh`), since lavapipe compiles for the instructions of the processor it
-runs on. The macOS jobs run the suite in its parts too, each held to the script's 40 minutes, dealt
-to three runners, global illumination's class in two processes of its own, the first runner taking
-the first of them and the render origin's and the scene field's classes, the third the second of
-them, Graphics and the Rendering part's second, and the second every part but those, so each part
-ends well within the 40 minutes and each job within its own. The script writes what the suite prints
-to `3DEngine.Tests/TestResults/output.txt` and ends with a page of at most 200 lines, also written
-to `TestResults/digest.md`, which holds the counts, the failures by cause, the most frequent first,
-each with its message, its first frames and some of its tests, and the lines the output repeated
-most. A process that is lost, by a crash, a hang, its time or its memory, is said first on the page,
-with the tests it was in, the times of its slowest tests and its last lines, and the suite runs
-again in parts, a process for each area of thirty tests or more and one for the rest, so a part that
-is lost costs only its own tests. Only the parts holding a test the whole run gave no result run
-again, the rest counted as the whole run printed them, so a run lost near its end does not start
-over. A run whose every test has a result and none failed passes where a process was lost to its
-time limit alone, the loss said in a notice, and fails where one was lost to a crash, a hang or its
-memory, whatever the parts gave after. A test whose message says a pipeline's compile failed, as
-MoltenVK logs it, may leave Metal's compiler dead for the rest of its process, so the tests that
-failed after it there run again in a process of their own, twice at most, their results standing in
-place of those they gave before, and the page says the test whose compile failed and how many of
-those run again passed, so one failed compile costs its own test and no other. `python3
+part's slowest classes each in a process of its own (`--split`), so no part stands near its limit on
+a slow runner. A class's time there follows the apps it starts more than its time on lavapipe here,
+since each app compiles every shader it draws with on a system with no shader cache, so a drawing
+test says how many apps its cases start beside its time on lavapipe. Mesa's Windows builds carry no
+disk cache, neither the MSVC nor the MinGW one, so lavapipe there compiles the shaders each app
+draws with on every run, which takes some 56% of the Rendering and Core parts' time on lavapipe, and
+on an EPYC 7763 a whole run ran out its hour before its last third where the parts took 66 minutes.
+The Linux job keeps Mesa's cache from run to run, restored before the suite and saved after it
+whether the suite passed or not, keyed by the processor's model and a checksum of its flags
+(`build/processor.sh`), since lavapipe compiles for the instructions of the processor it runs on.
+The macOS jobs run the suite in its parts too, each held to the script's 40 minutes, dealt to three
+runners, global illumination's class in two processes of its own and the four slowest of the
+Rendering part's others each in one, the first runner taking the first of global illumination's and
+the render origin's and the scene field's classes, the third the second of global illumination's,
+Graphics, the moving world's class and the Rendering part's second, and the second every part but
+those, so each part ends well within the 40 minutes and each job within its own. The script writes
+what the suite prints to `3DEngine.Tests/TestResults/output.txt` and ends with a page of at most 200
+lines, also written to `TestResults/digest.md`, which holds the counts, the failures by cause, the
+most frequent first, each with its message, its first frames and some of its tests, and the lines
+the output repeated most. A process that is lost, by a crash, a hang, its time or its memory, is
+said first on the page, with the tests it was in, the times of its slowest tests and its last lines,
+and the suite runs again in parts, a process for each area of thirty tests or more and one for the
+rest, so a part that is lost costs only its own tests. Only the parts holding a test the whole run
+gave no result run again, the rest counted as the whole run printed them, so a run lost near its end
+does not start over. A run whose every test has a result and none failed passes where a process was
+lost to its time limit alone, the loss said in a notice, and fails where one was lost to a crash, a
+hang or its memory, whatever the parts gave after. A test whose message says a pipeline's compile
+failed, as MoltenVK logs it, may leave Metal's compiler dead for the rest of its process, so the
+tests that failed after it there run again in a process of their own, twice at most, their results
+standing in place of those they gave before, and the page says the test whose compile failed and how
+many of those run again passed, so one failed compile costs its own test and no other. `python3
 build/test.py Rendering` runs one part, and `--parts` all of them.
 
 `E3D_SCHEDULE_SHUFFLE_SEED` set to a whole number shuffles the order each stage of an app runs its

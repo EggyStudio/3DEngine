@@ -326,27 +326,26 @@ jobs:
       # without a result here where five elsewhere, since the glowstone shut in a room draws its 360
       # frames, the exposure the device fault it guards needs, in close to five minutes on this
       # lavapipe, and the limit is there to find a hang. The Rendering part runs in several
-      # processes by its classes, since whole it runs out its 70 minutes on a slow runner, and its
-      # classes are dealt by their names, which keeps no two slow classes apart. Global
-      # illumination's class runs in five processes of its own, its methods dealt between them, and
-      # the scene field's, the render origin's, the bounce rooms' and the glow lights' each in one
-      # of its own, the slowest of the rest, and the rest of the part runs in seven. The first job
-      # runs the first of global illumination's, the scene field's, Core and Graphics, the third the
-      # fifth of global illumination's, the render origin's, the bounce rooms' and the Rendering
-      # part's first two, the fourth the third of global illumination's, the glow lights' and the
-      # Rendering part's third and its last three, and the second every part but those, the second
-      # and fourth of global illumination's and the Rendering part's fourth among them, so a part
-      # added later runs there. The tests whose frames the split cascades lengthen on this lavapipe
-      # take their short form here (WholeForm in the suite's Needs.cs). By the times each part last
-      # took on the slowest runner read, with those tests at their short form's share of their time
-      # on a desktop's lavapipe and global illumination's methods that gave no time here at 2.4
-      # times theirs there, the first job's suite runs about 60 minutes before its games, the
-      # second's 81, the third's 79 and the fourth's 68, and global illumination's five parts 26 to
-      # 41 each.
+      # processes by its classes, since whole it runs out its 70 minutes on a slow runner, and a
+      # class's process is taken from its own name, so a class added moves no other and no two slow
+      # classes are kept apart. Global illumination's class runs in five processes of its own, its
+      # methods dealt between them, and the scene field's, the render origin's, the bounce rooms'
+      # and the glow lights' each in one of its own, and the rest of the part runs in seven. The
+      # first job runs the first of global illumination's, the scene field's, Core and Graphics, the
+      # third the fifth of global illumination's, the render origin's, the bounce rooms' and the
+      # Rendering part's first, the fourth the third of global illumination's, the glow lights' and
+      # the Rendering part's third and its last three, and the second every part but those, the
+      # second and fourth of global illumination's and the Rendering part's second and fourth among
+      # them, so a part added later runs there. The tests whose frames the split cascades lengthen
+      # on this lavapipe take their short form here (WholeForm in the suite's Needs.cs). By the
+      # times the parts last took, the classes of the Rendering part's seven at their share of the
+      # parts they ran in, the first job's suite runs about 21 minutes before its games, the
+      # second's 23, the third's 38, 31 of them the render origin's, and the fourth's 31, and the
+      # longest of the seven runs 12. A slow runner has taken over twice as long.
       - run: |
           first=(--only "Rendering GlobalIlluminationTests 1" --only "Rendering SceneFieldTests" --only Core --only Graphics)
           third=(--only "Rendering GlobalIlluminationTests 5" --only "Rendering RenderOriginTests" --only "Rendering BounceRoomsTests"
-            --only "Rendering 1" --only "Rendering 2")
+            --only "Rendering 1")
           fourth=(--only "Rendering GlobalIlluminationTests 3" --only "Rendering GlowLightsTests" --only "Rendering 3" --only "Rendering 5"
             --only "Rendering 6" --only "Rendering 7")
           second=()
@@ -515,17 +514,18 @@ jobs:
 
       # The suite through build/test.py in its parts from the start, as on Windows, each a process
       # held to the script's 40 minutes. Global illumination's class runs in two processes of its
-      # own, its methods dealt between them, the render origin's and the scene field's each in one
-      # of its own, and the rest of the Rendering part in two. The first job runs the first of
-      # global illumination's, the render origin's and the scene field's, the third the second of
-      # global illumination's, Graphics and the Rendering part's second, and the second every part
-      # but those, so a part added later runs there. By the times each part last took here, the
-      # first job's suite runs 34 to 44 minutes before its games' 11, the third's 43 to 53 and the
-      # second's 45. The ranges are global illumination's methods that gave no time here, read at
-      # their class's mean and at the growth the class showed on Windows.
+      # own, its methods dealt between them, the render origin's, the scene field's, the bounce
+      # rooms' and the moving world's each in one of its own, the slowest of the rest, and the rest
+      # of the Rendering part in two, a class's process taken from its own name. The first job runs
+      # the first of global illumination's, the render origin's and the scene field's, the third the
+      # second of global illumination's, Graphics, the moving world's and the Rendering part's
+      # second, and the second every part but those, the bounce rooms' and the Rendering part's
+      # first among them, so a part added later runs there. By the times the parts and the classes
+      # last took here, the first job's suite runs about 21 minutes before its games' 11, the
+      # second's 29 and the third's 43, and the longest part, the Rendering part's second, 17.
       - run: |
           first=(--only "Rendering GlobalIlluminationTests 1" --only "Rendering RenderOriginTests" --only "Rendering SceneFieldTests")
-          third=(--only "Rendering GlobalIlluminationTests 2" --only Graphics --only "Rendering 2")
+          third=(--only "Rendering GlobalIlluminationTests 2" --only Graphics --only "Rendering WorldMoveTests" --only "Rendering 2")
           second=()
           for given in "${first[@]}" "${third[@]}"; do
             [ "$given" = --only ] && second+=(--except) || second+=("$given")
@@ -534,7 +534,7 @@ jobs:
           if [ "${{ matrix.half }}" = 1 ]; then share=("${first[@]}"); fi
           if [ "${{ matrix.half }}" = 3 ]; then share=("${third[@]}"); fi
           python3 build/test.py --no-build --parts \
-            --split Rendering=2+GlobalIlluminationTests/2+RenderOriginTests+SceneFieldTests "${share[@]}" \
+            --split Rendering=2+GlobalIlluminationTests/2+RenderOriginTests+SceneFieldTests+BounceRoomsTests+WorldMoveTests "${share[@]}" \
             --system "macOS, half ${{ matrix.half }}"
         env:
           E3D_REQUIRE_VALIDATION: '1'
