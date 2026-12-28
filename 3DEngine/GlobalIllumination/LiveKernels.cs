@@ -132,8 +132,9 @@ internal sealed class LiveKernels : IDisposable
 
     /// <summary>
     /// Builds <paramref name="files"/> alone over the kernels the program was started with, in the
-    /// place of what was saved, once what came before is built. What is saved from then on waits
-    /// for <see cref="Release"/>.
+    /// place of what was saved, once the build under way has ended. What is saved from then on
+    /// waits for <see cref="Release"/>, and so does what was saved before and is not yet being
+    /// built.
     /// </summary>
     /// <returns>Why the kernels stay as they are, or null once the next frame takes them.</returns>
     internal Task<string?> Lay(IReadOnlyDictionary<string, byte[]> files)

@@ -250,9 +250,9 @@ internal sealed partial class BloomRenderer : IDisposable
     /// <c>scene_copy.slang</c>, compiled.
     /// </summary>
     public BloomRenderer(ShaderProgram bloom, ShaderProgram composite, ShaderProgram fxaa, ShaderProgram exposure,
-        ShaderProgram dof, ShaderProgram motionBlur, ShaderProgram velocity, ShaderProgram decode)
+        ShaderProgram dof, ShaderProgram motionBlur, ShaderProgram velocity, ShaderProgram copy)
     {
-        (_copyVertexSpv, _copyFragmentSpv, _copyBindings) = (decode.Vertex, decode.Fragment, decode.LayoutOf(0));
+        (_copyVertexSpv, _copyFragmentSpv, _copyBindings) = (copy.Vertex, copy.Fragment, copy.LayoutOf(0));
         // One layout for both lens passes, the blur's reading the moving entities' movement too.
         (_dofVertexSpv, _dofFragmentSpv, _lensBindings) = (dof.Vertex, dof.Fragment, ShaderProgram.Merge(dof.LayoutOf(0), motionBlur.LayoutOf(0)));
         _velocity = new MotionVelocity(velocity);

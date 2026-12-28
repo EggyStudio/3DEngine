@@ -32397,6 +32397,13 @@ scattering and what follows it, and item 7 for a wait.
 
 ## Head records
 
+Reviewed up to `6ca798b9`, item 373, pushed on 2026-12-28. Its run is red in macos (2) alone, by
+Verdict 168, whose mend comes first, in a commit of its own. Item 373 is done once that commit's run
+is green. Then come item 381 and the holds of item 384, with the pointer that carries the module's
+item 109, its coarse pools and its item 110. After them comes item 365 by Decision 136, beside the
+module's items 91 and 111. Item 374 and the cascades' other items wait. The heads before it stand in
+REVIEW-ARCHIVE.md under Head records.
+
 Reviewed up to `9bcc008e`, the engine's reply 274, pushed on 2026-12-28 with no run, as it changes
 only the review's files. The code stands at `43456e1f`, which closes item 383, pushed on 2026-12-28
 with its run green on every job. Then come item 373 and item 381 in this order, and the holds of

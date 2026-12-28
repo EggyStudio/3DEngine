@@ -29,6 +29,14 @@ the same over the 5 by 5 squares about it, drawn on the development GPU at 1920 
 the engine's 9bcc008e with the RadianceCascades module at its 8480a191, without item 373's sources
 and with them.
 
+![](.github/assets/readings/2026-12-28-item-381-linear-frame.webp)
+Sponza's first view, its door and its gallery with the lamps lit, drawn at High on the development
+GPU at 1920 by 1080 with the window's frame held encoded, in a tree at the engine's 6ca798b9, and
+held as linear light, in the same tree with item 381's sources, beside gi.reference at 1,024 paths a
+pixel, all three from their linear light by one exposure and one curve, then each form less the
+trace over squares of 8 pixels, red brighter and blue darker on white and full at 32 levels, and 65
+pixels about a lit lantern of the gallery in each at an exposure 32 times lower.
+
 Done that day
 
 - Item 371 at `6031caf3`. The first frame after a cut is black.

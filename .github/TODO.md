@@ -210,7 +210,7 @@ physics, text and fonts, audio, audio streams and waves, and files
 - **Light scatters under a surface in the window and comes through its thin parts.** A
   material's `SubsurfaceRadius` and `SubsurfaceColor` spread the diffuse light of the window's
   opaque and masked surfaces drawn with the model pass's own shader across and then down the
-  decoded frame, seventeen taps each way, a pixel of another surface never touched and the spread
+  window's frame, seventeen taps each way, a pixel of another surface never touched and the spread
   stopped at a depth edge, and a thin part lit from behind shows the light that comes through it,
   its thickness toward a light read from the scene's distance field or the light's shadow map,
   capped by the material's own `SubsurfaceThickness`, which a glTF file's

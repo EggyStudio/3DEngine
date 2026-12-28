@@ -68,18 +68,15 @@ public sealed class LightFormTests : IDisposable
         var laid = new List<string>();
         using var kernels = new LiveKernels(on: false, [_folder.Path], (files, saved) =>
         {
-            laid.Add($"{string.Join(", ", files.Keys.Order(StringComparer.Ordinal))} {(saved is null ? "of a list" : "saved")}");
+            laid.Add(Named(files, saved));
             return files.ContainsKey("refused.slang") ? "its bindings change" : null;
         });
-        void Save(string name)
-        {
-            File.WriteAllText(_folder.File(name), "saved");
-            kernels.Save([_folder.File(name)]);
-        }
 
-        Save("one.slang");
+        Save(kernels, "one.slang");
+        // Built before the list is given, since a save whose build has not begun waits as well.
+        kernels.Finish();
         (await kernels.Lay(new Dictionary<string, byte[]> { ["tried.slang"] = [] })).Should().BeNull();
-        Save("two.slang");
+        Save(kernels, "two.slang");
         (await kernels.Lay(new Dictionary<string, byte[]> { ["refused.slang"] = [] })).Should().Be("its bindings change");
         kernels.Finish();
         laid.Should().Equal("one.slang saved", "tried.slang of a list", "refused.slang of a list");
@@ -89,4 +86,44 @@ public sealed class LightFormTests : IDisposable
         laid.Skip(3).Should().Equal("one.slang of a list", "one.slang, two.slang saved");
         kernels.Saves.Should().Be((2, null));
     }
+
+    [Fact]
+    public async Task What_Is_Saved_Before_A_List_And_Not_Yet_Built_Waits_And_Is_Laid_Over_After_It()
+    {
+        var laid = new List<string>();
+        using var begun = new ManualResetEventSlim();
+        using var let = new ManualResetEventSlim();
+        using var kernels = new LiveKernels(on: false, [_folder.Path], (files, saved) =>
+        {
+            laid.Add(Named(files, saved));
+            begun.Set();
+            let.Wait(TimeSpan.FromSeconds(30));
+            return null;
+        });
+
+        // The first save's build is held until the second save and the list are both given, so the
+        // second save's build cannot begin before the list.
+        Save(kernels, "one.slang");
+        begun.Wait(TimeSpan.FromSeconds(30)).Should().BeTrue("the first save is built on a worker");
+        Save(kernels, "two.slang");
+        var laying = kernels.Lay(new Dictionary<string, byte[]> { ["tried.slang"] = [] });
+        let.Set();
+        (await laying).Should().BeNull();
+        kernels.Finish();
+        laid.Should().Equal("one.slang saved", "tried.slang of a list");
+
+        kernels.Release();
+        kernels.Finish();
+        laid.Skip(2).Should().Equal("one.slang of a list", "one.slang, two.slang saved");
+        kernels.Saves.Should().Be((2, null));
+    }
+
+    private void Save(LiveKernels kernels, string name)
+    {
+        File.WriteAllText(_folder.File(name), "saved");
+        kernels.Save([_folder.File(name)]);
+    }
+
+    private static string Named(IReadOnlyDictionary<string, byte[]> files, long? saved) =>
+        $"{string.Join(", ", files.Keys.Order(StringComparer.Ordinal))} {(saved is null ? "of a list" : "saved")}";
 }

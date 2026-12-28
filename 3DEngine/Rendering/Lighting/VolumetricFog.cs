@@ -81,7 +81,7 @@ internal sealed class VolumetricFogRenderer : IDisposable
     /// <summary>
     /// Creates the renderer from <c>scene_copy.slang</c>, compiled, whose second set reads the fog.
     /// </summary>
-    public VolumetricFogRenderer(ShaderProgram decode) => _copyBindings = decode.LayoutOf(1);
+    public VolumetricFogRenderer(ShaderProgram copy) => _copyBindings = copy.LayoutOf(1);
 
     /// <summary>
     /// The layout of the set the copying pass reads the fog through, made on first use.

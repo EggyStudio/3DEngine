@@ -1,11 +1,13 @@
 # Review
 
-Reviewed up to `6ca798b9`, item 373, pushed on 2026-12-28. Its run is red in macos (2) alone, by
-Verdict 168, whose mend comes first, in a commit of its own. Item 373 is done once that commit's run
-is green. Then come item 381 and the holds of item 384, with the pointer that carries the module's
-item 109, its coarse pools and its item 110. After them comes item 365 by Decision 136, beside the
-module's items 91 and 111. Item 374 and the cascades' other items wait. The heads before it stand in
-REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `abf2654a`, item 381, the window's frame of linear light, read on 2026-12-28 and
+pushed with the mend of Verdict 169, a commit of its own after it. The run of `77826836` is green in
+all three macOS jobs, so Verdict 168's mend holds there, and red in windows (2) by a race inside one
+test. Items 373 and 381 are done once the run of the two commits is green. Then come item 386, the
+round sun and moon, the holds of item 384 with the pointer that carries the module's item 109, its
+coarse pools and its item 110, and item 387, the lantern by the door. After them comes item 365 by
+Decision 136, beside the module's items 91 and 111. Item 374 and the cascades' other items wait. The
+heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -818,6 +820,31 @@ changes.
     built. A trial comes first, about ten types and three of three.js's examples written in C#, with
     a sample of the names shown before they are settled.
 
+386. **The day sky's sun and moon drawn round in its example.** Asked for on 2026-12-28.
+    `core_day_sky` shows the sky with a square sun and moon, and it is to show them as they are
+    seen. The engine has them already: a day sky with air draws the sun's disc, the moon's lit and
+    dark parts and the stars by their luminance (`sky.slang`, `DaySky.Air.cs`), so the example takes
+    the air of `Atmosphere.Air.Earth` and no second way of drawing them is made. The square ones
+    stay for a program that asks for them.
+
+    It holds when the example's pictures by day, at dusk and at night show a round sun and a moon
+    with its phase, drawn anew where the documents show them, and the rows that read the square ones
+    stand unchanged. A picture of the moon's face and a setting for the discs' size wait for the
+    direction's answer and are no part of it.
+
+387. **The lantern by Sponza's door is dark in its panes.** Written on 2026-12-28 from reply 276. At
+    the door with the lamps lit the lantern gives 0.81 of that view's traced light, and the squares
+    of its panes that hold no bulb read about a hundredth of the trace, with the frame held encoded
+    and held linear alike. The gallery's lantern agrees with its trace, so it is no property of a
+    pane alone.
+
+    First one reading and no change: at one pane's pixel of each of the two lanterns, the light by
+    its terms beside the trace's, which names the term that is missing at the door, and then whether
+    that lamp is among the lights the pane reads, whether its shadow keeps the light off, and which
+    side of the pane is lit. If one term is missing its mend follows with a row that fails without
+    it. If the reading does not name the cause it is written here, and the item waits behind item
+    365, whose voxels light the panes another way.
+
 ## Verdicts
 
 Verdicts up to 166 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
@@ -853,6 +880,19 @@ Verdicts up to 166 are settled and stand in REVIEW-ARCHIVE.md under Verdicts set
     class passed in the second run in 117 s, so it is noted as seen once. `FrameAllocationTests`
     failed once in windows (1) with 4,824 bytes allocated and passed in the second run, as it did
     after 2,224 bytes on the run of `dac1d193`. A third sight of it is an item.
+
+169. **Run 52327046679 of `77826836`, red in windows (2) by one test.**
+    `What_Is_Saved_While_A_List_Is_Read_Waits_And_Is_Laid_Over_After_It` in `LightFormTests` missed
+    the first of its three entries, "one.slang saved". The commit has no part in it.
+    `LiveKernels.Save` starts its work on a worker and `Lay` holds the saves from the moment it is
+    called, so where the worker has not begun when the test calls `Lay`, the file saved before waits
+    for `Release` with those saved after. Nothing is lost, as `Release` builds what waited, and only
+    the order differs. The test has held it to an order the code does not promise since `f89f2330`.
+
+    The mend is in the test, which waits with `Finish` for the first save before it calls `Lay`, and
+    in the summary of `Lay`, which says that a save not yet begun waits too. A second row holds that
+    case, with the worker kept from beginning, and reads that what was saved before the list is laid
+    after it.
 
 ## Decisions
 
