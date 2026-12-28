@@ -366,7 +366,19 @@ base color texture has a pixel neither clear nor solid (`TextureStore.IsTransluc
 the pixels are uploaded). It stays out of the opaque batches and is drawn after all of them, in
 the order the program recorded it, batched only with the draws beside it that share its mesh and
 set. `MeshEntityDraws` records its translucent entities after the opaque ones, from the farthest
-from the camera to the nearest.
+from the camera to the nearest. Within one mesh the pipeline draws the triangles in the order the
+mesh lists them, and as each writes its depth, a near pane listed before a far one hides it. A
+translucent draw with both sides whose mesh is not flat (`GpuMeshes.Entry.Flat`) is therefore a
+batch of its own and is drawn twice, by its back faces and then by its front ones, the order turned
+round where the draw's matrix mirrors the mesh. three.js draws such a surface the same way
+(`forceSinglePass` in its `WebGLRenderer.js`). This orders a convex shape's faces, as a lantern's
+glass or a bubble's. Where two front faces of one mesh lie one behind the other the mesh's order
+still says which shows, and so it does for a single-sided mesh. A flat mesh has nothing to order,
+so its copies still share one instanced draw. In the Intel Sponza the lanterns' panes face away
+from their bulb, so the bulb lights the panes on the lantern's far side for the eye. The mesh of
+the lantern by the door lists a near pane first, and drawn once its panes read about a hundredth of
+the traced light. Drawn twice they read 0.95 of it. The gallery's lantern lists its far panes first
+and reads 0.96 of its trace either way.
 A normal map's tangent frame is worked out per pixel from the derivatives of the position and the
 texture coordinates (Christian Schüler's cotangent frame), so a mesh needs no tangents, and up in
 the map is toward the top of the image, as glTF has it.

@@ -37,27 +37,29 @@ internal sealed partial class ModelRenderer
     // The model pass's own pipeline, drawing both sides of each face or leaving the back or the
     // front ones out, filled or as points, blended or written as they are, writing its depth or
     // not, through model_streams.slang for a mesh with streams, with the build given where it was
-    // made and the whole where it was not, reading positions alone for a mesh uploaded so, with its
-    // alpha test folded away for a material that cuts nothing out, and its alpha taken as the
+    // made and the whole where it was not, reading positions alone for a mesh uploaded so, with
+    // its alpha test folded away for a material that cuts nothing out, and its alpha taken as the
     // samples it covers for a material that cuts out below a cutoff. Where equal, the depth its
     // depth draw wrote is tested for one equal to the fragment's and none written, so a pixel is
-    // colored by the surface the depth draw found nearest alone. Where offDepth, a pixel marches to
-    // the glow lights itself, which only the whole build does.
+    // colored by the surface the depth draw found nearest alone. Where offDepth, a pixel marches
+    // to the glow lights itself, which only the whole build does. Where oneOfTwo, it draws one
+    // side of a surface whose other side another pipeline draws, so a normal facing away from the
+    // eye is turned toward it with the back faces left out too.
     private IPipeline? Pipeline(IGraphicsDevice gfx, IRenderPass renderPass, RenderWorld renderWorld, CullMode cull = CullMode.None, bool points = false,
         bool blend = true, Streams streams = Streams.None, bool depth = true, ModelBuild build = ModelBuild.Whole, VertexFormat? positions = null, bool solid = false,
-        bool masked = false, bool offDepth = false, bool equal = false)
+        bool masked = false, bool offDepth = false, bool equal = false, bool oneOfTwo = false)
     {
         var (spvs, shaders) = streams == Streams.None ? (_fragmentSpvs, _fragmentShaders) : (_streamsFragmentSpvs, _streamsFragmentShaders);
         if (spvs[(int)build] is null) build = ModelBuild.Whole;
         offDepth &= build == ModelBuild.Whole;
-        if (_pipelines.TryGetValue((renderPass, cull, points, blend, streams, depth, build, positions, solid, masked, offDepth, equal), out var kept)) return kept;
+        if (_pipelines.TryGetValue((renderPass, cull, points, blend, streams, depth, build, positions, solid, masked, offDepth, equal, oneOfTwo), out var kept)) return kept;
 
         var vertex = VertexShader(gfx, streams);
         var fragment = shaders[(int)build] ??= gfx.CreateShader(new ShaderDesc(ShaderStage.Fragment, spvs[(int)build]!));
         var made = MakePipeline(gfx, renderPass, renderWorld, vertex, fragment, cull, points: points, blend: blend, streams: streams, depth: depth && !equal,
-            positions: positions, solid: solid, offDepth: offDepth, coverage: masked, compare: equal ? CompareOp.Equal : CompareOp.LessOrEqual,
-            waitingAs: (renderPass, cull, points, blend, streams, depth, build, positions, solid, masked, offDepth, equal));
-        if (made is not null) _pipelines[(renderPass, cull, points, blend, streams, depth, build, positions, solid, masked, offDepth, equal)] = made;
+            positions: positions, solid: solid, offDepth: offDepth, coverage: masked, compare: equal ? CompareOp.Equal : CompareOp.LessOrEqual, oneOfTwo: oneOfTwo,
+            waitingAs: (renderPass, cull, points, blend, streams, depth, build, positions, solid, masked, offDepth, equal, oneOfTwo));
+        if (made is not null) _pipelines[(renderPass, cull, points, blend, streams, depth, build, positions, solid, masked, offDepth, equal, oneOfTwo)] = made;
         return made;
     }
 
@@ -87,9 +89,9 @@ internal sealed partial class ModelRenderer
     // fed as the mesh gives it.
     private IPipeline? CustomPipeline(IGraphicsDevice gfx, IRenderPass renderPass, RenderWorld renderWorld, int id, ShaderProgram program,
         CullMode cull = CullMode.None, bool points = false, bool blend = true, Streams streams = Streams.None, bool depth = true, bool held = false,
-        StreamFeed? feed = null, VertexFormat? positions = null, bool solid = false, bool offDepth = false)
+        StreamFeed? feed = null, VertexFormat? positions = null, bool solid = false, bool offDepth = false, bool oneOfTwo = false)
     {
-        if (_customPipelines.TryGetValue((id, renderPass, cull, points, blend, streams, depth, held, feed, positions, solid, offDepth), out var kept)) return kept;
+        if (_customPipelines.TryGetValue((id, renderPass, cull, points, blend, streams, depth, held, feed, positions, solid, offDepth, oneOfTwo), out var kept)) return kept;
 
         var modules = CustomModules(gfx, id, program);
         var fragment = held
@@ -103,9 +105,9 @@ internal sealed partial class ModelRenderer
         var made = MakePipeline(gfx, renderPass, renderWorld, modules.Vertex, fragment, cull,
             material: program.OwnTextures(PassTextures).Count > 0 || program.Buffers.Count > 0 ? SetsFor(gfx, id, program).Layout : null, points: points,
             blend: blend, streams: streams, depth: depth, inputs: own ? ShaderProgram.InputLocationSet(vertex) : null,
-            named: own ? program.VertexInputs : [], shaderName: program.Name, feed: feed, positions: positions, solid: solid, offDepth: offDepth,
-            waitingAs: (id, renderPass, cull, points, blend, streams, depth, held, feed, positions, solid, offDepth));
-        if (made is not null) _customPipelines[(id, renderPass, cull, points, blend, streams, depth, held, feed, positions, solid, offDepth)] = made;
+            named: own ? program.VertexInputs : [], shaderName: program.Name, feed: feed, positions: positions, solid: solid, offDepth: offDepth, oneOfTwo: oneOfTwo,
+            waitingAs: (id, renderPass, cull, points, blend, streams, depth, held, feed, positions, solid, offDepth, oneOfTwo));
+        if (made is not null) _customPipelines[(id, renderPass, cull, points, blend, streams, depth, held, feed, positions, solid, offDepth, oneOfTwo)] = made;
         return made;
     }
 
@@ -413,7 +415,7 @@ internal sealed partial class ModelRenderer
         CullMode cull = CullMode.None, IDescriptorSetLayout? material = null, bool shadow = false, bool points = false,
         Streams streams = Streams.None, bool blend = true, bool depth = true, IReadOnlySet<int>? inputs = null, IReadOnlyList<ShaderInput>? named = null,
         string? shaderName = null, StreamFeed? feed = null, VertexFormat? positions = null, bool solid = false, bool clamp = false, object? waitingAs = null,
-        bool coverage = false, CompareOp compare = CompareOp.LessOrEqual, bool writesColor = true, bool offDepth = false)
+        bool coverage = false, CompareOp compare = CompareOp.LessOrEqual, bool writesColor = true, bool offDepth = false, bool oneOfTwo = false)
     {
         // The shadow pass reads the instance's first five rows, to its emission. Both push the
         // view-projection they draw through.
@@ -456,7 +458,7 @@ internal sealed partial class ModelRenderer
             DepthWriteEnabled: depth,
             DepthCompareOp: compare,
             DepthClamp: clamp,
-            DrawsBacks: cull != CullMode.Back,
+            DrawsBacks: oneOfTwo || cull != CullMode.Back,
             WritesColor: writesColor);
 
         if (renderWorld.TryGet<PipelineCache>() is not { } cache) return gfx.CreateGraphicsPipeline(desc);

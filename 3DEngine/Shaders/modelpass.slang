@@ -166,8 +166,9 @@ public float4 baseColor(ModelStreamsOutput input)
 public const bool solidMaterial = false;
 
 // Set by a pipeline that draws faces' backs, a double-sided material's, a pass that culls nothing
-// and an outline drawn from inside, where surfaceNormal turns a normal facing away from the eye
-// toward it. True unless set, so a pass that sets nothing turns it.
+// and an outline drawn from inside, and by the one that draws the front faces of a double-sided
+// surface apart from its backs, where surfaceNormal turns a normal facing away from the eye toward
+// it. True unless set, so a pass that sets nothing turns it.
 [vk::constant_id(1)]
 public const bool drawsBacks = true;
 
@@ -235,7 +236,7 @@ public float3 surfaceNormal(ModelVertexOutput input)
 {
     float3 n = normalize(input.normal);
     // The back of a double-sided face is lit as its front, by the normal turned toward the viewer,
-    // as glTF has it, in a pipeline that draws backs alone. A single-sided face's back is never
+    // as glTF has it, where drawsBacks alone. A single-sided face's back is never
     // drawn, so a normal there is left as it was given, as a shader's sample of the light a face
     // turned up takes keeps its normal above the eye's height.
     if (drawsBacks && dot(n, input.toEye) < 0.0)

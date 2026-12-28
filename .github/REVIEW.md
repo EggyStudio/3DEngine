@@ -1,14 +1,13 @@
 # Review
 
-Reviewed up to `10e0a06f`, item 386, the round sun and moon, read on 2026-12-28 and pushed once the
-run before it has ended. Item 381, the window's frame of linear light, stands at `abf2654a` and the
-mend of Verdict 169 at `9914f9ac`, pushed on 2026-12-28 together, and items 373 and 381 are done
-once their run is green. The run of `77826836` is green on every job but windows (2), red by that
-verdict's race. Then come item 388, the moon's path, item 389, its face, the holds of item 384 with
-the pointer that carries the module's item 109, its coarse pools and its item 110, and item 387, the
-lantern by the door. After them comes item 365 by Decision 136, beside the module's items 91 and
-111. Item 374 and the cascades' other items wait. The heads before it stand in REVIEW-ARCHIVE.md
-under Head records.
+Reviewed up to `ef771ddc`, pushed on 2026-12-28, its run green on every job. It closes item 386, the
+round sun and moon, item 388, the moon's path, and item 389, its face. The four Windows jobs took
+18, 24, 28 and 18 minutes of tests with the shares dealt again in `10e0a06f`, where the longest took
+53 before. Then comes item 387, the lantern by the door. The holds of item 384 come when the module
+has pushed its coarse pools, past its item 113 at `2f688eda`, and no pointer goes to the module's
+`690e4655`, which lets light through a wall of one cell. After them comes item 365 by Decision 136,
+beside the module's items 91 and 111. Items 374 and 390 and the cascades' other items wait. The
+heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -699,18 +698,6 @@ changes.
     The panes that looked brighter than the trace's are panes the trace does not have, and the white
     dash at the gallery's jamb is in the picture no more.
 
-373. **A bright surface too large to be a glow light flickers without building the field each
-    frame.** Written on 2026-12-26 from item 372. The rays read the light of a screen or a panel
-    from the scene field's cells, so each change of it builds the cells again and lets the light
-    about them go. A screen that flickers thus costs its builds and its grain at every frame, as it
-    does at `ce4c8419`.
-
-    The field takes such a mesh's light by the rule of item 372. Its cells are built when the light
-    is told and hold the middle of the range the light has held, so that a flicker is lit by its
-    mean. It starts with the figures, a screen three meters wide in a dark room that flickers by
-    0.3, its frame time and its grain against the same screen standing still. It comes after item
-    371.
-
 374. **The probes a cut leaves behind are merged with those in view.** Written on 2026-12-26 from
     item 364 and read by pass the same day. The merges and the facings work on every probe that
     holds light, in view or not. At the door at 1920 by 1080 with the lamps on, 100 frames after a
@@ -736,34 +723,6 @@ changes.
     each size, and the page says how they are read. Every cell of a view is read so from then on.
     With the module's commit the cells are read once more, beside a slow walk through the first
     view, the door and the gallery, by pass.
-
-381. **The window's picture holds its light linear until it is shown.** Written on 2026-12-27 from
-    item 367. A probe's faces already hold linear light, while the model pass encodes the window's
-    for the screen (`toDisplay` in `modelpass.slang`), so whatever is blended or averaged after it
-    is wrong before bright light: panes, see-through shapes, particles and the samples of a pixel at
-    an edge. The window's frame holds light as a probe's does, and it is encoded once, at the end.
-    The decoding of the whole frame in `decode.slang` and the one in `particles.slang` then have
-    nothing left to do and go.
-
-    Opaque colors in 2D and 3D stay byte for byte what they are, and render textures stay at eight
-    bits and encoded. A program's own shader goes on returning its color encoded, decoded in the one
-    place that holds it to eight bits today (`ShaderProgram.HeldToEightBits`). A pixel's samples are
-    averaged as they are, as the trace averages its paths, and the edges are looked at with FXAA on
-    and off before any weight is thought of. In the reference the rays from the eye meet the blended
-    panes whatever their `BouncesLight` says, and the bounced rays go on as today, so that the two
-    pictures can be compared at a pane.
-
-    First a trial by live forms with no test: the three views' light against the trace, the edges,
-    and what the frame costs. Then the change whole, with its sheet, since every picture with glass
-    or a bright edge changes. See-through shapes in 3D will differ from raylib's, which
-    docs/compared-with-raylib.md gains a row for, and .github/RENDERING.md and docs/upgrading.md say
-    how the frame is held.
-
-    It holds when a pane of a known alpha before a bright face leaves the share of its light the
-    alpha says, a pixel half covered by a bright face holds half its light, the rows that read
-    opaque colors stand unchanged, and the three views' light is read again against the trace with
-    the panes in both. It comes after items 376, 382 and 373, since it is no fault of the bounced
-    light.
 
 384. **A board beside thin walls, and a long floor whose pools refuse.** Written on 2026-12-28 from
     reply 269. Since `06a795e1` a later stretch of a marched ray goes on past a face it leaves
@@ -821,18 +780,6 @@ changes.
     built. A trial comes first, about ten types and three of three.js's examples written in C#, with
     a sample of the names shown before they are settled.
 
-386. **The day sky's sun and moon drawn round in its example.** Asked for on 2026-12-28.
-    `core_day_sky` shows the sky with a square sun and moon, and it is to show them as they are
-    seen. The engine has them already: a day sky with air draws the sun's disc, the moon's lit and
-    dark parts and the stars by their luminance (`sky.slang`, `DaySky.Air.cs`), so the example takes
-    the air of `Atmosphere.Air.Earth` and no second way of drawing them is made. The square ones
-    stay for a program that asks for them.
-
-    It holds when the example's pictures by day, at dusk and at night show a round sun and a moon
-    with its phase, drawn anew where the documents show them, and the rows that read the square ones
-    stand unchanged. A picture of the moon's face and a setting for the discs' size wait for the
-    direction's answer and are no part of it.
-
 387. **The lantern by Sponza's door is dark in its panes.** Written on 2026-12-28 from reply 276. At
     the door with the lamps lit the lantern gives 0.81 of that view's traced light, and the squares
     of its panes that hold no bulb read about a hundredth of the trace, with the frame held encoded
@@ -850,44 +797,20 @@ changes.
     their own bulb, where the trace lights them, and that the gallery's panes are lit in both. The
     march toward the lamp in `glowLightShown` and the side of the pane that is lit are read first.
 
-388. **The moon stands opposite the sun when it is full.** Written on 2026-12-28 from reply 277.
-    `DaySky.MoonAt` leans the moon's path to the same side as the sun's, so on a day tilted by 35
-    degrees the moon of the 25th day stands 110 degrees from the sun. Its face, lit from where the
-    sun stands, shows 0.67 lit, while its light on the ground is a full moon's, which is worked out
-    from the month alone. So the face and the light disagree on every tilted day, and no such day
-    has a full moon.
+390. **The sun's disc loses light at its edge as the moon's did.** Written on 2026-12-28 from reply
+    279. The sun's edge in `sky.slang` is found by the cosine of the angle from its middle, which
+    has too few digits for a disc of half a degree. By the same rule a plain disc of the moon was
+    drawn with 0.989, 0.978 and 0.950 of its light at 52, 21 and 9 pixels across. The sun's was not
+    read. The light on the ground does not come from the disc and is not touched.
 
-    The moon follows the sun's yearly path: its lean is the arc sine of the sine of the tilt times
-    the cosine of the elongation, so a full moon stands exactly opposite the sun and a new one with
-    it. The phase angle, which its light takes, is worked out from the angle between the ways to the
-    two bodies, so the face and the light cannot part. A sky without air keeps its square moon's
-    path and its eight phases as they are.
-
-    The example repeats the engine's path to aim its camera, since a program cannot ask where the
-    two stand. Two calls beside `GetSkyTime` give the ways toward the sun and the moon as they are
-    drawn, and the example takes them. It holds when, at tilts of 0, 6 and 35 degrees and of -40,
-    the full moon's way is the sun's turned about, the drawn face's lit share and the light's phase
-    agree through a month, and at no tilt nothing changes.
-
-389. **The moon's face.** The direction of 2026-12-28 allows a map of the moon. After item 388, in a
-    commit of its own, `sky.slang` lays NASA's public map of the moon's near side over the lit and
-    the dark part of the disc, its north along the sky's axis, the same face always toward the eye,
-    with no wobble.
-
-    The map is one small gray picture kept with the engine, no more than 512 pixels across the disc
-    and about 200 KB in the package, made from the original by a script or a stated command, so no
-    build fetches anything. Its page, its terms of use as that page gives them, its credit and the
-    original's checksum stand where the engine names the work of others. Its values are divided by
-    their mean over the disc, so the moon's light on the ground and the disc's mean luminance stay
-    as they are. A program that draws no sky with air loads none of it.
-
-    It holds when a full disc's mean luminance lies within 1% of the plain disc's, the dark seas
-    stand at their places in a picture close on the moon, and the example's picture shows it. The
-    size of the discs stays the real one.
+    The sun's edge is found as the moon's is, from the difference of the two ways. It holds when the
+    sun's disc at those three sizes, at an exposure that leaves it under the 60,000 the frame is
+    held to, is drawn within 1% of the light of a plain disc of its angle at the luminance the draw
+    is given. It goes with the next change to `sky.slang`, and nothing waits on it.
 
 ## Verdicts
 
-Verdicts up to 166 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
+Verdicts up to 166 and Verdicts 168 and 169 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
 
 167. **Run 52108007656 of `1bb7dc5e`, red on linux (order) alone.** No test failed. The suite passed
     2,275 and was ended at its memory limit after 14 m 10 s, holding 4,110 MB of the 4,096 it may,
@@ -898,41 +821,6 @@ Verdicts up to 166 are settled and stand in REVIEW-ARCHIVE.md under Verdicts set
     suite has stood near its limit since `f89f2330` brought that row, 4,068 MB in the run of
     `add5c8d7`. The job run again passed all 2,450, holding 3,836 MB at most. The cause is read in
     item 382, and the limit is not raised.
-
-168. **Run 52299197281 of `6ca798b9`, red in macos (2) twice.** No test failed in the second run.
-    The part Rendering 1 was ended at its limit of 40 minutes with 340 passed. `parts_of` in
-    build/test.py deals a part's classes by their names in turn, one here and one there. The commit
-    adds the class `HeldLightsTests`, so every class whose name comes after it changed its process.
-    Rendering 1 went from 322 tests in 32 minutes to about 366, and Rendering 2 from 329 in 21
-    minutes to 290 in 9. `WorldMoveTests`, 607 s on this runner, came to stand beside
-    `BounceRoomsTests`, 476 s, and the glow lights' and the cascades' edge tests.
-
-    So every class added or taken away can do it again, on any system that deals a part. The mend
-    gives the heavy classes a process of their own in the macOS job as the Windows job does,
-    `BounceRoomsTests` in the second job and `WorldMoveTests` in the third, by which each job stays
-    near 40 minutes. Then the deal itself stops moving a class when another comes: the process is
-    taken from the class's own name, by a sum that is the same in every run and not Python's own
-    hash, and a test holds that a class added moves no other. The Windows and macOS shares are read
-    again after it, as every class is dealt anew once.
-
-    In the first run the same part was lost after 11 minutes in `SweptLightTests`, where the
-    runner's GPU hung by Metal's own error, the device was lost and the next submit aborted. The
-    class passed in the second run in 117 s, so it is noted as seen once. `FrameAllocationTests`
-    failed once in windows (1) with 4,824 bytes allocated and passed in the second run, as it did
-    after 2,224 bytes on the run of `dac1d193`. A third sight of it is an item.
-
-169. **Run 52327046679 of `77826836`, red in windows (2) by one test.**
-    `What_Is_Saved_While_A_List_Is_Read_Waits_And_Is_Laid_Over_After_It` in `LightFormTests` missed
-    the first of its three entries, "one.slang saved". The commit has no part in it.
-    `LiveKernels.Save` starts its work on a worker and `Lay` holds the saves from the moment it is
-    called, so where the worker has not begun when the test calls `Lay`, the file saved before waits
-    for `Release` with those saved after. Nothing is lost, as `Release` builds what waited, and only
-    the order differs. The test has held it to an order the code does not promise since `f89f2330`.
-
-    The mend is in the test, which waits with `Finish` for the first save before it calls `Lay`, and
-    in the summary of `Lay`, which says that a save not yet begun waits too. A second row holds that
-    case, with the worker kept from beginning, and reads that what was saved before the list is laid
-    after it.
 
 ## Decisions
 
@@ -1158,4 +1046,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 279 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 280 stand in REVIEW-ARCHIVE.md under Replies archived.

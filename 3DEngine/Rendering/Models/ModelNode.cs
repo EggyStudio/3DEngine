@@ -18,9 +18,12 @@ namespace Engine;
 /// through different cameras do not. Opaque batches are drawn in the order each first
 /// appears. A translucent draw (<see cref="ModelDraw.IsTranslucent"/>) blends with what is behind
 /// it, so it stays out of them and is drawn after, in the order it was recorded, batched only with
-/// the draws next to it that share its mesh and set. An <see cref="InstanceGroup"/> the draw list
-/// carries, which mesh entities fill, is a batch of its own after the opaque draws, its instances
-/// copied into the ring as they are.
+/// the draws next to it that share its mesh and set. A translucent draw of a mesh with both sides
+/// that is not flat is a batch of its own, drawn twice, by its back faces and then by its front
+/// ones, so the far side of a lantern's glass shows through the near side whichever of them the
+/// mesh lists first. An <see cref="InstanceGroup"/> the draw list carries, which mesh entities
+/// fill, is a batch of its own after the opaque draws, its instances copied into the ring as they
+/// are.
 /// The frame's lights, packed by <see cref="LightingUboPrepare"/>, are bound once per pass as a
 /// second descriptor set.
 /// </para>
@@ -129,6 +132,9 @@ internal sealed partial class ModelRenderer : IDisposable
         // Whether the view's depth leaves its draws out or holds them in part, as one that casts no
         // shadow or is seen through, so its pipeline takes none of what was gathered there.
         public bool OffDepth;
+        // The faces left out of the first of the two draws of a see-through mesh with both sides,
+        // the second leaving out the others, or none for a batch drawn once.
+        public CullMode LeftOutFirst;
         // World to clip space, pushed for the call, the camera's that its draws were recorded through.
         public Matrix4x4 ViewProjection;
         // The pixels its draws are kept to, or null for the whole target.
@@ -166,7 +172,7 @@ internal sealed partial class ModelRenderer : IDisposable
     private readonly IShader?[] _fragmentShaders = new IShader?[3], _streamsFragmentShaders = new IShader?[3];
     // The model pass's own pipelines, by the pass they draw in, since the window's and a target's
     // can differ in format.
-    private readonly Dictionary<(IRenderPass Pass, CullMode Cull, bool Points, bool Blend, Streams Streams, bool Depth, ModelBuild Build, VertexFormat? Positions, bool Solid, bool Masked, bool OffDepth, bool Equal), IPipeline> _pipelines = [];
+    private readonly Dictionary<(IRenderPass Pass, CullMode Cull, bool Points, bool Blend, Streams Streams, bool Depth, ModelBuild Build, VertexFormat? Positions, bool Solid, bool Masked, bool OffDepth, bool Equal, bool OneOfTwo), IPipeline> _pipelines = [];
     // The pipelines of the depth draw the window's scene pass draws before its colors
     // (DepthPipeline), and model_depth.slang's cut of a masked material, without which a masked
     // batch is colored with no depth drawn for it first.
@@ -367,7 +373,7 @@ internal sealed partial class ModelRenderer : IDisposable
     // A program's shader's fragment stage with its color held to an eight-bit frame's and decoded,
     // for the HDR frame.
     private readonly Dictionary<int, IShader> _heldFragments = [];
-    private readonly Dictionary<(int Shader, IRenderPass Pass, CullMode Cull, bool Points, bool Blend, Streams Streams, bool Depth, bool Held, StreamFeed? Feed, VertexFormat? Positions, bool Solid, bool OffDepth), IPipeline> _customPipelines = [];
+    private readonly Dictionary<(int Shader, IRenderPass Pass, CullMode Cull, bool Points, bool Blend, Streams Streams, bool Depth, bool Held, StreamFeed? Feed, VertexFormat? Positions, bool Solid, bool OffDepth, bool OneOfTwo), IPipeline> _customPipelines = [];
 
     // Descriptor sets for draws with a shader of their own, a list per frame slot handed out in
     // order each frame and kept for the next time the slot comes round.
@@ -507,16 +513,25 @@ internal sealed partial class ModelRenderer : IDisposable
             // where it likes, and what is translucent or drawn as points are drawn as they were.
             var first = depthFirst && program is null && b < view.Opaque && !batch.Points && batch.Depth
                 && (batch.Solid || batch.Masked && streams == Streams.None && _depthCutSpv is not null);
-            var wanted = program is null
-                ? Pipeline(gfx, renderPass, renderWorld, batch.Cull, batch.Points, batch.Blend, streams, batch.Depth, build, positions, batch.Solid, batch.Masked, batch.OffDepth, first)
-                : CustomPipeline(gfx, renderPass, renderWorld, draw.Shader, program, batch.Cull, batch.Points, batch.Blend, streams, batch.Depth, held, feed, positions, batch.Solid, batch.OffDepth);
             var depthDrawn = first ? DepthPipeline(gfx, renderPass, renderWorld, batch.Cull, streams, positions, batch.Solid, batch.Masked) : null;
-            if (wanted is null || first && depthDrawn is null)
+            // A batch drawn twice is planned twice, once for each side, or not at all while a
+            // worker makes the pipeline of either.
+            var twice = batch.LeftOutFirst != CullMode.None;
+            var planned = _planned.Count;
+            for (int side = 0; side < (twice ? 2 : 1); side++)
             {
-                PipelinesPending = true;
-                continue;
+                var cull = !twice ? batch.Cull : side == 0 ? batch.LeftOutFirst : batch.LeftOutFirst == CullMode.Front ? CullMode.Back : CullMode.Front;
+                var wanted = program is null
+                    ? Pipeline(gfx, renderPass, renderWorld, cull, batch.Points, batch.Blend, streams, batch.Depth, build, positions, batch.Solid, batch.Masked, batch.OffDepth, first, twice)
+                    : CustomPipeline(gfx, renderPass, renderWorld, draw.Shader, program, cull, batch.Points, batch.Blend, streams, batch.Depth, held, feed, positions, batch.Solid, batch.OffDepth, twice);
+                if (wanted is null || first && depthDrawn is null)
+                {
+                    PipelinesPending = true;
+                    _planned.RemoveRange(planned, _planned.Count - planned);
+                    break;
+                }
+                Plan(b, wanted, program, streams, feed, positions is not null, depthDrawn);
             }
-            Plan(b, wanted, program, streams, feed, positions is not null, depthDrawn);
         }
         _waitless = false;
         OrderOpaque(span, view.Opaque, blocks, viewProjection);

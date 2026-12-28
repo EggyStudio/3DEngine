@@ -7,6 +7,95 @@ batch.
 
 ## Items done
 
+389. **The moon's face.** Done at `ef771ddc`, pushed on 2026-12-28, its run green on every job. The
+    direction of 2026-12-28 allows a map of the moon. After item 388, in a commit of its own,
+    `sky.slang` lays NASA's public map of the moon's near side over the lit and the dark part of the
+    disc, its north along the sky's axis, the same face always toward the eye, with no wobble.
+
+    The map is one small gray picture kept with the engine, no more than 512 pixels across the disc
+    and about 200 KB in the package, made from the original by a script or a stated command, so no
+    build fetches anything. Its page, its terms of use as that page gives them, its credit and the
+    original's checksum stand where the engine names the work of others. Its values are divided by
+    their mean over the disc, so the moon's light on the ground and the disc's mean luminance stay
+    as they are. A program that draws no sky with air loads none of it.
+
+    It holds when a full disc's mean luminance lies within 1% of the plain disc's, the dark seas
+    stand at their places in a picture close on the moon, and the example's picture shows it. The
+    size of the discs stays the real one.
+
+388. **The moon stands opposite the sun when it is full.** Done at `b9e1914f`, pushed on 2026-12-28,
+    the run of `ef771ddc` green on every job. Written on 2026-12-28 from reply 277. `DaySky.MoonAt`
+    leans the moon's path to the same side as the sun's, so on a day tilted by 35 degrees the moon
+    of the 25th day stands 110 degrees from the sun. Its face, lit from where the sun stands, shows
+    0.67 lit, while its light on the ground is a full moon's, which is worked out from the month
+    alone. So the face and the light disagree on every tilted day, and no such day has a full moon.
+
+    The moon follows the sun's yearly path: its lean is the arc sine of the sine of the tilt times
+    the cosine of the elongation, so a full moon stands exactly opposite the sun and a new one with
+    it. The phase angle, which its light takes, is worked out from the angle between the ways to the
+    two bodies, so the face and the light cannot part. A sky without air keeps its square moon's
+    path and its eight phases as they are.
+
+    The example repeats the engine's path to aim its camera, since a program cannot ask where the
+    two stand. Two calls beside `GetSkyTime` give the ways toward the sun and the moon as they are
+    drawn, and the example takes them. It holds when, at tilts of 0, 6 and 35 degrees and of -40,
+    the full moon's way is the sun's turned about, the drawn face's lit share and the light's phase
+    agree through a month, and at no tilt nothing changes.
+
+386. **The day sky's sun and moon drawn round in its example.** Done at `10e0a06f`, pushed on
+    2026-12-28, the run of `ef771ddc` green on every job. Asked for on 2026-12-28. `core_day_sky`
+    shows the sky with a square sun and moon, and it is to show them as they are seen. The engine
+    has them already: a day sky with air draws the sun's disc, the moon's lit and dark parts and the
+    stars by their luminance (`sky.slang`, `DaySky.Air.cs`), so the example takes the air of
+    `Atmosphere.Air.Earth` and no second way of drawing them is made. The square ones stay for a
+    program that asks for them.
+
+    It holds when the example's pictures by day, at dusk and at night show a round sun and a moon
+    with its phase, drawn anew where the documents show them, and the rows that read the square ones
+    stand unchanged. A picture of the moon's face and a setting for the discs' size wait for the
+    direction's answer and are no part of it.
+
+381. **The window's picture holds its light linear until it is shown.** Done at `abf2654a`, pushed
+    on 2026-12-28, its run green on every job. Written on 2026-12-27 from item 367. A probe's faces
+    already hold linear light, while the model pass encodes the window's for the screen (`toDisplay`
+    in `modelpass.slang`), so whatever is blended or averaged after it is wrong before bright light:
+    panes, see-through shapes, particles and the samples of a pixel at an edge. The window's frame
+    holds light as a probe's does, and it is encoded once, at the end. The decoding of the whole
+    frame in `decode.slang` and the one in `particles.slang` then have nothing left to do and go.
+
+    Opaque colors in 2D and 3D stay byte for byte what they are, and render textures stay at eight
+    bits and encoded. A program's own shader goes on returning its color encoded, decoded in the one
+    place that holds it to eight bits today (`ShaderProgram.HeldToEightBits`). A pixel's samples are
+    averaged as they are, as the trace averages its paths, and the edges are looked at with FXAA on
+    and off before any weight is thought of. In the reference the rays from the eye meet the blended
+    panes whatever their `BouncesLight` says, and the bounced rays go on as today, so that the two
+    pictures can be compared at a pane.
+
+    First a trial by live forms with no test: the three views' light against the trace, the edges,
+    and what the frame costs. Then the change whole, with its sheet, since every picture with glass
+    or a bright edge changes. See-through shapes in 3D will differ from raylib's, which
+    docs/compared-with-raylib.md gains a row for, and .github/RENDERING.md and docs/upgrading.md say
+    how the frame is held.
+
+    It holds when a pane of a known alpha before a bright face leaves the share of its light the
+    alpha says, a pixel half covered by a bright face holds half its light, the rows that read
+    opaque colors stand unchanged, and the three views' light is read again against the trace with
+    the panes in both. It comes after items 376, 382 and 373, since it is no fault of the bounced
+    light.
+
+373. **A bright surface too large to be a glow light flickers without building the field each
+    frame.** Done at `6ca798b9`, pushed on 2026-12-28. Its own run was red in macos (2) by the deal
+    of the tests, Verdict 168, and it is green on every job in the run of `9914f9ac`. Written on
+    2026-12-26 from item 372. The rays read the light of a screen or a panel from the scene field's
+    cells, so each change of it builds the cells again and lets the light about them go. A screen
+    that flickers thus costs its builds and its grain at every frame, as it does at `ce4c8419`.
+
+    The field takes such a mesh's light by the rule of item 372. Its cells are built when the light
+    is told and hold the middle of the range the light has held, so that a flicker is lit by its
+    mean. It starts with the figures, a screen three meters wide in a dark room that flickers by
+    0.3, its frame time and its grain against the same screen standing still. It comes after item
+    371.
+
 383. **A wide view loses the bounced light in its foreground.** Done at `43456e1f`, pushed on
     2026-12-28, its run green on every job. Written on 2026-12-27 from a reading made for item 376's
     picture. In the canyon of CascadeEdgeTests, seen from 20 units above its floor at 1920 by 1080,
@@ -14446,6 +14535,46 @@ at `36cae0c2`.
     it with item 348's commit, and the row is read green on macOS there. Tally 34. Settled on the
     run of `ccbe5f88`, where the row passes on macOS.
 
+169. **Run 52327046679 of `77826836`, red in windows (2) by one test.**
+    `What_Is_Saved_While_A_List_Is_Read_Waits_And_Is_Laid_Over_After_It` in `LightFormTests` missed
+    the first of its three entries, "one.slang saved". The commit has no part in it.
+    `LiveKernels.Save` starts its work on a worker and `Lay` holds the saves from the moment it is
+    called, so where the worker has not begun when the test calls `Lay`, the file saved before waits
+    for `Release` with those saved after. Nothing is lost, as `Release` builds what waited, and only
+    the order differs. The test has held it to an order the code does not promise since `f89f2330`.
+
+    The mend is in the test, which waits with `Finish` for the first save before it calls `Lay`, and
+    in the summary of `Lay`, which says that a save not yet begun waits too. A second row holds that
+    case, with the worker kept from beginning, and reads that what was saved before the list is laid
+    after it.
+
+    Settled on the run of `9914f9ac` on 2026-12-28, which holds the mend and is green on every job.
+
+168. **Run 52299197281 of `6ca798b9`, red in macos (2) twice.** No test failed in the second run.
+    The part Rendering 1 was ended at its limit of 40 minutes with 340 passed. `parts_of` in
+    build/test.py deals a part's classes by their names in turn, one here and one there. The commit
+    adds the class `HeldLightsTests`, so every class whose name comes after it changed its process.
+    Rendering 1 went from 322 tests in 32 minutes to about 366, and Rendering 2 from 329 in 21
+    minutes to 290 in 9. `WorldMoveTests`, 607 s on this runner, came to stand beside
+    `BounceRoomsTests`, 476 s, and the glow lights' and the cascades' edge tests.
+
+    So every class added or taken away can do it again, on any system that deals a part. The mend
+    gives the heavy classes a process of their own in the macOS job as the Windows job does,
+    `BounceRoomsTests` in the second job and `WorldMoveTests` in the third, by which each job stays
+    near 40 minutes. Then the deal itself stops moving a class when another comes: the process is
+    taken from the class's own name, by a sum that is the same in every run and not Python's own
+    hash, and a test holds that a class added moves no other. The Windows and macOS shares are read
+    again after it, as every class is dealt anew once.
+
+    In the first run the same part was lost after 11 minutes in `SweptLightTests`, where the
+    runner's GPU hung by Metal's own error, the device was lost and the next submit aborted. The
+    class passed in the second run in 117 s, so it is noted as seen once. `FrameAllocationTests`
+    failed once in windows (1) with 4,824 bytes allocated and passed in the second run, as it did
+    after 2,224 bytes on the run of `dac1d193`. A third sight of it is an item.
+
+    Settled on the runs of `77826836` and `9914f9ac` on 2026-12-28, green in all three macOS jobs,
+    whose longest took 40 minutes on the second.
+
 164. **Run 51677183640 of `27aa218e`, red on linux (shuffled) alone.** 2,374 passed and one failed:
     `SweepTurnsTests.A_Turn_In_Which_No_Lamp_Changed_Allocates_Nothing` counted 2,080 bytes over 200
     turns where it asks for none. That is about 10 bytes a turn, so it looks like one allocation
@@ -15670,6 +15799,50 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+280. Item 387, the lantern by the door. Its panes are lit rightly and were hidden. `light.terms` at
+a pane's pixel of the door's lantern, at 733 and 271 in the 1920 by 1080 frame, reads a luminance of
+0.005, half of it from the split's store and half from the glow lights, where the trace reads 1.147
+over the 25 pixels about it. At 973 and 254 in the gallery's it reads 1.754, all but half a percent
+of it from the glow lights, where the trace reads 1.639 over the 25.
+
+The lamp is among the lights the pane reads and its shadow keeps nothing off. Every pane of the pack
+faces away from its bulb, so the bulb lights a lantern's far panes for the eye and leaves its near
+ones dark, in the frame and in the trace. The four panes are one see-through mesh that writes its
+depth, and the pipeline draws them in the mesh's order. The mesh by the door lists a near pane
+first, which hid the lit pane behind it. The gallery's lists its two far panes first.
+
+So a see-through draw with both sides is drawn by its back faces and then by its front ones, the
+other way round where its matrix mirrors the mesh, as three.js does. The door's pixel reads 1.138.
+The squares of its panes with no bulb read 0.95 of the trace in the median where they read 0.011,
+the lantern whole 0.99 where 0.94, and the gallery's lantern is unchanged at 0.96 and 1.01. With
+see-through draws writing no depth instead the door's panes read 1.12, since the far pane is then
+laid over the near one, and glass drawn before what stands behind it would change too.
+
+Such a draw is a batch of its own, so copies of one mesh cannot share a draw, and their order by
+distance holds. A flat mesh hides nothing of itself and stays in one instanced draw. The gallery's
+view binds 35 pipelines where it bound 11, and its scene pass reads 9.1 to 9.2 ms on the GPU either
+way. The voxel game's rain and snow are one such mesh each, so each takes a second draw and more of
+its streaks show through one another. That was not looked at in the game.
+
+Not mended are two panes of one mesh that face the same way one behind the other, and a single-sided
+see-through mesh, whose order in the file still says which shows. The guide tells a program to give
+such panes a mesh each.
+
+Six cases compare two copies of a mesh of two panes with the same panes drawn one by one from the
+farthest, to the bit, from both sides, mirrored and through a program's shader. A row holds that
+three copies of a flat mesh take one draw and three of two panes take six, and one that a tilted
+grid is flat and the same grid with a corner raised is not. Each of the five parts taken out alone
+fails a row. A pass that waits for no pipeline leaves such a draw out until both its pipelines are
+made, which no row holds. The whole suite passes on the GPU in one process, 2,675 rows with 63
+skipped and the package's own rows left out, and the rows of this item on lavapipe too. The
+example's start picture is the same but for one pixel.
+
+Seen beside this and not touched, the example's start view at 1600 by 900 draws a pattern of white
+dots on the near left pillar and a few on the right one. At three of them the environment's
+reflection gives 93% of the light, and a pixel of the same pillar with no dot takes none of it. They
+stand the same with the rays off and in a tree of 26 December, so they are older than the last days'
+commits. Where the share of the sky a pixel's reflection sees comes from was not read.
 
 279. Item 389, the moon's face. `sky.slang` lays NASA's map of the near side over the lit and the
 dark part of the disc of a sky with air, its north toward the sky's and the same face toward the eye
@@ -32469,6 +32642,25 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `ef771ddc`, item 389, the moon's face, read on 2026-12-28 with item 388, its path, at
+`b9e1914f` and item 386, the round sun and moon, at `10e0a06f`. The three are pushed together, and
+their items are done once their run is green. Items 373 and 381 are done and Verdicts 168 and 169
+settled on the run of `9914f9ac`, green on every job. Then comes item 387, the lantern by the door.
+The holds of item 384 come when the module has pushed the mend of its item 113 and its coarse pools,
+and no pointer goes to the module's `690e4655`, which lets light through a wall of one cell. After
+them comes item 365 by Decision 136, beside the module's items 91 and 111. Items 374 and 390 and the
+cascades' other items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
+
+Reviewed up to `10e0a06f`, item 386, the round sun and moon, read on 2026-12-28 and pushed once the
+run before it has ended. Item 381, the window's frame of linear light, stands at `abf2654a` and the
+mend of Verdict 169 at `9914f9ac`, pushed on 2026-12-28 together, and items 373 and 381 are done
+once their run is green. The run of `77826836` is green on every job but windows (2), red by that
+verdict's race. Then come item 388, the moon's path, item 389, its face, the holds of item 384 with
+the pointer that carries the module's item 109, its coarse pools and its item 110, and item 387, the
+lantern by the door. After them comes item 365 by Decision 136, beside the module's items 91 and
+111. Item 374 and the cascades' other items wait. The heads before it stand in REVIEW-ARCHIVE.md
+under Head records.
 
 Reviewed up to `6ca798b9`, item 373, pushed on 2026-12-28. Its run is red in macos (2) alone, by
 Verdict 168, whose mend comes first, in a commit of its own. Item 373 is done once that commit's run

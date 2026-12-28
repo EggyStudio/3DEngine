@@ -113,11 +113,11 @@ internal sealed partial class ModelRenderer
     private const int Translucent = -2;
 
     private int AddBatch(GpuMeshes.Entry mesh, IDescriptorSet? set, int custom, (CullMode Cull, bool Points, bool Blend, bool Depth, bool Solid, bool Masked, bool OffDepth) faces, ShadowKind shadow, in Matrix4x4 viewProjection,
-        ScissorRect? scissor, Vector4 subsurface = default, float thickness = 0, ShaderProgram? program = null, bool keeps = false, float? reach = null)
+        ScissorRect? scissor, Vector4 subsurface = default, float thickness = 0, ShaderProgram? program = null, bool keeps = false, float? reach = null, CullMode leftOutFirst = CullMode.None)
     {
         _batches.Add(new Batch
         {
-            Mesh = mesh, Set = set, Custom = custom, Program = program, KeepsPositions = keeps, LightReach = reach, Group = -1, Cull = faces.Cull, Points = faces.Points, Blend = faces.Blend, Depth = faces.Depth, Solid = faces.Solid, Masked = faces.Masked, OffDepth = faces.OffDepth, Shadow = shadow, ViewProjection = viewProjection,
+            Mesh = mesh, Set = set, Custom = custom, Program = program, KeepsPositions = keeps, LightReach = reach, Group = -1, Cull = faces.Cull, Points = faces.Points, Blend = faces.Blend, Depth = faces.Depth, Solid = faces.Solid, Masked = faces.Masked, OffDepth = faces.OffDepth, LeftOutFirst = leftOutFirst, Shadow = shadow, ViewProjection = viewProjection,
             Scissor = scissor, Subsurface = subsurface, Thickness = thickness,
             Count = custom >= 0 ? 1u : 0u,
         });
@@ -199,10 +199,12 @@ internal sealed partial class ModelRenderer
     // Sorts this call's draws into batches, in the order each batch first appears. With
     // keepOrderOfTranslucent, a draw whose color has alpha below 255 waits until the opaque
     // batches are made and goes after them in its recorded place, joining the batch before it
-    // only when that batch is translucent and shares its mesh and set. The depth pass of a shadow
-    // reads no color and keeps no order. With cullBackFaces, a single-sided draw is batched apart,
-    // for the pipeline that leaves its back faces out. Each group of finished instances is a batch
-    // of its own after the opaque draws' batches, classified by its template.
+    // only when that batch is translucent and shares its mesh and set, and joining none where its
+    // mesh has both sides and is not flat, whose back faces are drawn before its front ones, so
+    // that no side hides another copy's. The depth pass of a shadow reads no color and keeps no
+    // order. With cullBackFaces, a single-sided draw is batched apart, for the pipeline that
+    // leaves its back faces out. Each group of finished instances is a batch of its own after the
+    // opaque draws' batches, classified by its template.
     private void Gather(ReadOnlySpan<ModelDraw> draws, IReadOnlyList<InstanceGroup> groups, GpuMeshes meshes, Classify classify,
         bool keepOrderOfTranslucent, bool cullBackFaces = false, bool shadowKinds = false)
     {
@@ -272,20 +274,24 @@ internal sealed partial class ModelRenderer
             var mesh = meshes.Get(draw.Mesh)!;
             var culled = FacesOf(in draw, cullBackFaces);
             var shadow = ShadowOf(draw);
+            // The front faces wait for the back ones, or the back ones where the draw's matrix
+            // mirrors the mesh, which turns its winding round.
+            var leftOutFirst = culled.Cull != CullMode.None || culled.Points || mesh.Flat ? CullMode.None
+                : draw.World.GetDeterminant() < 0 ? CullMode.Back : CullMode.Front;
             if (kind == Kind.Alone)
             {
-                if (i > 0 && _drawBatch[i - 1] >= 0 && SameAlone(draws, _batches[_drawBatch[i - 1]].Custom, i))
+                if (leftOutFirst == CullMode.None && i > 0 && _drawBatch[i - 1] >= 0 && SameAlone(draws, _batches[_drawBatch[i - 1]].Custom, i))
                 {
                     Grow(_drawBatch[i - 1]);
                     _drawBatch[i] = _drawBatch[i - 1];
                 }
-                else _drawBatch[i] = AddBatch(mesh, null, i, culled, shadow, draw.ViewProjection, draw.Scissor, program: program, keeps: keeps, reach: reach);
+                else _drawBatch[i] = AddBatch(mesh, null, i, culled, shadow, draw.ViewProjection, draw.Scissor, program: program, keeps: keeps, reach: reach, leftOutFirst: leftOutFirst);
                 lastBatch = -1;
                 continue;
             }
-            if (lastBatch < 0 || last != (draw.Mesh, set, culled, shadow, draw.ViewProjection, draw.Scissor))
+            if (leftOutFirst != CullMode.None || lastBatch < 0 || last != (draw.Mesh, set, culled, shadow, draw.ViewProjection, draw.Scissor))
             {
-                lastBatch = AddBatch(mesh, set, -1, culled, shadow, draw.ViewProjection, draw.Scissor);
+                lastBatch = AddBatch(mesh, set, -1, culled, shadow, draw.ViewProjection, draw.Scissor, leftOutFirst: leftOutFirst);
                 last = (draw.Mesh, set, culled, shadow, draw.ViewProjection, draw.Scissor);
             }
             Grow(lastBatch);

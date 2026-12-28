@@ -7,7 +7,8 @@ namespace Engine.Tests.Rendering;
 /// <summary>
 /// Draws frames offscreen and reads the order the model pass drew them in. The opaque draws are
 /// bound by their pipeline, a draw that writes no depth keeps its place among them, and each is
-/// drawn whatever the order.
+/// drawn whatever the order. A see-through mesh with both sides is drawn from its far faces to its
+/// near ones.
 /// </summary>
 [Collection("E3D")]
 [Trait("Category", "Render")]
@@ -119,6 +120,102 @@ public sealed class ModelOrderTests : IDisposable
         var leftAt = GetWorldToScreenEx(new Vector3(-1.5f, 0, 0), _camera, 160, 120);
         GetImageColor(image, (int)leftAt.X, (int)leftAt.Y).B.Should().BeGreaterThan(200, "the sky covers the cube drawn before it");
         foreach (var mesh in new[] { left, sky, middle }) UnloadMesh(mesh);
+    }
+
+    // Two panes facing each other along z, blue at the front and red at the back, the front one
+    // first in the mesh, or one of them alone. Each pane's winding faces out and its normal in, so
+    // the near one is lit by its normal turned toward the eye.
+    private static ModelMesh Panes(bool front, bool back)
+    {
+        var (vertices, indices, colors) = (new List<ModelVertex>(), new List<uint>(), new List<Color>());
+        foreach (var side in new[] { 1, -1 })
+        {
+            if (side > 0 ? !front : !back) continue;
+            var at = (uint)vertices.Count;
+            foreach (var (x, y) in new[] { (-1, -1), (1, -1), (1, 1), (-1, 1) })
+            {
+                vertices.Add(new ModelVertex(new Vector3(x * side, y, 0.5f * side), new Vector3(0, 0, -side), Vector2.Zero));
+                colors.Add(side > 0 ? new Color(40, 80, 255) : new Color(255, 80, 40));
+            }
+            indices.AddRange([at, at + 1, at + 2, at, at + 2, at + 3]);
+        }
+        return UploadMesh([.. vertices], [.. indices], [.. colors], null);
+    }
+
+    [NeedsVulkanTheory]
+    [InlineData(6, false, false)]
+    [InlineData(-6, false, false)]
+    [InlineData(6, true, false)]
+    [InlineData(-6, true, false)]
+    [InlineData(6, false, true)]
+    [InlineData(-6, false, true)]
+    public void A_See_Through_Mesh_With_Both_Sides_Shows_Its_Far_Pane_Through_Its_Near_One(float eye, bool mirrored, bool shaded)
+    {
+        // Two copies of a mesh of two panes, one behind the other, drawn by one call and as four
+        // meshes of a pane each from the farthest to the nearest, with the camera on either side,
+        // so the pane the mesh lists first is the near one and then the far one. The picture is
+        // the same to the bit. Drawn in the mesh's own order, the pane listed first hides the
+        // other one wherever it is the near one.
+        Open();
+        CreateDirectionalLight(Vector3.Normalize(new Vector3(-0.3f, -0.2f, -1)), Color.White, 2, castsShadows: false);
+        CreateDirectionalLight(Vector3.Normalize(new Vector3(0.3f, -0.2f, 1)), Color.White, 1, castsShadows: false);
+        var shader = shaded ? LoadShaderFromMemory("""
+            import modelpass;
+
+            [shader("fragment")]
+            float4 fragmentMain(ModelStreamsOutput input) : SV_Target
+            {
+                float3 n = surfaceNormal(input.base);
+                return float4(input.vertexColor.rgb * (0.75 - 0.25 * n.z), 0.5);
+            }
+            """, "turned.slang") : default;
+        var glass = new ModelMaterial(new Color(255, 255, 255, 128)) { DoubleSided = true, CastsShadows = false, Shader = shader };
+        var camera = new Camera3D(new Vector3(0, 0, eye), Vector3.Zero, Vector3.UnitY, 45);
+        var (both, front, back) = (Panes(true, true), Panes(true, false), Panes(false, true));
+        Matrix4x4 At(float z) => Matrix4x4.CreateScale(mirrored ? -1 : 1, 1, 1) * Matrix4x4.CreateTranslation(0, 0, z);
+        float[] copies = eye > 0 ? [-1, 1] : [1, -1];
+        Color[] Drawn(ModelMesh[] meshes, string name) => LoadImageColors(Capture(() =>
+        {
+            ClearBackground(Color.Black);
+            BeginMode3D(camera);
+            if (meshes.Length == 1) DrawMeshInstanced(meshes[0], glass, copies.Select(At).ToArray());
+            else
+                foreach (var z in copies)
+                    foreach (var mesh in meshes)
+                        DrawMesh(mesh, glass, At(z));
+            EndMode3D();
+        }, name));
+        var once = Drawn([both], "meshes");
+        var apart = Drawn(eye > 0 ? [back, front] : [front, back], "panes");
+
+        once.Should().Equal(apart, "each copy shows its far pane through its near one, and the farther copy through the nearer");
+        var middle = once[60 * 160 + 80];
+        (middle.R > 40 && middle.B > 40).Should().BeTrue($"the middle holds the blue and the red panes' light, not {middle}");
+        foreach (var mesh in new[] { both, front, back }) UnloadMesh(mesh);
+        if (shaded) UnloadShader(shader);
+    }
+
+    [NeedsVulkanFact]
+    public void Copies_Of_A_Flat_See_Through_Mesh_Share_One_Draw_And_Of_One_With_Two_Panes_Take_Two_Each()
+    {
+        Open();
+        var glass = new ModelMaterial(new Color(255, 255, 255, 128)) { DoubleSided = true, CastsShadows = false };
+        var (both, front) = (Panes(true, true), Panes(true, false));
+        int Calls(ModelMesh mesh, string name)
+        {
+            Capture(() =>
+            {
+                ClearBackground(Color.Black);
+                BeginMode3D(_camera);
+                for (int i = 0; i < 3; i++) DrawMesh(mesh, glass, Matrix4x4.CreateTranslation(0, 0, i - 2));
+                EndMode3D();
+            }, name);
+            return GetApp().World.Resource<Engine.Renderer>().RenderWorld.Get<ModelRenderer>().CallsByPass.GetValueOrDefault("camera");
+        }
+
+        Calls(front, "flat").Should().Be(1, "no face of a flat mesh hides another, so its copies are one instanced draw");
+        Calls(both, "two panes").Should().Be(6, "each copy is drawn by its back faces and then by its front ones");
+        foreach (var mesh in new[] { both, front }) UnloadMesh(mesh);
     }
 
     [NeedsVulkanFact]

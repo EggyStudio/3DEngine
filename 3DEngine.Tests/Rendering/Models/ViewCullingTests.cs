@@ -146,4 +146,22 @@ public class ViewCullingTests
         indices[5] = (uint)vertices.Length;
         GpuMeshes.PartsOf(vertices, indices).Should().BeNull("a mesh with an index past its vertices is drawn whole, as the device reads it");
     }
+
+    [Theory]
+    [InlineData(0f, 0f, true)]
+    [InlineData(0.7f, 0f, true)]
+    [InlineData(0.7f, 0.01f, false)]
+    [InlineData(0f, -0.01f, false)]
+    public void A_Mesh_Is_Flat_Where_Every_Vertex_Lies_In_One_Plane(float turned, float raised, bool flat)
+    {
+        // A grid of five by five about a place away from the origin, turned about an axis of no
+        // world plane, its last vertex raised off it, after two vertices at one place and a third
+        // on the line through the first and the fourth, which name no plane.
+        var place = Matrix4x4.CreateFromAxisAngle(Vector3.Normalize(new Vector3(1, 2, 3)), turned) * Matrix4x4.CreateTranslation(20, -7, 11);
+        Vector3[] grid = [new(0, 0, 0), new(0, 0, 0), .. Enumerable.Range(0, 25).Select(i => new Vector3(i % 5, i == 24 ? raised : 0, i / 5))];
+        var vertices = grid.Select(p => new ModelVertex(Vector3.Transform(p, place), Vector3.UnitY, Vector2.Zero)).ToArray();
+
+        GpuMeshes.IsFlat(vertices).Should().Be(flat);
+        GpuMeshes.IsFlat([]).Should().BeTrue("a mesh with no face hides nothing");
+    }
 }

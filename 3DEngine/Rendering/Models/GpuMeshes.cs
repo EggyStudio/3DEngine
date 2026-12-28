@@ -66,6 +66,12 @@ internal sealed class GpuMeshes : IDisposable
         internal (Vector3 Min, Vector3 Max)? Box { get; init; }
 
         /// <summary>
+        /// Whether its vertices lie in one plane, so no face of it hides another, false where the
+        /// CPU does not know them.
+        /// </summary>
+        internal bool Flat { get; init; }
+
+        /// <summary>
         /// Its indices in runs of <see cref="PartTriangles"/> triangles, the last holding the rest,
         /// each with the box around the positions it reads, and in groups of
         /// <see cref="RunsInGroup"/> runs, so a pass drawing the mesh once draws the runs it sees
@@ -157,6 +163,7 @@ internal sealed class GpuMeshes : IDisposable
                         {
                             Vertices = ring[slot], Ring = ring, Slot = slot, Box = entry.Skin is null ? BoxOf(upload.Vertices) : null,
                             Parts = entry.Skin is null ? PartsOf(upload.Vertices, upload.Indices) : null,
+                            Flat = entry.Skin is null && IsFlat(upload.Vertices),
                             PositionFormat = positionFormat, Quantum = quantum, Written = _frame, RingVertices = upload.Vertices,
                         };
                     }
@@ -198,7 +205,7 @@ internal sealed class GpuMeshes : IDisposable
                 _entries[upload.Id] = new Entry(Buffer(gfx, bytes, BufferUsage.Vertex), indices, (uint)upload.Indices.Length)
                     {
                         Colors = colors, Texcoords2 = texcoords2, Custom = own, Box = BoxOf(upload.Vertices), Parts = PartsOf(upload.Vertices, upload.Indices),
-                        PositionsOnly = upload.PositionsOnly, IndexType = indexType,
+                        Flat = IsFlat(upload.Vertices), PositionsOnly = upload.PositionsOnly, IndexType = indexType,
                         PositionFormat = positionFormat, Quantum = quantum,
                     };
             }
@@ -302,6 +309,29 @@ internal sealed class GpuMeshes : IDisposable
             max = Vector3.Max(max, vertex.Position);
         }
         return (min, max);
+    }
+
+    // Whether a mesh's vertices lie in one plane, the one its first vertex, the first apart from
+    // it and the first off the line through those two lie in, each within a ten thousandth of its
+    // distance from the first vertex. The first vertex off that plane ends the search.
+    internal static bool IsFlat(ModelVertex[] vertices)
+    {
+        if (vertices.Length < 4) return true;
+        var first = vertices[0].Position;
+        var (along, normal) = (Vector3.Zero, Vector3.Zero);
+        foreach (ref readonly var vertex in vertices.AsSpan(1))
+        {
+            var to = vertex.Position - first;
+            if (normal != Vector3.Zero)
+            {
+                if (MathF.Abs(Vector3.Dot(to, normal)) > 1e-4f * to.Length()) return false;
+                continue;
+            }
+            var across = Vector3.Cross(along, to);
+            if (along == Vector3.Zero) along = to;
+            else if (across.LengthSquared() > 1e-8f * along.LengthSquared() * to.LengthSquared()) normal = Vector3.Normalize(across);
+        }
+        return true;
     }
 
     // A mesh's indices in runs of PartTriangles triangles, each with the box around the positions
