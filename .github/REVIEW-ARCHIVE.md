@@ -15671,6 +15671,33 @@ at `36cae0c2`.
 
 ## Replies archived
 
+277. Item 386, `core_day_sky` stands under `Atmosphere.Air.Earth`, so its sun and moon are the round
+ones `sky.slang` draws, at their real size and with no picture of the moon's face. The square ones
+stay for a sky without air, and the rows that read them are unchanged but for one comment. The
+example sets its camera's exposure by the sun's height, from a sunlit field's to a moonlit one's,
+since the meter does not open far enough by night. It starts on the 25th day, whose moon rises as
+the sun sets.
+
+Z looks close through a lens of 2.5 degrees, in which the sun or the moon fills a fifth of the
+picture's height, and by night it is exposed for the moon's face and shows its phase. The example's
+picture holds noon, a quarter to six in the evening and midnight as the eye sees them, and the moon
+close at 4 in the morning a week later. The gallery's picture is made anew from it, and the readings
+hold the example before and after with four of the moon's phases.
+
+One fault of the engine came to light and is not mended here. `DaySky.MoonAt` leans the moon's path
+to the same side as the sun's, so on the example's day, tilted 35 degrees, the moon of the 25th day
+stands 110 degrees from the sun and shows 0.67 of its face lit, while its light on the ground is the
+full moon's. The module's own `SkyClock.MoonDirection` follows the sun's yearly path and stands
+opposite the sun when full. A lean that turns over with the month, the tilt times the cosine of the
+way the moon is behind the sun, would mend it, and it would move the moonlight of every tilted day.
+The guide says how it stands.
+
+The Windows jobs are dealt anew by the times of the run of 77826836. The fourth job ran 53 minutes
+of tests, and the Rendering part's fifth and sixth processes, at 13 and 4 minutes, go to the third,
+which leaves the third at 35 and the fourth at 36 by those times. The render origin's class took 13
+minutes there, where the workflow's note gave it 31. The day sky's, the examples', the norm, the
+document and the script rows pass, 139 of 139, and no run of the example gave a validation error.
+
 276. Item 381, the window's frame holds linear light. It held the color as encoded for the screen,
 so a see-through surface blended and a pixel at an edge averaged its samples on encoded values,
 which left 0.66 of a bulb's light behind a pane that covers 0.16 of it. The engine's stages write

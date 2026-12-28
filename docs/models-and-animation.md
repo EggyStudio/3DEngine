@@ -394,13 +394,25 @@ a program's own fog, and paints the map again once the hour has moved three minu
 most four times a second. `SetEnvironmentMap` or `UnloadEnvironmentMap` ends it, with the light it
 made and the horizon it set.
 
-`DrawSkybox` draws the sun and the moon on it, each a square body of eight pixels with a glow about
+On a sky with air `DrawSkybox` draws the sun and the moon round and at their true size, each about
+half a degree across, with the bright stars and the Milky Way at their places by their luminance.
+The moon falls behind the sun by the share of its month gone, rising as the sun sets on the 25th
+day, and its face is lit from where the sun stands. A day whose `Tilt` leans the sun's path leans
+the moon's to the same side, so the moon stands opposite the sun and shows a full face on a day
+without tilt alone. A camera set for a sunlit field shows none of the night, so a program sets its
+exposure by the hour or by the sun's height.
+
+On a sky without air it draws pictures of them, each a square body of eight pixels with a glow about
 it, the moon in one of eight phases, full on the first night and a phase a day after, and 3,000
 stars as squares, which come out as the day fades, thin over the lowest 20 degrees and keep clear of
 the sun and the moon. They turn with the sky, behind everything the world draws, and dim as they
-sink into the horizon's band. The `core_day_sky` example stands in a ring of stones looking toward
-the sun by day and the moon by night, and `./e3d command sky.time 18` sets any program's day sky
-to an hour, as the example's pictures are taken at 6, noon, 18 and midnight.
+sink into the horizon's band.
+
+The `core_day_sky` example stands in a ring of stones under the earth's air, looking toward the sun
+by day and the moon by night, its camera's exposure set by the sun's height. Z looks close through a
+narrow lens, which by night is exposed for the moon's face and shows its phase. `./e3d command
+sky.time 18` sets any program's day sky to an hour, as the example's pictures are taken at noon, a
+quarter to six in the evening and midnight, and close on the moon a week later.
 
 ## Many copies of one mesh
 

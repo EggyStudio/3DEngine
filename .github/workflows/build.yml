@@ -333,21 +333,21 @@ jobs:
       # and the glow lights' each in one of its own, and the rest of the part runs in seven. The
       # first job runs the first of global illumination's, the scene field's, Core and Graphics, the
       # third the fifth of global illumination's, the render origin's, the bounce rooms' and the
-      # Rendering part's first, the fourth the third of global illumination's, the glow lights' and
-      # the Rendering part's third and its last three, and the second every part but those, the
-      # second and fourth of global illumination's and the Rendering part's second and fourth among
-      # them, so a part added later runs there. The tests whose frames the split cascades lengthen
-      # on this lavapipe take their short form here (WholeForm in the suite's Needs.cs). By the
-      # times the parts last took, the classes of the Rendering part's seven at their share of the
-      # parts they ran in, the first job's suite runs about 21 minutes before its games, the
-      # second's 23, the third's 38, 31 of them the render origin's, and the fourth's 31, and the
-      # longest of the seven runs 12. A slow runner has taken over twice as long.
+      # Rendering part's first, fifth and sixth, the fourth the third of global illumination's, the
+      # glow lights' and the Rendering part's third and seventh, and the second every part but
+      # those, the second and fourth of global illumination's and the Rendering part's second and
+      # fourth among them, so a part added later runs there. The tests whose frames the split
+      # cascades lengthen on this lavapipe take their short form here (WholeForm in the suite's
+      # Needs.cs). By the times the parts last took, the first job's suite runs about 22 minutes
+      # before its games, the second's 24, the third's 35, 13 of them the render origin's, and the
+      # fourth's 36, and the longest of the seven runs 15. A slow runner has taken over twice as
+      # long.
       - run: |
           first=(--only "Rendering GlobalIlluminationTests 1" --only "Rendering SceneFieldTests" --only Core --only Graphics)
           third=(--only "Rendering GlobalIlluminationTests 5" --only "Rendering RenderOriginTests" --only "Rendering BounceRoomsTests"
-            --only "Rendering 1")
-          fourth=(--only "Rendering GlobalIlluminationTests 3" --only "Rendering GlowLightsTests" --only "Rendering 3" --only "Rendering 5"
-            --only "Rendering 6" --only "Rendering 7")
+            --only "Rendering 1" --only "Rendering 5" --only "Rendering 6")
+          fourth=(--only "Rendering GlobalIlluminationTests 3" --only "Rendering GlowLightsTests" --only "Rendering 3"
+            --only "Rendering 7")
           second=()
           for given in "${first[@]}" "${third[@]}" "${fourth[@]}"; do
             [ "$given" = --only ] && second+=(--except) || second+=("$given")

@@ -332,8 +332,9 @@ public sealed class DaySkyTests : IDisposable
     {
         var config = Config.Default.WithWindow("day sky dawn", 800, 450) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
-        // The scene core_day_sky draws, its ring of stones about the eye and the eye looking toward
-        // the sun, tipped up 25 degrees, with the day standing at a quarter past six.
+        // The ring of stones core_day_sky draws about the eye, under a sky without air, the eye
+        // looking toward the sun, tipped up 25 degrees, with the day standing at a quarter past
+        // six.
         SetSkyDay(new SkyDay { Minutes = 0, Tilt = 35 });
         SetSkyTime(6.25f);
         SetShadowDistance(60);
