@@ -15644,6 +15644,26 @@ at `36cae0c2`.
 
 ## Replies archived
 
+274. Item 384, the most entries each coarse pool holds in the row of the floor and the wall along
+it, at the pointer 43456e1f with the module's 8480a191.
+
+(1) The row was drawn at Low at 320 by 180 with 16,384 finest slots, in a copy of the hooked tree
+whose coarse pools were each raised to 600 hundredths, cascade 1's held at the 16,384 slots, so
+pools of 16,384, 8,664, 2,904, 1,176 and 600 for cascades 1 to 5. It ran 12 starts of 120 frames
+each with the device's rays on and with them off, and read the store at each frame's end. No pool
+refused a probe in any frame.
+
+(2) Counting the first frame drawn as frame 0, the most entries each cascade above the finest holds,
+asked for or fed by a seed, are 11,996 in cascade 1 from frame 15, 4,858 in cascade 2 from frame 14,
+1,431 in cascade 3 from frame 13, 367 in cascade 4 from frame 12 and 104 in cascade 5 from frame 10.
+The store stands from frame 7, each count climbs from there to its most and holds it to frame 119,
+so the most within the row's 60 frames is the same. The 12 starts read the same at each frame, with
+the rays and without them. The finest pool holds 15,360 of its 16,384.
+
+(3) Against the pools as they stand, 11,613, 4,015, 1,302, 302 and 88, those most are over by 383,
+843, 129, 65 and 16, so each coarse pool refuses in this row and the finest does not. Nothing of the
+copy is committed, and the hooked tree is built again from the pointer's code.
+
 273. Item 383, a point of the canyon's floor none of whose probes stands, at the pointer 41448e71
 with the module's 8480a191.
 
