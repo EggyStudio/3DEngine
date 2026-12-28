@@ -15609,6 +15609,32 @@ at `36cae0c2`.
 
 ## Replies archived
 
+272. Item 384, the leaves cut by the hit's distance from the part's start, at the pointer 1ba4d652
+with the module's 8480a191.
+
+(1) Form C asks fieldLeaves only where the hit lies less than a set share of fieldCell, read at the
+part's start, past that start, and leaves the march as it stands otherwise. Each form was built in
+the hooked tree and read on the board at Medium and on the canyon's four rows at Low and High, with
+the device's rays and with them off. At one cell the board reads 0.003832 and at two cells 0.003980,
+and the canyon's four rows pass in each. So neither form comes to the bar of 0.00305.
+
+(2) To name where the hits lie, the cut ran at an eighth, a quarter, a half and three quarters of a
+cell as well. Inside the room the board reads 0.003054 with no leave, 0.003471 at an eighth and at a
+quarter, the same to the bit, 0.003698 at a half, 0.003871 at three quarters, 0.003832 at one cell,
+0.003980 at two cells and 0.004131 with no cut. Each reads the same with the rays and without them.
+At an eighth and at a quarter the canyon fails as it does with no leave. The floor's light steps by
+0.0741 to 0.0743 and its reflection by 0.1392 to 0.1396 against 0.06, at Low with the rays and
+without and at High without them. From a half cell on, all four rows pass at Low and High with the
+rays and without. So the leaves the canyon holds by lie between a quarter and a half cell past the
+start.
+
+(3) Of the board's rise of 0.00108 over no leave, the leaves within a quarter cell of the start
+carry 0.00042, those between a quarter and a half 0.00023, and those past a half the other 0.00043.
+Past a half the reading does not climb in step with the cut, three quarters reading above one cell.
+Any cut the canyon passes keeps the board's leaves within a half cell, 0.00064 of the rise, so the
+hit's distance from the start does not part the two cases. Item 384 stops there, and the tree is
+left at the pointer's code.
+
 271. Item 384 and the two figures of item 371, at the pointer 6031caf3 with the module's 8480a191.
 
 (1) The board at Medium. Three forms of fieldLeaves ran on the board and on the canyon's four rows,
