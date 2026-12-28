@@ -757,21 +757,24 @@ the share of the disc above it (`Sun.DiscShare`), so the light from all around h
 directional light also gives.
 
 At night the same draw adds the moon, the stars and the Milky Way by their luminance from the Sky
-module (`DaySky.Night`). The moon stands on the sun's path behind the sun by the clock's elongation
-(`SkyClock.MoonPhase`), at the equator as the day sky's sun is, its disc the module's 0.518 degrees
-across, its sunlit part at `Moon.LitLuminance` for its phase angle through the air along its way and
-its dark part at the earthshine, the terminator found on the sphere the pixel sees. Once the sun is
-12 degrees down the light is the moon's, `Moon.At` through the path the sun's light takes
-(`DaySky.AirLightAt`), and the sky's image adds the module's night luminance under it, 2.26e-4
-candelas a square meter in the module's color of the night sky (`AirSky.Night`). The Bright Star
-Catalogue's 9,096 stars go to the GPU once as a storage buffer sorted into a cube of 32 cells a side
-(`DaySky.StarGrid`), and `sky.slang` sums each star of the pixel's cell and the eight about it on
-the same face as a Gaussian 0.8 of the pixel's angle across holding its illuminance, the band's
-profile under them (`Night.GalaxyLuminance`), both dimmed by the air's optical depth at the zenith
-over the sine of the height, held at twenty times it. A star within a pixel of a face's edge loses
-the part of its spread across it. The pixel's angle is the longer of its two steps and a star's
-angle from the pixel's way the chord between them, where the length of `fwidth` had made the pixel
-1.4 to 1.9 times its angle and `acos` of the ways' dot had given the angle in steps of 3.5e-4
+module (`DaySky.Night`). The moon lags the sun by the clock's elongation (`SkyClock.MoonPhase`), at
+the equator as the day sky's sun is, and follows the sun's yearly path, its lean the arc sine of the
+sine of the day's tilt times the cosine of the elongation, so a full moon stands opposite the sun
+and a new one with it. Its disc is the module's 0.518 degrees across, its sunlit part at
+`Moon.LitLuminance` for its phase angle through the air along its way and its dark part at the
+earthshine, the terminator found on the sphere the pixel sees. The phase angle is worked out from
+the angle between the ways to the two bodies, so the moon's light on the ground is that of the face
+it shows. Once the sun is 12 degrees down the light is the moon's, `Moon.At` through the path the
+sun's light takes (`DaySky.AirLightAt`), and the sky's image adds the module's night luminance under
+it, 2.26e-4 candelas a square meter in the module's color of the night sky (`AirSky.Night`). The
+Bright Star Catalogue's 9,096 stars go to the GPU once as a storage buffer sorted into a cube of 32
+cells a side (`DaySky.StarGrid`), and `sky.slang` sums each star of the pixel's cell and the eight
+about it on the same face as a Gaussian 0.8 of the pixel's angle across holding its illuminance, the
+band's profile under them (`Night.GalaxyLuminance`), both dimmed by the air's optical depth at the
+zenith over the sine of the height, held at twenty times it. A star within a pixel of a face's edge
+loses the part of its spread across it. The pixel's angle is the longer of its two steps and a
+star's angle from the pixel's way the chord between them, where the length of `fwidth` had made the
+pixel 1.4 to 1.9 times its angle and `acos` of the ways' dot had given the angle in steps of 3.5e-4
 radians, a third of a pixel 4 degrees across. Sirius lands on a frame 4 degrees high with 0.9991 of
 the illuminance its magnitude gives through the air and 0.1683 of it in each of the four pixels
 about its corner, a Gaussian of 0.8 of a pixel giving 0.168, and the moon's middle within 5% of its

@@ -1,13 +1,14 @@
 # Review
 
-Reviewed up to `abf2654a`, item 381, the window's frame of linear light, read on 2026-12-28 and
-pushed with the mend of Verdict 169, a commit of its own after it. The run of `77826836` is green in
-all three macOS jobs, so Verdict 168's mend holds there, and red in windows (2) by a race inside one
-test. Items 373 and 381 are done once the run of the two commits is green. Then come item 386, the
-round sun and moon, the holds of item 384 with the pointer that carries the module's item 109, its
-coarse pools and its item 110, and item 387, the lantern by the door. After them comes item 365 by
-Decision 136, beside the module's items 91 and 111. Item 374 and the cascades' other items wait. The
-heads before it stand in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `10e0a06f`, item 386, the round sun and moon, read on 2026-12-28 and pushed once the
+run before it has ended. Item 381, the window's frame of linear light, stands at `abf2654a` and the
+mend of Verdict 169 at `9914f9ac`, pushed on 2026-12-28 together, and items 373 and 381 are done
+once their run is green. The run of `77826836` is green on every job but windows (2), red by that
+verdict's race. Then come item 388, the moon's path, item 389, its face, the holds of item 384 with
+the pointer that carries the module's item 109, its coarse pools and its item 110, and item 387, the
+lantern by the door. After them comes item 365 by Decision 136, beside the module's items 91 and
+111. Item 374 and the cascades' other items wait. The heads before it stand in REVIEW-ARCHIVE.md
+under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -845,6 +846,45 @@ changes.
     it. If the reading does not name the cause it is written here, and the item waits behind item
     365, whose voxels light the panes another way.
 
+    The light already recorded shows that in the frame the door's panes take next to nothing from
+    their own bulb, where the trace lights them, and that the gallery's panes are lit in both. The
+    march toward the lamp in `glowLightShown` and the side of the pane that is lit are read first.
+
+388. **The moon stands opposite the sun when it is full.** Written on 2026-12-28 from reply 277.
+    `DaySky.MoonAt` leans the moon's path to the same side as the sun's, so on a day tilted by 35
+    degrees the moon of the 25th day stands 110 degrees from the sun. Its face, lit from where the
+    sun stands, shows 0.67 lit, while its light on the ground is a full moon's, which is worked out
+    from the month alone. So the face and the light disagree on every tilted day, and no such day
+    has a full moon.
+
+    The moon follows the sun's yearly path: its lean is the arc sine of the sine of the tilt times
+    the cosine of the elongation, so a full moon stands exactly opposite the sun and a new one with
+    it. The phase angle, which its light takes, is worked out from the angle between the ways to the
+    two bodies, so the face and the light cannot part. A sky without air keeps its square moon's
+    path and its eight phases as they are.
+
+    The example repeats the engine's path to aim its camera, since a program cannot ask where the
+    two stand. Two calls beside `GetSkyTime` give the ways toward the sun and the moon as they are
+    drawn, and the example takes them. It holds when, at tilts of 0, 6 and 35 degrees and of -40,
+    the full moon's way is the sun's turned about, the drawn face's lit share and the light's phase
+    agree through a month, and at no tilt nothing changes.
+
+389. **The moon's face.** The direction of 2026-12-28 allows a map of the moon. After item 388, in a
+    commit of its own, `sky.slang` lays NASA's public map of the moon's near side over the lit and
+    the dark part of the disc, its north along the sky's axis, the same face always toward the eye,
+    with no wobble.
+
+    The map is one small gray picture kept with the engine, no more than 512 pixels across the disc
+    and about 200 KB in the package, made from the original by a script or a stated command, so no
+    build fetches anything. Its page, its terms of use as that page gives them, its credit and the
+    original's checksum stand where the engine names the work of others. Its values are divided by
+    their mean over the disc, so the moon's light on the ground and the disc's mean luminance stay
+    as they are. A program that draws no sky with air loads none of it.
+
+    It holds when a full disc's mean luminance lies within 1% of the plain disc's, the dark seas
+    stand at their places in a picture close on the moon, and the example's picture shows it. The
+    size of the discs stays the real one.
+
 ## Verdicts
 
 Verdicts up to 166 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
@@ -1118,4 +1158,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 277 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 278 stand in REVIEW-ARCHIVE.md under Replies archived.

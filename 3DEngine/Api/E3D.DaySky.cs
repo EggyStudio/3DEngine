@@ -59,6 +59,26 @@ public static partial class E3D
     /// <summary>How the day sky's day runs, as <see cref="SetSkyDay"/> left it, or the day it runs unless set.</summary>
     public static SkyDay GetSkyDay() => TryRes<DaySky>(out var sky) ? sky.Day : new SkyDay();
 
+    /// <summary>
+    /// The way toward the sun as the day sky has it at its hour, of length 1 and below the
+    /// horizon by night, or zero where no day sky runs.
+    /// </summary>
+    public static System.Numerics.Vector3 GetSkySunDirection() =>
+        TryRes<DaySky>(out var sky) ? DaySky.SunToward(sky.Hour, sky.Day.Tilt) : default;
+
+    /// <summary>
+    /// The way toward the moon as the day sky draws it at its hour, of length 1 and below the
+    /// horizon while it is down, or zero where no day sky runs.
+    /// </summary>
+    /// <remarks>
+    /// On a sky with air the moon lags the sun by the share of its month gone, and on one without
+    /// it stands opposite the sun every night.
+    /// </remarks>
+    public static System.Numerics.Vector3 GetSkyMoonDirection() =>
+        !TryRes<DaySky>(out var sky) ? default
+        : sky.Day.Atmosphere is null ? -DaySky.SunToward(sky.Hour, sky.Day.Tilt)
+        : DaySky.MoonAt(sky.Hour, sky.Day.Tilt, sky.Days).Toward;
+
     // The day sky, started at midnight with a light of its own where it was not running.
     private static DaySky StartDaySky()
     {

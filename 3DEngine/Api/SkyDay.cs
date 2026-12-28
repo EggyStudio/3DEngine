@@ -24,6 +24,8 @@ public readonly record struct SkyDay
     /// <summary>
     /// How many degrees the sun's path leans from overhead toward the south, so at noon it stands
     /// so far from the zenith and the shadows of a grid of boxes do not run along their edges.
+    /// Through air the moon follows the sun's yearly path, so a full moon leans as far to the
+    /// north.
     /// </summary>
     public float Tilt { get; init; } = 16.7f;
 

@@ -308,6 +308,8 @@ static class Engine.E3D
   static Vector3 GetPhysicsBodyPointVelocity(PhysicsBody body, Vector3 point)
   static Vector3 GetPhysicsBodyPosition(PhysicsBody body)
   static Vector3 GetPhysicsBodyVelocity(PhysicsBody body)
+  static Vector3 GetSkyMoonDirection()
+  static Vector3 GetSkySunDirection()
   static Vector3 QuaternionToEuler(Quaternion q)
   static Vector3 Vector3Barycenter(Vector3 p, Vector3 a, Vector3 b, Vector3 c)
   static Vector3 Vector3ClampValue(Vector3 v, float min, float max)

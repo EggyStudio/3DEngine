@@ -25,19 +25,90 @@ public sealed class DaySkyNightTests : IDisposable
 
     [Fact]
     [Trait("Category", "Unit")]
-    public void The_Moon_Stands_On_The_Suns_Path_Behind_It_By_The_Clocks_Elongation_Rising_Later_Each_Day()
+    public void The_Moon_Lags_The_Sun_By_The_Clocks_Elongation_Rising_Later_Each_Day()
     {
         for (int day = 0; day < 30; day += 3)
         {
             var elongation = DaySky.ClockAt(22, day).MoonPhase * 360;
-            var (toMoon, phaseAngle) = DaySky.MoonAt(22, 6, day);
-            // Where the sun stood as many hours before as the moon lags it, at 15 degrees an hour.
-            (toMoon - DaySky.SunToward(22 - elongation / 15, 6)).Length().Should().BeLessThan(1e-5f);
+            var (toMoon, phaseAngle) = DaySky.MoonAt(22, 0, day);
+            // On a day without tilt, where the sun stood as many hours before as the moon lags it,
+            // at 15 degrees an hour.
+            (toMoon - DaySky.SunToward(22 - elongation / 15, 0)).Length().Should().BeLessThan(1e-5f);
             phaseAngle.Should().BeApproximately(180 - MathF.Min(elongation, 360 - elongation), 1e-3f);
         }
         // A day later the moon stands where it stood some 49 minutes earlier the day before.
         var lag = (DaySky.ClockAt(22, 1).MoonPhase - DaySky.ClockAt(22, 0).MoonPhase) * 360 / 15 * 60;
         lag.Should().BeApproximately(24 * 60 / Atmosphere.SkyClock.SynodicMonth, 0.5f);
+    }
+
+    // The hour of the sky's time between two others at which the clock's moon passes from the first
+    // half of its month into the second, or from the second into the first of the next.
+    private static float HourTheMoonTurns(float from, float to)
+    {
+        bool Late(float hours) => DaySky.ClockAt(hours % 24, (int)(hours / 24)).MoonPhase >= 0.5f;
+        var before = Late(from);
+        Late(to).Should().Be(!before, "the moon turns between the two hours");
+        for (int halving = 0; halving < 40; halving++)
+        {
+            var middle = (from + to) / 2;
+            if (Late(middle) == before) from = middle;
+            else to = middle;
+        }
+        return to;
+    }
+
+    [Theory]
+    [Trait("Category", "Unit")]
+    [InlineData(0)]
+    [InlineData(6)]
+    [InlineData(35)]
+    [InlineData(-40)]
+    public void The_Full_Moon_Stands_Opposite_The_Sun_And_The_New_One_With_It(float tilt)
+    {
+        var full = HourTheMoonTurns(20 * 24, 28 * 24);
+        var (toMoon, phaseAngle) = DaySky.MoonAt(full % 24, tilt, (int)(full / 24));
+        (toMoon + DaySky.SunToward(full % 24, tilt)).Length().Should().BeLessThan(1e-3f, "the full moon's way is the sun's turned about");
+        phaseAngle.Should().BeLessThan(0.1f, "its light is a full moon's");
+
+        var fresh = HourTheMoonTurns(6 * 24, 14 * 24);
+        (toMoon, phaseAngle) = DaySky.MoonAt(fresh % 24, tilt, (int)(fresh / 24));
+        (toMoon - DaySky.SunToward(fresh % 24, tilt)).Length().Should().BeLessThan(1e-3f, "the new moon stands with the sun");
+        phaseAngle.Should().BeGreaterThan(179.9f, "it gives no light");
+    }
+
+    [Theory]
+    [Trait("Category", "Unit")]
+    [InlineData(0)]
+    [InlineData(6)]
+    [InlineData(35)]
+    [InlineData(-40)]
+    public void The_Moons_Light_Is_That_Of_The_Face_It_Shows_All_Month(float tilt)
+    {
+        // The share of the face the sun lights as the eye sees it, by the angle between the ways to
+        // the two bodies, against the share the module gives for the phase angle the light takes.
+        for (int day = 0; day < 30; day++)
+        {
+            var (toMoon, phaseAngle) = DaySky.MoonAt(1, tilt, day);
+            toMoon.Length().Should().BeApproximately(1, 1e-5f);
+            var shown = (1 - Vector3.Dot(toMoon, DaySky.SunToward(1, tilt))) / 2;
+            Atmosphere.Moon.LitShare(phaseAngle).Should().BeApproximately(shown, 1e-4f, $"on day {day}");
+        }
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void The_Ways_Toward_The_Sun_And_The_Moon_Are_Those_The_Sky_Draws()
+    {
+        UseApp(new App(Config.Default with { Headless = true }).AddPlugin(new DefaultPlugins()));
+        GetSkySunDirection().Should().Be(Vector3.Zero, "no day sky runs until one is set");
+        GetSkyMoonDirection().Should().Be(Vector3.Zero, "no day sky runs until one is set");
+        SetSkyDay(new SkyDay { Minutes = 0, Tilt = 35 });
+        SetSkyTime(24 * 20 + 21);
+        GetSkySunDirection().Should().Be(DaySky.SunToward(21, 35));
+        GetSkyMoonDirection().Should().Be(-DaySky.SunToward(21, 35), "a sky without air draws the moon opposite the sun every night");
+        SetSkyDay(new SkyDay { Minutes = 0, Tilt = 35, Atmosphere = Earth });
+        GetSkySunDirection().Should().Be(DaySky.SunToward(21, 35));
+        GetSkyMoonDirection().Should().Be(DaySky.MoonAt(21, 35, 20).Toward, "through the air it stands by its month");
     }
 
     [Fact]
@@ -81,20 +152,20 @@ public sealed class DaySkyNightTests : IDisposable
     // A window drawing the day sky with air at an hour of the sky's time looking along a way, held
     // at a camera's night exposure, EV 0, its frame in linear light times what a luminance is
     // multiplied by.
-    private static float[] Night(float hours, Vector3 toward, float fovy, int width, int height, out float preExposure)
+    private static float[] Night(float hours, Vector3 toward, float fovy, int width, int height, out float preExposure, float tilt = 0)
     {
-        DrawNight(hours, toward, fovy, width, height);
+        DrawNight(hours, toward, fovy, width, height, tilt);
         preExposure = GetApp().World.Resource<PhysicalUnits>().PreExposure;
         var renderer = GetApp().World.Resource<Engine.Renderer>();
         return ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
     }
 
     // Eight frames of the window drawing the night, the last of them left on the device.
-    private static void DrawNight(float hours, Vector3 toward, float fovy, int width, int height)
+    private static void DrawNight(float hours, Vector3 toward, float fovy, int width, int height, float tilt = 0)
     {
         var config = Config.Default.WithWindow("night", width, height) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
-        SetSkyDay(new SkyDay { Minutes = 0, Tilt = 0, Atmosphere = Earth });
+        SetSkyDay(new SkyDay { Minutes = 0, Tilt = tilt, Atmosphere = Earth });
         Made(Earth);
         SetSkyTime(hours);
         SetCameraExposure(100, 1, 1);
@@ -163,6 +234,24 @@ public sealed class DaySkyNightTests : IDisposable
         var across = Enumerable.Range(0, Width).Count(x => Luminance(light, Width, x, Height / 2) > middle * 0.5f);
         var expected = Atmosphere.Moon.AngularDiameter / Fovy * Height;
         across.Should().BeInRange((int)(expected * 0.9f), (int)(expected * 1.1f) + 1, "the disc spans the moon's half degree");
+    }
+
+    [NeedsVulkanFact]
+    [Trait("Category", "Render")]
+    public void A_Tilted_Days_Moon_Near_Full_Is_Drawn_With_Its_Whole_Face_Lit()
+    {
+        // At midnight of the 25th day of a day tilted by 35 degrees, the drawn disc's sunlit pixels
+        // against those of a whole disc, beside the share the light's phase angle gives.
+        var (toMoon, phaseAngle) = DaySky.MoonAt(0, 35, 24);
+        const int Width = 200, Height = 200;
+        const float Fovy = 2;
+        var light = Night(24 * 24, toMoon, Fovy, Width, Height, out _, 35);
+        var middle = Luminance(light, Width, Width / 2, Height / 2);
+        var sunlit = Enumerable.Range(0, Width * Height).Count(i => Luminance(light, Width, i % Width, i / Width) > middle * 0.5f);
+        var across = Atmosphere.Moon.AngularDiameter / Fovy * Height;
+        var share = sunlit / (MathF.PI / 4 * across * across);
+        share.Should().BeApproximately(Atmosphere.Moon.LitShare(phaseAngle), 0.04f, "the face is lit as its light is");
+        share.Should().BeGreaterThan(0.95f, "a day from full the whole face is lit");
     }
 
     [NeedsVulkanFact]

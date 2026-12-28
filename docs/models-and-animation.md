@@ -396,11 +396,11 @@ made and the horizon it set.
 
 On a sky with air `DrawSkybox` draws the sun and the moon round and at their true size, each about
 half a degree across, with the bright stars and the Milky Way at their places by their luminance.
-The moon falls behind the sun by the share of its month gone, rising as the sun sets on the 25th
-day, and its face is lit from where the sun stands. A day whose `Tilt` leans the sun's path leans
-the moon's to the same side, so the moon stands opposite the sun and shows a full face on a day
-without tilt alone. A camera set for a sunlit field shows none of the night, so a program sets its
-exposure by the hour or by the sun's height.
+The moon falls behind the sun by the share of its month gone, its face lit from where the sun
+stands, and is full on the night of the 25th day, when it stands opposite the sun and is up all
+night. `GetSkySunDirection` and `GetSkyMoonDirection` give the ways toward the two, to aim a camera
+or a game's own rays by. A camera set for a sunlit field shows none of the night, so a program sets
+its exposure by the hour or by the sun's height.
 
 On a sky without air it draws pictures of them, each a square body of eight pixels with a glow about
 it, the moon in one of eight phases, full on the first night and a phase a day after, and 3,000

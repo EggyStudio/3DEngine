@@ -15671,6 +15671,26 @@ at `36cae0c2`.
 
 ## Replies archived
 
+278. Item 388, the moon follows the sun's yearly path. `DaySky.MoonAt` leans it by the arc sine of
+the sine of the tilt times the cosine of the elongation, so a full moon stands opposite the sun and
+a new one with it, and its phase angle is worked out from the angle between the two ways, by which
+its face is drawn and its light on the ground taken alike. A sky without air keeps its square moon's
+path and its eight phases.
+
+`GetSkySunDirection` and `GetSkyMoonDirection` stand beside `GetSkyTime` and give the ways toward
+the two, or zero where no day sky runs. `core_day_sky` takes them in place of its own copy of the
+path, and its picture and the gallery's are taken anew, the moon at midnight in the north and whole.
+The guide's sentence on the limit is gone. The readings hold the moon of the example's day before
+and after.
+
+The full moon's way is the sun's turned about at tilts of 0, 6, 35 and -40 degrees, the face's lit
+share and the light's phase agree on each of 30 days at each, and a drawn disc at a tilt of 35
+degrees holds the lit pixels its phase asks for. In a tree with the path as it was these rows fail
+at every tilt but 0, and at 0 they pass, as does the row that holds the moon to the sun's own path
+there. No record a test holds shows a tilted night, and the dated readings stay as they were taken.
+The guide to rendering's moon over Sponza at 2 on the 26th day, at a tilt of 6 degrees, stands as
+written, 79 degrees up at a phase angle of 21 degrees.
+
 277. Item 386, `core_day_sky` stands under `Atmosphere.Air.Earth`, so its sun and moon are the round
 ones `sky.slang` draws, at their real size and with no picture of the moon's face. The square ones
 stay for a sky without air, and the rows that read them are unchanged but for one comment. The

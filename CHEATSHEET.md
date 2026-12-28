@@ -760,6 +760,8 @@ void SetSkyTime(float hours);                            // Sets the day sky's t
 float GetSkyTime();                                      // The day sky's time in hours from its first midnight, or 0 where none runs
 void SetSkyDay(SkyDay day);                              // Sets how the day sky's day runs, the minutes it lasts, the lean of the sun's path and the light it turns, starting the day sky at midnight where it was not running
 SkyDay GetSkyDay();                                      // How the day sky's day runs, as SetSkyDay left it, or the day it runs unless set
+Vector3 GetSkySunDirection();                            // The way toward the sun as the day sky has it at its hour, of length 1 and below the horizon by night, or zero where no day sky runs
+Vector3 GetSkyMoonDirection();                           // The way toward the moon as the day sky draws it at its hour, of length 1 and below the horizon while it is down, or zero where no day sky runs
 
 ModelAnimation[] LoadModelAnimations(string fileName);   // Loads every clip of a model file (glTF, FBX, COLLADA and the rest Assimp reads), each sampled into poses at AnimationFps frames a second
 void UpdateModelAnimation(Model model, ModelAnimation animation, float frame);  // Poses model as animation has it at frame, counted round the clip's length, by moving each skinned mesh's vertices from their rest

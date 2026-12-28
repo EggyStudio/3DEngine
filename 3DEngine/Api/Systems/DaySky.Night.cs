@@ -37,17 +37,26 @@ internal sealed partial class DaySky
 
     /// <summary>
     /// The way toward the moon at an hour of a day and its phase angle in degrees, 180 when new
-    /// and 0 when full. It stands on the sun's path behind the sun by the clock's elongation, the
-    /// whole sky turning about its axis from north to south, so it rises later each day by the
-    /// share of the month gone.
+    /// and 0 when full. It lags the sun by the clock's elongation, the whole sky turning about its
+    /// axis from north to south, so it rises later each day by the share of the month gone.
     /// </summary>
+    /// <remarks>
+    /// The moon follows the sun's yearly path among the stars, on which the sun leans to one side
+    /// by the day's tilt and the place opposite it as far to the other, so a new moon stands with
+    /// the sun and a full one opposite it. The phase angle is worked out from the angle between the
+    /// two, by which the drawn face is lit, so the moon's light is that of the face it shows.
+    /// </remarks>
     internal static (Vector3 Toward, float PhaseAngle) MoonAt(float hour, float tilt, int days)
     {
         var elongation = ClockAt(hour, days).MoonPhase * 360;
-        var lean = float.DegreesToRadians(tilt);
+        var lean = MathF.Asin(MathF.Sin(float.DegreesToRadians(tilt)) * MathF.Cos(float.DegreesToRadians(elongation)));
         var toward = Vector3.Transform(new Vector3(MathF.Cos(lean), 0, MathF.Sin(lean)),
             Matrix4x4.CreateRotationZ(float.DegreesToRadians((hour - 6) * 15 - elongation)));
-        return (toward, 180 - MathF.Min(elongation, 360 - elongation));
+        var toSun = SunToward(hour, tilt);
+        // By the sine and the cosine both, since the cosine alone is too coarse in a float near a
+        // new and a full moon.
+        var apart = MathF.Atan2(Vector3.Cross(toward, toSun).Length(), Vector3.Dot(toward, toSun));
+        return (toward, 180 - float.RadiansToDegrees(apart));
     }
 
     /// <summary>
