@@ -1408,8 +1408,8 @@ apart in each cascade after. A probe of the finest cascade holds 32 ways around 
 cascade after holds four times as many. The finest interval reaches 1.6 of its spacing, and each
 after goes on from there four times as far. Only the probes something asks for exist. They are kept
 in a hash table and in a pool for each cascade (`GpuSplitStore`, `SplitStoreShape`), 16,384 slots in
-the finest, 843 MB in all. The buffers are cut so each binds within the 128 MiB every Vulkan device
-allows.
+the finest, 1,079 MB in all. The buffers are cut so each binds within the 128 MiB every Vulkan
+device allows.
 
 The store has an origin of its own that follows the eye by whole repeats of the probes' keys, so a
 probe keeps its key and its light as the eye moves. In a frame where the origin steps, the probes
@@ -1422,7 +1422,8 @@ surface takes the light from all around alone, which fades in across the outer e
 
 The window's depth holds a point at every second pixel each way (`WindowDepth`). In order, a frame
 empties the table and counts the probes by age, keeps those asked for lately as far as each pool has
-room, asks for the finest probes about each point, asks for each coarser cascade from the one below,
+room, asks for the finest probes about each point, gives those asked for their slots from the
+nearest to the eye outward (`takeSeenProbes`), asks for each coarser cascade from the one below,
 traces the points' rays, takes the seeds the hits asked for and traces their rays, keeps each way's
 light, merges the cascades from the coarsest down, keeps each finest probe's light facing 72 normals
 for the hits and 130 for the gather, gathers at the points, and finds the glow lights' share at the
@@ -1468,11 +1469,14 @@ would light a closed room with the sky.
 Each point gathers the finest probes about it by the normal the model pass shades with, each weighed
 by its place and by how much of the point its own rays see (`splitCornerSights`). The same sights
 give the share of the sky along the point's mirror way (`splitSkyAlong`), and where none of the
-probes holds a ray along it, as after a change let it go, the mean about that way. A pixel takes the
-light of the point nearest it that lies on its own surface, else of the nearest of the eight texels
-about it that took any (`windowGathered` in `windowgather.slang`). A render target and each face of
-a reflection probe gather the same store over their own depth, and their points ask for probes and
-send rays in the window's frame after.
+probes holds a ray along it, as after a change let it go, the mean about that way. A point none of
+whose finest probes stands, as where their pool is full, takes the light of the eight probes of the
+next cascade about it, each by how much of it the point sees, and of the cascade after where it sees
+none of those (`splitGatherAbove`). A probe the finest pool refuses asks for the one of the next
+cascade over it in its place. A pixel takes the light of the point nearest it that lies on its own
+surface, else of the nearest of the eight texels about it that took any (`windowGathered` in
+`windowgather.slang`). A render target and each face of a reflection probe gather the same store
+over their own depth, and their points ask for probes and send rays in the window's frame after.
 
 **Changes of the scene.**
 

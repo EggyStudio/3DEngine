@@ -9,8 +9,8 @@ namespace Engine.Tests.Rendering;
 public sealed partial class CascadeEdgeTests
 {
     [NeedsVulkanTheory]
-    [InlineData(GlobalIllumination.Low, Skip = SplitHolds.FullPools)]
-    [HeldWithoutRays(SplitHolds.FullPools, GlobalIllumination.High)]
+    [InlineData(GlobalIllumination.Low, Skip = SplitHolds.CascadesEnd)]
+    [HeldWithoutRays(SplitHolds.CascadesEnd, GlobalIllumination.High)]
     public void A_Floor_And_A_Wall_Along_It_Take_Their_Light_Across_The_Fields_Edge_With_No_Step(GlobalIllumination quality)
     {
         // A floor 420 units long and a wall along its left side facing +x, under a sky and a sun from

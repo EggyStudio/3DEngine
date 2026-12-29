@@ -109,30 +109,34 @@ public sealed partial class CascadeEdgeTests : IDisposable
     [NeedsVulkanTheory(SplitAtWindowSize = true)]
     [InlineData(GlobalIllumination.Low)]
     [InlineData(GlobalIllumination.High)]
-    public void A_Floor_Point_None_Of_Whose_Probes_Stands_Is_Kept_As_Untaken_Where_The_Finest_Pool_Is_Full(GlobalIllumination quality)
+    public void A_Floor_Point_None_Of_Whose_Finest_Probes_Stands_Takes_The_Light_Of_The_Cascades_Above(GlobalIllumination quality)
     {
         // Seen at 960 by 540, the canyon asks the finest cascade for more probes than its pool
         // holds, and many points of the floor find none of the eight about them standing. Each
-        // such point is kept as untaken with its distance, as a point past the store is, so the
-        // model pass gives it the light of the points about it or the light from beyond the
-        // probes and not the light of no probe at all.
+        // such point within the store's reach takes the light of the probes it sees in the first
+        // cascade above that has one, which a refused probe asks for in its place. Without that
+        // light it would be kept as untaken, as a point past the store is, and read -1.
         var (_, block) = Canyon(960, 540, quality, () =>
         {
             SetAmbientLight(new Color(140, 170, 220), 1);
             GetApp().World.Resource<GlobalIlluminationSettings>().SplitCauseRead = true;
         });
         var renderer = GetApp().World.Resource<Engine.Renderer>();
-        var stages = GlobalIlluminationStages.Of((GraphicsDevice)renderer.Context.Graphics!);
-        var surface = renderer.RenderWorld.TryGet<GlobalIlluminationRenderer>()!.Surface!;
+        var device = (GraphicsDevice)renderer.Context.Graphics!;
+        var stages = GlobalIlluminationStages.Of(device);
+        var indirect = renderer.RenderWorld.TryGet<GlobalIlluminationRenderer>()!;
+        var (surface, reach) = (indirect.Surface!, indirect.SplitReach(renderer.RenderWorld, device));
         var (causes, gathered) = (stages.ReadSplitCauses(surface), stages.ReadSurfaceGather(surface));
         UnloadModel(block);
 
         // A seen point holds its distance in the gather's w, and its causes read -1 for the age of
-        // its youngest probe where none of its eight stands.
-        var seen = Enumerable.Range(0, (int)(surface.Width * surface.Height)).Where(i => gathered[i * 4 + 3] >= 0).ToArray();
+        // its youngest probe where none of its eight stands. A point nearer to the eye than the
+        // store reaches along an axis lies within the store.
+        reach.Should().BeGreaterThan(0, "the store reaches out from the eye");
+        var seen = Enumerable.Range(0, (int)(surface.Width * surface.Height)).Where(i => gathered[i * 4 + 3] >= 0 && gathered[i * 4 + 3] < reach).ToArray();
         var bare = seen.Where(i => causes[i * 4 + 3] < 0).ToArray();
-        bare.Length.Should().BeGreaterThan(seen.Length / 10, $"the finest pool at {quality} is too small for the floor seen this wide");
-        bare.Should().AllSatisfy(i => gathered[i * 4].Should().Be(-1, $"a point none of whose probes stands is kept as untaken at {quality}"));
+        bare.Length.Should().BeGreaterThan(seen.Length / 30, $"the finest pool at {quality} is too small for the floor seen this wide");
+        bare.Should().OnlyContain(i => gathered[i * 4] > 0, $"a point none of whose finest probes stands takes the light of the cascades above at {quality}");
     }
 
     [NeedsVulkanTheory(Skip = SplitHolds.BounceLag)]

@@ -169,6 +169,10 @@ internal sealed unsafe partial class GlobalIlluminationStages
         MarkGlobalIllumination(commandBuffer, "gi_split_keep");
         Pass(2, 0, points);
         Viewed(2);
+        // The probes asked for take their entries once every view's points have asked, since the
+        // pool gives them to those nearest the eye by the count of them all.
+        Pass(15, 0, points);
+        Viewed(15);
         MarkGlobalIllumination(commandBuffer, "gi_split_ask");
         for (int c = 0; c + 1 < shape.Cascades; c++)
             Pass(3, c, shape.PoolProbes(c));

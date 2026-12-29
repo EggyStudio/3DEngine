@@ -1,12 +1,12 @@
 # Review
 
-Reviewed up to `1f34f5fc`, pushed on 2026-12-28, its run green on every job. It closes item 387, the
-lantern by the door. Then come item 391, the white dots of Sponza's start view, item 392, what the
-copies of a see-through mesh cost, and item 393, the frame's number past a float. The holds of item
-384 come when the module has pushed its coarse pools, past its `2f688eda`, and no pointer goes to
-the module's `690e4655`, which lets light through a wall of one cell. After them comes item 365 by
-Decision 136, beside the module's items 91 and 111. Items 374 and 390 and the cascades' other items
-wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `cb495923`, pushed on 2026-12-29, its run green on every job. With `5d0ec671` before
+it it closes items 391, 392 and 393. Next is item 384's pointer to the module's `23124259`, which
+asks for a pass more in the frame, `takeSeenProbes`, and a gather that takes the light of the
+cascade above where no finest probe stands, and which goes in once the wall of one cell reads dark
+with traced and with marched rays. No pointer goes to `690e4655`. Then item 365 by Decision 136,
+beside the module's items 91 and 111, and the small item 394. Items 374 and 390 and the cascades'
+other items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -669,6 +669,24 @@ changes.
     module's item 111 keeps the bounced light in the voxels, and a sheet of Sponza's three views
     shows it beside the split.
 
+    The module's kernels were timed on 2026-12-29, its walk settled in the second form of that day.
+    In milliseconds a million rays, all by turns in one run, the walk takes 3.00 in Sponza in the
+    frame's order where the field's march takes 2.72 and the device's own rays 0.62, and 2.95, 3.27
+    and 0.83 with the rays sorted by length. In the wide scene it takes 5.02 and 4.11. Its hits lie
+    0.0004 off the triangles at the middle ray and 0.022 at nine tenths, the field's 0.030 and 0.31.
+
+    What it is held against, at 1920 by 1080 with the lamps on and nothing resting: the split's
+    passes take 17 to 23 ms at `High` and 35 to 55 at `Low`, of them the trace and the seeds 3 to 5
+    and 13 to 23 and the merge 6 to 8 and 13 to 18. A frame sends 200,000 to 360,000 whole rays, and
+    the merge marches 10 to 18 million times for sight. The module's item 111 sends 16,384 to
+    32,768. The reads of its kept ends cost more: 2.85 million of 16 bytes take 0.36 ms drawn evenly
+    over 2 MB and 0.08 within 1,000 entries.
+
+    Next, a sheet of the voxels as the eye sees them, by their planes and by their levels. Then a
+    page, nothing built, on what the engine can hand the fill, whose kernels the module writes: the
+    buffers of still and of moving triangles, a mesh's free edges, how many triangles come in at a
+    walk and how many move in a frame, and what of the field's fill serves again.
+
 367. **The light the whole picture is short of.** Written on 2026-12-25 from reply 256. Over the
     whole of Sponza with the lamps on, the split's picture holds less light than the traced one:
     0.952 of it in the first view, 0.704 at the door and 0.718 in the gallery. The lamps' own light
@@ -790,57 +808,17 @@ changes.
     held to, is drawn within 1% of the light of a plain disc of its angle at the luminance the draw
     is given. It goes with the next change to `sky.slang`, and nothing waits on it.
 
-391. **White dots on the near left pillar of Sponza's start view.** Written on 2026-12-28 from reply
-    280. At 1600 by 900 the start view of `scenes_sponza` draws 751 white pixels on the near left
-    pillar and a few on the right one. At three of them the environment's reflection gives 93% of
-    the light, and a pixel of the same pillar with no dot takes none of it. They stand the same with
-    the rays off and in a tree of 26 December.
-
-    First one reading and no change: at three dots and at a pixel beside each, the light by its
-    terms beside the trace's, the normal, the roughness, the way the reflection looks and the share
-    of the sky it is given, and where that share comes from. It names whether the share is wrong or
-    the way is, as where a normal map turns a pixel's reflection behind its own wall. The mend
-    follows with a row that fails without it, and it holds when the pillar reads as its trace does
-    at those pixels, the wet and the smooth surfaces of the scene keep their reflections, and no
-    other view of the ladder moves by more than its noise.
-
-    It comes before item 365, since it stands in the first picture the example shows. It is read
-    while item 384's pointer waits for the module.
-
-392. **A see-through mesh's copies take two draws each.** Written on 2026-12-28 from the diff of
-    `1f34f5fc`. A see-through draw with both sides whose mesh is not flat is a batch of its own,
-    drawn twice, so a thousand copies of one `DrawMeshInstanced` take two thousand draws where they
-    took one. Read on 2026-12-29, a thousand copies cost 4.8 to 7.3 ms of the CPU so and 0.17 to
-    0.26 in one draw, and ten thousand 11.7 to 19.4 and 0.85 to 1.3.
-
-    All backs in one draw and then all fronts in another give 4.4% of the pixels of a thousand
-    leaves another color, since a near copy's backs write their depth before a far copy's fronts are
-    drawn. So the copies are one draw in which each stands twice, its backs and then its fronts, and
-    the fragment stage drops the other side. It holds when the six cases of `1f34f5fc` and one call
-    with a plain and a mirrored copy read the same to the bit as their panes drawn one by one, and
-    when the scene pass rises by no more than a tenth on the GPU for a thousand leaves and for the
-    gallery's view. A program's own shader keeps two draws a copy, and the guide says so and names
-    `MaterialAlphaMode.Mask` for leaves with hard edges.
-
-    After it, the copies of one see-through call are drawn farthest first by a stable sort, skipped
-    where they lie in order, if a thousand cost under 0.1 ms and ten thousand under 1. Recorded from
-    near to far they give 21% of those pixels another color. The order between calls stays the
-    program's. If it costs more, the guide tells a program to order them.
-
-393. **The frame's number reaches the split through a float.** Written on 2026-12-29 from the
-    module's item 110, where a test did the same. `gi_split.slang` reads it as
-    `uint(lights.counts.y)`, a float, which holds no odd number past 16,777,216. That is about 78
-    hours at 60 frames a second. From there two frames share a number, later four, so their probes
-    send the same rays, and the frame a probe was last asked in is wrong by as much.
-
-    The number goes to the shader as a uint. It holds when a run whose first frame is 16,777,217
-    reads the light of one from 0 within the spread of a few early first frames, with no probe
-    standing unasked, and when no other shader reads that float as the frame's number. It is small
-    and goes with item 391 or 392.
+394. **Bluish blocks high on the right wall of Sponza's start view.** Written on 2026-12-29 from
+    reply 282. At 1600 by 900 they lie between 1120 and 1240 across and above 100 down. The
+    environment's reflection gives 70 to 72% of their light and 2 to 9% at pixels between and beside
+    them, while the split's indirect light is level across all of them. The first reading is whether
+    those texels hold a normal of their own or one worked out from the depth, as the dots of item
+    391 did, and which surface lies there. No mend before that. It is small and comes after item
+    365's page on the fill.
 
 ## Verdicts
 
-Verdicts up to 166 and Verdicts 168 and 169 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
+Verdicts up to 166 and Verdicts 168 to 170 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
 
 167. **Run 52108007656 of `1bb7dc5e`, red on linux (order) alone.** No test failed. The suite passed
     2,275 and was ended at its memory limit after 14 m 10 s, holding 4,110 MB of the 4,096 it may,
@@ -1076,4 +1054,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 282 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 283 stand in REVIEW-ARCHIVE.md under Replies archived.

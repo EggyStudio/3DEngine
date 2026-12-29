@@ -7,6 +7,57 @@ batch.
 
 ## Items done
 
+393. **The frame's number reaches the split through a float.** Done at `5d0ec671`, pushed on
+    2026-12-29, green on every job in the run of `cb495923` after it. Written on 2026-12-29 from the
+    module's item 110, where a test did the same. `gi_split.slang` reads it as
+    `uint(lights.counts.y)`, a float, which holds no odd number past 16,777,216. That is about 78
+    hours at 60 frames a second. From there two frames share a number, later four, so their probes
+    send the same rays, and the frame a probe was last asked in is wrong by as much.
+
+    The number goes to the shader as a uint. It holds when a run whose first frame is 16,777,217
+    reads the light of one from 0 within the spread of a few early first frames, with no probe
+    standing unasked, and when no other shader reads that float as the frame's number. It is small
+    and goes with item 391 or 392.
+
+392. **A see-through mesh's copies take two draws each.** Done at `cb495923`, pushed on 2026-12-29,
+    its run green on every job. Written on 2026-12-28 from the diff of `1f34f5fc`. A see-through
+    draw with both sides whose mesh is not flat is a batch of its own, drawn twice, so a thousand
+    copies of one `DrawMeshInstanced` take two thousand draws where they took one. Read on
+    2026-12-29, a thousand copies cost 4.8 to 7.3 ms of the CPU so and 0.17 to 0.26 in one draw, and
+    ten thousand 11.7 to 19.4 and 0.85 to 1.3.
+
+    All backs in one draw and then all fronts in another give 4.4% of the pixels of a thousand
+    leaves another color, since a near copy's backs write their depth before a far copy's fronts are
+    drawn. So the copies are one draw in which each stands twice, its backs and then its fronts, and
+    the fragment stage drops the other side. It holds when the six cases of `1f34f5fc` and one call
+    with a plain and a mirrored copy read the same to the bit as their panes drawn one by one, and
+    when the scene pass rises by no more than a tenth on the GPU for a thousand leaves and for the
+    gallery's view. A program's own shader keeps two draws a copy, and the guide says so and names
+    `MaterialAlphaMode.Mask` for leaves with hard edges.
+
+    After it, the copies of one see-through call are drawn farthest first by a stable sort, skipped
+    where they lie in order, if a thousand cost under 0.1 ms and ten thousand under 1. Recorded from
+    near to far they give 21% of those pixels another color. The order between calls stays the
+    program's. If it costs more, the guide tells a program to order them.
+
+391. **White dots on the near left pillar of Sponza's start view.** Done at `5d0ec671`, pushed on
+    2026-12-29, green on every job in the run of `cb495923` after it. Written on 2026-12-28 from
+    reply 280. At 1600 by 900 the start view of `scenes_sponza` draws 751 white pixels on the near
+    left pillar and a few on the right one. At three of them the environment's reflection gives 93%
+    of the light, and a pixel of the same pillar with no dot takes none of it. They stand the same
+    with the rays off and in a tree of 26 December.
+
+    First one reading and no change: at three dots and at a pixel beside each, the light by its
+    terms beside the trace's, the normal, the roughness, the way the reflection looks and the share
+    of the sky it is given, and where that share comes from. It names whether the share is wrong or
+    the way is, as where a normal map turns a pixel's reflection behind its own wall. The mend
+    follows with a row that fails without it, and it holds when the pillar reads as its trace does
+    at those pixels, the wet and the smooth surfaces of the scene keep their reflections, and no
+    other view of the ladder moves by more than its noise.
+
+    It comes before item 365, since it stands in the first picture the example shows. It is read
+    while item 384's pointer waits for the module.
+
 387. **The lantern by Sponza's door is dark in its panes.** Done at `1f34f5fc`, pushed on
     2026-12-28, its run green on every job. Written on 2026-12-28 from reply 276. At the door with
     the lamps lit the lantern gives 0.81 of that view's traced light, and the squares of its panes
@@ -14552,6 +14603,12 @@ at `36cae0c2`.
     it with item 348's commit, and the row is read green on macOS there. Tally 34. Settled on the
     run of `ccbe5f88`, where the row passes on macOS.
 
+170. **Run 52456126220 of `5d0ec671`, red on macos (3) alone.** The row of the count of frames took
+    the mean light of a late start within the spread of four early ones about their middle. On that
+    device the late mean lay 0.000755 off, against a bound of 0.000568, which is the draw of the
+    rays and no fault: every point had its probes and their ages were right. `cb495923` takes twice
+    the spread, and its run is green on every job.
+
 169. **Run 52327046679 of `77826836`, red in windows (2) by one test.**
     `What_Is_Saved_While_A_List_Is_Read_Waits_And_Is_Laid_Over_After_It` in `LightFormTests` missed
     the first of its three entries, "one.slang saved". The commit has no part in it.
@@ -15816,6 +15873,95 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+283. Item 384. The pointer is at the module's 23124259. Its new pass `takeSeenProbes` gives the
+finest probes the seen points ask for their slots, nearest the eye first. It stands after the asks
+of every view and before the asks of the coarser cascades, so before the pass that traces and the
+gather of the same frame. At 1920 by 1080 on the development GPU it takes 0.04 to 0.08 ms, read as
+the growth of `gi_split_ask`, which holds it. That one goes from between 0.41 and 0.64 ms to between
+0.48 and 0.71 at High.
+
+The wide canyon of item 383 reads right at 1920 by 1080. The floor nearest the eye has 0.96 to 0.98
+of the light of a store that refuses nothing, at Low and High and under an even light and a sky map,
+where it read 1.34 to 1.36. No point of the floor is under half, and the least reads 0.82. The
+finest pool is still too small for that view. It refuses 10,966 probes a frame at High and 10,964 at
+Low, and I had told you that nothing was refused, which was wrong. The pools of cascades 1 to 5
+refuse none. The floor is right because the points of the refused probes read cascade 1.
+
+The edge between the two holds still with a still eye. I read nine frames in a row, from the 241st,
+at both qualities and under both lights. No probe refused in a frame gets a slot in the next, and
+none that stands is refused in the next. The largest change of a floor pixel's light from one frame
+to the next is 0.11 to 0.20% of it with the full pool and 0.11 to 0.31% in the store of 32,768
+slots, which refuses nothing.
+
+A new row fills the finest pool in front of two rooms parted by a wall one cell thick. All 612
+refused points in the light take light and none of the 2,890 in the dark takes any, with traced rays
+and with marched ones. Its lit half fails at the old pin, where every such point is without light.
+Its dark half failed in no form I tried, also not with the sight taken out of the light from above,
+so it is a guard. The canyon's row that asked for untaken points has a new name and asks that each
+point within the store's reach none of whose finest probes stands takes the light of the cascades
+above, 2,266 of 47,804 seen points. It fails at the old pin and without that read. Points past the
+reach stay untaken as they should.
+
+The march leaks where that wall stands half a cell off the grid, and this is the room for the item
+that waits. The rooms are 30 wide together, 16 tall and open at the front to a black sky, and run
+from 6 to an end wall at -24 along z. The wall between them is 0.25 thick, as wide as the finest
+cell of the field, and its left face stands at 0.125 along x. On its lit side it is 1 thicker for z
+over -11, for y under 2 and for y over 14. The field's finest cascade is centered at 0.25, 8 and
+-17.5. The lamp stands at -7, 6 and -12 with a power and a range of 60. The eye at 5, 8 and 12 looks
+toward -z over 90 degrees at 640 by 360. The light is read on the end wall right beside the wall
+between, on the dark side.
+
+Two groups of points leak there with marched rays. The first are 30 points 0.03 units from the wall,
+which leak at the old pin too, 8.2% of the lit points' mean on average there and 8.4% with the
+pointer, 10.6% at most in both. That is the march's own leak at its old size. The second are 32
+points, all but one of them 0.43 units from the wall. At the old pin each held a finest probe and
+was dark, 0.07% on average. With the pointer the pool refuses them and they read a probe of cascade
+1 that the march had lit, 3.3% on average and 4.2% at most. For them it is a small step back, which
+takes marched rays, a full pool and a wall half a cell off the grid together. It is taken because
+the pool serves the points nearest the eye first. With traced rays all of them are dark.
+
+One gap goes to the module, behind its items 91 and 111. On a lit face that looks toward the minus
+side and lies on an odd multiple of the finest spacing, most refused points stay untaken, 792 of
+1,446 at High and 985 of 1,446 at Low. The one probe of cascade 1 asked for in the place of the
+refused one lies inside the wall. With the faces moved by one cell the ceiling shows the same, 304
+of 464 at High and 389 of 464 at Low. The model pass fills such points from their neighbors, so no
+hold is needed.
+
+The row of the floor and the wall along it keeps both its holds, so the item does not close whole.
+With traced rays it passes at High as it did. With marched rays its wall steps by 0.0155 at Low,
+alike in twelve starts, and by 0.0157 at High on lavapipe, against the bound of 0.015. At Low the
+old pin read 0.0518. The step lies about 54 units out, where the field's cascade of cells one unit
+wide ends, and at Low it stands at every size of the pools I tried. So the full pools are not its
+cause, and the holds have a reason of their own, `SplitHolds.CascadesEnd`. The 75 rows held for
+other reasons read alike on both sides of the pointer with traced rays, 61 failing and 14 passing.
+
+The store takes 1,131,159,428 bytes where it took 878,649,200, the same at Low, Medium and High and
+at every window size, and `gi.state` reads 1,078.76 MB for 837.94. `GpuSplitStore` sizes its buffers
+by the module's cut and needed no change. The own light below the cut takes 132,839,424 of the
+134,217,728 bytes a binding holds on the least device.
+
+The frame's cost at 1920 by 1080 with the lamps lit, one run a side, the development CPU throttled
+in both. At High with the eye still, the split's passes take 23.5 ms for 23.0 in the atrium, 19.7
+for 19.1 in the gallery and 19.9 for 18.3 by the door, and all passes of the GPU 36.3 for 35.9, 31.6
+for 31.2 and 24.5 for 22.9. On a walk through the three they take 21.3 for 20.7, 22.9 for 22.6 and
+18.1 for 17.5, and all passes 34.3 for 33.6, 35.7 for 36.5 and 22.2 for 21.6. At Low with the eye
+still they take 47.3 for 46.8, 55.0 for 54.9 and 37.0 for 38.3, and all passes 59.9 for 59.4, 66.6
+for 66.6 and 41.3 for 42.7. On the walk they take 42.7 for 42.6, 47.7 for 48.3 and 33.8 for 35.4,
+and all passes 55.3 for 55.2, 60.0 for 60.7 and 37.7 for 39.3.
+
+One thing seen on the way is older than the pointer. When the eye turns from the lit room alone to
+both, the dark room first reads up to 0.7 to 0.9 of the lit mean and fades to about 0.03 over some
+52 frames. At the old pin the points that hold a probe there read 2.6 at first and about 0.12 in the
+end. I have not read the cause.
+
+The whole suite passes on the development GPU, 2,687 of 2,750 with 63 skipped, two cases more than
+before. On lavapipe the new row passed in 2.3 minutes a case, which a slower machine could stretch
+past the bound of ten, so it is left out on a CPU device as the canyon's rows are. After that change
+I ran its class, the edges' class, the store's and the norms' again.
+
+The picture 2026-12-29-item-365-voxel-shapes.webp shows what the voxel store holds of Sponza and of
+a wide scene, shapes and no colors.
 
 282. Item 392. Copies of a see-through mesh with both sides share one draw, in which each stands
 twice in the instances, its backs and then its fronts, and the fragment stage drops the other side.
@@ -32781,6 +32927,14 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `1f34f5fc`, pushed on 2026-12-28, its run green on every job. It closes item 387, the
+lantern by the door. Then come item 391, the white dots of Sponza's start view, item 392, what the
+copies of a see-through mesh cost, and item 393, the frame's number past a float. The holds of item
+384 come when the module has pushed its coarse pools, past its `2f688eda`, and no pointer goes to
+the module's `690e4655`, which lets light through a wall of one cell. After them comes item 365 by
+Decision 136, beside the module's items 91 and 111. Items 374 and 390 and the cascades' other items
+wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `ef771ddc`, pushed on 2026-12-28, its run green on every job. It closes item 386, the
 round sun and moon, item 388, the moon's path, and item 389, its face. The four Windows jobs took

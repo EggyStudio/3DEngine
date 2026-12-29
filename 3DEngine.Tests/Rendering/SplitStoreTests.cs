@@ -175,6 +175,8 @@ public sealed class SplitStoreTests : IDisposable
                 keepSplitProbes(store, at, shape, index);
             else if (pass == 2u && index < count)
                 askSeenProbes(seen, hits, store, at, shape, index);
+            else if (pass == 11u && index < count)
+                takeSeenProbes(seen, store, at, shape, index);
             else if (pass == 3u)
                 askCascadeProbes(store, at, shape, cascade, index);
             else if (pass == 4u && index < count)
@@ -300,14 +302,16 @@ public sealed class SplitStoreTests : IDisposable
         }
 
         // A frame's passes, the table emptied, the probes kept refilled in it, the seen points'
-        // probes asked for and each cascade's asked for from the one below, and where rays is set
-        // the seen points' rays traced into them, their sums kept and merged and the finest
-        // probes' light facing each normal kept from the merged light where keep is set.
+        // probes asked for and given their entries, each cascade's asked for from the one below,
+        // and where rays is set the seen points' rays traced into them, their sums kept and merged
+        // and the finest probes' light facing each normal kept from the merged light where keep is
+        // set.
         public void Frame(Vector3 eye, uint frame, bool rays = false, bool keep = true)
         {
             Run(0, eye, frame, Shape.TableSlots);
             Run(1, eye, frame, Shape.Entries);
             Run(2, eye, frame, _count);
+            Run(11, eye, frame, _count);
             for (int c = 0; c + 1 < Shape.Cascades; c++)
                 Run(3, eye, frame, Shape.PoolProbes(c), c);
             if (!rays)
@@ -359,10 +363,11 @@ public sealed class SplitStoreTests : IDisposable
 
     // The first uint of the pools, after the counts, each cascade's ages' counts and the finest
     // cascade's seeds' for the frames of even count and of odd, the table of two uints a slot and
-    // four slots a finest entry, the asks for seeds kept beside it and the counts of the seeds
-    // asked for by their order with the count the finest pool takes past them.
-    private static int PoolAt => 32 + 2 * SplitStoreShape.AgeBins * (Shape.Cascades + 1)
-        + (2 + SplitStoreShape.AskUints) * Shape.TableSlots + SplitStoreShape.SeedBins + 1;
+    // four slots a finest entry, the asks for seeds kept beside it, the counts of the seeds asked
+    // for by their order with the count the finest pool takes past them, and the counts of the seen
+    // points' probes by their distance from the eye with the three uints of those refused.
+    private static int PoolAt => 33 + 2 * SplitStoreShape.AgeBins * (Shape.Cascades + 1)
+        + (2 + SplitStoreShape.AskUints) * Shape.TableSlots + SplitStoreShape.SeedBins + 1 + SplitStoreShape.SeenBins + 3;
 
     // Each entry's key and the frame it was taken, by key.
     private static Dictionary<uint, (int Entry, uint Taken)> Keys(uint[] uints)

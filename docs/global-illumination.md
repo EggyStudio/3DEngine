@@ -218,17 +218,20 @@ points in.
 
 The split cascades' probes stand where the points the eye sees ask for them, the finest a quarter of
 a unit apart whatever the field's cell, each of the six cascades twice the spacing of the one
-before, in a store of 16,384 slots, as `gi.state` says. A ray that meets a surface brings back the
-light that surface sends on. That is the sun's light where the field lets it through, or at `High`
-where the meshes' own triangles do, and the lamps', each that casts shadows only where the field
-lets it through too, with the glow lights' where the field or at `High` the meshes let them through,
-its emission and the light the store's probes give it, times its color, so each frame adds a bounce
-and a room fills with light as it would. A ray that meets nothing brings back the window's sky, the
-environment map's light or the ambient light's color, so a room is lit by the sky through its
-windows and dark where no light gets in. The point at each texel of the view's depth, two pixels
-wide, gathers the probes about it by the normal the model pass shades it with, each weighed by the
-share its own rays let through toward the point, as `gi.split_cause` reads it, and a pixel takes the
-light of the point nearest it that lies on its own surface.
+before, in a store of 16,384 slots that holds 1,079 MB of the GPU's memory at every quality and
+window size, as `gi.state` says. A ray that meets a surface brings back the light that surface sends
+on. That is the sun's light where the field lets it through, or at `High` where the meshes' own
+triangles do, and the lamps', each that casts shadows only where the field lets it through too, with
+the glow lights' where the field or at `High` the meshes let them through, its emission and the
+light the store's probes give it, times its color, so each frame adds a bounce and a room fills with
+light as it would. A ray that meets nothing brings back the window's sky, the environment map's
+light or the ambient light's color, so a room is lit by the sky through its windows and dark where
+no light gets in. The point at each texel of the view's depth, two pixels wide, gathers the probes
+about it by the normal the model pass shades it with, each weighed by the share its own rays let
+through toward the point, as `gi.split_cause` reads it. Where the store has no slot left for the
+finest probes a point asks for, those nearest the eye are served first, and a point left without one
+takes the light of the wider cascades' probes it sees. A pixel takes the light of the point nearest
+it that lies on its own surface.
 
 A render texture that draws models through a camera of its own, as each half of a split screen, has
 its pixels gathered over its own depth, as a reflection probe's faces have.
@@ -333,9 +336,8 @@ is 0.05 ms or more. The lamps are lit before the scene's first frame is read, an
 the door and to the gallery from the first view, 300 frames before the reading. The split's passes,
 `gi_split_glow` among them, take 16.8 to 23.6 ms of a frame of 21.4 to 35.7 ms, their trace 1.7 to
 4.0 ms of that, and the engine's own passes 4.7 to 12.8 ms, most of them the model pass, the GPU's
-passes summing to the frame within 0.2 ms at each view, and the split store holds 843 MB of the
-GPU's memory. With `gi.split_rest on` and the eye still the frame takes 30.1, 17.4 and 29.5 ms 300
-frames after the view was set.
+passes summing to the frame within 0.2 ms at each view. With `gi.split_rest on` and the eye still
+the frame takes 30.1, 17.4 and 29.5 ms 300 frames after the view was set.
 
 A cut of the eye leaves probes behind in the store, which are merged for as long as they hold light.
 At the door 12,000 of the 15,360 finest probes are left from the first view, and they take about 5
@@ -397,7 +399,7 @@ and the gallery from the first view, with the lamps lit or off since the scene s
 without the glow lights 60 frames after they went off. `hdr_scene` with the glow lights off then
 lies within 0.4 ms of what it takes with the lamps off, at each size and view. Each cell is the mean
 of two runs within 0.3 ms of it, but for the gallery with the lamps lit at 2560 by 1440 and at 3840
-by 2160, the mean of four within 0.6 and 1.9 ms. The split store holds 843 MB at each size.
+by 2160, the mean of four within 0.6 and 1.9 ms.
 
 The last two columns set the pictures at 1920 by 1080 beside `gi.reference` traced with a thousand
 samples a pixel, first with each face reflecting the indirect light by its diffuse share alone, and

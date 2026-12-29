@@ -6,6 +6,24 @@ under `.github/assets/readings` as WebP files named by their day, each on the da
 the notes written beside them as Markdown files named the same way. A line under Done names the item
 of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
+## 2026-12-29
+
+![](.github/assets/readings/2026-12-29-item-391-dots-on-the-pillar.webp)
+A pillar of Sponza's start view and one of the gallery's with the lamps off, at High on the
+development GPU, with the see-through layer of dirt before them left out of the surfaces' normals,
+with it drawn there by its faces' planes, and path traced, each row through one curve.
+
+![](.github/assets/readings/2026-12-29-item-392-leaves-given-nearest-first.webp)
+A thousand pairs of crossed half clear leaves given to DrawMeshInstanced from the nearest to the
+farthest, drawn in the order given at the engine's 5d0ec671 and from the farthest to the nearest by
+the change after it, cut from 640 by 360 on the development GPU.
+
+Done that day
+
+- Item 391 at `5d0ec671`. White dots on the near left pillar of Sponza's start view.
+- Item 392 at `cb495923`. A see-through mesh's copies take two draws each.
+- Item 393 at `5d0ec671`. The frame's number reaches the split through a float.
+
 ## 2026-12-28
 
 ![](.github/assets/readings/2026-12-28-item-383-wide-canyon.webp)

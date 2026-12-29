@@ -350,18 +350,21 @@ struct DepthPoints : IVisiblePoints
 // and kept, so the corner sights, the gather and the share of the sky find the same cell and weigh
 // its corners alike. Two reads of the same place may round a step apart on a device whose compiler
 // orders the read's sums its own way, and a wall lying on a cell's face would then take its probes
-// from one cell and their weights from the next.
+// from one cell and their weights from the next. A point none of whose finest probes stands takes
+// the light of the probes above that it sees, and where those give it none it is kept untaken, as a
+// point past the store is, for the model pass to light from about it or from beyond the probes.
 struct HeldPoint : ISurfacePoints
 {
     DepthPoints points;
     float3 place;
     float3 normal;
+    bool alone;
 
     float3 placeAt(uint index) { return place; }
 
     float3 normalAt(uint index) { return normal; }
 
-    void keepTaken(uint index, float3 taken) { points.keepTaken(index, taken); }
+    void keepTaken(uint index, float3 taken) { points.keepTaken(index, alone && all(taken <= 0.0) ? float3(-Pi) : taken); }
 }
 
 ScreenCamera camera()
@@ -656,25 +659,26 @@ float splitSkyAlong(StoreLightParts kept, SplitFrame at, SplitStore shape, Depth
 // over, 1024 groups of 64 a row of the dispatch. Pass 0 empties the table over four slots a probe
 // and counts the probes by how long ago each was asked for, 1 keeps those asked for within the
 // frames their pool has room for over the entries, 2 asks for the finest probe each seen point
-// adds its rays to over the points, 3 asks for a cascade's probes from the one below over that
-// cascade's entries, 4 traces the seen points' rays over the points, those of a way at rest where
-// they may cross a box the frame changed, 5 keeps the ways' light over every cascade's ways,
-// letting go the light of each whose rays may cross such a box, 6 merges a cascade's light over its
-// ways from the coarsest down, marching the field across the gap to each probe above, 7 gathers at
-// the points from the finest probes with the sky's share along each one's mirror way, and 8 reads
-// each point's gather by its causes where gi.split_cause asks. Pass 12 runs after 6 merges the
-// finest cascade and keeps each finest probe's light facing each of the facing normals over the
-// finest pool's entries times those normals, which a ray's hit reads. Passes 10 and 11 run after 4
-// over the table's slots, 10 counting the seeds the hits of the seen points' rays asked for by
-// their order and 11 taking an entry of the finest pool for each it has room for, so the same seeds
-// are taken in any order the threads run. Pass 9 runs after them and traces the rays of the finest
-// probes holding a seed over their ways, their own hits seeding none. Pass 13 runs before them all
-// over the entries in a frame whose store's origin stepped, moving each probe the store keeps by
-// the steps the push hands in the origin's place (moveSplitOrigin). Pass 14 runs after them all
-// over the points where the frame holds glow lights and finds the share of their light let through
-// to each (glowLightsShare). Pass 4 runs in the build with SEEN_HITS, passes 13, 10, 11 and 9 in
-// the build with SEED_HITS, pass 14 in the build with GLOW_SHARES and the rest in the plain build,
-// each build's other passes doing nothing.
+// adds its rays to over the points, 15 gives those that lack one their entries, nearest the eye
+// first, once the points of every view have asked, 3 asks for a cascade's probes from the one
+// below over that cascade's entries, 4 traces the seen points' rays over the points, those of a
+// way at rest where they may cross a box the frame changed, 5 keeps the ways' light over every
+// cascade's ways, letting go the light of each whose rays may cross such a box, 6 merges a
+// cascade's light over its ways from the coarsest down, marching the field across the gap to each
+// probe above, 7 gathers at the points from the finest probes with the sky's share along each
+// one's mirror way, and 8 reads each point's gather by its causes where gi.split_cause asks. Pass
+// 12 runs after 6 merges the finest cascade and keeps each finest probe's light facing each of the
+// facing normals over the finest pool's entries times those normals, which a ray's hit reads.
+// Passes 10 and 11 run after 4 over the table's slots, 10 counting the seeds the hits of the seen
+// points' rays asked for by their order and 11 taking an entry of the finest pool for each it has
+// room for, so the same seeds are taken in any order the threads run. Pass 9 runs after them and
+// traces the rays of the finest probes holding a seed over their ways, their own hits seeding
+// none. Pass 13 runs before them all over the entries in a frame whose store's origin stepped,
+// moving each probe the store keeps by the steps the push hands in the origin's place
+// (moveSplitOrigin). Pass 14 runs after them all over the points where the frame holds glow lights
+// and finds the share of their light let through to each (glowLightsShare). Pass 4 runs in the
+// build with SEEN_HITS, passes 13, 10, 11 and 9 in the build with SEED_HITS, pass 14 in the build
+// with GLOW_SHARES and the rest in the plain build, each build's other passes doing nothing.
 [shader("compute")]
 [numthreads(64, 1, 1)]
 void computeMain(uint3 id : SV_DispatchThreadID)
@@ -752,6 +756,8 @@ void computeMain(uint3 id : SV_DispatchThreadID)
     }
     else if (pass == 2u && seenHere)
         askSeenProbes(points, hits, store, at, shape, index);
+    else if (pass == 15u && seenHere)
+        takeSeenProbes(points, store, at, shape, index);
     else if (pass == 3u)
         askCascadeProbes(store, at, shape, cascade, index);
     else if (pass == 5u)
@@ -778,15 +784,9 @@ void computeMain(uint3 id : SV_DispatchThreadID)
                 gathered[points.texelOf(index)] = float4(float3(-1.0), points.distanceAt(index));
             else
             {
-                HeldPoint held = { points, place, normal };
                 SplitCornerSights sights = splitCornerSights(hits, store, at, shape, place, normal);
-                // Where none of a point's probes stands it takes no light from them, and it is kept
-                // as untaken as a point past the store is, so the model pass gives it the light of
-                // the points about it or the light from beyond the probes.
-                if (all(sights.entriesLow == SplitNone) && all(sights.entriesHigh == SplitNone))
-                    gathered[points.texelOf(index)] = float4(float3(-1.0), points.distanceAt(index));
-                else
-                    gatherSurface(hits, store, kept, at, shape, held, index, sights);
+                HeldPoint held = { points, place, normal, all(sights.entriesLow == SplitNone) && all(sights.entriesHigh == SplitNone) };
+                gatherSurface(hits, store, kept, at, shape, held, index, sights);
                 sky = splitSkyAlong(kept, at, splitLaidOut(shape), points, index, place, sights);
             }
         }
