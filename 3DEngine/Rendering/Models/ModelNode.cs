@@ -132,9 +132,15 @@ internal sealed partial class ModelRenderer : IDisposable
         // Whether the view's depth leaves its draws out or holds them in part, as one that casts no
         // shadow or is seen through, so its pipeline takes none of what was gathered there.
         public bool OffDepth;
-        // The faces left out of the first of the two draws of a see-through mesh with both sides,
-        // the second leaving out the others, or none for a batch drawn once.
+        // The faces left out of the first of the two draws of a see-through mesh with both sides
+        // that has no copy beside it or is drawn by a program's own shader, the second leaving out
+        // the others, or none for a batch drawn once.
         public CullMode LeftOutFirst;
+        // Whether its draws are copies of a see-through mesh with both sides and the pass's own
+        // shader, which stand a second time in the instances after its Count, two for each, one
+        // that keeps the side facing away and then one that keeps the side facing the eye, which
+        // the passes that color a view draw in place of the first Count.
+        public bool Sided;
         // World to clip space, pushed for the call, the camera's that its draws were recorded through.
         public Matrix4x4 ViewProjection;
         // The pixels its draws are kept to, or null for the whole target.
@@ -172,7 +178,7 @@ internal sealed partial class ModelRenderer : IDisposable
     private readonly IShader?[] _fragmentShaders = new IShader?[3], _streamsFragmentShaders = new IShader?[3];
     // The model pass's own pipelines, by the pass they draw in, since the window's and a target's
     // can differ in format.
-    private readonly Dictionary<(IRenderPass Pass, CullMode Cull, bool Points, bool Blend, Streams Streams, bool Depth, ModelBuild Build, VertexFormat? Positions, bool Solid, bool Masked, bool OffDepth, bool Equal, bool OneOfTwo), IPipeline> _pipelines = [];
+    private readonly Dictionary<(IRenderPass Pass, CullMode Cull, bool Points, bool Blend, Streams Streams, bool Depth, ModelBuild Build, VertexFormat? Positions, bool Solid, bool Masked, bool OffDepth, bool Equal, bool OneOfTwo, bool Sided), IPipeline> _pipelines = [];
     // The pipelines of the depth draw the window's scene pass draws before its colors
     // (DepthPipeline), and model_depth.slang's cut of a masked material, without which a masked
     // batch is colored with no depth drawn for it first.
@@ -522,7 +528,7 @@ internal sealed partial class ModelRenderer : IDisposable
             {
                 var cull = !twice ? batch.Cull : side == 0 ? batch.LeftOutFirst : batch.LeftOutFirst == CullMode.Front ? CullMode.Back : CullMode.Front;
                 var wanted = program is null
-                    ? Pipeline(gfx, renderPass, renderWorld, cull, batch.Points, batch.Blend, streams, batch.Depth, build, positions, batch.Solid, batch.Masked, batch.OffDepth, first, twice)
+                    ? Pipeline(gfx, renderPass, renderWorld, cull, batch.Points, batch.Blend, streams, batch.Depth, build, positions, batch.Solid, batch.Masked, batch.OffDepth, first, twice, batch.Sided)
                     : CustomPipeline(gfx, renderPass, renderWorld, draw.Shader, program, cull, batch.Points, batch.Blend, streams, batch.Depth, held, feed, positions, batch.Solid, batch.OffDepth, twice);
                 if (wanted is null || first && depthDrawn is null)
                 {
@@ -602,6 +608,8 @@ internal sealed partial class ModelRenderer : IDisposable
                 }
                 else if (planned.Depth is not null)
                     calls = DrawKept(pass, batch, CollectionsMarshal.AsSpan(_kept).Slice(_keptOf[p].Start, _keptOf[p].Count));
+                else if (batch.Sided)
+                    calls = DrawSides(pass, batch, blocks, frustum!);
                 else
                     calls = DrawSeen(pass, batch, blocks, frustum!);
                 Count(round == 0 ? "camera depth" : target == 0 ? "camera" : "targets", calls);

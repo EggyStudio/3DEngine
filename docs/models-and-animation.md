@@ -440,6 +440,12 @@ DrawMeshInstanced(cube.Meshes[0], material, transforms);
 EndMode3D();
 ```
 
+Copies that are seen through are drawn from the farthest from the camera to the nearest, by where
+each stands, whatever order the call is given them in, so a near one shows those behind it. The
+calls themselves are drawn in the order the program makes them, so of two groups of see-through
+copies the farther one goes first, and copies drawn by a shader of the program's own keep the order
+given.
+
 A shader of the program's own tells the copies apart by `SV_InstanceID`, counted from 0, which the
 [Shaders and compute](shaders-and-compute.md) page covers. The `models_stress` example measures how
 many lit, turning entities a frame holds at 60 frames a second, beside skinned arms.

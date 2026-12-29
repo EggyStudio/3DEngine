@@ -144,15 +144,16 @@ public record struct ModelMaterial(Color Color, Texture2D Texture = default)
     public float SubsurfaceThickness { get; set; }
 
     /// <summary>
-    /// The share of global illumination's light that passes a unit of the surface's depth, as
-    /// through a canopy's leaves, from 0, solid, the default, to 1, which lets all of it through.
+    /// The share of light that passes a unit of the surface's depth, as through a canopy's leaves,
+    /// from 0, solid, the default, to 1, which lets all of it through, as the path-traced reference
+    /// traces it.
     /// </summary>
     /// <remarks>
-    /// The scene's distance field holds a surface's cells as solid, so the rays of the cascades of
-    /// probes stop at a canopy and the floor under it takes none of the sky's light. A ray that
-    /// meets a surface with a share set crosses the cells it fills and keeps that share of its light
-    /// for each unit of the surface's depth, the rest taking the surface's color. The share leaves
-    /// the sun's shadow map alone, so the surface casts its whole shadow of the sun.
+    /// The rays of global illumination end at such a surface as at a solid one, so the floor under
+    /// a canopy takes none of the light its leaves let through. The paths of the reference the
+    /// <c>gi.reference</c> command traces cross it, each keeping that share of its light for each
+    /// unit it runs through. The share leaves the sun's shadow map alone, so the surface casts its
+    /// whole shadow of the sun.
     /// </remarks>
     public float LightThrough { get; set; }
 

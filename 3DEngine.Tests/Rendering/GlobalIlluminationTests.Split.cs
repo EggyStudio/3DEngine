@@ -329,8 +329,9 @@ public sealed partial class GlobalIlluminationTests
         // and reached the shader as one would name two frames alike, which send the same rays, and
         // give each probe an age rounded to an even one. A room with a glowing ceiling lit from
         // that count on has each point stand on probes of the ages it has from a count of 0, and
-        // gathers the mean light the early counts gather, within what those differ among
-        // themselves. The early counts stand a thousand apart, so that no two share a frame.
+        // gathers the mean light the early counts gather, within twice what those differ among
+        // themselves, since one more count may lie outside their own spread. The early counts
+        // stand a thousand apart, so that no two share a frame.
         (float Mean, float[] Ages, int None) Lit(long first)
         {
             Open();
@@ -376,7 +377,7 @@ public sealed partial class GlobalIlluminationTests
         var (least, most) = (early.Min(e => e.Mean), early.Max(e => e.Mean));
         late.None.Should().Be(0, "a probe stands about every point");
         late.Ages.Zip(early[0].Ages, (l, e) => l == e).Count(same => same).Should().BeGreaterThan(late.Ages.Length * 9 / 10, "a probe's age counts each frame");
-        late.Mean.Should().BeApproximately((least + most) / 2, most - least, "the light is that of any other count of frames");
+        late.Mean.Should().BeApproximately((least + most) / 2, 2 * (most - least), "the light is that of any other count of frames");
     }
 
     [NeedsSplitTraceFact]

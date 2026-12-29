@@ -11,8 +11,9 @@ ModelStreamsOutput vertexMain(float3 position : POSITION, float3 normal : NORMAL
 }
 
 [shader("fragment")]
-float4 fragmentMain(ModelStreamsOutput input) : SV_Target
+float4 fragmentMain(ModelStreamsOutput input, bool front : SV_IsFrontFace) : SV_Target
 {
+    keepSide(input.base, front);
     float4 color = alphaTested(baseColor(input), input.base);
     return float4(litForFrame(color.rgb, input.base), color.a);
 }

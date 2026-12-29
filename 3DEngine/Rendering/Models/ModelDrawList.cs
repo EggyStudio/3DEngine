@@ -35,7 +35,10 @@ namespace Engine;
 /// <param name="SubsurfaceShares">How far each of red, green and blue travels under the surface, as a share of <paramref name="SubsurfaceRadius"/>.</param>
 /// <param name="SubsurfaceRadius">How far, in world units, light that enters the surface travels under it before it leaves, or 0 for none.</param>
 /// <param name="SubsurfaceThickness">How thick, in world units, the light from behind finds the surface's part at most, or 0 to measure it alone.</param>
-/// <param name="LightThrough">The share of global illumination's light that passes a unit of the surface's depth, 0 for a solid surface.</param>
+/// <param name="LightThrough">
+/// The share of light the path-traced reference lets pass a unit of the surface's depth, 0 for a
+/// solid surface.
+/// </param>
 /// <param name="BouncesLight">Whether the scene's field, the glow lights and the global illumination reference hold the mesh, which a mesh that moves often is left out of.</param>
 /// <param name="ShadowOnly">Whether the mesh is drawn into the shadow maps and seen nowhere, the scene's field holding it as any other, as <see cref="ModelMaterial.ShadowOnly"/> says.</param>
 internal readonly record struct ModelDraw(int Mesh, Matrix4x4 World, Matrix4x4 ViewProjection, Color Color, int Texture, int Target = 0,

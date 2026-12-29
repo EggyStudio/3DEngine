@@ -199,12 +199,13 @@ internal sealed partial class ModelRenderer
     // Sorts this call's draws into batches, in the order each batch first appears. With
     // keepOrderOfTranslucent, a draw whose color has alpha below 255 waits until the opaque
     // batches are made and goes after them in its recorded place, joining the batch before it
-    // only when that batch is translucent and shares its mesh and set, and joining none where its
-    // mesh has both sides and is not flat, whose back faces are drawn before its front ones, so
-    // that no side hides another copy's. The depth pass of a shadow reads no color and keeps no
-    // order. With cullBackFaces, a single-sided draw is batched apart, for the pipeline that
-    // leaves its back faces out. Each group of finished instances is a batch of its own after the
-    // opaque draws' batches, classified by its template.
+    // only when that batch is translucent and shares its mesh and set. Where its mesh has both
+    // sides and is not flat, each copy's back faces are drawn before its front ones and before the
+    // next copy, so that no side hides another copy's, and one with a shader of its own joins none.
+    // The depth pass of a shadow reads no color and keeps no order. With cullBackFaces, a
+    // single-sided draw is batched apart, for the pipeline that leaves its back faces out. Each
+    // group of finished instances is a batch of its own after the opaque draws' batches,
+    // classified by its template.
     private void Gather(ReadOnlySpan<ModelDraw> draws, IReadOnlyList<InstanceGroup> groups, GpuMeshes meshes, Classify classify,
         bool keepOrderOfTranslucent, bool cullBackFaces = false, bool shadowKinds = false)
     {
@@ -274,10 +275,10 @@ internal sealed partial class ModelRenderer
             var mesh = meshes.Get(draw.Mesh)!;
             var culled = FacesOf(in draw, cullBackFaces);
             var shadow = ShadowOf(draw);
+            var sided = culled.Cull == CullMode.None && !culled.Points && !mesh.Flat;
             // The front faces wait for the back ones, or the back ones where the draw's matrix
             // mirrors the mesh, which turns its winding round.
-            var leftOutFirst = culled.Cull != CullMode.None || culled.Points || mesh.Flat ? CullMode.None
-                : draw.World.GetDeterminant() < 0 ? CullMode.Back : CullMode.Front;
+            var leftOutFirst = !sided ? CullMode.None : draw.World.GetDeterminant() < 0 ? CullMode.Back : CullMode.Front;
             if (kind == Kind.Alone)
             {
                 if (leftOutFirst == CullMode.None && i > 0 && _drawBatch[i - 1] >= 0 && SameAlone(draws, _batches[_drawBatch[i - 1]].Custom, i))
@@ -289,10 +290,16 @@ internal sealed partial class ModelRenderer
                 lastBatch = -1;
                 continue;
             }
-            if (leftOutFirst != CullMode.None || lastBatch < 0 || last != (draw.Mesh, set, culled, shadow, draw.ViewProjection, draw.Scissor))
+            if (lastBatch < 0 || last != (draw.Mesh, set, culled, shadow, draw.ViewProjection, draw.Scissor))
             {
                 lastBatch = AddBatch(mesh, set, -1, culled, shadow, draw.ViewProjection, draw.Scissor, leftOutFirst: leftOutFirst);
                 last = (draw.Mesh, set, culled, shadow, draw.ViewProjection, draw.Scissor);
+            }
+            else if (sided)
+            {
+                // A second copy joins, and one draw then draws each copy's sides in their order.
+                ref var joined = ref CollectionsMarshal.AsSpan(_batches)[lastBatch];
+                (joined.LeftOutFirst, joined.Sided) = (CullMode.None, true);
             }
             Grow(lastBatch);
             _drawBatch[i] = lastBatch;

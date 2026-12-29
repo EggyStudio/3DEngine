@@ -28,7 +28,7 @@ namespace Engine;
 /// and every face after as global illumination does, the sun as the first directional light, and
 /// the sky as the environment map or the ambient lights. A path after the camera's first ray
 /// crosses a copy whose material lets light through (<see cref="ModelMaterial.LightThrough"/>) by
-/// its share for the copy's depth along it, as global illumination's rays cross a canopy.
+/// its share for the copy's depth along it.
 /// </para>
 /// </remarks>
 internal static class BounceReference

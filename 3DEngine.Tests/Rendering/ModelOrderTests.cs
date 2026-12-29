@@ -143,19 +143,24 @@ public sealed class ModelOrderTests : IDisposable
     }
 
     [NeedsVulkanTheory]
-    [InlineData(6, false, false)]
-    [InlineData(-6, false, false)]
-    [InlineData(6, true, false)]
-    [InlineData(-6, true, false)]
-    [InlineData(6, false, true)]
-    [InlineData(-6, false, true)]
-    public void A_See_Through_Mesh_With_Both_Sides_Shows_Its_Far_Pane_Through_Its_Near_One(float eye, bool mirrored, bool shaded)
+    [InlineData(6, 0, false)]
+    [InlineData(-6, 0, false)]
+    [InlineData(6, 1, false)]
+    [InlineData(-6, 1, false)]
+    [InlineData(6, 2, false)]
+    [InlineData(-6, 2, false)]
+    [InlineData(6, 0, true)]
+    [InlineData(-6, 0, true)]
+    [InlineData(6, 1, true)]
+    public void A_See_Through_Mesh_With_Both_Sides_Shows_Its_Far_Pane_Through_Its_Near_One(float eye, int mirrored, bool shaded)
     {
         // Two copies of a mesh of two panes, one behind the other, drawn by one call and as four
         // meshes of a pane each from the farthest to the nearest, with the camera on either side,
         // so the pane the mesh lists first is the near one and then the far one. The picture is
         // the same to the bit. Drawn in the mesh's own order, the pane listed first hides the
-        // other one wherever it is the near one.
+        // other one wherever it is the near one. None of the copies is mirrored, or the farther
+        // one alone, or both, which turns the winding of a copy's panes round. The farther copy
+        // drawn with none beside it is the same as its own two panes to the bit too.
         Open();
         CreateDirectionalLight(Vector3.Normalize(new Vector3(-0.3f, -0.2f, -1)), Color.White, 2, castsShadows: false);
         CreateDirectionalLight(Vector3.Normalize(new Vector3(0.3f, -0.2f, 1)), Color.White, 1, castsShadows: false);
@@ -172,49 +177,85 @@ public sealed class ModelOrderTests : IDisposable
         var glass = new ModelMaterial(new Color(255, 255, 255, 128)) { DoubleSided = true, CastsShadows = false, Shader = shader };
         var camera = new Camera3D(new Vector3(0, 0, eye), Vector3.Zero, Vector3.UnitY, 45);
         var (both, front, back) = (Panes(true, true), Panes(true, false), Panes(false, true));
-        Matrix4x4 At(float z) => Matrix4x4.CreateScale(mirrored ? -1 : 1, 1, 1) * Matrix4x4.CreateTranslation(0, 0, z);
         float[] copies = eye > 0 ? [-1, 1] : [1, -1];
-        Color[] Drawn(ModelMesh[] meshes, string name) => LoadImageColors(Capture(() =>
+        Matrix4x4 At(float z) => Matrix4x4.CreateScale(Array.IndexOf(copies, z) < mirrored ? -1 : 1, 1, 1) * Matrix4x4.CreateTranslation(0, 0, z);
+        Color[] Drawn(ModelMesh[] meshes, float[] places, string name) => LoadImageColors(Capture(() =>
         {
             ClearBackground(Color.Black);
             BeginMode3D(camera);
-            if (meshes.Length == 1) DrawMeshInstanced(meshes[0], glass, copies.Select(At).ToArray());
+            if (meshes.Length == 1) DrawMeshInstanced(meshes[0], glass, places.Select(At).ToArray());
             else
-                foreach (var z in copies)
+                foreach (var z in places)
                     foreach (var mesh in meshes)
                         DrawMesh(mesh, glass, At(z));
             EndMode3D();
         }, name));
-        var once = Drawn([both], "meshes");
-        var apart = Drawn(eye > 0 ? [back, front] : [front, back], "panes");
+        var once = Drawn([both], copies, "meshes");
+        var calls = GetApp().World.Resource<Engine.Renderer>().RenderWorld.Get<ModelRenderer>().CallsByPass.GetValueOrDefault("camera");
+        ModelMesh[] panes = eye > 0 ? [back, front] : [front, back];
+        var apart = Drawn(panes, copies, "panes");
 
         once.Should().Equal(apart, "each copy shows its far pane through its near one, and the farther copy through the nearer");
+        Drawn([both], copies[..1], "a mesh alone").Should().Equal(Drawn(panes, copies[..1], "its panes"), "a copy with none beside it shows its far pane through its near one");
+        calls.Should().Be(shaded ? 4 : 1, "the copies are one draw, and with a program's shader each is drawn by one side and then by the other");
         var middle = once[60 * 160 + 80];
         (middle.R > 40 && middle.B > 40).Should().BeTrue($"the middle holds the blue and the red panes' light, not {middle}");
         foreach (var mesh in new[] { both, front, back }) UnloadMesh(mesh);
         if (shaded) UnloadShader(shader);
     }
 
+    [NeedsVulkanTheory]
+    [InlineData(6)]
+    [InlineData(-6)]
+    public void Copies_One_Call_Draws_Show_Those_Behind_Them_Whatever_Order_They_Are_Given_In(float eye)
+    {
+        // Copies of a pane and of two panes along the camera's way, given in an order of their own,
+        // read the same to the bit as given from the farthest to the nearest, and so they do moved
+        // by rlgl's matrix. Drawn as given, the copy given first hides those behind it.
+        Open();
+        CreateDirectionalLight(Vector3.Normalize(new Vector3(-0.3f, -0.2f, -1)), Color.White, 2, castsShadows: false);
+        CreateDirectionalLight(Vector3.Normalize(new Vector3(0.3f, -0.2f, 1)), Color.White, 1, castsShadows: false);
+        var glass = new ModelMaterial(new Color(255, 255, 255, 128)) { DoubleSided = true, CastsShadows = false };
+        var camera = new Camera3D(new Vector3(0, 0, eye), Vector3.Zero, Vector3.UnitY, 45);
+        var (both, front) = (Panes(true, true), Panes(true, false));
+        Color[] Drawn(ModelMesh mesh, bool moved, float[] places, string name) => LoadImageColors(Capture(() =>
+        {
+            ClearBackground(Color.Black);
+            BeginMode3D(camera);
+            rlPushMatrix();
+            if (moved) rlTranslatef(0.25f, 0, 0.5f);
+            // Each copy leans its own way, so the picture tells the copies apart.
+            DrawMeshInstanced(mesh, glass, places.Select(z => Matrix4x4.CreateRotationZ(z) * Matrix4x4.CreateTranslation(0, 0, z)).ToArray());
+            rlPopMatrix();
+            EndMode3D();
+        }, name));
+        float[] given = [0.5f, -2, 2, -1], far = eye > 0 ? [-2, -1, 0.5f, 2] : [2, 0.5f, -1, -2];
+        foreach (var (mesh, moved, name) in new[] { (both, false, "two panes"), (front, false, "a pane"), (both, true, "two panes moved") })
+            Drawn(mesh, moved, given, name).Should().Equal(Drawn(mesh, moved, far, name + " in order"), $"{name} are drawn from the farthest to the nearest");
+        foreach (var mesh in new[] { both, front }) UnloadMesh(mesh);
+    }
+
     [NeedsVulkanFact]
-    public void Copies_Of_A_Flat_See_Through_Mesh_Share_One_Draw_And_Of_One_With_Two_Panes_Take_Two_Each()
+    public void Copies_Of_A_See_Through_Mesh_Share_One_Draw_Whether_It_Is_Flat_Or_Has_Two_Panes()
     {
         Open();
         var glass = new ModelMaterial(new Color(255, 255, 255, 128)) { DoubleSided = true, CastsShadows = false };
         var (both, front) = (Panes(true, true), Panes(true, false));
-        int Calls(ModelMesh mesh, string name)
+        int Calls(ModelMesh mesh, int copies, string name)
         {
             Capture(() =>
             {
                 ClearBackground(Color.Black);
                 BeginMode3D(_camera);
-                for (int i = 0; i < 3; i++) DrawMesh(mesh, glass, Matrix4x4.CreateTranslation(0, 0, i - 2));
+                for (int i = 0; i < copies; i++) DrawMesh(mesh, glass, Matrix4x4.CreateTranslation(0, 0, i - 2));
                 EndMode3D();
             }, name);
             return GetApp().World.Resource<Engine.Renderer>().RenderWorld.Get<ModelRenderer>().CallsByPass.GetValueOrDefault("camera");
         }
 
-        Calls(front, "flat").Should().Be(1, "no face of a flat mesh hides another, so its copies are one instanced draw");
-        Calls(both, "two panes").Should().Be(6, "each copy is drawn by its back faces and then by its front ones");
+        Calls(front, 3, "flat").Should().Be(1, "no face of a flat mesh hides another, so its copies are one instanced draw");
+        Calls(both, 3, "two panes").Should().Be(1, "each copy stands in the draw by its back faces and then by its front ones");
+        Calls(both, 1, "one of two panes").Should().Be(2, "a mesh with no copy beside it is drawn by a pipeline for each side");
         foreach (var mesh in new[] { both, front }) UnloadMesh(mesh);
     }
 

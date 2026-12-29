@@ -61,6 +61,9 @@ internal enum CompareOp
 /// only the alpha the samples it covers are taken by.</param>
 /// <param name="OffDepth">Whether what is drawn is left out of the view's depth or held there in
 /// part, so its pixels take none of what was gathered at the depth's points.</param>
+/// <param name="SideByInstance">Whether each instance draws the one side of its faces its own data
+/// names, which the fragment stage's specialization constant 4 says, so the model pass drops the
+/// fragments of the other.</param>
 internal readonly record struct GraphicsPipelineDesc(
     IRenderPass RenderPass,
     IShader VertexShader,
@@ -84,7 +87,8 @@ internal readonly record struct GraphicsPipelineDesc(
     bool DrawsBacks = false,
     bool AlphaToCoverage = false,
     bool WritesColor = true,
-    bool OffDepth = false);
+    bool OffDepth = false,
+    bool SideByInstance = false);
 
 /// <summary>Which faces a pipeline leaves out, by their winding, counterclockwise on the screen being the front.</summary>
 internal enum CullMode

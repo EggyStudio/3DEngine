@@ -95,7 +95,7 @@ internal sealed partial class ModelRenderer
         IReadOnlyList<InstanceGroup> groups)
     {
         uint total = 0;
-        foreach (var batch in _batches) total += batch.Count;
+        foreach (var batch in _batches) total += SlotsOf(batch);
         var slots = (int)total;
         EnsureInstanceRoom(gfx, slots);
 
@@ -121,7 +121,7 @@ internal sealed partial class ModelRenderer
             batch.InParts = box is not null && batch.Count == 1 && batch.Mesh.Parts is not null;
             _batches[b] = batch;
             _filled.Add(first);
-            first += batch.Count;
+            first += SlotsOf(batch);
         }
         if (_blocks.Length < _blockCount) Array.Resize(ref _blocks, Math.Max(_blockCount, _blocks.Length * 2));
         for (int b = 0; b < _batches.Count; b++)
@@ -139,7 +139,18 @@ internal sealed partial class ModelRenderer
             var b = _drawBatch[i];
             if (b < 0) continue;
             var slot = _filled[b]++;
-            instances[(int)slot] = Placed(Folded(instanceOf(in draws[i]), _batches[b].Mesh.Quantum));
+            var instance = Placed(Folded(instanceOf(in draws[i]), _batches[b].Mesh.Quantum));
+            instances[(int)slot] = instance;
+            if (batches[b].Sided)
+            {
+                // The first of a copy's two keeps the faces whose front is turned away, which a
+                // matrix that mirrors the mesh turns the winding of round.
+                var at = (int)(batches[b].First + batches[b].Count + 2 * (slot - batches[b].First));
+                instance.Emission.W = draws[i].World.GetDeterminant() < 0 ? 1 : -1;
+                instances[at] = instance;
+                instance.Emission.W = -instance.Emission.W;
+                instances[at + 1] = instance;
+            }
             var (block, from, min, max) = _drawBlocks[b];
             if (block < 0) continue;
             var world = _origin.Against(draws[i].World);
@@ -171,6 +182,10 @@ internal sealed partial class ModelRenderer
         CopySegments(gfx, (int)offset, copied);
         return (_instanceRing!, offset);
     }
+
+    // How many instances a batch takes in the ring, one a copy, and two more a copy where each is
+    // drawn by one side and then by the other.
+    private static uint SlotsOf(in Batch batch) => batch.Sided ? 3 * batch.Count : batch.Count;
 
     // The place the frame's instances and views are taken against (RenderOrigin).
     private RenderOrigin _origin;

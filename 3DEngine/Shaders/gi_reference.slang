@@ -13,14 +13,14 @@
 // sees against the cosine, by their shares, so it reflects the indirect light as the model pass
 // does, and where asked of every face, each face a path meets is lit and goes on as the first is,
 // so the gloss of what a path meets carries light between bounces. A path after the camera's first
-// ray crosses a copy that lets light through (ModelMaterial.LightThrough) by its share, as global
-// illumination's rays cross a canopy's leaves, and meets it as a solid face otherwise, while the
-// camera sees it and it shadows the sun and the lamps, as the model pass and the shadow maps hold
-// it. Lights are given as the model pass has them, the light a white diffuse surface facing one
-// returns, so a surface's diffuse light is its color times what arrives, with no pi. Each pass adds
-// its samples to an image of sums, the count in alpha, and its first sample of each pixel, through
-// the pixel's middle, writes what it met and how far along its way into the image of regions, the
-// copy's index times eight and the axis its face turns toward most, plus one, or 0 for nothing.
+// ray crosses a copy that lets light through (ModelMaterial.LightThrough) by its share, and meets
+// it as a solid face otherwise, while the camera sees it and it shadows the sun and the lamps, as
+// the model pass and the shadow maps hold it. Lights are given as the model pass has them, the
+// light a white diffuse surface facing one returns, so a surface's diffuse light is its color
+// times what arrives, with no pi. Each pass adds its samples to an image of sums, the count in
+// alpha, and its first sample of each pixel, through the pixel's middle, writes what it met and
+// how far along its way into the image of regions, the copy's index times eight and the axis its
+// face turns toward most, plus one, or 0 for nothing.
 
 import color;
 

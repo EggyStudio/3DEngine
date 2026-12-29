@@ -116,8 +116,9 @@ public struct Material : IEquatable<Material>
     public float SubsurfaceThickness;
 
     /// <summary>
-    /// The share of global illumination's light that passes a unit of the surface's depth, as
-    /// through a canopy's leaves, 0 for a solid surface, which the constructors set.
+    /// The share of light that passes a unit of the surface's depth, as through a canopy's leaves,
+    /// 0 for a solid surface, which the constructors set, as
+    /// <see cref="ModelMaterial.LightThrough"/> says for a mesh drawn by a call.
     /// </summary>
     public float LightThrough;
 

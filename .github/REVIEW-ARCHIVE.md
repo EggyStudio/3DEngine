@@ -15817,6 +15817,57 @@ at `36cae0c2`.
 
 ## Replies archived
 
+282. Item 392. Copies of a see-through mesh with both sides share one draw, in which each stands
+twice in the instances, its backs and then its fronts, and the fragment stage drops the other side.
+The six cases of 1f34f5fc stay equal to the bit, and three more mix a mirrored copy with a plain
+one, one of them with a program's own shader. The count row reads 1 where it read 6 for copies, and
+2 for a mesh with none beside it. A draw with a program's own shader keeps its two draws a copy, and
+the guide says so beside its sentence on `MaterialAlphaMode.Mask` and on what a copy costs.
+
+Read at 1280 by 720 in two rounds by turns against the same tree without the change. A thousand
+pairs of crossed leaves take 1 call where they took 2,000, the graph's CPU time falls from between
+0.98 and 3.22 ms to between 0.13 and 0.52, and the scene pass on the GPU from between 1.39 and 1.68
+to between 0.85 and 0.89. Ten thousand take 1 call where 18,078 were drawn, 0.84 to 0.97 ms of CPU
+for 9.7 to 10.8, and 2.2 to 2.7 ms on the GPU for 4.9 to 5.7.
+
+A mesh with no copy beside it reads cheaper in two draws. Three hundred boxes of a mesh each cost
+the GPU 5, 12 and 12% more in one draw, in three rounds, so by your fourth point it keeps two.
+Sponza's scene pass was read three times a side at 1920 by 1080 with every see-through mesh in one
+draw, before that rule. The gallery with its lamps lit read 9.28, 10.02 and 9.68 ms without the
+change and 10.42, 10.24 and 9.14 with it, and the view by the door 2.63, 2.55 and 2.57 against 2.69,
+2.58 and 2.61. Neither rises by a tenth on the mean. The rule gives the lone meshes back the two
+draws they had, and I did not read the two views again with it.
+
+The panes' row draws a copy with none beside it too, since a normal that faces away from the eye
+must be turned toward it in both of its draws. Without that turn two of its cases fail, which no row
+saw before.
+
+The order is taken. A call of `DrawMeshInstanced` draws see-through copies from the farthest from
+the camera to the nearest, whatever order they are given in. Over all rounds the median call takes
+0.047 to 0.107 ms for a thousand copies in no order against 0.026 to 0.063 without the sort, and
+0.58 to 1.25 ms for ten thousand against 0.25 to 0.53. Copies given in order are not sorted. A row
+gives four copies of one pane and of two in an order of their own, seen from either side, and holds
+them equal to the bit to the same copies given in order. It fails without the sort. The picture
+2026-12-29-item-392-leaves-given-nearest-first.webp shows a thousand leaves given nearest first, in
+the order given and sorted.
+
+One thing parts from your ruling. Copies drawn by a program's own shader keep the order given, since
+`SV_InstanceID` counts it and programs index their own buffers by it. The guide and the call's
+remarks say so, and they say that the order between calls stays the program's.
+
+The whole suite passes in one process with 2,685 tests and 63 skipped by their holds. The 37 rows of
+the order, the culling and the copies pass on lavapipe too, and the listings do not change.
+
+The three small things. The frame's count row takes the late mean within twice the spread of the
+early ones about their middle. The remarks of `ModelMaterial.LightThrough` say that the rays of
+global illumination end at such a surface and that the paths of `gi.reference` cross it, and the
+same words are gone from the component's field, the reference and `gi_reference.slang`.
+
+The bluish blocks stand high on the right wall of the start view, most of them between 1120 and 1240
+across and above 100 down at 1600 by 900. The environment's reflection holds them. It gives 70 to
+72% of the light at 1214 and 8, 1215 and 7 and 1202 and 9, and 2 to 9% at three pixels between and
+beside them, while the split's indirect light is level across all six.
+
 281. Items 391 and 393. The dots of item 391 come from the way the reflection looks and not from its
 share. At three dots the environment's reflection takes 0.30, 0.34 and 0.36 of the sky and at the
 pixels beside them 0, each right for the way it was read along. The model pass has the same normal

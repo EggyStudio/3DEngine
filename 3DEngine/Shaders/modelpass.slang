@@ -184,6 +184,20 @@ public const bool alphaCoverage = false;
 [vk::constant_id(3)]
 public const bool offDepth = false;
 
+// Set by the pipeline of see-through copies that each stand twice in the instances, one that draws
+// the side of the mesh facing away from the eye and one after it that draws the side facing it,
+// where the emission's w says which side an instance keeps, above 0 the front faces and below 0
+// the back ones, in place of the alpha mode, which blends.
+[vk::constant_id(4)]
+public const bool sideByInstance = false;
+
+// Drops a fragment of the side its instance leaves to the copy's other one.
+public void keepSide(ModelVertexOutput input, bool front)
+{
+    if (sideByInstance && front != input.emission.w > 0.0)
+        discard;
+}
+
 // The roughness of a surface whose normal turns across the pixel as its screen derivatives say,
 // GGX's alpha squared widened by the normal's spread over the pixel, 0.15 of the derivatives'
 // squared length doubled and no more than 0.2, so a highlight on a far curve or a fine normal map,
@@ -212,7 +226,7 @@ public float4 alphaTested(float4 color, ModelVertexOutput input)
     if (solidMaterial)
         return float4(color.rgb, 1.0);
     float spread = alphaCoverage ? fwidth(color.a) : 0.0;
-    float cutoff = input.emission.w;
+    float cutoff = sideByInstance ? 0.0 : input.emission.w;
     if (cutoff < 0.0)
         return float4(color.rgb, 1.0);
     if (cutoff > 0.0)

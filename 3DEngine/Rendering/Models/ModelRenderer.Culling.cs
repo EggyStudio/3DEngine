@@ -314,6 +314,21 @@ internal sealed partial class ModelRenderer
         return Seen(ref drawn, batch, blocks, frustum);
     }
 
+    // Draws a batch whose copies stand twice in the instances after its own (Batch.Sided), the
+    // blocks a view sees as runs of calls, and answers how many calls it made. Each copy's far side
+    // is drawn and then its near one, before the next copy.
+    private int DrawSides(TrackedRenderPass pass, in Batch batch, Block[] blocks, Frustum frustum)
+    {
+        var kept = new KeptCalls(_kept);
+        var start = _kept.Count;
+        var made = Seen(ref kept, batch, blocks, frustum);
+        var calls = CollectionsMarshal.AsSpan(_kept).Slice(start, made);
+        var sides = batch.First + batch.Count;
+        foreach (ref readonly var call in calls)
+            DrawCall(pass, batch, call with { Instances = 2 * call.Instances, FirstInstance = sides + 2 * (call.FirstInstance - batch.First) });
+        return made;
+    }
+
     // Culls a batch, handing the calls for the blocks a view sees, as runs, and for a batch with
     // none, as one, to calls, and answers how many it handed. A mesh over shader buffers is drawn
     // by its count, without indices (DrawCounted). A batch of one draw in parts is drawn as the

@@ -610,24 +610,67 @@ public static partial class E3D
 
     /// <summary>Draws one mesh many times, once at each model to world transform, as one instanced draw.</summary>
     /// <remarks>
+    /// <para>
     /// The copies share one snapshot of the material's shader values, so with a shader of the
     /// program's own they are drawn by one call as well, and its vertex stage tells them apart by
     /// <c>SV_InstanceID</c>, counted from 0.
+    /// </para>
+    /// <para>
+    /// Copies that are seen through are drawn from the farthest from the camera to the nearest, by
+    /// where each stands, whatever order they are given in, so a near one shows those behind it.
+    /// With a shader of the program's own they keep the order given, which its
+    /// <c>SV_InstanceID</c> counts.
+    /// </para>
     /// </remarks>
     public static void DrawMeshInstanced(ModelMesh mesh, ModelMaterial material, ReadOnlySpan<Matrix4x4> transforms)
     {
         if (!mesh.IsValid || transforms.IsEmpty) return;
         var first = MeshDraw(mesh, material, transforms[0]);
         var draws = System.Buffers.ArrayPool<ModelDraw>.Shared.Rent(transforms.Length);
+        var order = first.IsTranslucent && first.Shader == 0 ? FarthestFirst(transforms) : null;
         try
         {
-            for (int i = 0; i < transforms.Length; i++) draws[i] = first with { World = _rlTransform.IsIdentity ? transforms[i] : transforms[i] * _rlTransform };
+            for (int i = 0; i < transforms.Length; i++)
+            {
+                var transform = transforms[order is null ? i : (int)(uint)order[i]];
+                draws[i] = first with { World = _rlTransform.IsIdentity ? transform : transform * _rlTransform };
+            }
             Res<ModelDrawList>().AddRange(draws.AsSpan(0, transforms.Length));
         }
         finally
         {
             System.Buffers.ArrayPool<ModelDraw>.Shared.Return(draws);
+            if (order is not null) System.Buffers.ArrayPool<long>.Shared.Return(order);
         }
+    }
+
+    // The order copies are drawn in where each shows those behind it, the farthest from the eye of
+    // the camera they are recorded through first and copies equally far as they are given, a
+    // copy's index in the low half of each value, in an array rented from the shared pool. Null
+    // where they lie in that order as they are, and where they are drawn through no camera.
+    private static long[]? FarthestFirst(ReadOnlySpan<Matrix4x4> transforms)
+    {
+        if (transforms.Length < 2 || Res<ModelDrawList>().EyeOf(DrawList.Transform) is not { } view) return null;
+        var order = System.Buffers.ArrayPool<long>.Shared.Rent(transforms.Length);
+        var (last, sorted) = (0L, true);
+        for (int i = 0; i < transforms.Length; i++)
+        {
+            var place = transforms[i].Translation;
+            if (!_rlTransform.IsIdentity) place = Vector3.Transform(place, _rlTransform);
+            // A float's bits not below zero are ordered as it is, so the largest comes first once
+            // they are taken from the most there are.
+            var far = BitConverter.SingleToInt32Bits(Vector3.DistanceSquared(place, view.Eye)) & int.MaxValue;
+            order[i] = (long)(int.MaxValue - far) << 32 | (uint)i;
+            sorted &= order[i] > last || i == 0;
+            last = order[i];
+        }
+        if (sorted)
+        {
+            System.Buffers.ArrayPool<long>.Shared.Return(order);
+            return null;
+        }
+        Array.Sort(order, 0, transforms.Length);
+        return order;
     }
 
     // A mesh's draw with a material, its shader's values taken as they are now, moved by rlgl's

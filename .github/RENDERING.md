@@ -341,12 +341,13 @@ apart and drawn by a pipeline that culls back faces. The back of a double-sided 
 normal turned toward the viewer, as glTF has it. A format that does not say, as OBJ, is
 double-sided.
 
-A material's alpha mode says what its alpha means, as glTF's does. Opaque ignores it. Mask cuts
-the surface out where the color times the texture is below the cutoff and leaves the rest solid,
-in the opaque batches. Blend, the default for a material the program makes, lets what is behind
-show through. The mode reaches the fragment stage in the instance's emission `w` (below zero for
-opaque, the cutoff for mask, zero for blend), read by `alphaTested`. A tint with alpha on a model
-whose file says opaque blends it, as raylib's tint fades a model.
+A material's alpha mode says what its alpha means, as glTF's does. Opaque ignores it. Mask cuts the
+surface out where the color times the texture is below the cutoff and leaves the rest solid, in the
+opaque batches. Blend, the default for a material the program makes, lets what is behind show
+through. The mode reaches the fragment stage in the instance's emission `w` (below zero for opaque,
+the cutoff for mask, zero for blend), read by `alphaTested`. In a draw whose instances each keep one
+side (constant 4, `sideByInstance`) `w` names the side instead. A tint with alpha on a model whose
+file says opaque blends it, as raylib's tint fades a model.
 
 An opaque material's batches are kept apart from the others, and their pipelines set the fragment
 stage's specialization constant 0, `solidMaterial`, which folds `alphaTested`'s discard away. A
@@ -360,25 +361,34 @@ sections against 25, all inside the frustum, which a depth pass ahead of the mod
 to rather than remove. Culling the sections the eye cannot see removes it, the game's own flood
 fill through its sections' open faces first.
 
-The pipeline blends by alpha and writes depth, so a draw that lets what is behind it show must
-come after that. A draw is translucent when it blends and its color has alpha below 255 or its
-base color texture has a pixel neither clear nor solid (`TextureStore.IsTranslucent`, found when
-the pixels are uploaded). It stays out of the opaque batches and is drawn after all of them, in
-the order the program recorded it, batched only with the draws beside it that share its mesh and
-set. `MeshEntityDraws` records its translucent entities after the opaque ones, from the farthest
-from the camera to the nearest. Within one mesh the pipeline draws the triangles in the order the
-mesh lists them, and as each writes its depth, a near pane listed before a far one hides it. A
-translucent draw with both sides whose mesh is not flat (`GpuMeshes.Entry.Flat`) is therefore a
-batch of its own and is drawn twice, by its back faces and then by its front ones, the order turned
-round where the draw's matrix mirrors the mesh. three.js draws such a surface the same way
-(`forceSinglePass` in its `WebGLRenderer.js`). This orders a convex shape's faces, as a lantern's
-glass or a bubble's. Where two front faces of one mesh lie one behind the other the mesh's order
-still says which shows, and so it does for a single-sided mesh. A flat mesh has nothing to order,
-so its copies still share one instanced draw. In the Intel Sponza the lanterns' panes face away
-from their bulb, so the bulb lights the panes on the lantern's far side for the eye. The mesh of
-the lantern by the door lists a near pane first, and drawn once its panes read about a hundredth of
-the traced light. Drawn twice they read 0.95 of it. The gallery's lantern lists its far panes first
-and reads 0.96 of its trace either way.
+The pipeline blends by alpha and writes depth, so a draw that lets what is behind it show must come
+after that. A draw is translucent when it blends and its color has alpha below 255 or its base color
+texture has a pixel neither clear nor solid (`TextureStore.IsTranslucent`, found when the pixels are
+uploaded). It stays out of the opaque batches and is drawn after all of them, in the order the
+program recorded it, batched only with the draws beside it that share its mesh and set.
+`MeshEntityDraws` records its translucent entities after the opaque ones, from the farthest from the
+camera to the nearest. Within one mesh the pipeline draws the triangles in the order the mesh lists
+them, and as each writes its depth, a near pane listed before a far one hides it. A translucent draw
+with both sides whose mesh is not flat (`GpuMeshes.Entry.Flat`) is therefore drawn by its back faces
+and then by its front ones, the order turned round where the draw's matrix mirrors the mesh. One
+with no copy beside it takes two draws, by a pipeline that culls its front faces and then by one
+that culls its back ones. Copies that share a mesh and set take one draw together, each standing
+twice in the instances, one that keeps its back faces and then one that keeps its front ones, and
+the fragment stage drops the fragments of the other side (`keepSide` in `modelpass.slang`), so
+mirrored copies share the draw as well. A dropped fragment still starts its stage, so a thousand
+copies in one draw cost the GPU less than two thousand draws and one mesh alone costs it more. The
+stages of a program's own shader can't be told to drop a side, so there each copy takes the two
+draws. three.js draws such a surface by its two sides as well, in two draws (`forceSinglePass` in
+its `WebGLRenderer.js`). This orders a convex shape's faces, as a lantern's glass or a bubble's.
+Where two front faces of one mesh lie one behind the other the mesh's order still says which shows,
+and so it does for a single-sided mesh. A flat mesh has nothing to order within itself, so each of
+its copies stands once. `DrawMeshInstanced` records see-through copies from the farthest from the
+eye to the nearest (`FarthestFirst` in `E3D.Models.cs`), copies equally far as they are given, and
+those with a program's own shader in the order given, which its `SV_InstanceID` counts. In the Intel
+Sponza the lanterns' panes face away from their bulb, so the bulb lights the panes on the lantern's
+far side for the eye. The mesh of the lantern by the door lists a near pane first, and drawn once
+its panes read about a hundredth of the traced light. Drawn twice they read 0.95 of it. The
+gallery's lantern lists its far panes first and reads 0.96 of its trace either way.
 A normal map's tangent frame is worked out per pixel from the derivatives of the position and the
 texture coordinates (Christian Schüler's cotangent frame), so a mesh needs no tangents, and up in
 the map is toward the top of the image, as glTF has it.
