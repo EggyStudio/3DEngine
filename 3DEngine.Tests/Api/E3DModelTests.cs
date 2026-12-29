@@ -299,6 +299,30 @@ public sealed class E3DModelTests : IDisposable
     }
 
     [Fact]
+    public void A_Files_Equal_Materials_Stay_Apart_With_Their_Names()
+    {
+        // A door's triangle and a wall's, whose materials hold the same values under two names.
+        var bytes = new List<byte>();
+        foreach (var f in new float[] { 0, 0, 0, 1, 0, 0, 0, 1, 0 }) bytes.AddRange(BitConverter.GetBytes(f));
+        var json = $$$$"""
+            {"asset":{"version":"2.0"},"scene":0,"scenes":[{"nodes":[0,1]}],
+             "nodes":[{"mesh":0},{"mesh":1}],
+             "meshes":[{"primitives":[{"attributes":{"POSITION":0},"material":0}]},{"primitives":[{"attributes":{"POSITION":0},"material":1}]}],
+             "materials":[{"name":"wall","pbrMetallicRoughness":{"roughnessFactor":0.7}},{"name":"door","pbrMetallicRoughness":{"roughnessFactor":0.7}}],
+             "buffers":[{"byteLength":36,"uri":"data:application/octet-stream;base64,{{{{Convert.ToBase64String(bytes.ToArray())}}}}"}],
+             "bufferViews":[{"buffer":0,"byteLength":36}],
+             "accessors":[{"bufferView":0,"componentType":5126,"count":3,"type":"VEC3","min":[0,0,0],"max":[1,1,0]}]}
+            """;
+        var path = Path.Combine(_folder.Path, "house.gltf");
+        File.WriteAllText(path, json);
+
+        var model = LoadModel(path);
+        model.Materials.Select(m => m.Name).Should().Equal("wall", "door");
+        model.MeshMaterial.Should().Equal(0, 1);
+        model.Materials.Select(m => m.Roughness).Should().Equal(0.7f, 0.7f);
+    }
+
+    [Fact]
     public void A_Gltf_Materials_Emissive_Strength_Is_The_Materials_Emissive_Intensity()
     {
         // A lamp's triangle whose material glows white at 500 by KHR_materials_emissive_strength,

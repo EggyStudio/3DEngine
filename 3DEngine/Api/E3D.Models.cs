@@ -202,6 +202,7 @@ public static partial class E3D
             var color = new Color(Srgb.EncodeByte(c.X), Srgb.EncodeByte(c.Y), Srgb.EncodeByte(c.Z), (byte)MathF.Round(c.W * 255));
             materials.Add(new ModelMaterial(color, TextureAt(material.BaseColorTexture))
             {
+                Name = material.Name,
                 Metallic = Math.Clamp(material.MetallicFactor, 0, 1),
                 Roughness = Math.Clamp(material.RoughnessFactor, 0, 1),
                 NormalMap = TextureAt(material.NormalTexture),

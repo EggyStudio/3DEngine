@@ -78,6 +78,8 @@ internal sealed partial class AssimpModelReader : ISceneReader
         // as raylib keeps every joint of a glTF skin, where Assimp would leave it out.
         importer.SetConfig(new A.Configs.RemoveEmptyBonesConfig(false));
 
+        // Materials with the same values stay apart, since Assimp's step for them keeps one of the
+        // names alone.
         const A.PostProcessSteps Steps =
             A.PostProcessSteps.Triangulate
             | A.PostProcessSteps.GenerateSmoothNormals
@@ -87,7 +89,6 @@ internal sealed partial class AssimpModelReader : ISceneReader
             | A.PostProcessSteps.LimitBoneWeights      // clamp to 4 influences/vertex
             | A.PostProcessSteps.GenerateUVCoords
             | A.PostProcessSteps.SortByPrimitiveType
-            | A.PostProcessSteps.RemoveRedundantMaterials
             | A.PostProcessSteps.FindInvalidData
             // Assimp counts V up from an image's bottom, as OBJ does, and turns glTF's over to
             // match. The engine samples V down from the top row, as glTF and raylib count it.

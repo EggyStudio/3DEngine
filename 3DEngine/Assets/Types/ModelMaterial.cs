@@ -17,6 +17,16 @@ namespace Engine;
 /// </remarks>
 public record struct ModelMaterial(Color Color, Texture2D Texture = default)
 {
+    /// <summary>
+    /// The name the material has in its model's file, empty for one the program makes.
+    /// </summary>
+    /// <remarks>
+    /// A file's materials keep their names and their places apart even where two hold the same
+    /// values, so a program finds one and changes it alone, as
+    /// <c>Array.FindIndex(house.Materials, material => material.Name == "door")</c> does.
+    /// </remarks>
+    public string Name { get; set; } = "";
+
     /// <summary>How metallic the surface is, from 0 (plastic, stone, wood) to 1 (bare metal), multiplied by the blue of <see cref="MetallicRoughnessMap"/>.</summary>
     public float Metallic { get; set; } = 0;
 

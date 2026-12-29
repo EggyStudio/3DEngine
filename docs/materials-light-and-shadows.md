@@ -29,6 +29,14 @@ material's color, so one model is drawn in several colors without a material eac
 A material is a value, so a material set before a draw is the one that draw uses, which is how one
 sphere above is drawn four ways in a frame.
 
+A material of a model file has its `Name` there, and two of a file stay apart even where they hold
+the same values, so a game finds one and changes it alone:
+
+```csharp
+int door = Array.FindIndex(house.Materials, material => material.Name == "door");
+house.Materials[door].Color = Color.Red;
+```
+
 ## Maps
 
 A material from a file usually carries maps, images that vary the surface across it. A program

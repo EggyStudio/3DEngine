@@ -355,6 +355,7 @@ struct Engine.ModelMaterial : IEquatable<ModelMaterial>
   override string ToString()
   static bool op_Equality(ModelMaterial left, ModelMaterial right)
   static bool op_Inequality(ModelMaterial left, ModelMaterial right)
+  string Name { get; set; }
   void Deconstruct(out Color Color, out Texture2D Texture)
 readonly struct Engine.ModelMesh : IEquatable<ModelMesh>
   BoundingBox Bounds { get; init; }
