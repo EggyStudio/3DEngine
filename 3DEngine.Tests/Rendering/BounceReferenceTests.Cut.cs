@@ -12,10 +12,10 @@ public sealed partial class BounceReferenceTests
     {
         // A card with a square hole in its picture stands two units before a wall under a sun from
         // the left, so its shadow lies on the wall to its right, past the card as the camera sees
-        // it. Taken as solid, the card hid the wall behind its hole and kept the sun off the wall
-        // where the hole's light falls. Cut as the model pass cuts it, both read what the wall
-        // reads with no card, and the card beside its hole and its shadow about the spot what they
-        // read with a card that is not cut.
+        // it. A card that is not cut hides the wall behind its hole and keeps the sun off the wall
+        // where the hole's light falls. Cut as the model pass cuts it, both read as the wall does
+        // with no card, and the card beside its hole and its shadow about the spot read as they do
+        // with a card that is not cut.
         Start();
         CreateDirectionalLight(Vector3.Normalize(new Vector3(1.25f, 0, -1)), Color.White, 1, castsShadows: true);
         var picture = GenImageColor(64, 64, new Color(200, 60, 40));
@@ -69,7 +69,7 @@ public sealed partial class BounceReferenceTests
     {
         // A sheet whose picture is clear everywhere lies over a floor through the middle of a
         // block, under a lamp and a sky. Every path, whatever faces it meets and however many,
-        // brings back what it does with no sheet drawn. Taken as solid, the sheet kept the lamp and
+        // brings back what it does with no sheet drawn. A sheet that is not cut keeps the lamp and
         // the sky off the floor. A block that lets light through has the paths' rays ask which
         // faces they leave it by and how deep they run in it, which the sheet inside it changes
         // nothing of either.

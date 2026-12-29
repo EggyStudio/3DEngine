@@ -7,6 +7,25 @@ batch.
 
 ## Items done
 
+398. **Leaves cut out of a card, in the traced reference.** Done at `dc97f47b`, pushed on
+    2026-12-29, its run green on every job, with reply 290 and its sheet. The tree's median is
+    0.0153 in the reference now and 0.0009 in the frame, and cards taken as solid keep 79% of the
+    tree's light from it. Written on 2026-12-29. At Bistro's corner a tree's leaves are pictures on
+    cards, 76% of which is cut away by alpha. The traced reference takes each card as solid, so the
+    tree stands in it as black cards with leaves painted on, its median 0 where the frame has 0.001,
+    and the reference can judge neither the tree nor the bush there. The split's rays take the cards
+    as solid as well, and so do the voxels.
+
+    A ray of `gi_reference.slang` passes a copy whose material is cut where its picture's alpha is
+    under the cutoff, as it reads a blended copy's alpha today, and the shadow rays do the same. The
+    split, the field and the voxels are left as they are. Whether they read the cut is decided from
+    the picture.
+
+    It holds when behind a hole cut in a card the reference reads what it reads with no card and
+    beside the hole what it reads with a solid one, in a row that fails before, and with a picture
+    of Bistro's corner by the reference before and after beside the drawn frame, with the tree's and
+    the bush's median in each.
+
 397. **The Windows jobs dealt anew for a slow runner.** Done at `acce6b9c`, pushed on 2026-12-29,
     its run green on every job. There the four Windows suites took 21 to 36 minutes, with the same
     2,491 tests passed as before. Written on 2026-12-29 as a fault of the module's `23124259` and
@@ -15972,6 +15991,102 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+291. **Item 365, the light kept in the voxels, timed and bound in the scratch tree, and the leaves
+in the voxels.** Nothing of it is in the engine yet. The kernels are the module's from its pack of
+the light, with the three changes named below.
+
+The pack was played alone on the development GPU, two runs a case, with a mark after every pass. The
+sums leave out the pass that stands in for a renderer. All are milliseconds a frame at 960 by 540,
+the size a window of 1920 by 1080 hands over.
+
+| Case | From nothing | At rest | Lamp off | Lamp on | Walk | Longest frame of the walk |
+|---|---|---|---|---|---|---|
+| Sponza | 0.98 | 0.64 | 0.38 | 0.37 | 1.49 | 1.92 |
+| The wide scene | 1.37 | 0.33 | 0.66 | 0.43 | 1.98 | 3.49 |
+
+The module reckoned 0.25 to 0.45 at rest, 0.45 to 0.9 with a lamp, and on the walk 0.6 to 0.9 in
+Sponza and 0.9 to 1.3 in the wide scene. Rest and lamps lie near that, since Sponza's rest still
+sends rays and is 0.37 without them. The walk takes 1.5 to 2.5 times as much, most of it in
+`mixFine`, `cast`, `pixels`, `claim`, `view` and `mixWide`. The pixels' read is 0.21 at rest and
+0.86 at 1920 by 1080. The kept light holds in every case but frame 629 of the wide scene, a known
+fault of the kernels, and two frames of Sponza at the full size that lay a hair past their bound in
+one of two runs.
+
+The passes run nearly in a chain. The first `tie` may run beside the pass that follows it, and
+`cast` beside the second `turn`. That saves 0.01 to 0.03 ms at rest and 0.1 ms on the walk, by what
+each kernel reads and writes, and the light was not checked with those waits gone.
+
+In the window the kernels take the split's depth and normals at half the window's size, the lamps,
+the sun and the environment cube. They write over the split's image, and `voxel.light` switches
+between the two in a running window. Fog and probes stay on the split.
+
+| Milliseconds a frame at 1920 by 1080 | Fill and light | Longest frame | The split's pass |
+|---|---|---|---|
+| Sponza at rest | 0.41 | 0.63 | 14.9 |
+| Sponza, walk of 4 units a second | 1.63 | 4.1 | 14.8 |
+| Bistro at rest | 0.39 | 1.0 | 36.9 |
+| Bistro, the same walk | 2.33 | 10.4 | 56.1 |
+
+This is one run each and not the same work. The voxels' light has no moving things, no glow lights
+and at most four lamps, taken as points without range or cone. It leaves the sky's share along a
+mirrored way to the split, which runs beside it. That share set to 1 laid the whole sky over Sponza,
+2.5 times the reference's light.
+
+Three changes stand in the kernels as bound. The walk reads the length a ray runs in a cell, and a
+link that ends in the sky reads the cube along its way. The third was a fault. The store keeps a
+record's color as a code of sRGB, and `cast` read the code as linear light, so the darker four
+fifths of the picture read 4.0 times the reference in Sponza and 1.8 times in Bistro. The module has
+the line.
+
+| Light over the reference, darker four fifths | Split | Voxels |
+|---|---|---|
+| Sponza's atrium at noon | 1.06 | 1.15 |
+| Bistro's corner at its own hour | 0.98 | 1.07 |
+
+I have no cause yet for the 15 and 7% the voxels read too much. After a jump of the eye the fill
+takes 20 frames in Sponza and 26 in Bistro, and the voxels' light is back after 23 and 27. The split
+is drawn until then. The pictures after a jump were read 38 to 53 and 27 to 33 frames after it, and
+the voxels' darker four fifths stand at 1.16 and 1.08 there. They show dark blotches on Sponza's
+arches and pillars and at Bistro's curb which are gone at rest.
+
+A dot is a pixel of the light under half or over twice the middle one of the nine about it. Sponza
+has 7,583 and Bistro 21,697 of about 510,000. On the pillar beside the eye 1,119 of 18,750 pixels
+are dots, and 166 with the triangles' own faces in place of the depth's slope. So they come from the
+slope. The factor for the bent normal carries 866 of them, 2.0 at half the dots and 1.0 at the other
+pixels, and a cell of another side carries 180. Bistro's dashes stay with the triangles' own faces,
+and half of them read a cell of another side than their neighbors. The module has the counts.
+
+Bistro's tree is too dark in both lights. The means of green over the same pixels of the tree are
+these.
+
+| Traced reference | Split | Split without occlusion | Voxels | Voxels without occlusion |
+|---|---|---|---|---|
+| 0.0124 | 0.0017 | 0.0029 | 0.0054 | 0.0107 |
+
+The leaves' color is 95% of the reference's. The shadow map cuts a masked card in every cascade by
+the frame's own test, and the sun's term is 0 at the three pixels read, all in shade. The ambient
+occlusion takes half of the voxels' light there, whose cells shut in the leaves already, and 40% of
+the split's. The rest of what the split lacks lies in its own light.
+
+The voxels hold a leaf card by the share of its picture that is drawn and the length a ray runs in
+the cell. Of 100,000 rays from the leaves, the share that leaves the plant is off from the
+triangles' own by this much.
+
+| Level by distance | Tree, solid | Tree, as taken | Bush, solid | Bush, as taken |
+|---|---|---|---|---|
+| Close up | −88% | −10% | −48% | +9% |
+| Middle | −50% | +65% | −35% | +33% |
+| Far | +141% | +319% | +10% | +75% |
+| Farther | +742% | +914% | +111% | +155% |
+
+The bush's 9% is two errors that cancel. The form was picked on the same rays, out of two fills and
+five walks, and no third plant was read. A fill from nothing takes 122 to 129 ms with it and without
+it, a cell grows from 112 to 128 bytes, and the module's cubes fill 8% slower. A million rays take
+1% longer in Sponza and 3 to 4% longer at Bistro's corner.
+
+The sheets are `2026-12-29-item-365-light-still.webp` and `2026-12-29-item-365-light-jump.webp`, all
+panels at one exposure a scene.
 
 290. **Item 398, leaves cut out of a card in the traced reference, and the voxels' color with
 roughness and metal in it.** A ray of `gi_reference.slang` passes a masked copy where its texture's
@@ -33449,6 +33564,14 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `6c5e3c2f`, pushed on 2026-12-29, the run of `acce6b9c` under it green on every job.
+Since `0536a727` it holds item 397, the Windows jobs dealt anew, and replies 287 to 289 with two
+sheets: the voxels filled live, what their light needs of the frame, and the colors of the store
+with a cap for a frame's pieces. Next is item 365 by Decision 136, the module's light timed as soon
+as its pack is there and then bound over the live fill in the scratch tree, and item 398, the
+reference's cut leaves, fills the wait for it. Items 374, 395, 396 and the cascades' other items
+wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `0536a727`, pushed on 2026-12-29, its run green on every job. Since `c1cd29d6` it
 holds reply 284's page on what the engine hands the voxels' fill, item 390, the sun's edge, the

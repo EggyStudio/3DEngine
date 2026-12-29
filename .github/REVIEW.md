@@ -1,12 +1,11 @@
 # Review
 
-Reviewed up to `6c5e3c2f`, pushed on 2026-12-29, the run of `acce6b9c` under it green on every job.
-Since `0536a727` it holds item 397, the Windows jobs dealt anew, and replies 287 to 289 with two
-sheets: the voxels filled live, what their light needs of the frame, and the colors of the store
-with a cap for a frame's pieces. Next is item 365 by Decision 136, the module's light timed as soon
-as its pack is there and then bound over the live fill in the scratch tree, and item 398, the
-reference's cut leaves, fills the wait for it. Items 374, 395, 396 and the cascades' other items
-wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `dc97f47b`, pushed on 2026-12-29, its run green on every job. Since `6c5e3c2f` it
+holds item 398, the traced reference that passes what alpha cuts away, and reply 290. Next is item
+365 by Decision 136, the module's light timed as soon as its pack is there and then bound over the
+live fill in the scratch tree. A cut leaf's coverage in the voxels, by the same item, fills the wait
+for it. Items 374, 395, 396 and the cascades' other items wait. The heads before it stand in
+REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -699,8 +698,12 @@ changes.
     reply 287 the fill as the eye walks: 0.10 ms a frame in Sponza and 0.36 in Bistro, 1.27 and 8.5
     at the longest, no hole and no stale cell, the regions under a finer level's box left out but
     for a rim. What moves is not filled each frame but once in its own space, which the module
-    writes down after its light. Leaves cut out of a card stand solid until the fill reads alpha, a
-    question for after the light.
+    writes down after its light. The split and the field go on taking a leaf's whole card as solid,
+    which keeps 79% of a tree's light from it by reply 290. The voxels read the cut as one number a
+    copy, the part of its picture that stands. Close up the rays that leave the tree are then within
+    a tenth of the triangles' with the cut read, where solid cards keep nine in ten of them, and at
+    the wider levels too many leave, which is left so. The walk is 1 to 4% slower with it at both
+    scenes, so the module takes the form over with its fill.
 
     The store holds a color for each cell, by reply 289 the mean of its material's picture times the
     material's color, which is right within a tenth for all but 2.0 to 6.4% of the cells. For the
@@ -709,12 +712,19 @@ changes.
     longest frame from 8.0 to 4.9 ms at a mean of 0.39 and leaves no hole. A batch costs 0.8 ms
     before its pieces, so the module tries one batch over several levels.
 
-    Next the module's pack of the light's kernels is timed on the device alone, by pass, and then
-    bound over the live fill in the same scratch tree for the window alone, by reply 288: at the
-    split's place in the frame, writing the split's three images, with the sky's share at 1 and the
-    glow lights' at -1 at first. The fog, the probes and the render targets stay on the split. The
-    first pictures are Sponza's atrium at 12:00 and Bistro's corner beside the split's and the
-    traced reference.
+    The light was timed and bound on 2026-12-29, in the scratch tree for the window alone, at the
+    split's place in the frame. With the fill it takes 0.41 ms at rest and 1.63 on a walk of 4 units
+    a second in Sponza, and 0.39 and 2.33 in Bistro, where the split's whole pass takes 14.8 to 14.9
+    and 36.9 to 56.1 in the same runs. It is less work: nothing that moves, no glow lights, four
+    lamps, and the sky's share comes from the split, which runs beside it. The darker four fifths of
+    the picture read 1.15 of the traced reference in Sponza and 1.07 in Bistro for the split's 1.06
+    and 0.98.
+
+    Three things are open here. The 15% too much is taken apart by a trace through the voxels
+    themselves, which tells the store's share from the light's. The frame hands the triangles' own
+    faces, since the depth's slope draws dots on pillars. And after a jump the split stands for 20
+    to 26 frames, until every level is filled, where the nearest level that is filled could be read
+    at once.
 
     The real binding comes when the module holds the walk, the fill and the light. It keeps the cap,
     asks again for a region a full pool refused, gives the store an origin of its own that follows a
@@ -807,21 +817,19 @@ changes.
     nothing lit seen before reads 0. So the split's store keeps it from the lit room. It waits as
     item 395 does, and the voxels' light is read in the same turn.
 
-398. **Leaves cut out of a card, in the traced reference.** Written on 2026-12-29. At Bistro's
-    corner a tree's leaves are pictures on cards, 76% of which is cut away by alpha. The traced
-    reference takes each card as solid, so the tree stands in it as black cards with leaves painted
-    on, its median 0 where the frame has 0.001, and the reference can judge neither the tree nor the
-    bush there. The split's rays take the cards as solid as well, and so do the voxels.
+399. **The occlusion on leaves.** Written on 2026-12-29 from the engine's reading of Bistro's tree.
+    Its mean green is 0.0124 in the traced reference, 0.0017 in the split and 0.0054 with the
+    voxels' light, and the screen's occlusion takes 40 to 50% of that, light that is shut in
+    already: without it the split reads 0.0029 and the voxels 0.0107. The sun's shadow maps cut
+    masked cards rightly and the leaves' color holds 95% of the reference's.
 
-    A ray of `gi_reference.slang` passes a copy whose material is cut where its picture's alpha is
-    under the cutoff, as it reads a blended copy's alpha today, and the shadow rays do the same. The
-    split, the field and the voxels are left as they are. Whether they read the cut is decided from
-    the picture.
+    A surface whose material is cut takes no screen occlusion on its gathered light, under both
+    methods. It still darkens what stands beside it. The bush below reads 1.39 for 1.27 with the
+    voxels' light then, in a box that holds some of the curb, so the picture is read with it.
 
-    It holds when behind a hole cut in a card the reference reads what it reads with no card and
-    beside the hole what it reads with a solid one, in a row that fails before, and with a picture
-    of Bistro's corner by the reference before and after beside the drawn frame, with the tree's and
-    the bush's median in each.
+    It holds when a masked card in a corner reads its gathered light whole in a row that fails
+    before, a solid one reads as today, and a sheet of the tree and the bush stands beside the
+    reference's, with the occlusion's time as it was.
 
 ## Verdicts
 
@@ -1062,4 +1070,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 290 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 291 stand in REVIEW-ARCHIVE.md under Replies archived.

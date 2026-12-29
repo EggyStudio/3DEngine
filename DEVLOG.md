@@ -35,6 +35,12 @@ The color the voxel store holds in Sponza at 12:00 and Bistro at 13:41, unlit, b
 drawn at 1920 by 1080 on the development GPU, where a cell holds its material's mean color and the
 lamps that only give light are black.
 
+![](.github/assets/readings/2026-12-29-item-398-leaves-cut.webp)
+A tree and a bush whose leaves are pictures on cards at Bistro's corner at 13:41, in the frame as
+drawn, in the path-traced reference that takes each card as solid and in the one whose rays pass a
+card where its alpha is cut away, cut from 1920 by 1080 on the development GPU and shown at one
+exposure, with the median light of each.
+
 Done that day
 
 - Item 384 at `c1cd29d6`. A board beside thin walls, and a long floor whose pools refuse.
@@ -43,6 +49,7 @@ Done that day
 - Item 392 at `cb495923`. A see-through mesh's copies take two draws each.
 - Item 393 at `5d0ec671`. The frame's number reaches the split through a float.
 - Item 397 at `acce6b9c`. The Windows jobs dealt anew for a slow runner.
+- Item 398 at `dc97f47b`. Leaves cut out of a card, in the traced reference.
 
 ## 2026-12-28
 
