@@ -1,12 +1,12 @@
 # Review
 
-Reviewed up to `cb495923`, pushed on 2026-12-29, its run green on every job. With `5d0ec671` before
-it it closes items 391, 392 and 393. Next is item 384's pointer to the module's `23124259`, which
-asks for a pass more in the frame, `takeSeenProbes`, and a gather that takes the light of the
-cascade above where no finest probe stands, and which goes in once the wall of one cell reads dark
-with traced and with marched rays. No pointer goes to `690e4655`. Then item 365 by Decision 136,
-beside the module's items 91 and 111, and the small item 394. Items 374 and 390 and the cascades'
-other items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `c1cd29d6`, pushed on 2026-12-29, its run green on every job. It binds the module's
+`23124259` and closes item 384, with which the split's known faults are read and the rest wait.
+`da87e001`, `8d44e2c1` and `b506ba81` after it are read and pushed: the page of reply 284, item 390,
+the sun's edge, and the fourth part of item 360. Item 394 is closed and not taken. Next is item 365
+by Decision 136, the module's fill timed as soon as its pack is there, and nothing else is begun
+before it. Items 374, 395, 396 and the cascades' other items wait. The heads before it stand in
+REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -610,6 +610,12 @@ changes.
     the four rooms, and their names are gone, so a game cannot find one by its name or change it
     alone. Each gap gets a row that fails before.
 
+    The fourth is mended at `b506ba81` on 2026-12-29: a file's materials stay apart with their
+    names, in `ModelMaterial.Name`. The other three wait until a game asks, since of the models at
+    hand only the four rooms carry them. The specular factor comes first of them, as it makes those
+    rooms' comparison with their references fairer. It passes through the model pass, the probes'
+    light and the traced reference; the clear coat wants a second lobe and glass a pass of its own.
+
 361. **The other formats' cameras.** Found on 2026-12-24 beside item 359. After the binding. An FBX
     camera comes with half its angle, 0.4 for 0.8, with a ratio and without. That was read on a file
     written by hand, so a file an exporter wrote is read first. Collada with a vertical angle alone
@@ -682,10 +688,19 @@ changes.
     32,768. The reads of its kept ends cost more: 2.85 million of 16 bytes take 0.36 ms drawn evenly
     over 2 MB and 0.08 within 1,000 entries.
 
-    Next, a sheet of the voxels as the eye sees them, by their planes and by their levels. Then a
-    page, nothing built, on what the engine can hand the fill, whose kernels the module writes: the
-    buffers of still and of moving triangles, a mesh's free edges, how many triangles come in at a
-    walk and how many move in a frame, and what of the field's fill serves again.
+    Reply 284 says what the engine can hand the fill. The still triangles are on the device, 48
+    bytes each with the free edge in them, so a still mesh adds nothing. A walk of 4 units a second
+    brings in 138,575 triangles a second in Sponza, 414,682 in the largest slab, and 168,077 to
+    257,694 along a street. Runs of 1,024 with a box each nearly halve what a slab reads. Moving
+    triangles are planned for at 120,000 a frame. A skinned mesh asks for a second way to read a
+    triangle, from the posed vertices, after the fill's first form stands.
+
+    Next the engine times the module's fill, a pack of kernels as the walk was, before anything
+    else. Three cases with bars as soft as the goal they serve: the largest slab of a walk in Sponza
+    over 18 frames at 0.5 ms a frame, all of Sponza from nothing within two seconds, and 10,000
+    moving cubes among still walls, whose reading is the count of moving cells 1 ms pays for. The
+    pack to read is the one whose walk goes right for a way of exactly 0 on an axis. Until it comes
+    nothing is built here.
 
 367. **The light the whole picture is short of.** Written on 2026-12-25 from reply 256. Over the
     whole of Sponza with the lamps on, the split's picture holds less light than the traced one:
@@ -741,50 +756,6 @@ changes.
     With the module's commit the cells are read once more, beside a slow walk through the first
     view, the door and the gallery, by pass.
 
-384. **A board beside thin walls, and a long floor whose pools refuse.** Written on 2026-12-28 from
-    reply 269. Since `06a795e1` a later stretch of a marched ray goes on past a face it leaves
-    (`fieldLeaves`). The board outside a room of thin walls, held at Medium, reads 0.00413 with rays
-    and without, where the two shaders before it read 0.00305 in 3 runs of 3. At High it passes both
-    ways.
-
-    By replies 271 and 272 the rise is read. No leave whose origin lies outside the hit's cascade
-    carries it: read through a cascade that holds both, or with no leave where none does, the board
-    reads 0.004131 as before. With no leave at all it reads 0.003054 and the canyon fails, its
-    floor's light stepping by 0.0743 and its reflection by 0.143 against 0.06. Cut by the hit's
-    distance from the stretch's start, the board reads 0.003471 at an eighth or a quarter of a cell,
-    0.003698 at a half, 0.003871 at three quarters, 0.003832 at one cell and 0.003980 at two, and
-    the canyon passes from a half cell on. So the leaves the canyon needs and those that carry the
-    board's rise lie at the same distances, and that distance does not part them.
-
-    The leaves stay as they are. The board was held under `SplitHolds.ThinWalls` before them, at
-    0.00305 against its bound of 0.00184, and light past a wall thinner than a cell is that hold's
-    cause, and the canyon's rows are not held. So the rise is taken under that hold, and 0.00413 is
-    the reading a change to the field's thin walls starts from. The scene as voxels, item 365, reads
-    the board as well.
-
-    The row of the floor and the wall along it keeps its holds under `SplitHolds.FullPools`. In 12
-    starts marched at Low its floor reads 0.0016 to 0.0028 after 120 frames but for one, whose patch
-    reads 0.0297 at 44.9 units, and with the module's pools made wider for cascades 2 to 5 none of
-    24 starts had a patch. With the module at `8480a191` it read 0.0507 against 0.0159. Its holds
-    are lifted when the module's pools hold every probe the view asks for, which is read with the
-    pointer that carries the module's item 109.
-
-    The module's item 109 sizes its coarse pools from a reading made here after item 383. In this
-    row at Low, at 320 by 180 with 16,384 finest slots and every coarse pool raised in a local copy
-    so none refuses, the reply names for each cascade above the finest the most entries it holds at
-    any frame, asked for or fed by a seed, and the frame of that most. Nothing of the copy is
-    committed.
-
-    Reply 274 names them. The most entries cascades 1 to 5 hold are 11,996, 4,858, 1,431, 367 and
-    104, reached by frames 15, 14, 13, 12 and 10, against pools of 11,613, 4,015, 1,302, 302 and 88,
-    while the finest holds 15,360 of its 16,384 and the store stands from frame 7. The module's item
-    109 sizes its coarse pools from them in a commit after its item 106. With that pointer the
-    canyon's floor nearest the eye is read again, which past item 383's mend reads 1.34 to 1.36
-    times the light of a store that refuses nothing, 1.14 down the middle, its walls darker.
-
-    It holds when the row of the floor and the wall loses its holds, and the canyon's four rows
-    still pass.
-
 385. **A scene built from objects, after three.js.** Written on 2026-12-28, parked until the
     direction starts it, and not before Decision 136's voxels stand. The engine takes raylib's loop
     and Bevy's ECS, and three.js's third way is a scene of objects made once and then moved. The
@@ -808,13 +779,25 @@ changes.
     held to, is drawn within 1% of the light of a plain disc of its angle at the luminance the draw
     is given. It goes with the next change to `sky.slang`, and nothing waits on it.
 
-394. **Bluish blocks high on the right wall of Sponza's start view.** Written on 2026-12-29 from
-    reply 282. At 1600 by 900 they lie between 1120 and 1240 across and above 100 down. The
-    environment's reflection gives 70 to 72% of their light and 2 to 9% at pixels between and beside
-    them, while the split's indirect light is level across all of them. The first reading is whether
-    those texels hold a normal of their own or one worked out from the depth, as the dots of item
-    391 did, and which surface lies there. No mend before that. It is small and comes after item
-    365's page on the fill.
+395. **What rays marched through the scene's field still get wrong.** Written on 2026-12-29 from
+    reply 283. Two things are the march's own and older than the module's `23124259`. A wall one of
+    the field's cells thick with its faces half a cell off the grid lets light by: 30 points on the
+    end wall beside it take 8.4% of the lit points' mean and 10.6% at most, and 32 beside them 3.3%
+    where the finest pool refuses them. The device's own rays are dark there, and so is the march
+    with the faces on the grid. The room stands in reply 283. And the light along a wall steps by
+    1.55% against a bound of 1.5% where the third of the field's cascades ends, 54 units out, which
+    keeps two holds under `SplitHolds.CascadesEnd`.
+
+    It waits. The voxels' walk takes the march's place, and that room is among its first rows here.
+    If the split still marches the field when item 365 is bound, this is read again.
+
+396. **A dark room lit for a tenth of a second as the eye turns to it.** Written on 2026-12-29 from
+    replies 283 and 285. Two rooms share a wall a quarter unit thick, a lamp lights one, and the eye
+    turns from it to both. The dark one reads 19.8% of the lit one's mean in the second frame, under
+    1% by the sixth and 0.1% by the 16th, with traced and with marched rays alike, in the store of
+    16,384 slots. Where the pool refuses nothing it peaks at about 1%, and a room reached with
+    nothing lit seen before reads 0. So the split's store keeps it from the lit room. It waits as
+    item 395 does, and the voxels' light is read in the same turn.
 
 ## Verdicts
 
@@ -1054,4 +1037,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 285 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 286 stand in REVIEW-ARCHIVE.md under Replies archived.

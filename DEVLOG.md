@@ -18,8 +18,15 @@ A thousand pairs of crossed half clear leaves given to DrawMeshInstanced from th
 farthest, drawn in the order given at the engine's 5d0ec671 and from the farthest to the nearest by
 the change after it, cut from 640 by 360 on the development GPU.
 
+![](.github/assets/readings/2026-12-29-item-365-voxel-shapes.webp)
+The voxel store's shapes down Sponza's nave and in a wide scene of houses and trees, one ray a pixel
+from the eye at 1000 by 562 on the development GPU, on the left lit by the plane each cell holds
+with the full cells in orange and on the right by the width of the cell met, where the store holds
+shapes here and no colors.
+
 Done that day
 
+- Item 384 at `c1cd29d6`. A board beside thin walls, and a long floor whose pools refuse.
 - Item 391 at `5d0ec671`. White dots on the near left pillar of Sponza's start view.
 - Item 392 at `cb495923`. A see-through mesh's copies take two draws each.
 - Item 393 at `5d0ec671`. The frame's number reaches the split through a float.

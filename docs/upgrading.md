@@ -269,10 +269,6 @@ guide that shows it, as far as the surface had come before it began to change wi
   lit from behind shows the light that comes through it, at the `SubsurfaceQuality`, `Low`,
   `Medium` or `High`, that `SetSubsurfaceQuality` sets, as
   [Light under the surface](materials-light-and-shadows.md#light-under-the-surface) shows.
-- **A material's name.** `ModelMaterial.Name` is the name a material has in its model's file, and a
-  file's materials with the same values stay apart where they were merged into one, so
-  `model.Materials` may hold more of them, as
-  [A material](materials-light-and-shadows.md#a-material) shows.
 - **A part's own thickness.** `ModelMaterial.SubsurfaceThickness` and a mesh entity's
   `Material.SubsurfaceThickness` say how thick a scattering material's parts are at most, which a
   glTF file's `KHR_materials_volume` thickness sets, so a leaf drawn as one sheet lets the light

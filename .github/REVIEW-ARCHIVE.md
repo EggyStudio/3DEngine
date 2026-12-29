@@ -7,6 +7,64 @@ batch.
 
 ## Items done
 
+394. **Bluish blocks high on the right wall of Sponza's start view.** Closed on 2026-12-29 and not
+    taken, by reply 285: the share of the sky read over four ways leaves a step of 0.18 between the
+    bluish pixels and those beside them and over nine 0.14, against a bar of 0.1, and spreads a
+    mottle over the wall. The voxels' light finds that share from each cell's own rays, and the wall
+    is looked at again with it. Written on 2026-12-29 from reply 282. At 1600 by 900 they lie
+    between 1120 and 1240 across and above 100 down. The environment's reflection gives 70 to 72% of
+    their light and 2 to 9% at pixels between and beside them, while the split's indirect light is
+    level across all of them. The first reading is whether those texels hold a normal of their own
+    or one worked out from the depth, as the dots of item 391 did, and which surface lies there. No
+    mend before that. It is small and comes after item 365's page on the fill.
+
+384. **A board beside thin walls, and a long floor whose pools refuse.** Done at `c1cd29d6`, pushed
+    on 2026-12-29, its run green on every job. The canyon's floor nearest the eye reads 0.96 to 0.98
+    of the store that refuses nothing where it read 1.34 to 1.36. The finest pool still refuses some
+    10,970 probes a frame there, whose points read the cascade above. The two holds of the floor and
+    the wall stay for a cause of their own, item 395. Written on 2026-12-28 from reply 269. Since
+    `06a795e1` a later stretch of a marched ray goes on past a face it leaves (`fieldLeaves`). The
+    board outside a room of thin walls, held at Medium, reads 0.00413 with rays and without, where
+    the two shaders before it read 0.00305 in 3 runs of 3. At High it passes both ways.
+
+    By replies 271 and 272 the rise is read. No leave whose origin lies outside the hit's cascade
+    carries it: read through a cascade that holds both, or with no leave where none does, the board
+    reads 0.004131 as before. With no leave at all it reads 0.003054 and the canyon fails, its
+    floor's light stepping by 0.0743 and its reflection by 0.143 against 0.06. Cut by the hit's
+    distance from the stretch's start, the board reads 0.003471 at an eighth or a quarter of a cell,
+    0.003698 at a half, 0.003871 at three quarters, 0.003832 at one cell and 0.003980 at two, and
+    the canyon passes from a half cell on. So the leaves the canyon needs and those that carry the
+    board's rise lie at the same distances, and that distance does not part them.
+
+    The leaves stay as they are. The board was held under `SplitHolds.ThinWalls` before them, at
+    0.00305 against its bound of 0.00184, and light past a wall thinner than a cell is that hold's
+    cause, and the canyon's rows are not held. So the rise is taken under that hold, and 0.00413 is
+    the reading a change to the field's thin walls starts from. The scene as voxels, item 365, reads
+    the board as well.
+
+    The row of the floor and the wall along it keeps its holds under `SplitHolds.FullPools`. In 12
+    starts marched at Low its floor reads 0.0016 to 0.0028 after 120 frames but for one, whose patch
+    reads 0.0297 at 44.9 units, and with the module's pools made wider for cascades 2 to 5 none of
+    24 starts had a patch. With the module at `8480a191` it read 0.0507 against 0.0159. Its holds
+    are lifted when the module's pools hold every probe the view asks for, which is read with the
+    pointer that carries the module's item 109.
+
+    The module's item 109 sizes its coarse pools from a reading made here after item 383. In this
+    row at Low, at 320 by 180 with 16,384 finest slots and every coarse pool raised in a local copy
+    so none refuses, the reply names for each cascade above the finest the most entries it holds at
+    any frame, asked for or fed by a seed, and the frame of that most. Nothing of the copy is
+    committed.
+
+    Reply 274 names them. The most entries cascades 1 to 5 hold are 11,996, 4,858, 1,431, 367 and
+    104, reached by frames 15, 14, 13, 12 and 10, against pools of 11,613, 4,015, 1,302, 302 and 88,
+    while the finest holds 15,360 of its 16,384 and the store stands from frame 7. The module's item
+    109 sizes its coarse pools from them in a commit after its item 106. With that pointer the
+    canyon's floor nearest the eye is read again, which past item 383's mend reads 1.34 to 1.36
+    times the light of a store that refuses nothing, 1.14 down the middle, its walls darker.
+
+    It holds when the row of the floor and the wall loses its holds, and the canyon's four rows
+    still pass.
+
 393. **The frame's number reaches the split through a float.** Done at `5d0ec671`, pushed on
     2026-12-29, green on every job in the run of `cb495923` after it. Written on 2026-12-29 from the
     module's item 110, where a test did the same. `gi_split.slang` reads it as
@@ -15873,6 +15931,73 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+286. Item 365, the fill's times. The module's pack of 19 kernels was timed alone on the device in
+two rounds of separate processes, the median of 12 to 300 plays a round, and the rounds agree within
+3% for every case and step. The player is the pack's own, changed to put the store back before every
+play and to keep each step's time. The device's core ran at 0.81 of its top clock in the median of
+every case.
+
+| Case | Time | Bar | Dearest steps |
+| --- | --- | --- | --- |
+| Slab, 18 frames | 1.35 ms a frame | 0.5 ms | piece 22%, close 21%, shut 20% |
+| All of Sponza | 184 ms | 2 s | shut 23%, piece 16%, cut 14% |
+| Cubes, the level's cells | 48.8 ms | 1 ms | piece 22%, wipe 13%, joinFirst 13% |
+| Cubes, twice as wide | 17.2 ms | 1 ms | shut 17%, piece 15% |
+| Cubes, four times as wide | 7.57 ms | 1 ms | shut 22%, open 15%, seat 10% |
+
+So all of Sponza is far under its bar and the slab and the cubes are over theirs. The slab's first
+frame takes 1.35 ms and does not stand out, and its dearest takes 1.64. The dearest frame of all of
+Sponza takes 6.9 ms. One millisecond pays for 88,000 moving cells or 132,000 pieces at the level's
+own cells, 62,000 or 128,000 at twice as wide and 36,000 or 116,000 at four times. The time follows
+the pieces, at about 7.4 ms a million and 1.1 ms besides.
+
+| A million rays | Time |
+| --- | --- |
+| Still walls, the settled walk | 4.91 ms |
+| Still walls, the new walk without moving bricks | 5.11 ms |
+| Still walls, the new walk with them | 6.53 ms |
+| Cubes, the level's cells | 9.70 ms |
+| Cubes, twice as wide | 9.36 ms |
+
+The walk that reads moving bricks costs 28% over the one that does not, against a bar of 3%. A
+kernel without its second hit test saves about 0.3 of those 1.4 ms. Where the rest goes was not
+read. It may lie in the values and checks every step carries. A host can bind the kernel without
+that part while nothing moves, and 4% over the settled walk stays. The wider hits it writes are not
+the cause of that 4%.
+
+The store. Every region and slot is the one the kernels leave on the processor. Another plane or
+share stands in 333 records of the slab, 4,152 of all of Sponza and 9,747, 1,606 and 246 of the
+cubes, 3 to 4 times the page's counts in Sponza and about the same for the cubes twice as wide. The
+color differs in 7, 111, 1,417, 257 and 33, which the page does not name. In 13 bricks of all of
+Sponza and 2 of the cubes at the level's cells a cell holds other planes. Of a million rays 9 to 12
+meet another kind. The validation layer reported nothing.
+
+What the steps wait on, each read by a kernel changed in one place. The four levels no cube stands
+in cost 0.30 ms each, 1.2 ms of every frame, mostly in open and seat on their one thread, and
+leaving them out was not tried. In the slab piece waits on the area's arithmetic, without which its
+5.3 ms over the 18 frames are 1.7. Close waits on its longest thread, since its first 64 cells take
+4.6 of the slab's 5.2 ms alone. Its bits held in the thread's own arrays made it slower. The
+counters all threads add to are not a wait.
+
+| Mend, the same comparison with the kept store | Case | Before | After |
+| --- | --- | --- | --- |
+| Wipe writes 16 bytes at a time | Cubes, the level's cells | 6.6 ms | 2.6 ms |
+| Rank goes over the set bits alone | Slab, 18 frames | 0.89 ms | 0.45 ms |
+| Shut goes by columns, as mark does | Slab, 18 frames | 4.7 ms | 3.1 ms |
+| Shut goes over a list of its pieces | Cubes, the level's cells | 4.9 ms | 2.6 ms |
+| All four | Slab, a frame | 1.35 ms | 1.21 ms |
+| All four | Cubes, twice as wide | 17.2 ms | 14.1 ms |
+
+So these four do not reach the bars. The trial kernels are handed to the module and nothing of them
+is in the engine.
+
+Memory. Sponza takes 453 MB for the slab and 472 for the whole, of which the store holds 126, the
+work's own pools 145 and the triangles 182 and 201. The cubes take 469 MB, 283 for the store and 184
+for the pools. Up to its last entry the store fills 66 MB in Sponza and 238, 177 and 160 MB with the
+cubes, from the level's cells to four times as wide.
+
+The entry on a material's name is out of the upgrade page.
 
 285. Items 390 and 394 and the dark room after a turn. The sun's disc is mended, the bluish blocks
 are read and left as they are, and the dark room waits with the full pool.
@@ -33051,6 +33176,14 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `cb495923`, pushed on 2026-12-29, its run green on every job. With `5d0ec671` before
+it it closes items 391, 392 and 393. Next is item 384's pointer to the module's `23124259`, which
+asks for a pass more in the frame, `takeSeenProbes`, and a gather that takes the light of the
+cascade above where no finest probe stands, and which goes in once the wall of one cell reads dark
+with traced and with marched rays. No pointer goes to `690e4655`. Then item 365 by Decision 136,
+beside the module's items 91 and 111, and the small item 394. Items 374 and 390 and the cascades'
+other items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `1f34f5fc`, pushed on 2026-12-28, its run green on every job. It closes item 387, the
 lantern by the door. Then come item 391, the white dots of Sponza's start view, item 392, what the
