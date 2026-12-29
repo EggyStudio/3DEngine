@@ -15958,6 +15958,83 @@ at `36cae0c2`.
 
 ## Replies archived
 
+288. Item 365. What the voxels' light needs of the engine at its place in the frame, read at
+`acce6b9c` with nothing built.
+
+Its place is the split's, in the node `global_illumination`. The scratch's fill runs right after
+`scene_field`, and the particles, the window's depth and `ambient_occlusion` stand between the two.
+After the light come `targets`, `shadows`, `probes`, `mirror`, `fog` and `hdr_scene`. So the light
+runs before the sun's shadow map is drawn, and the sun and the lamps are found by rays through the
+store, as the split finds them through the field.
+
+Every input it reads at a pixel is there. `WindowDepth` holds the depth and beside it the normals,
+both at half the window's size by default, 960 by 540 of 1920 by 1080. The normals are half floats,
+the vertex's normal bent by the normal map, with 1 in alpha, 2 for a see-through surface and 0 for
+none. The depth holds the meshes that cast shadows alone. `ScreenView` holds the camera both ways
+and the eye, 224 bytes, every place against the frame's origin. Two things are missing. A light cell
+has a side by its plane, and a normal bent by a map may name the wrong side, so the kernels take the
+side from the store or from the depth's own slope. A light cell's place is fixed in the world, so
+the store needs an origin of its own that follows a moved world, as `SplitOrigin` does for the
+split.
+
+The lights stand in one buffer, `GiLights`, which the kernels can bind as it is. It has the way to
+the sun and its light, the sky's color or the strength of the environment's map, up to 16 point and
+spot lights with their range, cone and whether they cast shadows, up to 64 glow lights, and the gain
+of a further bounce. The map is a cube with its sampler. The buffer is written before the light's
+passes in the same frame, so a lamp that goes out is out in that frame. Two notes come with it. The
+sun is the directional light that casts the frame's shadows, or the first where none does, and
+another one bounces nothing. A lamp past the 16th lights and bounces nothing.
+
+The engine tells what changed. `ToldLights` compares each frame's lights with those last told and
+gives the box of every lamp that differs by a hundredth, and one bit where the sun or the sky does.
+The scene field's plan gives the boxes of meshes that came, went or changed their look. Both reach
+the split as at most 16 boxes a frame, `SplitChangeBoxes`, and a cell at rest can be woken by the
+same. The fill has to add one list, the regions let go and the regions seated in the frame, since a
+light cell in a region that left has to give its place back. The light then runs after the fill's
+steps and never between them.
+
+One thing the engine does not hold where the light needs it, and it is the largest gap. The store
+has shapes and no colors, and a hit needs the surface's color and its own light, and by the split's
+measure its roughness and metallic share too. The field's cells hold them today, near the eye alone.
+A copy's record has a color and an emission for the whole mesh, and a corner has the vertex's color,
+but the fill reads no texture, so a painted wall has one color until something reads its picture. I
+would ask the module what a light cell keeps of it, and have the engine hand a mean color and
+emission for each material, from the smallest level of its picture, with the triangle the fill
+already reads.
+
+The result enters the model pass and not the composite. `modelpass.slang` multiplies the light by
+the surface's color and the occlusion, and the composite has neither. It reads three images of
+`GpuSurfaceGather`, a texel for each of the depth's, and picks the texel of its own surface at an
+edge. If the light writes the same three, no line of the model pass changes.
+
+| Image | What the light writes |
+|---|---|
+| `Light`, four half floats | the light over pi, -1 for none, and the distance from the eye |
+| `Skies`, four bytes | the sky's share along the mirrored way, and the point's normal |
+| `GlowShares`, four half floats | the glow lights' share let through, or -1, and the distance |
+
+Each has a question. The sky's share weighs the environment's reflection, so without it a closed
+room reflects the sky, and one ray a texel through the store would give it. The glow lights' share
+comes from rays toward them, and without it every pixel marches to each through the distance field.
+If a link's end takes a small emitter's own light, as the swept light does, the light can say so and
+the pixels take none. Past `SplitReach` the model pass fades to the light from beyond over the outer
+eighth of the box, and that number becomes the reach of the light's rings and not of the store's 1
+km.
+
+Four more readers stand beside the window's pixels. The fog asks for it at points in the air that
+have no normal, from the split's buffers and with a shader of its own. A reflection probe gathers
+six faces of 64 by 64 through cameras of their own. A render target gathers through its own depth,
+after the window in the same frame. Surfaces that cast no shadow stand nowhere in the depth and
+see-through ones in scattered texels, and where none of their own is near they take the light of a
+texel beside them. A light cell read by place and normal could serve the last three with no pass of
+their own, and the fog needs an answer for a point with no side. The view mirrored in a plane takes
+no gather today.
+
+So for the scratch I would bind the depth, the normals, `ScreenView`, `GiLights` and the environment
+as the split has them, write the three images with the sky's share at 1 and the glow lights' at -1
+at first, and leave the fog, the probes and the render targets on the split. The one thing to settle
+before is the color at a hit.
+
 287. Item 365, the fill live. The voxels fill as the eye walks through Sponza and Bistro in a
 scratch tree, still scenes alone, with the pack's kernels, seven levels of eight regions a side and
 the boxes following the eye. No hole and no stale cell was found on either walk. Nothing of it is

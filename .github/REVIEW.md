@@ -695,12 +695,18 @@ changes.
     triangles are planned for at 120,000 a frame. A skinned mesh asks for a second way to read a
     triangle, from the posed vertices, after the fill's first form stands.
 
-    Next the engine times the module's fill, a pack of kernels as the walk was, before anything
-    else. Three cases with bars as soft as the goal they serve: the largest slab of a walk in Sponza
-    over 18 frames at 0.5 ms a frame, all of Sponza from nothing within two seconds, and 10,000
-    moving cubes among still walls, whose reading is the count of moving cells 1 ms pays for. The
-    pack to read is the one whose walk goes right for a way of exactly 0 on an axis. Until it comes
-    nothing is built here.
+    The fill's times stand in reply 286, all of Sponza in 184 ms and the slab over its bar, and in
+    reply 287 the fill as the eye walks: 0.10 ms a frame in Sponza and 0.36 in Bistro, 1.27 and 8.5
+    at the longest, no hole and no stale cell, the regions under a finer level's box left out but
+    for a rim. What moves is not filled each frame but once in its own space, which the module
+    writes down after its light. Leaves cut out of a card stand solid until the fill reads alpha, a
+    question for after the light.
+
+    Next the module's pack of the light's kernels is timed on the device alone, then bound over the
+    live fill in the same scratch tree, its result in the place of the split's gather. The real
+    binding, when the module holds the walk, the fill and the light, sets a cap on a frame's pieces
+    over all levels, asks again for a region a full pool refused, makes the lists aside from the
+    frame's thread, where they took 37 to 135 ms at worst, and frees its buffers at exit.
 
 367. **The light the whole picture is short of.** Written on 2026-12-25 from reply 256. Over the
     whole of Sponza with the lamps on, the split's picture holds less light than the traced one:
@@ -788,17 +794,18 @@ changes.
     nothing lit seen before reads 0. So the split's store keeps it from the lit room. It waits as
     item 395 does, and the voxels' light is read in the same turn.
 
-397. **The Windows part that comes to its limit on a slow runner.** Written on 2026-12-29 as a fault
-    of the module's `23124259` and corrected the same day. The runners come in two speeds, up to
-    four times apart. The runs of `c1cd29d6` and `b506ba81` drew slow ones for several jobs, whose
-    tests of the split then took 2 to 3 times as long as at `cb495923`. In the run of `0536a727`,
-    with the same module, one of those jobs took 15 minutes where it took 20 before the module came,
-    and the wall seen through a film 54 seconds for 74. So the module makes no test slower.
+397. **The Windows jobs dealt anew for a slow runner.** Written on 2026-12-29 as a fault of the
+    module's `23124259` and corrected the same day. The runners come in two speeds, up to four times
+    apart. The runs of `c1cd29d6` and `b506ba81` drew slow ones for several jobs, whose tests of the
+    split then took 2 to 3 times as long as at `cb495923`. In the run of `0536a727`, with the same
+    module, one of those jobs took 15 minutes where it took 20 before the module came, and the wall
+    seen through a film 54 seconds for 74. So the module makes no test slower.
 
-    What stays is the third part on Windows. On a slow runner it took 70:06 and 69:24, and the
-    script ends it at 70. The tests are dealt anew among the four parts by the times of the slow
-    runs, in which the parts took about 20, 44, 70 and 42 minutes, so that none passes 50, and the
-    script's limit is set some 40 minutes over that. It holds when a run on slow runners shows it.
+    What stays is that the four jobs took about 23, 44, 70 and 42 minutes there. The script's 70
+    minutes hold each of the suite's parts and not a job's sum, and the longest part, the render
+    origin's, took 37, so none was near its end. A job's own bound is 160. `acce6b9c` deals the
+    parts by what each takes on the slowest runner, 44 to 47 minutes a job by the logs of 13 runs.
+    It holds when a run on slow runners shows each job's suite under 55.
 
 ## Verdicts
 
@@ -1039,4 +1046,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 287 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 288 stand in REVIEW-ARCHIVE.md under Replies archived.
