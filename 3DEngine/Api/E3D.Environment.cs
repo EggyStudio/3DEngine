@@ -115,7 +115,7 @@ public static partial class E3D
         // The sun's disc of a day sky with air, by its luminance through the air.
         var disc = TryRes<DaySky>(out var daySky) ? daySky.SunDisc : null;
         SetShaderValue(shader, GetShaderLocation(shader, "sunDisc"),
-            disc is { } sun ? new Vector4(sun.Toward, MathF.Cos(float.DegreesToRadians(DaySky.DiscRadiusDegrees))) : Vector4.Zero);
+            disc is { } sun ? new Vector4(sun.Toward, MathF.Sin(float.DegreesToRadians(DaySky.DiscRadiusDegrees))) : Vector4.Zero);
         SetShaderValue(shader, GetShaderLocation(shader, "sunLight"), disc is { } lit ? new Vector4(lit.Light, 0) : Vector4.Zero);
         // The night of a day sky with air, the moon's disc by its luminance in its phase and the
         // stars and the Milky Way by theirs, which the air's daylight outshines by day as it does

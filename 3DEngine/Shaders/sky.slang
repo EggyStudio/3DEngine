@@ -8,7 +8,7 @@ import modelpass;
 uniform float4 horizonColor;
 uniform float4 horizonBlend;
 
-// The sun's disc a day sky with air draws over its own sky, xyz the way toward it and w the cosine
+// The sun's disc a day sky with air draws over its own sky, xyz the way toward it and w the sine
 // of its angular radius, or 0 in w for none, and in the second its luminance in the frame's light.
 uniform float4 sunDisc;
 uniform float4 sunLight;
@@ -127,6 +127,24 @@ ModelVertexOutput vertexMain(float3 position : POSITION, float3 normal : NORMAL,
     return output;
 }
 
+// The place of the pixel seen along look on a disc in its radii, disc holding the way toward its
+// middle in xyz and the sine of its angular radius in w. It comes from the difference of the two
+// ways, since the cosine of so small an angle keeps too few of a float's digits to find the edge
+// by.
+float3 onDisc(float3 look, float4 disc)
+{
+    float3 apart = look - disc.xyz;
+    return (apart - disc.xyz * dot(apart, disc.xyz)) / disc.w;
+}
+
+// The share of the pixel seen along look a disc covers, its edge smoothed over the pixel's angle
+// across, given the pixel's place on it (onDisc). The ways opposite the disc's fall on the same
+// places and take none, so a disc on one horizon draws none on the other.
+float withinDisc(float3 look, float4 disc, float3 across, float pixel)
+{
+    return dot(look, disc.xyz) > 0.0 ? saturate(0.5 + (1.0 - length(across)) * disc.w / pixel) : 0.0;
+}
+
 [shader("fragment")]
 float4 fragmentMain(ModelVertexOutput input) : SV_Target
 {
@@ -148,29 +166,21 @@ float4 fragmentMain(ModelVertexOutput input) : SV_Target
     }
     if (sunDisc.w > 0.0 && look.y > 0.0)
     {
-        // Within the disc's edge, smoothed over a pixel's change of the cosine so it does not
-        // stair, and capped below half floats' last value, since a low exposure takes the sun past it.
-        float along = dot(look, sunDisc.xyz);
-        float edge = max(fwidth(along), 1e-7);
-        float within = smoothstep(sunDisc.w - edge, sunDisc.w + edge, along);
+        // Capped below half floats' last value, since a low exposure takes the sun past it.
+        float within = withinDisc(look, sunDisc, onDisc(look, sunDisc), pixel);
         sky = min(sky + sunLight.rgb * within * input.color.rgb, 60000.0);
     }
     if (moonDisc.w > 0.0 && look.y > 0.0)
     {
-        // The pixel's place on the disc in its radii, from the difference of the two ways, since
-        // the cosine of so small an angle keeps too few of a float's digits to find the edge by.
-        // The edge is smoothed over a pixel.
-        float3 apart = look - moonDisc.xyz;
-        float3 across = (apart - moonDisc.xyz * dot(apart, moonDisc.xyz)) / moonDisc.w;
-        float far = length(across);
-        float within = saturate(0.5 + (1.0 - far) * moonDisc.w / pixel);
+        float3 across = onDisc(look, moonDisc);
+        float within = withinDisc(look, moonDisc, across, pixel);
         if (within > 0.0)
         {
             // The moon's face at the pixel, a point on its sphere seen from here, lit where it
             // faces the sun and by the earthshine where it does not, the terminator smoothed over
             // a hundredth of the sphere's radius. A pixel whose middle lies past the edge takes
             // the face inside it, where the sphere still turns toward the eye.
-            across *= min(1.0, 0.9998 / max(far, 1e-6));
+            across *= min(1.0, 0.9998 / max(length(across), 1e-6));
             float3 face = across - moonDisc.xyz * sqrt(1.0 - dot(across, across));
             float lit = smoothstep(-0.01, 0.01, dot(face, normalize(moonSun.xyz)));
             float3 light = moonLight.rgb * lit + moonLight.w * (1.0 - lit);

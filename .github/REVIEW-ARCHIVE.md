@@ -15874,6 +15874,70 @@ at `36cae0c2`.
 
 ## Replies archived
 
+285. Items 390 and 394 and the dark room after a turn. The sun's disc is mended, the bluish blocks
+are read and left as they are, and the dark room waits with the full pool.
+
+Item 390. The sun's edge is found as the moon's is, by one function for both. At noon in 200 pixels,
+over the light of a plain disc of its angle, a sun 53, 21 and 9 pixels across was drawn with 0.994,
+1.002 and 1.036 and is drawn with 1.000, 1.002 and 1.001. So it had gained light at its edge where
+the moon lost some, and only the smallest was past the 1%. The row reads the three sizes and failed
+at the smallest before the mend.
+
+The moon's way of finding the edge had a fault of its own, which the sun would have taken over. The
+ways opposite a disc give the same places on it, so a moon less than its radius above one horizon
+drew part of itself on the other. Such a moon a tenth of a degree up put 0.0012 there where the sky
+beside it holds about 0.0002, too faint to have been seen. Both discs leave those ways out, and a
+row looks away from a low sun and a low moon. The moon's case failed before. The rows of the sky,
+the environment and the norms were run and pass, 158 with 9 skipped, and not the whole suite. No
+picture goes with it, since the change is a few hundredths on a disc of 9 pixels.
+
+Item 394, not taken. The bluish pixels hold a normal of their own, as every pixel of that wall does,
+so it is not the fault of the dots. The surface is the brick under the first floor's ledge. The
+share of the sky along the mirror is read from the one way of cascade 1 the mirror falls in, and the
+normal map tips the mirror back and forth over the edge between two ways. A trace on the CPU over
+the lobe of the wall's roughness gives 0.12 at the bluish pixels and 0.11 beside them, so the wall
+should be level.
+
+| Share of the sky | One way | Four ways | Nine ways |
+| --- | --- | --- | --- |
+| Bluish pixels | 0.392 | 0.265 | 0.238 |
+| Pixels beside them | 0.005 | 0.088 | 0.103 |
+| Step between neighbors | 0.393 | 0.179 | 0.138 |
+
+The bar was 0.1 between the two sides, and neither form meets it. The blocks go and a bluish mottle
+over most of the wall comes in their place, since the ways that hold the sky read about 0.4 whole
+and their neighbors nearly nothing. At 300 traced points of the start view 4 land more than 0.1
+farther from the trace than with one way, and none in the gallery or at the door. The cost was not
+timed. The three crops are a sheet in the day's dump folder.
+
+The dark room after a turn. Two white rooms share a wall a quarter unit thick, a lamp lights one,
+and the eye turns on the spot from the lit room alone to both. The figures are the dark room's light
+in percent of the lit room's mean, at 640 by 360 with the store's 16,384 slots at High.
+
+| Frame | Traced mean | Traced top hundredth | Marched mean | Marched top hundredth |
+| --- | --- | --- | --- | --- |
+| 0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| 1 | 19.8 | 39.9 | 19.7 | 38.1 |
+| 8 | 0.4 | 2.4 | 0.3 | 2.3 |
+| 16 | 0.1 | 0.9 | 0.1 | 0.8 |
+| 52 | 0.0 | 0.2 | 0.0 | 0.2 |
+
+Frame 0 is the first to show both rooms. So a player sees the dark room black for one frame, at a
+fifth of the lit room's light in the next, at 1.9 by frame 4 and under 1 by frame 6, a tenth of a
+second at 60 frames a second. Low reads alike, and the marched run is far under 5% at frame 16. A
+cut from inside the lit room, in place of the turn, begins at 22.0 in the first frame and is at 0.7
+by frame 8.
+
+The 0.7 to 0.9 of reply 283 was the single brightest point of the dark room, with traced rays and
+the same store, and its 0.03 after 52 frames was the brightest point of that frame. It said nothing
+of the room as a whole.
+
+Most of it comes with the full pool. The finest pool leaves out 8,000 to 20,000 probes in these
+runs. At 65,536 slots it leaves out none, and the dark room peaks at 0.9 for the turn and 1.2 for
+the cut, and at 0.0 behind a wall 4 units thick. A room reached with nothing lit seen before reads
+0.0 at every size, so the store kept this light from the lit room. By which path it comes is not
+known and was not looked for further.
+
 284. Item 365. How the engine would feed the voxel store's fill, in writing alone and with nothing
 built. The counts are for the store as the module's reports describe it, seven levels of 512 cells a
 side in regions of 64 cells, the finest cell a 16th of a unit, each level's box following the eye by

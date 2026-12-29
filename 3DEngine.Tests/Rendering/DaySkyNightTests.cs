@@ -150,25 +150,25 @@ public sealed class DaySkyNightTests : IDisposable
     }
 
     // A window drawing the day sky with air at an hour of the sky's time looking along a way, held
-    // at a camera's night exposure, EV 0, its frame in linear light times what a luminance is
-    // multiplied by.
-    private static float[] Night(float hours, Vector3 toward, float fovy, int width, int height, out float preExposure, float tilt = 0)
+    // at a camera's night exposure, EV 0, or at the one of a shutter and an aperture given, its
+    // frame in linear light times what a luminance is multiplied by.
+    private static float[] Night(float hours, Vector3 toward, float fovy, int width, int height, out float preExposure, float tilt = 0, float shutter = 1, float aperture = 1)
     {
-        DrawNight(hours, toward, fovy, width, height, tilt);
+        DrawNight(hours, toward, fovy, width, height, tilt, shutter: shutter, aperture: aperture);
         preExposure = GetApp().World.Resource<PhysicalUnits>().PreExposure;
         var renderer = GetApp().World.Resource<Engine.Renderer>();
         return ((GraphicsDevice)renderer.Context.Graphics!).ReadFloats(renderer.RenderWorld.TryGet<BloomRenderer>()!.SceneLight!.ColorView.Image);
     }
 
     // Eight frames of the window drawing the night, the last of them left on the device.
-    private static void DrawNight(float hours, Vector3 toward, float fovy, int width, int height, float tilt = 0, bool air = true)
+    private static void DrawNight(float hours, Vector3 toward, float fovy, int width, int height, float tilt = 0, bool air = true, float shutter = 1, float aperture = 1)
     {
         var config = Config.Default.WithWindow("night", width, height) with { Headless = true, Offscreen = true, Samples = 1 };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
         SetSkyDay(new SkyDay { Minutes = 0, Tilt = tilt, Atmosphere = air ? Earth : null });
         Made(Earth);
         SetSkyTime(hours);
-        SetCameraExposure(100, 1, 1);
+        SetCameraExposure(100, shutter, aperture);
         // A bloom whose threshold nothing reaches, so the scene is copied for its light to be read.
         SetBloom(1, 1e9f);
         var camera = new Camera3D(Vector3.Zero, toward, Math.Abs(toward.Y) > 0.99f ? Vector3.UnitZ : Vector3.UnitY, fovy);
@@ -238,6 +238,53 @@ public sealed class DaySkyNightTests : IDisposable
         (sum / (Math.PI / 4 * across * across) / lit).Should().BeApproximately(1, 0.01, "the picture of its face moves the disc's mean by nothing");
         Enumerable.Range(0, Size).Count(x => Luminance(light, Size, x, Size / 2) > lit * 0.2f)
             .Should().BeInRange((int)(across * 0.9f), (int)(across * 1.1f) + 1, "the disc spans the moon's half degree");
+    }
+
+    [NeedsVulkanTheory]
+    [Trait("Category", "Render")]
+    [InlineData(2f)]
+    [InlineData(5f)]
+    [InlineData(12f)]
+    public void The_Sun_Is_Drawn_With_The_Light_Of_A_Plain_Disc_Of_Its_Angle(float fovy)
+    {
+        // At noon, the light of the disc summed over the pixels within one and a half of its radii
+        // against that of a plain disc of the sun's angle at the luminance the draw is given. The
+        // exposure is a bright day's, which leaves the disc under the most the frame is held to.
+        // In 200 pixels the disc is some 53 across at 2 degrees high, 21 at 5 and 9 at 12.
+        var (toSun, _) = DaySky.DiscAt(Earth, Atmosphere.Sun.Outside, 12, 0, 1)!.Value;
+        const int Size = 200;
+        var light = Night(12, toSun, fovy, Size, Size, out _, shutter: 1 / 256f, aperture: 16);
+        var disc = Atmosphere.Colorimetry.Luminance(GetApp().World.Resource<DaySky>().SunDisc!.Value.Light);
+        disc.Should().BeInRange(1000, 50000, "the frame holds the disc's light whole");
+        var across = MathF.Tan(float.DegreesToRadians(Atmosphere.Sun.AngularDiameter / 2)) / MathF.Tan(float.DegreesToRadians(fovy / 2)) * Size;
+        var background = Luminance(light, Size, (int)(Size / 2 - across), Size / 2);
+        double sum = 0;
+        for (int i = 0; i < Size * Size; i++)
+            if (new Vector2(i % Size + 0.5f - Size / 2, i / Size + 0.5f - Size / 2).Length() < 0.75f * across)
+                sum += Luminance(light, Size, i % Size, i / Size) - background;
+        (sum / (Math.PI / 4 * across * across) / disc).Should().BeApproximately(1, 0.01, "the disc's edge neither adds light nor loses any");
+    }
+
+    [NeedsVulkanTheory]
+    [Trait("Category", "Render")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_Disc_On_One_Horizon_Leaves_None_On_The_Other(bool sun)
+    {
+        // The sun or the moon a tenth of a degree up, less than the disc's radius, so the way
+        // opposite it lies as far below the far horizon and part of a disc there would stand above
+        // it. Looked at from the other side, no pixel is brighter than the sky beside it.
+        var (hours, toward) = Enumerable.Range(0, 30 * 24 * 60).Select(minute => minute / 60f)
+            .Select(hour => (Hour: hour, Sun: DaySky.DiscAt(Earth, Vector3.One, hour % 24, 0, 1)?.Toward ?? -Vector3.UnitY, Moon: DaySky.MoonAt(hour % 24, 0, (int)(hour / 24)).Toward))
+            .Where(at => sun || at.Sun.Y < 0).Select(at => (at.Hour, Toward: sun ? at.Sun : at.Moon))
+            .MinBy(at => MathF.Abs(at.Toward.Y - MathF.Sin(float.DegreesToRadians(0.1f))));
+        const int Width = 200, Height = 100;
+        var light = Night(hours, Vector3.Normalize(new Vector3(-toward.X, 0.004f, -toward.Z)), 1, Width, Height, out _, shutter: sun ? 1 / 64f : 1, aperture: sun ? 8 : 1);
+        for (int y = 0; y < Height; y++)
+        {
+            var row = Enumerable.Range(0, Width).Select(x => Luminance(light, Width, x, y)).ToArray();
+            row.Max().Should().BeLessThan(row[2] * 1.5f + 1e-6f, $"row {y} holds the sky alone");
+        }
     }
 
     // The day of the sky's first year whose midnight is the nearest to a full moon.
