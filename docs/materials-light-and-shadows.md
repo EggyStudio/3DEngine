@@ -32,6 +32,9 @@ sphere above is drawn four ways in a frame.
 A material of a model file has its `Name` there, and two of a file stay apart even where they hold
 the same values, so a game finds one and changes it alone:
 
+<!-- compiled with:
+Model house = default;
+-->
 ```csharp
 int door = Array.FindIndex(house.Materials, material => material.Name == "door");
 house.Materials[door].Color = Color.Red;

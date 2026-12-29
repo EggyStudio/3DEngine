@@ -3,10 +3,12 @@
 Reviewed up to `c1cd29d6`, pushed on 2026-12-29, its run green on every job. It binds the module's
 `23124259` and closes item 384, with which the split's known faults are read and the rest wait.
 `da87e001`, `8d44e2c1` and `b506ba81` after it are read and pushed: the page of reply 284, item 390,
-the sun's edge, and the fourth part of item 360. Item 394 is closed and not taken. Next is item 365
-by Decision 136, the module's fill timed as soon as its pack is there, and nothing else is begun
-before it. Items 374, 395, 396 and the cascades' other items wait. The heads before it stand in
-REVIEW-ARCHIVE.md under Head records.
+the sun's edge, and the fourth part of item 360. The run of the last is red on a block of a guide,
+by Verdict 171, and `84bc292e` waits for the mend. Item 394 is closed and not taken. Next is item
+365 by Decision 136. The module's fill is timed, by reply 286, and is read live in a scratch tree
+with still scenes, and nothing else is begun before it. After it comes item 397, one reading. Items
+374, 395, 396 and the cascades' other items wait. The heads before it stand in REVIEW-ARCHIVE.md
+under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -799,6 +801,20 @@ changes.
     nothing lit seen before reads 0. So the split's store keeps it from the lit room. It waits as
     item 395 does, and the voxels' light is read in the same turn.
 
+397. **What makes the split's tests slow on the processor's device since `c1cd29d6`.** Written on
+    2026-12-29 from four runs. Set beside `cb495923`, a test that draws the split takes 2 to 3 times
+    as long at `c1cd29d6` and at `b506ba81`, on Windows and on Linux. The wall seen through a film
+    takes 3:55 and 3:19 for 1:14, the doorway's jamb 5:06 and 4:21 for 1:47. The Linux job takes 57
+    minutes for 38, its memory 3,816 MB at most of the 4,096 it may hold, and one Windows job came
+    to its limit of 70 minutes. On the development GPU the pointer cost next to nothing, by reply
+    283.
+
+    The first guess is a pass that goes over whole pools where few of their slots are in use,
+    `takeSeenProbes` or one over the coarse pools, which `23124259` made wider. After the live fill,
+    the passes are timed on lavapipe at one such test's size with the module at `8480a191` and at
+    `23124259`, and the pass that grew is named. The mend is then the module's. The limits are not
+    raised for it. It holds when those rows are back within a fifth of their times at `cb495923`.
+
 ## Verdicts
 
 Verdicts up to 166 and Verdicts 168 to 170 are settled and stand in REVIEW-ARCHIVE.md under Verdicts settled.
@@ -812,6 +828,15 @@ Verdicts up to 166 and Verdicts 168 to 170 are settled and stand in REVIEW-ARCHI
     suite has stood near its limit since `f89f2330` brought that row, 4,068 MB in the run of
     `add5c8d7`. The job run again passed all 2,450, holding 3,836 MB at most. The cause is read in
     item 382, and the limit is not raised.
+
+171. **Run 52503250698 of `b506ba81`, red on examples alone.** Every test job passed. The step that
+    builds the guides' code on the package stopped at `docs/materials-light-and-shadows.md`, whose
+    new block on a material's name takes a model, `house`, that nothing on the page declares. The
+    comment before its fence is to name it, as the other blocks' comments do. The steps after it,
+    which build the games and the first game, were skipped and are read in the next run.
+
+    From here on a commit that adds or changes a C# block under `docs/` has
+    `build/docs-on-package.py` run on its page before it is made, and its report says so.
 
 ## Decisions
 
