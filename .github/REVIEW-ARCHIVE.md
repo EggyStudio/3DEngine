@@ -15874,6 +15874,66 @@ at `36cae0c2`.
 
 ## Replies archived
 
+284. Item 365. How the engine would feed the voxel store's fill, in writing alone and with nothing
+built. The counts are for the store as the module's reports describe it, seven levels of 512 cells a
+side in regions of 64 cells, the finest cell a 16th of a unit, each level's box following the eye by
+whole regions.
+
+The still triangles are on the GPU already. The scene field keeps one storage buffer of corners for
+the meshes its builds read (`SceneFieldRenderer.Pool`), three `uint4` a triangle in the mesh's own
+space, 48 bytes, with no indices. The fourth value of a corner holds the vertex's color in three
+bytes, and its bit 24 says that the edge from that corner to the next is open. The CPU finds the
+open edges once a mesh. So the free edges the fill asks for cost a still mesh nothing more. All of
+Sponza held at once is 3,747,018 triangles and 180 MB. Where the device traces rays, `GpuRayScene`
+keeps the same corners a second time in a buffer of its own, 48 bytes a triangle too.
+
+Beside it stands a record of 96 bytes for each drawn copy, its matrix against the corner of the
+cascade worked out in doubles, its first triangle and count, its flags, its color, emission,
+roughness and metallic. The fill can read both as they are, with the matrix worked against the
+store's own corner.
+
+What comes in on a walk of 4 units a second, counted from the packs by the triangles whose bounds
+meet the slab of regions that enters. In Sponza down the nave the finest level takes a slab a
+second, 160,228 triangles on the mean and 414,682 at most, and the wider levels take none, since the
+whole building lies within the second. In Bistro along the street all levels together take 257,694 a
+second, 493,633 in the largest slab, and straight across it 168,077 a second and 575,994 in the
+largest. At the 32,768 triangles a frame the field builds by default, the largest slab takes 18
+frames of the 120 it has before the next one of its level.
+
+The slab reads more than it needs where whole meshes are read. In Sponza a slab reads 371,718
+triangles by whole meshes and 196,775 by runs of 1,024, for the 160,228 that meet it. `GpuMeshes`
+keeps such runs with their boxes for its own culling, so the boxes of the runs are worth handing in,
+32 bytes for each 1,024 triangles.
+
+Nothing moves in Sponza or in Bistro. Of the examples lit by global illumination the most that moves
+is one crate of 12 triangles in `shaders_scene_field`. Of those without it, `shaders_instance_hues`
+turns 10,000 cubes, 120,000 triangles a frame, and the largest skinned model is a robot of 3,238
+triangles and 43 joints. A game would bring more of both, so I would plan for the cubes' count. The
+field holds no triangle of a moving mesh. It stamps boxes, one a joint for a skinned mesh and up to
+eight for a rigid one, 256 at most.
+
+A rigid mesh that moves has its corners in the same buffer once a build has read it, so a new matrix
+a frame is all it adds. A skinned mesh is posed by `skin.slang` into a vertex buffer of its own, 32
+bytes a vertex, with its indices in the buffer the model pass draws from, 16 or 32 bits each. The
+device's ray tracing leaves skinned meshes out too. For the fill it would add a second way to read a
+triangle, by index from the posed vertices, and its open edges as 3 bits a triangle, since the posed
+vertices have no room for them and the pose does not change them.
+
+Of the field's fill the plan can stay as it is (`SceneFieldPlan`). It tells still meshes from moving
+ones, waits 8 frames before a mesh that stopped counts as still and 1,024 where it moved lately,
+shifts a box one axis at a time and builds the slab that enters alone, gives the boxes of what came,
+left or changed its look, spreads the work by a budget of triangles and carries the moves of the
+world's origin. The corners, the records and the open edges stay too. What goes is the splat, the
+resolve and the stamp of boxes, whose place the module's fill takes.
+
+So the module would get four things a frame. A list of regions to clear and fill. A list of copies
+for each of them, with the first triangle and the count of every run whose box meets it. A way to
+read triangle i of a copy, its three corners against the store's corner and its three edge bits,
+which the engine writes once for the corners and once for a posed mesh. And the copy's record for
+the color and the emission later on. I would take the regions of moving meshes last in each frame,
+cleared and filled again from the still list and the moving one, so nothing a mesh leaves behind
+stays. That reads the still triangles of those regions again in each such frame.
+
 283. Item 384. The pointer is at the module's 23124259. Its new pass `takeSeenProbes` gives the
 finest probes the seen points ask for their slots, nearest the eye first. It stands after the asks
 of every view and before the asks of the coarser cascades, so before the pass that traces and the
