@@ -15958,6 +15958,66 @@ at `36cae0c2`.
 
 ## Replies archived
 
+289. Item 365. The store's colors and a cap on a frame's pieces, in the scratch tree alone.
+
+Reply 288 was wrong on the color. A record holds it, and the engine has handed it over since the
+live fill began. The color of a copy is its material's times the mean of the material's picture, in
+linear light, the number the split's field paints its cells with. What the kernels did was multiply
+and sum the codes of sRGB. Mine take them to linear light first and keep the mean as a code, which
+lowers the first row below by 0.1 to 0.3 points and so hardly matters. A light that reads a record
+has to take the code to linear light.
+
+I read the share off by strewing 10 to 23 million points over the still triangles, each reading its
+picture where the mesh does. A cell is off where one channel differs by more than a tenth of the
+mean's greatest channel.
+
+| Cells off by more than a tenth | Sponza, two stops | Bistro, two stops |
+|---|---|---|
+| from the material's mean as drawn | 2.0 and 2.3% | 4.8 and 6.4% |
+| from what is drawn in the cell itself | 69 and 69% | 34 and 45% |
+| the last, with a mean for each triangle | 56 and 56% | 27 and 36% |
+
+About a third of the first row are cells where two materials meet. In Bistro 30 of the 132 materials
+use a part of their picture whose mean is another, with 3% of the area. So the mean is right for a
+material, and a cell of 1/16 shows less than the stone's own pattern. A mean for each triangle mends
+little of that, and I would leave it.
+
+The field takes a metal's color whole, and so does the store. The split then weighs a hit by its
+roughness and its metal, for which a record has no room. By area it sends back 0.239 for a color of
+0.223 in Sponza and 0.268 for 0.247 in Bistro, and more than a tenth over the color on 11 and 46% of
+the area, the dark faces most. The engine can fold that into the copy's color, so that both bounce
+the same. The switch for it is built, was off in all of this and has not been run. I would set it
+for the light.
+
+The sheet `2026-12-29-item-365-voxel-colors.webp` shows both scenes. Bistro's hanging lamps are
+black in the store, since all their light is their own and the fill does not write it yet. Sponza's
+floor shows its triangles, since the fill takes the mean of a triangle's three corner colors where
+the model pass blends them.
+
+The cap takes the nearest level first and one region at least. These are two runs of Bistro's walk,
+each of 1,638 frames, there and back at 4 units a second.
+
+| The most pieces a frame | Mean | 99th of 100 | Longest | Frames over 5.7 ms |
+|---|---|---|---|---|
+| none | 0.35 ms | 4.4 and 4.1 ms | 7.7 and 8.0 ms | 6 and 5 |
+| 250,000 | 0.39 ms | 3.0 and 3.1 ms | 4.9 and 4.9 ms | 0 |
+
+So the longest frame comes down to the heaviest region, which holds 531,100 pieces and took 4.9 ms
+here. Half the cap leaves it at 4.8 and 5.0 ms, measured at a quantum of 40,000 in place of 160,000.
+Under the cap 14 frames of each run are one region of more than 250,000 pieces, and the longest of
+the others took 4.2 and 4.0 ms. A step finer than a region would thus take the longest from 4.9 to
+about 4 ms, and with half the cap to about 3. By a fit over 2,712 frames a batch costs 0.8 ms before
+its pieces and each 100,000 pieces 0.7 ms, so three batches in a frame cost about 2.5 ms before
+their pieces. One batch over several levels may save as much as the finer step.
+
+The cap leaves no hole. Over five walks with validation on, every region a ray may read was filled
+in every frame and no page was held twice. The one validation message is the buffers left at exit.
+Beside a store filled anew, 39 to 321 bricks a stop differ in a cell or more. A ray a pixel sees
+nearly the same with the cap and without it. A box stood at most 0.98 of a region behind its step,
+for 0.92 without the cap. In the last of the five walks steps waited 38 times for the wider level's
+regions, and never without the cap. Sponza's longest frame with the cap is 1.2 and 1.3 ms, for 1.2
+and 2.4 ms without it.
+
 288. Item 365. What the voxels' light needs of the engine at its place in the frame, read at
 `acce6b9c` with nothing built.
 
