@@ -7,6 +7,20 @@ batch.
 
 ## Items done
 
+390. **The sun's disc loses light at its edge as the moon's did.** Done at `8d44e2c1`, pushed on
+    2026-12-29, its run green on every job with `0536a727` after it. The disc is drawn within 0.3%
+    of a plain disc's light at all three sizes, where the smallest stood 3.6% over it. Written on
+    2026-12-28 from reply 279. The sun's edge in `sky.slang` is found by the cosine of the angle
+    from its middle, which has too few digits for a disc of half a degree. By the same rule a plain
+    disc of the moon was drawn with 0.989, 0.978 and 0.950 of its light at 52, 21 and 9 pixels
+    across. The sun's was not read. The light on the ground does not come from the disc and is not
+    touched.
+
+    The sun's edge is found as the moon's is, from the difference of the two ways. It holds when the
+    sun's disc at those three sizes, at an exposure that leaves it under the 60,000 the frame is
+    held to, is drawn within 1% of the light of a plain disc of its angle at the luminance the draw
+    is given. It goes with the next change to `sky.slang`, and nothing waits on it.
+
 394. **Bluish blocks high on the right wall of Sponza's start view.** Closed on 2026-12-29 and not
     taken, by reply 285: the share of the sky read over four ways leaves a step of 0.18 between the
     bluish pixels and those beside them and over nine 0.14, against a bar of 0.1, and spreads a
@@ -11923,6 +11937,18 @@ Closed as read by reply 229, pushed in `ca261661` on 2026-12-18, a review-only c
 
 ## Verdicts settled
 
+171. **Run 52503250698 of `b506ba81`, red on examples alone.** Every test job passed. The step that
+    builds the guides' code on the package stopped at `docs/materials-light-and-shadows.md`, whose
+    new block on a material's name takes a model, `house`, that nothing on the page declares. The
+    comment before its fence is to name it, as the other blocks' comments do. The steps after it,
+    which build the games and the first game, were skipped and are read in the next run.
+
+    From here on a commit that adds or changes a C# block under `docs/` has
+    `build/docs-on-package.py` run on its page before it is made, and its report says so.
+
+    Settled at `0536a727` on 2026-12-29, whose run is green on every job, the games and the first
+    game among them.
+
 Verdicts 1 to 55 are settled, the last two, the drawing leak test's resident bound and the Windows
 suite's time, on the runs of `82b23f8c` on 2026-10-12, the leak test green on four Windows suites
 and the suite's loss at its limit traced to a shader cache never saved after a failed job, mended at
@@ -15931,6 +15957,58 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+287. Item 365, the fill live. The voxels fill as the eye walks through Sponza and Bistro in a
+scratch tree, still scenes alone, with the pack's kernels, seven levels of eight regions a side and
+the boxes following the eye. No hole and no stale cell was found on either walk. Nothing of it is
+committed but the sheet, `.github/assets/readings/2026-12-29-item-365-live-fill.webp`. Its pictures
+were taken before the last change to the schedule and its charts after it. That change alters when a
+region is filled and not what is in it.
+
+The walks go there and back at 4 units a second and 60 frames a second, two runs each. A slab is
+spread over the time it has before its level's next step, and work is held back until about 160,000
+pieces of it are due.
+
+| | Sponza's nave | Bistro's street |
+|---|---|---|
+| Frames | 554 | 1,638 |
+| Mean | 0.098 ms | 0.35 and 0.37 ms |
+| 99 frames in a hundred stay under | 1.13 and 1.15 ms | 4.1 and 4.4 ms |
+| Longest frame | 1.25 and 1.27 ms | 8.0 and 8.5 ms |
+| Frames with no fill and no step | 491 | 1,328 and 1,329 |
+| From nothing to full | 64 to 68 ms in 24 frames | 123 to 125 ms in 22 frames |
+| Dearest frame of that | 4.8 ms | 9.3 ms |
+| From nothing without the rim rule | 157 ms in 50 frames | 191 ms in 37 frames |
+| Store in use at the stops | 46 to 52 MB | 93 to 125 MB |
+
+With work held back until 40,000 pieces are due the means are 0.13 and 0.48 ms, and Bistro's longest
+frames are 7.8 and 8.4 ms.
+
+Bistro's long frames have two causes. A single region of the finest levels holds 490,000 to 530,000
+pieces and costs 4.7 to 5.7 ms alone, which is the floor until the module cuts finer than a region.
+The longest frames hold two or three batches of several levels due together. No cap was set on a
+frame's pieces over all levels, and none was tried.
+
+The store was checked with validation on at four stops in Sponza and five in Bistro against one
+filled afresh at the same corners. In no frame was a region a ray may read unfilled, no step waited,
+no leap was stale, no page was held twice, and the pages held were those marked. At a stop 0 to 57
+bricks differ in Sponza and 39 to 332 in Bistro. Counted bit by bit at Bistro's last stop, those are
+11 of 2.2 million bits of the first planes and about 700 of 447,000 of the second, which I put down
+to rounding from another corner. Sponza's view from the walked store equals the fresh one in every
+count of pixels, and Bistro's differs where the fresh box stands elsewhere.
+
+Three things are the module's. `piece` and `close` take a region's position from the field that
+names its place, so a region given a place outside its level's 512 comes out empty and sets no Over
+bit. Position and place need fields of their own. Bistro needs 40,960 record pages and 655,360 cells
+a batch, where the pack has 20,480 and 393,216, and a region refused by a full pool is told by a bit
+alone, so the host cannot fill it again. Foliage is solid in the store, since the fill reads no
+alpha.
+
+The scratch has costs of its own. A slab's list is made on the frame's thread and took 37 to 52 ms
+at worst in three of Bistro's runs and 135 ms in the fourth, so a real binding makes it aside. The
+working pools take 313 MB as sized there, and the triangles' corners 180 MB in Sponza and 136 MB in
+Bistro. The view, a ray a pixel at 1920 by 1080, costs up to 1.5 ms. Each run ends with one
+validation error, the scratch's buffers left alive at exit, and there is no other.
 
 286. Item 365, the fill's times. The module's pack of 19 kernels was timed alone on the device in
 two rounds of separate processes, the median of 12 to 300 plays a round, and the rounds agree within
@@ -33176,6 +33254,16 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `c1cd29d6`, pushed on 2026-12-29, its run green on every job. It binds the module's
+`23124259` and closes item 384, with which the split's known faults are read and the rest wait.
+`da87e001`, `8d44e2c1` and `b506ba81` after it are read and pushed: the page of reply 284, item 390,
+the sun's edge, and the fourth part of item 360. The run of the last is red on a block of a guide,
+by Verdict 171, and `84bc292e` waits for the mend. Item 394 is closed and not taken. Next is item
+365 by Decision 136. The module's fill is timed, by reply 286, and is read live in a scratch tree
+with still scenes, and nothing else is begun before it. After it comes item 397, one reading. Items
+374, 395, 396 and the cascades' other items wait. The heads before it stand in REVIEW-ARCHIVE.md
+under Head records.
 
 Reviewed up to `cb495923`, pushed on 2026-12-29, its run green on every job. With `5d0ec671` before
 it it closes items 391, 392 and 393. Next is item 384's pointer to the module's `23124259`, which

@@ -27,6 +27,7 @@ shapes here and no colors.
 Done that day
 
 - Item 384 at `c1cd29d6`. A board beside thin walls, and a long floor whose pools refuse.
+- Item 390 at `8d44e2c1`. The sun's disc loses light at its edge as the moon's did.
 - Item 391 at `5d0ec671`. White dots on the near left pillar of Sponza's start view.
 - Item 392 at `cb495923`. A see-through mesh's copies take two draws each.
 - Item 393 at `5d0ec671`. The frame's number reaches the split through a float.

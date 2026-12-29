@@ -233,10 +233,11 @@ jobs:
     runs-on: windows-latest
     # The suite's parts run one after another, and their sum follows the runner, so the suite is
     # dealt to four runners, each a job of its own with its own limit and its own lines on the page,
-    # as the suite's step below deals them, each part under 45 minutes and each job's parts under
-    # two thirds of its limit on the slowest runner read. The first plays the games after its suite.
-    # Each has 160 on a push and the first 240 in the pack run, which plays every game at the step's
-    # own 110 after its suite. The suite's parts are held to 70 each below.
+    # as the suite's step below deals them, each part under 45 minutes and each job's suite under 50
+    # on the slowest processor these runners have. The first plays the games after its suite. Each
+    # has 160 on a push, room for the build and for a lost part that is run again, and the first 240
+    # in the pack run, which plays every game at the step's own 110 after its suite. The suite's
+    # parts are held to 70 each below.
     strategy:
       fail-fast: false
       matrix:
@@ -331,23 +332,24 @@ jobs:
       # classes are kept apart. Global illumination's class runs in five processes of its own, its
       # methods dealt between them, and the scene field's, the render origin's, the bounce rooms'
       # and the glow lights' each in one of its own, and the rest of the part runs in seven. The
-      # first job runs the first of global illumination's, the scene field's, Core and Graphics, the
-      # third the fifth of global illumination's, the render origin's, the bounce rooms' and the
-      # Rendering part's first, fifth and sixth, the fourth the third of global illumination's, the
-      # glow lights' and the Rendering part's third and seventh, and the second every part but
-      # those, the second and fourth of global illumination's and the Rendering part's second and
-      # fourth among them, so a part added later runs there. The tests whose frames the split
-      # cascades lengthen on this lavapipe take their short form here (WholeForm in the suite's
-      # Needs.cs). By the times the parts last took, the first job's suite runs about 22 minutes
-      # before its games, the second's 24, the third's 35, 13 of them the render origin's, and the
-      # fourth's 36, and the longest of the seven runs 15. A slow runner has taken over twice as
-      # long.
+      # first job runs the first of global illumination's, the scene field's, Core, Graphics and the
+      # Rendering part's fifth and sixth, the third the render origin's, the bounce rooms' and the
+      # Rendering part's third, the fourth the third and fifth of global illumination's, the glow
+      # lights' and the Rendering part's seventh, and the second every part but those, the second
+      # and fourth of global illumination's and the Rendering part's first, second and fourth among
+      # them, so a part added later runs there. The tests whose frames the split cascades lengthen
+      # on this lavapipe take their short form here (WholeForm in the suite's Needs.cs). The parts
+      # are dealt by the times they take on the slowest processor these runners have, up to five
+      # times those on the fastest, so that no job waits long for another. There each job's suite
+      # runs 44 to 47 minutes, the first's before its games, and the longest part, the render
+      # origin's, 37. The 70 minutes hold each part and not a job's sum, so they end a part that
+      # makes no headway and leave a slow one the time it takes.
       - run: |
-          first=(--only "Rendering GlobalIlluminationTests 1" --only "Rendering SceneFieldTests" --only Core --only Graphics)
-          third=(--only "Rendering GlobalIlluminationTests 5" --only "Rendering RenderOriginTests" --only "Rendering BounceRoomsTests"
-            --only "Rendering 1" --only "Rendering 5" --only "Rendering 6")
-          fourth=(--only "Rendering GlobalIlluminationTests 3" --only "Rendering GlowLightsTests" --only "Rendering 3"
-            --only "Rendering 7")
+          first=(--only "Rendering GlobalIlluminationTests 1" --only "Rendering SceneFieldTests" --only Core --only Graphics
+            --only "Rendering 5" --only "Rendering 6")
+          third=(--only "Rendering RenderOriginTests" --only "Rendering BounceRoomsTests" --only "Rendering 3")
+          fourth=(--only "Rendering GlobalIlluminationTests 3" --only "Rendering GlobalIlluminationTests 5"
+            --only "Rendering GlowLightsTests" --only "Rendering 7")
           second=()
           for given in "${first[@]}" "${third[@]}" "${fourth[@]}"; do
             [ "$given" = --only ] && second+=(--except) || second+=("$given")
