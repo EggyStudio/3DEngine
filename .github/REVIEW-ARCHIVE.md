@@ -7,6 +7,21 @@ batch.
 
 ## Items done
 
+397. **The Windows jobs dealt anew for a slow runner.** Done at `acce6b9c`, pushed on 2026-12-29,
+    its run green on every job. There the four Windows suites took 21 to 36 minutes, with the same
+    2,491 tests passed as before. Written on 2026-12-29 as a fault of the module's `23124259` and
+    corrected the same day. The runners come in two speeds, up to four times apart. The runs of
+    `c1cd29d6` and `b506ba81` drew slow ones for several jobs, whose tests of the split then took 2
+    to 3 times as long as at `cb495923`. In the run of `0536a727`, with the same module, one of
+    those jobs took 15 minutes where it took 20 before the module came, and the wall seen through a
+    film 54 seconds for 74. So the module makes no test slower.
+
+    What stays is that the four jobs took about 23, 44, 70 and 42 minutes there. The script's 70
+    minutes hold each of the suite's parts and not a job's sum, and the longest part, the render
+    origin's, took 37, so none was near its end. A job's own bound is 160. `acce6b9c` deals the
+    parts by what each takes on the slowest runner, 44 to 47 minutes a job by the logs of 13 runs.
+    It holds when a run on slow runners shows each job's suite under 55.
+
 390. **The sun's disc loses light at its edge as the moon's did.** Done at `8d44e2c1`, pushed on
     2026-12-29, its run green on every job with `0536a727` after it. The disc is drawn within 0.3%
     of a plain disc's light at all three sizes, where the smallest stood 3.6% over it. Written on
@@ -15957,6 +15972,49 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+290. **Item 398, leaves cut out of a card in the traced reference, and the voxels' color with
+roughness and metal in it.** A ray of `gi_reference.slang` passes a masked copy where its texture's
+alpha times its material's is under the cutoff, and the shadow rays toward the sun and the lamps do
+the same (`faceMet`). The scene the device traces keeps its flags and masks, so the split, the field
+and the voxels read what they did. An alpha held in a mesh's vertices is not read.
+
+The rows stand in `BounceReferenceTests.Cut.cs`. A card with a hole stands before a wall under a
+slanted sun, so the wall seen through the hole, the sun's spot behind it, the card beside the hole
+and the shadow about the spot are read apart. The first two lie within 0.001 of the trace with no
+card and the last two within 0.001 of the trace with a solid one. A sheet cut away whole, through a
+solid block and through one that lets light through, leaves every pixel of a bounced trace within
+0.001 of the trace without it. All three fail with the shader before, and each of the mend's four
+parts taken out alone fails one of them at least. Of the rows about global illumination 277 pass on
+the development GPU, 48 are skipped and none fails. The CPU's device traces no rays and skips the
+reference's own.
+
+| Light at Bistro's corner | Tree, median | Tree, mean | Bush, median | Bush, mean |
+|---|---|---|---|---|
+| The frame as drawn | 0.0009 | 0.0032 | 0.0014 | 0.0018 |
+| The reference before | 0.0000 | 0.0024 | 0.0012 | 0.0024 |
+| The reference, cut for the eye alone | 0.0004 | 0.0037 | 0.0013 | 0.0023 |
+| The reference after | 0.0153 | 0.0175 | 0.0028 | 0.0037 |
+
+The third row is a scratch shader. Its eye sees through the cut, while its bounces and its shadow
+rays take a card as solid, as the split's rays do. So solid cards keep 79% of the tree's light from
+it and 37% of the bush's. The frame's means lie 15 and 22% under that row. Solid cards account for
+96% of the light the frame lacks at the tree against the last row, and for 73% at the bush. The wall
+beside the tree gains 4%. A trace of 1,024 paths at 1920 by 1080 took 34.5 s where it took 25.7 s.
+The sheet is `2026-12-29-item-398-leaves-cut.webp`, and the guide says under its limits that leaves
+on cards are drawn too dark.
+
+The fold of roughness and metal into the copy's color has been run in the scratch tree. The store's
+color moves by more than a tenth on 45 and 47% of Bistro's area at its two stops, where I had
+reckoned 46%, and on about 20% of Sponza's, where I had reckoned 11%. I have not taken that gap
+apart, and the measured share also holds the cells that were off before. Beside what the split sends
+back the folded store is off by more than a tenth in 1.1 and 1.4% of Sponza's cells and in 4.6 and
+6.0% of Bistro's. Its mean brightness is 0.239 for 0.237 in Sponza and 0.269 for 0.270 in Bistro.
+
+The mean of a leaf's picture is weighed by its alpha already, in linear light. The tree's leaf holds
+0.197 0.278 0.045 where it is drawn at 0.206 0.284 0.046, and the bush's 0.043 0.058 0.020 for 0.045
+0.063 0.021. So the voxels hold the right color for leaves and too much of the card, 76% of which is
+cut away at the tree.
 
 289. Item 365. The store's colors and a cap on a frame's pieces, in the scratch tree alone.
 
@@ -33391,6 +33449,14 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `0536a727`, pushed on 2026-12-29, its run green on every job. Since `c1cd29d6` it
+holds reply 284's page on what the engine hands the voxels' fill, item 390, the sun's edge, the
+fourth part of item 360, a file's materials with their names, and reply 286, the fill's times. Next
+is item 365 by Decision 136: the module's fill is read live in a scratch tree with still scenes, at
+a walk through Sponza and down Bistro's street, and then the module's light is timed as soon as its
+pack is there. Between the two comes item 397, one small commit. Items 374, 395, 396 and the
+cascades' other items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `c1cd29d6`, pushed on 2026-12-29, its run green on every job. It binds the module's
 `23124259` and closes item 384, with which the split's known faults are read and the rest wait.

@@ -1,12 +1,12 @@
 # Review
 
-Reviewed up to `0536a727`, pushed on 2026-12-29, its run green on every job. Since `c1cd29d6` it
-holds reply 284's page on what the engine hands the voxels' fill, item 390, the sun's edge, the
-fourth part of item 360, a file's materials with their names, and reply 286, the fill's times. Next
-is item 365 by Decision 136: the module's fill is read live in a scratch tree with still scenes, at
-a walk through Sponza and down Bistro's street, and then the module's light is timed as soon as its
-pack is there. Between the two comes item 397, one small commit. Items 374, 395, 396 and the
-cascades' other items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `6c5e3c2f`, pushed on 2026-12-29, the run of `acce6b9c` under it green on every job.
+Since `0536a727` it holds item 397, the Windows jobs dealt anew, and replies 287 to 289 with two
+sheets: the voxels filled live, what their light needs of the frame, and the colors of the store
+with a cap for a frame's pieces. Next is item 365 by Decision 136, the module's light timed as soon
+as its pack is there and then bound over the live fill in the scratch tree, and item 398, the
+reference's cut leaves, fills the wait for it. Items 374, 395, 396 and the cascades' other items
+wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -702,11 +702,24 @@ changes.
     writes down after its light. Leaves cut out of a card stand solid until the fill reads alpha, a
     question for after the light.
 
-    Next the module's pack of the light's kernels is timed on the device alone, then bound over the
-    live fill in the same scratch tree, its result in the place of the split's gather. The real
-    binding, when the module holds the walk, the fill and the light, sets a cap on a frame's pieces
-    over all levels, asks again for a region a full pool refused, makes the lists aside from the
-    frame's thread, where they took 37 to 135 ms at worst, and frees its buffers at exit.
+    The store holds a color for each cell, by reply 289 the mean of its material's picture times the
+    material's color, which is right within a tenth for all but 2.0 to 6.4% of the cells. For the
+    light the engine folds a material's roughness and metal into it, so the voxels and the split
+    bounce the same. A cap of 250,000 pieces a frame, the nearest level first, brings Bistro's
+    longest frame from 8.0 to 4.9 ms at a mean of 0.39 and leaves no hole. A batch costs 0.8 ms
+    before its pieces, so the module tries one batch over several levels.
+
+    Next the module's pack of the light's kernels is timed on the device alone, by pass, and then
+    bound over the live fill in the same scratch tree for the window alone, by reply 288: at the
+    split's place in the frame, writing the split's three images, with the sky's share at 1 and the
+    glow lights' at -1 at first. The fog, the probes and the render targets stay on the split. The
+    first pictures are Sponza's atrium at 12:00 and Bistro's corner beside the split's and the
+    traced reference.
+
+    The real binding comes when the module holds the walk, the fill and the light. It keeps the cap,
+    asks again for a region a full pool refused, gives the store an origin of its own that follows a
+    moved world, makes the lists aside from the frame's thread, where they took 37 to 135 ms at
+    worst, and frees its buffers at exit.
 
 367. **The light the whole picture is short of.** Written on 2026-12-25 from reply 256. Over the
     whole of Sponza with the lamps on, the split's picture holds less light than the traced one:
@@ -794,18 +807,21 @@ changes.
     nothing lit seen before reads 0. So the split's store keeps it from the lit room. It waits as
     item 395 does, and the voxels' light is read in the same turn.
 
-397. **The Windows jobs dealt anew for a slow runner.** Written on 2026-12-29 as a fault of the
-    module's `23124259` and corrected the same day. The runners come in two speeds, up to four times
-    apart. The runs of `c1cd29d6` and `b506ba81` drew slow ones for several jobs, whose tests of the
-    split then took 2 to 3 times as long as at `cb495923`. In the run of `0536a727`, with the same
-    module, one of those jobs took 15 minutes where it took 20 before the module came, and the wall
-    seen through a film 54 seconds for 74. So the module makes no test slower.
+398. **Leaves cut out of a card, in the traced reference.** Written on 2026-12-29. At Bistro's
+    corner a tree's leaves are pictures on cards, 76% of which is cut away by alpha. The traced
+    reference takes each card as solid, so the tree stands in it as black cards with leaves painted
+    on, its median 0 where the frame has 0.001, and the reference can judge neither the tree nor the
+    bush there. The split's rays take the cards as solid as well, and so do the voxels.
 
-    What stays is that the four jobs took about 23, 44, 70 and 42 minutes there. The script's 70
-    minutes hold each of the suite's parts and not a job's sum, and the longest part, the render
-    origin's, took 37, so none was near its end. A job's own bound is 160. `acce6b9c` deals the
-    parts by what each takes on the slowest runner, 44 to 47 minutes a job by the logs of 13 runs.
-    It holds when a run on slow runners shows each job's suite under 55.
+    A ray of `gi_reference.slang` passes a copy whose material is cut where its picture's alpha is
+    under the cutoff, as it reads a blended copy's alpha today, and the shadow rays do the same. The
+    split, the field and the voxels are left as they are. Whether they read the cut is decided from
+    the picture.
+
+    It holds when behind a hole cut in a card the reference reads what it reads with no card and
+    beside the hole what it reads with a solid one, in a row that fails before, and with a picture
+    of Bistro's corner by the reference before and after beside the drawn frame, with the tree's and
+    the bush's median in each.
 
 ## Verdicts
 
@@ -1046,4 +1062,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 289 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 290 stand in REVIEW-ARCHIVE.md under Replies archived.

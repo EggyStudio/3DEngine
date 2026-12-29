@@ -523,7 +523,7 @@ internal sealed partial class SceneFieldRenderer : IDisposable
                     var own = new Vector3(tint[draw.Color.R], tint[draw.Color.G], tint[draw.Color.B]);
                     _drawn.Add((new SceneFieldPlan.Instance(draw.Mesh, standing, draw.World, draw.DoubleSided,
                         Textured(own, draw.Texture), Glowing(draw.Emission, draw.EmissiveMap), null, rough, metal, draw.LightThrough,
-                        draw.Texture, draw.NormalMap, draw.NormalMap == 0 ? 0 : draw.NormalScale, own), false));
+                        draw.Texture, draw.NormalMap, draw.NormalMap == 0 ? 0 : draw.NormalScale, own, CutBelow(draw, draw.Color.A / 255f)), false));
                 }
                 continue;
             }
@@ -536,7 +536,7 @@ internal sealed partial class SceneFieldRenderer : IDisposable
             var color = new Vector3(linear[draw.Color.R], linear[draw.Color.G], linear[draw.Color.B]);
             _drawn.Add((new SceneFieldPlan.Instance(draw.Mesh, vertices, draw.World, draw.DoubleSided,
                 Textured(color, draw.Texture), Glowing(draw.Emission, draw.EmissiveMap), skinned ? Limbs(store, draw.Mesh, vertices) : null, roughness, metallic, draw.LightThrough,
-                draw.Texture, draw.NormalMap, draw.NormalMap == 0 ? 0 : draw.NormalScale, color), skinned));
+                draw.Texture, draw.NormalMap, draw.NormalMap == 0 ? 0 : draw.NormalScale, color, CutBelow(draw, draw.Color.A / 255f)), skinned));
         }
         foreach (var group in draws.Groups)
         {
@@ -572,7 +572,8 @@ internal sealed partial class SceneFieldRenderer : IDisposable
                 var color = new Vector3(instance.Color.X, instance.Color.Y, instance.Color.Z);
                 var laid = new SceneFieldPlan.Instance(template.Mesh, vertices, world, template.DoubleSided,
                     Textured(color, template.Texture), Glowing(new Vector3(instance.Emission.X, instance.Emission.Y, instance.Emission.Z), template.EmissiveMap), limbs,
-                    roughness, metallic, seeThrough ? 0 : template.LightThrough, template.Texture, template.NormalMap, instance.Factors.Z, color);
+                    roughness, metallic, seeThrough ? 0 : template.LightThrough, template.Texture, template.NormalMap, instance.Factors.Z, color,
+                    CutBelow(template, instance.Color.W));
                 if (seeThrough) _blended.Add((laid, instance.Color.W, eyeAlone));
                 else _drawn.Add((laid, skinned));
             }
@@ -585,6 +586,12 @@ internal sealed partial class SceneFieldRenderer : IDisposable
     // in the field where the frame shows the wall. The path-traced reference meets it apart
     // (Blended), with the chance its coverage gives.
     private static bool SeeThrough(MaterialAlphaMode mode, float alpha) => mode == MaterialAlphaMode.Blend && alpha < 0.5f;
+
+    // The alpha of its texture a masked draw is cut out below, its material's cutoff over the
+    // material's own alpha, which the model pass multiplies the texture's by before it compares
+    // the two, or 0 for a draw nothing is cut out of.
+    private static float CutBelow(in ModelDraw draw, float alpha) =>
+        draw.AlphaMode == MaterialAlphaMode.Mask ? Math.Max(draw.AlphaCutoff, 1e-6f) / Math.Max(alpha, 1e-6f) : 0;
 
     // Whether a blended draw takes no part in the bounced light or casts no shadow, as a lamp's
     // glass panes, so the path-traced reference's rays from the eye alone meet it, as the frame

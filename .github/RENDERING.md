@@ -1533,10 +1533,13 @@ about each point of its depth. It holds no probes and sends no rays from the vie
 **Reading it.**
 
 `gi.reference` path traces the window's picture through the window's meshes (`gi_reference.slang`,
-`BounceReference`), and `gi.compare` and `gi.difference` set a frame against it. `gi.split_cause`
-writes what each point's gather was read by (`SplitCauses`), and `gi.state` says what runs. The page
-on [global illumination](../docs/global-illumination.md) holds the times of every pass and the
-distance from the reference at Sponza.
+`BounceReference`), and `gi.compare` and `gi.difference` set a frame against it. Its rays pass a
+masked copy where the texture's alpha cuts it out (`faceMet`), so a leaf painted on a card takes the
+light that comes between its neighbors. The split's rays, the field and the shapes they are marched
+through take the whole card as solid. `gi.split_cause` writes what each point's gather was read by
+(`SplitCauses`), and `gi.state` says what runs. The page on [global
+illumination](../docs/global-illumination.md) holds the times of every pass and the distance from
+the reference at Sponza.
 
 **Where the method stops.**
 

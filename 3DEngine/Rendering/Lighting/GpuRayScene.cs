@@ -33,9 +33,14 @@ namespace Engine;
 /// Whether a blended copy takes no part in the bounced light, so the rays from the eye of a path
 /// traced reference alone meet it (<see cref="GpuRayScenes.EyeMask"/>).
 /// </param>
+/// <param name="Cutoff">
+/// The alpha its texture is cut out below, where a path traced reference passes through it as the
+/// model pass draws nothing there, or 0 for a copy nothing is cut out of. The split's rays meet
+/// the whole of its faces.
+/// </param>
 internal readonly record struct RayInstance(object Mesh, Matrix4x4 World, Vector3 Color, Vector3 Emission, float Roughness = 1, float Metallic = 0, bool Carried = false,
     float LightThrough = 0, int Texture = 0, int NormalMap = 0, float NormalScale = 0, Vector3 Tint = default, float Blend = 0, bool DoubleSided = true,
-    bool EyeAlone = false);
+    bool EyeAlone = false, float Cutoff = 0);
 
 /// <summary>
 /// The window's meshes as the device's ray tracing sees them, a bottom-level acceleration structure

@@ -24,6 +24,17 @@ from the eye at 1000 by 562 on the development GPU, on the left lit by the plane
 with the full cells in orange and on the right by the width of the cell met, where the store holds
 shapes here and no colors.
 
+![](.github/assets/readings/2026-12-29-item-365-live-fill.webp)
+The voxels of Sponza at 12:00 and Bistro at 13:41 filled live as the eye walks at 4 units a second
+at 1920 by 1080 on the development GPU, each view as drawn, by the planes and full cells its store
+holds and by the store's levels, with the fill's time a frame over both walks there and back, the
+pictures from before the last change to the schedule and the charts from after it.
+
+![](.github/assets/readings/2026-12-29-item-365-voxel-colors.webp)
+The color the voxel store holds in Sponza at 12:00 and Bistro at 13:41, unlit, beside the frame as
+drawn at 1920 by 1080 on the development GPU, where a cell holds its material's mean color and the
+lamps that only give light are black.
+
 Done that day
 
 - Item 384 at `c1cd29d6`. A board beside thin walls, and a long floor whose pools refuse.
@@ -31,6 +42,7 @@ Done that day
 - Item 391 at `5d0ec671`. White dots on the near left pillar of Sponza's start view.
 - Item 392 at `cb495923`. A see-through mesh's copies take two draws each.
 - Item 393 at `5d0ec671`. The frame's number reaches the split through a float.
+- Item 397 at `acce6b9c`. The Windows jobs dealt anew for a slow runner.
 
 ## 2026-12-28
 

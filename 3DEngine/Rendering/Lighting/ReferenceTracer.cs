@@ -29,7 +29,7 @@ internal sealed unsafe class ReferenceTracer(GraphicsDevice device) : IDisposabl
     {
         public Matrix4x4 InverseViewProjection;
         public uint Width, Height, Samples, Bounces;
-        public uint First, Unused, Through, Specular;
+        public uint First, Cut, Through, Specular;
     }
 
     /// <summary>The bytes of gi_reference.slang's lights, four rows and then sixteen lamps of four rows each.</summary>
@@ -40,8 +40,8 @@ internal sealed unsafe class ReferenceTracer(GraphicsDevice device) : IDisposabl
 
     /// <summary>
     /// The bytes of a copy's look as <c>gi_reference.slang</c>'s <c>CopyLook</c> reads it, its
-    /// textures' slots, its strength and its blend, then its color before the texture and whether
-    /// its back faces are drawn.
+    /// textures' slots, its strength and its blend or what it is cut out below, then its color
+    /// before the texture and whether its back faces are drawn.
     /// </summary>
     internal const int ReferenceLookBytes = 32;
 
@@ -55,7 +55,8 @@ internal sealed unsafe class ReferenceTracer(GraphicsDevice device) : IDisposabl
     /// <remarks>
     /// The frames in flight are waited for first, and the samples are added a few a submission,
     /// each waited for, so no submission runs long enough for a driver to take the device for lost.
-    /// A path crosses a copy that lets light through by its share where the scene holds one.
+    /// A path crosses a copy that lets light through by its share where the scene holds one, and
+    /// passes a masked copy where its texture cuts it out.
     /// <paramref name="gloss"/> says which faces of a path reflect the indirect light by their
     /// specular share too, a way drawn about its mirror way by GGX's visible normals, and none
     /// otherwise. Each copy's <paramref name="looks"/>, in the order of
@@ -70,6 +71,7 @@ internal sealed unsafe class ReferenceTracer(GraphicsDevice device) : IDisposabl
         if (!device.CanQueryRays) throw new InvalidOperationException("The device traces no rays.");
         if (!device.CanIndexTextures) throw new InvalidOperationException("The device indexes no array of textures, which the reference reads its copies' textures through.");
         var through = scene.Copies.Any(copy => copy.LightThrough > 0);
+        var cut = scene.Copies.Any(copy => copy.Cutoff > 0);
         if (_referenceStage.Pipeline.Handle == 0)
             _referenceStage = device.MakeComputeStage(spirv, [VkDescriptorType.AccelerationStructureKHR, VkDescriptorType.StorageBuffer,
                 VkDescriptorType.StorageBuffer, VkDescriptorType.StorageImage, VkDescriptorType.StorageImage, VkDescriptorType.UniformBuffer,
@@ -140,6 +142,7 @@ internal sealed unsafe class ReferenceTracer(GraphicsDevice device) : IDisposabl
                     Samples = (uint)Math.Min(perSubmission, samples - first),
                     Bounces = (uint)Math.Max(1, bounces),
                     First = (uint)first,
+                    Cut = cut ? 1u : 0u,
                     Through = through ? 1u : 0u,
                     Specular = (uint)gloss,
                 };

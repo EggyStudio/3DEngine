@@ -28,7 +28,9 @@ namespace Engine;
 /// and every face after as global illumination does, the sun as the first directional light, and
 /// the sky as the environment map or the ambient lights. A path after the camera's first ray
 /// crosses a copy whose material lets light through (<see cref="ModelMaterial.LightThrough"/>) by
-/// its share for the copy's depth along it.
+/// its share for the copy's depth along it. Every ray passes a masked copy where its material's
+/// alpha times its texture's is below its cutoff, as the model pass draws nothing there, an alpha
+/// its vertices hold left out.
 /// </para>
 /// </remarks>
 internal static class BounceReference
@@ -94,8 +96,8 @@ internal static class BounceReference
     // texture first, a texture taking a slot of its own the first time a copy names it, its color
     // decoded from sRGB as the model pass samples it and a normal map as it is stored, and a copy
     // whose texture finds no slot left reading its color alone. A copy's look is its color's slot,
-    // its normal map's, the map's strength and its blend, then its color before the texture and
-    // whether its back faces are drawn.
+    // its normal map's, the map's strength and its blend, or below zero the alpha its texture is
+    // cut out below, then its color before the texture and whether its back faces are drawn.
     private static (List<(IImageView View, ISampler Sampler)> Textures, byte[] Looks) Looks(GraphicsDevice device, GpuTextures gpu, IReadOnlyList<RayInstance> copies)
     {
         var textures = new List<(IImageView View, ISampler Sampler)> { gpu.ViewFor(device, 0) };
@@ -118,7 +120,7 @@ internal static class BounceReference
             words[at] = Slot(copy.Texture, srgb: true);
             words[at + 1] = copy.NormalScale > 0 ? Slot(copy.NormalMap, srgb: false) : 0;
             words[at + 2] = BitConverter.SingleToUInt32Bits(copy.NormalScale);
-            words[at + 3] = BitConverter.SingleToUInt32Bits(copy.Blend);
+            words[at + 3] = BitConverter.SingleToUInt32Bits(copy.Blend > 0 ? copy.Blend : -copy.Cutoff);
             (words[at + 4], words[at + 5], words[at + 6]) = (BitConverter.SingleToUInt32Bits(copy.Tint.X), BitConverter.SingleToUInt32Bits(copy.Tint.Y),
                 BitConverter.SingleToUInt32Bits(copy.Tint.Z));
             words[at + 7] = BitConverter.SingleToUInt32Bits(copy.DoubleSided ? 1 : 0);

@@ -502,6 +502,10 @@ mirror plane](materials-light-and-shadows.md#a-mirror-plane) says.
   sealed from the sky shows the sky as far as the occlusion leaves it.
 - **Light through.** The split's rays end at leaves, a hedge or a net as at a solid surface, so the
   ground under them takes none of the light they let through.
+- **Leaves painted on cards.** The split's rays and the distance field take the whole of a surface
+  drawn with `MaterialAlphaMode.Mask` as solid, the part its alpha cuts away too, so leaves painted
+  on cards keep more light from each other than they do in the reference, and a tree of them in the
+  shade is drawn too dark.
 - **Thin things.** A closed mesh thinner than a cell is held about its middle, so a thin wall stops
   light, but for a little of a small lamp's where the wall stands turned from the grid. In cells of
   a quarter, behind walls of 0.4, 0.8 and 1.2 cells turned by 9 and 17 degrees, a face ten units
@@ -562,7 +566,8 @@ boxes leave parts of global illumination out. The same is in a running program t
 A scene is read against its reference by drawing it, tracing `gi.reference` once with a thousand
 samples a pixel, and reading `gi.compare` for how far each region's light lies from it, or
 `gi.difference` for where, red where the frame is brighter and blue where it is darker. The
-reference needs a GPU that traces rays.
+reference passes a surface drawn with `MaterialAlphaMode.Mask` where its alpha is cut away, and it
+needs a GPU that traces rays.
 
 ## See also
 

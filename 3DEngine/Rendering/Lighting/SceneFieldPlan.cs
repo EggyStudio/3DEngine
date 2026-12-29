@@ -87,11 +87,13 @@ internal sealed partial class SceneFieldPlan
     /// cells with, its material's roughness and metallic, which a path traced reference lights
     /// it by, the share of light that passes a unit of its depth (<see cref="ModelMaterial.LightThrough"/>),
     /// and its color texture, its normal map with the map's strength, and its color before the
-    /// texture's average, which the reference reads at each point it meets in place of the average.
+    /// texture's average, which the reference reads at each point it meets in place of the average,
+    /// and the alpha its texture is cut out below, 0 for a mesh nothing is cut out of, which the
+    /// reference alone reads.
     /// </summary>
     internal readonly record struct Instance(int Mesh, ModelVertex[] Vertices, Matrix4x4 World, bool DoubleSided,
         Vector3 Color = default, Vector3 Emission = default, Part[]? Parts = null, float Roughness = 1, float Metallic = 0, float LightThrough = 0,
-        int Texture = 0, int NormalMap = 0, float NormalScale = 0, Vector3 Tint = default);
+        int Texture = 0, int NormalMap = 0, float NormalScale = 0, Vector3 Tint = default, float Cutoff = 0);
 
     /// <summary>
     /// A part of a mesh stamped as a box of its own, the box around the part's vertices at rest in

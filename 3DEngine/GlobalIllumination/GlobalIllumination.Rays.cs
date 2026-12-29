@@ -31,7 +31,8 @@ internal sealed partial class GlobalIlluminationRenderer
             // A mesh over shader buffers, whose triangles the CPU does not hold, is passed over.
             foreach (var (instance, skinned) in fields.Drawn)
                 if (!skinned && fields.HoldsTriangles(instance.Vertices)) copies.Add(new RayInstance(instance.Vertices, instance.World, instance.Color, instance.Emission, instance.Roughness, instance.Metallic,
-                    plan is not null && fields.Carried(instance, plan.CellSize), instance.LightThrough, instance.Texture, instance.NormalMap, instance.NormalScale, instance.Tint));
+                    plan is not null && fields.Carried(instance, plan.CellSize), instance.LightThrough, instance.Texture, instance.NormalMap, instance.NormalScale, instance.Tint,
+                    Cutoff: instance.Cutoff));
             // The blended copies after every solid one, so a solid copy's place among them is the
             // same with them as without.
             foreach (var (instance, blend, eyeAlone) in fields.Blended)

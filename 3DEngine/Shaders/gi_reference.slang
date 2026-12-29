@@ -4,23 +4,24 @@
 // color its texture's at the point where it has one, and its emission, the face bent by the copy's
 // normal map there as the model pass bends it. The first hit is lit as the model pass lights one,
 // each light's diffuse share past what its face reflects and its specular share by the material's
-// roughness and metallic, and every hit after it as global illumination lights one, its color times
-// what arrives. A light that casts shadows reaches a hit only where a ray toward it gets through,
-// as the shadow maps and the field let it. A path goes on in a direction drawn by the cosine about
-// the face's normal, ends at what Russian roulette draws after its third bounce, and brings back
-// the sky, the environment map's or the ambient lights', where it meets nothing. Where asked, the
-// first face's way on is drawn about its mirror way by GGX's distribution of the normals the eye
-// sees against the cosine, by their shares, so it reflects the indirect light as the model pass
-// does, and where asked of every face, each face a path meets is lit and goes on as the first is,
-// so the gloss of what a path meets carries light between bounces. A path after the camera's first
-// ray crosses a copy that lets light through (ModelMaterial.LightThrough) by its share, and meets
-// it as a solid face otherwise, while the camera sees it and it shadows the sun and the lamps, as
-// the model pass and the shadow maps hold it. Lights are given as the model pass has them, the
-// light a white diffuse surface facing one returns, so a surface's diffuse light is its color
-// times what arrives, with no pi. Each pass adds its samples to an image of sums, the count in
-// alpha, and its first sample of each pixel, through the pixel's middle, writes what it met and
-// how far along its way into the image of regions, the copy's index times eight and the axis its
-// face turns toward most, plus one, or 0 for nothing.
+// roughness and metallic, and every hit after it as global illumination lights one, its color
+// times what arrives. A light that casts shadows reaches a hit only where a ray toward it gets
+// through, as the shadow maps and the field let it. A path goes on in a direction drawn by the
+// cosine about the face's normal, ends at what Russian roulette draws after its third bounce, and
+// brings back the sky, the environment map's or the ambient lights', where it meets nothing. Where
+// asked, the first face's way on is drawn about its mirror way by GGX's distribution of the
+// normals the eye sees against the cosine, by their shares, so it reflects the indirect light as
+// the model pass does, and where asked of every face, each face a path meets is lit and goes on as
+// the first is, so the gloss of what a path meets carries light between bounces. A path after the
+// camera's first ray crosses a copy that lets light through (ModelMaterial.LightThrough) by its
+// share, and meets it as a solid face otherwise, while the camera sees it and it shadows the sun
+// and the lamps, as the model pass and the shadow maps hold it. Every ray, the eye's, a path's and
+// one toward a light, passes a masked copy where its texture cuts it out. Lights are given as the
+// model pass has them, the light a white diffuse surface facing one returns, so a surface's
+// diffuse light is its color times what arrives, with no pi. Each pass adds its samples to an
+// image of sums, the count in alpha, and its first sample of each pixel, through the pixel's
+// middle, writes what it met and how far along its way into the image of regions, the copy's index
+// times eight and the axis its face turns toward most, plus one, or 0 for nothing.
 
 import color;
 
@@ -100,7 +101,8 @@ struct CopyLook
     // x: the slot in textures of the copy's color texture, 0 for none, where the copy's color
     // stands for it. y: its normal map's, 0 for none. z: the bits of the map's strength. w: the
     // bits of its blend, its material's alpha where the model pass blends it at less than half of
-    // it, as a decal, and 0 for a copy that stands solid.
+    // it, as a decal, 0 for a copy that stands solid, and for a masked copy the alpha its texture
+    // is cut out below, taken below zero.
     uint4 slots;
     // rgb: the copy's color before its texture, linear, which the texture's color is multiplied by.
     // w: 1 where its back faces are drawn.
@@ -129,9 +131,10 @@ struct ReferencePush
     float4x4 inverseViewProjection;
     // x, y: the image's size. z: the samples a pixel this pass adds. w: the most bounces a path takes.
     uint4 sizeAndCounts;
-    // x: the first sample this pass adds, which seeds its random numbers. y: unused. z: 1 where a
-    // copy lets light through. w: 1 where the first face the camera sees reflects the indirect
-    // light by its specular share too, 2 where every face a path meets does (ReferenceGloss).
+    // x: the first sample this pass adds, which seeds its random numbers. y: 1 where a copy is cut
+    // out by its texture. z: 1 where a copy lets light through. w: 1 where the first face the
+    // camera sees reflects the indirect light by its specular share too, 2 where every face a path
+    // meets does (ReferenceGloss).
     uint4 first;
 };
 
@@ -167,9 +170,17 @@ float3 lampArriving(Lamp lamp, float3 p, float3 n, out float3 toward, out float 
     return lamp.colorAndShadow.rgb * result;
 }
 
-// Whether a ray from p along way meets any mesh within reach, a blended copy as blendedMet says,
-// drawn by the place the ray leaves from, as the shadow pass keeps a blended surface's texels as
-// often as it is opaque.
+// The flags of a ray that asks faceMet of the faces it comes to, of every copy's where one is cut
+// out, since the scene holds a cut copy opaque as it holds a solid one, and of the blended copies'
+// alone otherwise.
+uint askingFlags()
+{
+    return push.first.y == 1u ? RAY_FLAG_FORCE_NON_OPAQUE : RAY_FLAG_NONE;
+}
+
+// Whether a ray from p along way meets any mesh within reach, a blended or a cut copy as faceMet
+// says, a blended one drawn by the place the ray leaves from, as the shadow pass keeps a blended
+// surface's texels as often as it is opaque.
 bool blocked(float3 p, float3 way, float reach)
 {
     RayQuery<RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH> query;
@@ -178,10 +189,10 @@ bool blocked(float3 p, float3 way, float reach)
     ray.Direction = way;
     ray.TMin = 0.0;
     ray.TMax = reach;
-    query.TraceRayInline(scene, RAY_FLAG_NONE, SolidMask | BlendedMask, ray);
+    query.TraceRayInline(scene, askingFlags(), SolidMask | BlendedMask, ray);
     uint seed = asuint(p.x) * 73856093u ^ asuint(p.y) * 19349663u ^ asuint(p.z) * 83492791u;
     while (query.Proceed())
-        if (blendedMet(query.CandidateInstanceID(), query.CandidatePrimitiveIndex(), query.CandidateTriangleBarycentrics(),
+        if (faceMet(query.CandidateInstanceID(), query.CandidatePrimitiveIndex(), query.CandidateTriangleBarycentrics(),
                 query.CandidateObjectToWorld3x4(), way, seed))
             query.CommitNonOpaqueTriangleHit();
     return query.CommittedStatus() == COMMITTED_TRIANGLE_HIT;
@@ -325,7 +336,7 @@ struct Met
 };
 
 // The nearest face along a ray from tMin on, of the copies under mask, every solid face met as it
-// is and a blended copy's as blendedMet says, the ray named by seed.
+// is and a blended or a cut copy's as faceMet says, the ray named by seed.
 Met nearestFace(float3 origin, float3 way, float tMin, uint mask, uint seed)
 {
     RayQuery<RAY_FLAG_NONE> query;
@@ -334,9 +345,9 @@ Met nearestFace(float3 origin, float3 way, float tMin, uint mask, uint seed)
     ray.Direction = way;
     ray.TMin = tMin;
     ray.TMax = 1e5;
-    query.TraceRayInline(scene, RAY_FLAG_NONE, mask, ray);
+    query.TraceRayInline(scene, askingFlags(), mask, ray);
     while (query.Proceed())
-        if (blendedMet(query.CandidateInstanceID(), query.CandidatePrimitiveIndex(), query.CandidateTriangleBarycentrics(),
+        if (faceMet(query.CandidateInstanceID(), query.CandidatePrimitiveIndex(), query.CandidateTriangleBarycentrics(),
                 query.CandidateObjectToWorld3x4(), way, seed))
             query.CommitNonOpaqueTriangleHit();
     Met hit;
@@ -361,27 +372,35 @@ float3 faceOut(float3x4 toWorld, uint instance, uint primitive)
     return cross(b - a, c - a);
 }
 
-// Whether a ray along way meets a blended copy's face where the query offers it, from the face's
+// The alpha of a copy's color texture at a point of a triangle of it, or 1 where it has none.
+float textureAlpha(uint slot, uint instance, uint primitive, float2 between)
+{
+    if (slot == 0u)
+        return 1.0;
+    uint corner = surfaces[instance].corners.x + primitive * 3u;
+    float3 weights = float3(1.0 - between.x - between.y, between.x, between.y);
+    float2 uv = cornerUvs[corner] * weights.x + cornerUvs[corner + 1u] * weights.y + cornerUvs[corner + 2u] * weights.z;
+    return textures[NonUniformResourceIndex(slot)].SampleLevel(uv, 0.0).a;
+}
+
+// Whether a ray along way meets a copy's face where the query offers it. A solid copy's is met, and
+// a masked copy's wherever its texture does not cut it out. A blended copy's is met from the face's
 // front unless its back faces are drawn, as the model pass draws it, with the chance its coverage
 // gives, its blend times its texture's alpha there, as the model pass blends it over what lies
-// behind. A face is offered only from the copies the scene holds not opaque, the blended ones. The
-// chance is drawn from seed, which names the ray, with the copy and the face, so a face the query
-// offers twice draws the same.
-bool blendedMet(uint instance, uint primitive, float2 between, float3x4 toWorld, float3 way, uint seed)
+// behind. The chance is drawn from seed, which names the ray, with the copy and the face, so a face
+// the query offers twice draws the same.
+bool faceMet(uint instance, uint primitive, float2 between, float3x4 toWorld, float3 way, uint seed)
 {
     CopyLook look = looks[instance];
+    float blend = asfloat(look.slots.w);
+    if (blend == 0.0)
+        return true;
+    if (blend < 0.0)
+        return textureAlpha(look.slots.x, instance, primitive, between) >= -blend;
     if (look.tint.w < 0.5 && dot(faceOut(toWorld, instance, primitive), way) >= 0.0)
         return false;
-    float coverage = asfloat(look.slots.w);
-    if (look.slots.x != 0u)
-    {
-        uint corner = surfaces[instance].corners.x + primitive * 3u;
-        float3 weights = float3(1.0 - between.x - between.y, between.x, between.y);
-        float2 uv = cornerUvs[corner] * weights.x + cornerUvs[corner + 1u] * weights.y + cornerUvs[corner + 2u] * weights.z;
-        coverage *= textures[NonUniformResourceIndex(look.slots.x)].SampleLevel(uv, 0.0).a;
-    }
     uint drawn = seed ^ instance * 2654435769u ^ primitive * 2246822519u;
-    return random(drawn) < coverage;
+    return random(drawn) < blend * textureAlpha(look.slots.x, instance, primitive, between);
 }
 
 // The way a face of n bent by the normal map in the slot given at uv, with the map's strength,
@@ -413,7 +432,7 @@ float3 mappedNormal(float3 n, float3 ab, float3 ac, float2 uvAb, float2 uvAc, ui
 // The nearest face along a ray from tMin on but the faces a ray leaves a copy that lets light
 // through by, so a path crossing a canopy meets each block's near face, and its far face, and the
 // near face of the block behind it in the same plane, let it on, of the copies under mask, a
-// blended copy's face met as blendedMet says, the ray named by seed.
+// blended or a cut copy's face met as faceMet says, the ray named by seed.
 Met nearestEntered(float3 origin, float3 way, float tMin, uint mask, uint seed)
 {
     RayQuery<RAY_FLAG_FORCE_NON_OPAQUE> query;
@@ -426,12 +445,8 @@ Met nearestEntered(float3 origin, float3 way, float tMin, uint mask, uint seed)
     while (query.Proceed())
     {
         uint instance = query.CandidateInstanceID();
-        if (asfloat(looks[instance].slots.w) > 0.0)
-        {
-            if (blendedMet(instance, query.CandidatePrimitiveIndex(), query.CandidateTriangleBarycentrics(), query.CandidateObjectToWorld3x4(), way, seed))
-                query.CommitNonOpaqueTriangleHit();
+        if (!faceMet(instance, query.CandidatePrimitiveIndex(), query.CandidateTriangleBarycentrics(), query.CandidateObjectToWorld3x4(), way, seed))
             continue;
-        }
         if (asfloat(surfaces[instance].corners.w) > 0.0
             && dot(faceOut(query.CandidateObjectToWorld3x4(), instance, query.CandidatePrimitiveIndex()), way) > 0.0)
             continue;
@@ -449,8 +464,9 @@ Met nearestEntered(float3 origin, float3 way, float tMin, uint mask, uint seed)
 }
 
 // How far a ray that entered a copy letting light through at t runs inside it, to the nearest of
-// the faces it leaves the copy by or of another copy's faces within 256 units, or 0 where it leaves
-// the copy by none, as past a sheet, which has no depth.
+// the faces it leaves the copy by or of another copy's faces within 256 units, where that copy's
+// texture does not cut it out, or 0 where it leaves the copy by none, as past a sheet, which has no
+// depth.
 float depthInside(float3 origin, float3 way, float t, uint instance)
 {
     RayQuery<RAY_FLAG_FORCE_NON_OPAQUE> query;
@@ -466,7 +482,10 @@ float depthInside(float3 origin, float3 way, float t, uint instance)
         uint met = query.CandidateInstanceID();
         float at = query.CandidateTriangleRayT();
         if (met != instance)
-            other = min(other, at);
+        {
+            if (faceMet(met, query.CandidatePrimitiveIndex(), query.CandidateTriangleBarycentrics(), query.CandidateObjectToWorld3x4(), way, 0u))
+                other = min(other, at);
+        }
         else if (dot(faceOut(query.CandidateObjectToWorld3x4(), met, query.CandidatePrimitiveIndex()), way) > 0.0)
             leaves = min(leaves, at);
     }
