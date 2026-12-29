@@ -56,6 +56,12 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
     private long _frame;
     private readonly List<(long Frame, IDisposable Disposable)> _retired = [];
 
+    /// <summary>
+    /// How many frames it has lit, by which the split's rays turn their ways and its probes' ages
+    /// are counted, set where a test begins the count at another number.
+    /// </summary>
+    internal long Frame { get => _frame; set => _frame = value; }
+
     /// <summary>The lights the frame's passes read, or null where light does not bounce.</summary>
     internal GpuGiLights? GiLights => _lights;
 
@@ -299,7 +305,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
 
         var count = WriteLamps(bytes, all);
         var settings = renderWorld.TryGet<GlobalIlluminationSettings>();
-        (floats[12], floats[13], floats[14]) = (count, _frame, settings is null ? 1 : settings.AgainOff ? 0 : settings.BounceGain);
+        (floats[12], floats[14]) = (count, settings is null ? 1 : settings.AgainOff ? 0 : settings.BounceGain);
         // The small emitters carried as lights, those that send the most about the eye the field
         // lies around, which where the window draws no mesh is the first render target's camera's.
         if (renderWorld.TryGet<GlobalIlluminationSettings>() is not { GlowOff: true }

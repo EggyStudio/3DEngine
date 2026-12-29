@@ -1,13 +1,12 @@
 # Review
 
-Reviewed up to `ef771ddc`, pushed on 2026-12-28, its run green on every job. It closes item 386, the
-round sun and moon, item 388, the moon's path, and item 389, its face. The four Windows jobs took
-18, 24, 28 and 18 minutes of tests with the shares dealt again in `10e0a06f`, where the longest took
-53 before. Then comes item 387, the lantern by the door. The holds of item 384 come when the module
-has pushed its coarse pools, past its item 113 at `2f688eda`, and no pointer goes to the module's
-`690e4655`, which lets light through a wall of one cell. After them comes item 365 by Decision 136,
-beside the module's items 91 and 111. Items 374 and 390 and the cascades' other items wait. The
-heads before it stand in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `1f34f5fc`, pushed on 2026-12-28, its run green on every job. It closes item 387, the
+lantern by the door. Then come item 391, the white dots of Sponza's start view, item 392, what the
+copies of a see-through mesh cost, and item 393, the frame's number past a float. The holds of item
+384 come when the module has pushed its coarse pools, past its `2f688eda`, and no pointer goes to
+the module's `690e4655`, which lets light through a wall of one cell. After them comes item 365 by
+Decision 136, beside the module's items 91 and 111. Items 374 and 390 and the cascades' other items
+wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -780,23 +779,6 @@ changes.
     built. A trial comes first, about ten types and three of three.js's examples written in C#, with
     a sample of the names shown before they are settled.
 
-387. **The lantern by Sponza's door is dark in its panes.** Written on 2026-12-28 from reply 276. At
-    the door with the lamps lit the lantern gives 0.81 of that view's traced light, and the squares
-    of its panes that hold no bulb read about a hundredth of the trace, with the frame held encoded
-    and held linear alike. The gallery's lantern agrees with its trace, so it is no property of a
-    pane alone.
-
-    First one reading and no change: at one pane's pixel of each of the two lanterns, the light by
-    its terms beside the trace's, which names the term that is missing at the door, and then whether
-    that lamp is among the lights the pane reads, whether its shadow keeps the light off, and which
-    side of the pane is lit. If one term is missing its mend follows with a row that fails without
-    it. If the reading does not name the cause it is written here, and the item waits behind item
-    365, whose voxels light the panes another way.
-
-    The light already recorded shows that in the frame the door's panes take next to nothing from
-    their own bulb, where the trace lights them, and that the gallery's panes are lit in both. The
-    march toward the lamp in `glowLightShown` and the side of the pane that is lit are read first.
-
 390. **The sun's disc loses light at its edge as the moon's did.** Written on 2026-12-28 from reply
     279. The sun's edge in `sky.slang` is found by the cosine of the angle from its middle, which
     has too few digits for a disc of half a degree. By the same rule a plain disc of the moon was
@@ -807,6 +789,54 @@ changes.
     sun's disc at those three sizes, at an exposure that leaves it under the 60,000 the frame is
     held to, is drawn within 1% of the light of a plain disc of its angle at the luminance the draw
     is given. It goes with the next change to `sky.slang`, and nothing waits on it.
+
+391. **White dots on the near left pillar of Sponza's start view.** Written on 2026-12-28 from reply
+    280. At 1600 by 900 the start view of `scenes_sponza` draws 751 white pixels on the near left
+    pillar and a few on the right one. At three of them the environment's reflection gives 93% of
+    the light, and a pixel of the same pillar with no dot takes none of it. They stand the same with
+    the rays off and in a tree of 26 December.
+
+    First one reading and no change: at three dots and at a pixel beside each, the light by its
+    terms beside the trace's, the normal, the roughness, the way the reflection looks and the share
+    of the sky it is given, and where that share comes from. It names whether the share is wrong or
+    the way is, as where a normal map turns a pixel's reflection behind its own wall. The mend
+    follows with a row that fails without it, and it holds when the pillar reads as its trace does
+    at those pixels, the wet and the smooth surfaces of the scene keep their reflections, and no
+    other view of the ladder moves by more than its noise.
+
+    It comes before item 365, since it stands in the first picture the example shows. It is read
+    while item 384's pointer waits for the module.
+
+392. **A see-through mesh's copies take two draws each.** Written on 2026-12-28 from the diff of
+    `1f34f5fc`. A see-through draw with both sides whose mesh is not flat is a batch of its own,
+    drawn twice, so a thousand copies of one `DrawMeshInstanced` take two thousand draws where they
+    took one. Read on 2026-12-29, a thousand copies cost 4.8 to 7.3 ms of the CPU so and 0.17 to
+    0.26 in one draw, and ten thousand 11.7 to 19.4 and 0.85 to 1.3.
+
+    All backs in one draw and then all fronts in another give 4.4% of the pixels of a thousand
+    leaves another color, since a near copy's backs write their depth before a far copy's fronts are
+    drawn. So the copies are one draw in which each stands twice, its backs and then its fronts, and
+    the fragment stage drops the other side. It holds when the six cases of `1f34f5fc` and one call
+    with a plain and a mirrored copy read the same to the bit as their panes drawn one by one, and
+    when the scene pass rises by no more than a tenth on the GPU for a thousand leaves and for the
+    gallery's view. A program's own shader keeps two draws a copy, and the guide says so and names
+    `MaterialAlphaMode.Mask` for leaves with hard edges.
+
+    After it, the copies of one see-through call are drawn farthest first by a stable sort, skipped
+    where they lie in order, if a thousand cost under 0.1 ms and ten thousand under 1. Recorded from
+    near to far they give 21% of those pixels another color. The order between calls stays the
+    program's. If it costs more, the guide tells a program to order them.
+
+393. **The frame's number reaches the split through a float.** Written on 2026-12-29 from the
+    module's item 110, where a test did the same. `gi_split.slang` reads it as
+    `uint(lights.counts.y)`, a float, which holds no odd number past 16,777,216. That is about 78
+    hours at 60 frames a second. From there two frames share a number, later four, so their probes
+    send the same rays, and the frame a probe was last asked in is wrong by as much.
+
+    The number goes to the shader as a uint. It holds when a run whose first frame is 16,777,217
+    reads the light of one from 0 within the spread of a few early first frames, with no probe
+    standing unasked, and when no other shader reads that float as the frame's number. It is small
+    and goes with item 391 or 392.
 
 ## Verdicts
 
@@ -1046,4 +1076,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 280 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 281 stand in REVIEW-ARCHIVE.md under Replies archived.

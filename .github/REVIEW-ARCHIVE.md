@@ -7,6 +7,23 @@ batch.
 
 ## Items done
 
+387. **The lantern by Sponza's door is dark in its panes.** Done at `1f34f5fc`, pushed on
+    2026-12-28, its run green on every job. Written on 2026-12-28 from reply 276. At the door with
+    the lamps lit the lantern gives 0.81 of that view's traced light, and the squares of its panes
+    that hold no bulb read about a hundredth of the trace, with the frame held encoded and held
+    linear alike. The gallery's lantern agrees with its trace, so it is no property of a pane alone.
+
+    First one reading and no change: at one pane's pixel of each of the two lanterns, the light by
+    its terms beside the trace's, which names the term that is missing at the door, and then whether
+    that lamp is among the lights the pane reads, whether its shadow keeps the light off, and which
+    side of the pane is lit. If one term is missing its mend follows with a row that fails without
+    it. If the reading does not name the cause it is written here, and the item waits behind item
+    365, whose voxels light the panes another way.
+
+    The light already recorded shows that in the frame the door's panes take next to nothing from
+    their own bulb, where the trace lights them, and that the gallery's panes are lit in both. The
+    march toward the lamp in `glowLightShown` and the side of the pane that is lit are read first.
+
 389. **The moon's face.** Done at `ef771ddc`, pushed on 2026-12-28, its run green on every job. The
     direction of 2026-12-28 allows a map of the moon. After item 388, in a commit of its own,
     `sky.slang` lays NASA's public map of the moon's near side over the lit and the dark part of the
@@ -15799,6 +15816,77 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+281. Items 391 and 393. The dots of item 391 come from the way the reflection looks and not from its
+share. At three dots the environment's reflection takes 0.30, 0.34 and 0.36 of the sky and at the
+pixels beside them 0, each right for the way it was read along. The model pass has the same normal
+at all six. The gather's normal at the dots is about 0.6, 0.6 and -0.5 where the pillar's face has
+1, 0 and 0, so its mirror looks up at the open sky.
+
+The pillar carries a see-through layer of dirt a few millimeters before it. The view's depth holds
+scattered texels of that layer. The pass that draws the surfaces' normals beside the depth left
+see-through meshes out, and at those texels it dropped the pillar too, whose depth lies past the
+pass's bound, so they held no normal. The gather then worked one out from the depth around the
+texel, which leans by the step between the layer and the stone.
+
+That pass draws see-through meshes too, each by its face's own plane and not by its vertices'
+normals, since the pack's layers have normals more than 60 degrees off their faces. The pillar's
+dots go from 751 to 0 and the whole view's from 5,608 to 4,750, counted as pixels over three times
+the trace's mean of the 25 about them and over twice its most. The dots at 283 and 684, 277 and 720
+and 267 and 770 read 0.0135, 0.0094 and 0.0184 before and 0.0008, 0.0005 and 0.0009 after, where the
+trace reads 0.0011, 0.0007 and 0.0012, and the pixels beside them stay as they were. The pillar
+whole reads 0.91 of its trace with the dots in it and 0.78 without them.
+
+The eight views with the lamps off, and three with them on, were drawn twice in each form at 1920
+by 1080. Two runs of a form differ by a mean of 0.00 to 0.69 of 255 and the forms by 0.12 to 0.63.
+The door and the lookup move within that noise, and so does the door lit. The gallery moves by over
+24 of 255 at 5,199 pixels, the nave at 2,572, the atrium at 1,572, the lion at 323, the arcades at
+200 and the balcony at 25, where two runs with the change part at 13 at most. So more views move
+than the bar allows, and they move where the same pattern stood on their walls, darker or lighter
+than the stone. The gallery, the nave and the lion were traced. The texels moved by over 15% read
+1.61 of the still ones beside them in the gallery before and 0.95 after, 0.61 and 0.90 in the nave,
+and 1.47 and 1.00 at the lion. The whole views stay at 0.86, 0.97 and 0.70 of their traces.
+
+A solid surface kept at a texel comes before a see-through one there. The pass tests how far a
+fragment's depth lies from the view's, and a see-through one adds 0.5 to it. A solid one is kept
+only within two pixels' change of the depth, so one more than 0.5 off would need a face whose depth
+crosses at least an eighth of the whole range from one pixel to the next, which only a face seen
+nearly edge on and nearer the eye than eight times the near plane's distance does, 40 cm through
+`Camera3D`. It would lose its texel to a see-through surface there and to nothing else. A
+see-through one that far off passes 1 and leaves the texel empty, as it is without the change.
+
+The true normal brought one fault of its own, which the row of a pane before a wall in shadow
+caught. The wall 0.4 behind the pane took the pane's texels for its own plane, whose normal the pane
+shares, and read the pane's share of a lamp, 2.19 to 3.40 of what it should. Their wrong normals had
+kept the two apart before by chance. The pass marks a see-through texel in its alpha, the gather
+keeps that texel's distance below 0, and the model pass takes such a texel within a tenth of the gap
+it takes a solid one within. A stain that lies on its wall still serves the wall and a pane before
+it does not. The row reads 1.0000, and the figures above are read with the mark in.
+
+Two rows hold it. A wall seen squarely gathers the same at every point with a half clear film 4 cm
+before it as without, within 2%, where without the change the points read down to 0.46 of it. A
+floor whose normals lean 60 degrees under a level film gathers by its own normal at every texel,
+where without the 0.5 those that hold the film read 1.00 for 0.75. The row that stood for this, a
+level floor under a film, could not tell, since the film's plane is the floor's.
+
+For item 393 the frame's number is pushed to the split as a uint and the lights' uniform holds it no
+more. No other shader read that float. A row lights a room from a first frame of 0, 1,000, 2,000 and
+3,000, whose means run from 0.30272 to 0.30323, and from 16,777,217, which reads 0.30264. Every
+point has a probe standing, and over nine tenths of the probes' ages are the same as from 0. With
+the number passed through a float the row fails on both, every age even and the mean 0.30134.
+
+The 63 rows of the split's points, the two new ones, the lamps told and the occlusion pass or skip
+on lavapipe. The whole suite in one process ran 2,743 and failed one, the norm on a file's length,
+since `gi_split.slang` stood at 803 lines. It stands at 800 since, by one read of the normal shared
+by the two that made it. The norms and the classes of global illumination, the split, the glow, the
+occlusion and the shaders ran again, 338 rows, and pass but for two of the package's contents, which
+read a package packed here before this change.
+
+Seen beside this and not touched. The spots that remain in the start view against its trace lie on
+lit edges drawn at one sample a pixel, on the bumps of the wall where the sun's shadow ends, and in
+a few bluish blocks high on the right wall. The remarks of `ModelMaterial.LightThrough` still say
+that a ray crosses such a surface, where no shader has imported `lightthrough.slang` since aaec8fb1
+and the guide says so.
 
 280. Item 387, the lantern by the door. Its panes are lit rightly and were hidden. `light.terms` at
 a pane's pixel of the door's lantern, at 733 and 271 in the 1920 by 1080 frame, reads a luminance of
@@ -32642,6 +32730,15 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `ef771ddc`, pushed on 2026-12-28, its run green on every job. It closes item 386, the
+round sun and moon, item 388, the moon's path, and item 389, its face. The four Windows jobs took
+18, 24, 28 and 18 minutes of tests with the shares dealt again in `10e0a06f`, where the longest took
+53 before. Then comes item 387, the lantern by the door. The holds of item 384 come when the module
+has pushed its coarse pools, past its item 113 at `2f688eda`, and no pointer goes to the module's
+`690e4655`, which lets light through a wall of one cell. After them comes item 365 by Decision 136,
+beside the module's items 91 and 111. Items 374 and 390 and the cascades' other items wait. The
+heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `ef771ddc`, item 389, the moon's face, read on 2026-12-28 with item 388, its path, at
 `b9e1914f` and item 386, the round sun and moon, at `10e0a06f`. The three are pushed together, and

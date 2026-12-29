@@ -19,7 +19,7 @@ internal sealed partial class ModelRenderer
     // The sets each depth is read through, by the depth's view, with the frame each was last read
     // in, a set no frame in flight reads retired once its depth is read no more.
     private readonly Dictionary<IImageView, (IDescriptorSet Set, long Read)> _normalsDepths = [];
-    private readonly Dictionary<(IRenderPass Pass, CullMode Cull, Streams Streams), IPipeline> _normalsPipelines = [];
+    private readonly Dictionary<(IRenderPass Pass, CullMode Cull, Streams Streams, bool SeenThrough), IPipeline> _normalsPipelines = [];
 
     /// <summary>
     /// Draws the normals the model pass shades the meshes of <paramref name="target"/> with, the
@@ -32,9 +32,10 @@ internal sealed partial class ModelRenderer
     /// </summary>
     /// <remarks>
     /// A mesh drawn through a program's shader, of points or of positions alone is left out, as
-    /// one that casts no shadow is from the depth, so its texels hold nothing and a pass that reads
-    /// them takes the normal the depth gives. A see-through one is left out too, so the surface it
-    /// lies on, which the model pass shades by its own normal and blends it over, keeps that
+    /// one that casts no shadow is from the depth, so its texels hold nothing and a pass that
+    /// reads them takes the normal the depth gives. A see-through one gives the texels the depth
+    /// holds of it the normal of its face's plane, and a solid surface near enough the depth
+    /// there, which the model pass shades by its own normal and blends the other over, keeps that
     /// normal.
     /// </remarks>
     internal void DrawSurfaceNormals(RenderContext renderContext, RenderWorld renderWorld, RenderTarget normals, IImageView depth, int target = 0,
@@ -60,14 +61,15 @@ internal sealed partial class ModelRenderer
         Frustum? frustum = null;
         foreach (ref readonly var batch in CollectionsMarshal.AsSpan(view.Batches))
         {
+            if (batch.Shadow == ShadowKind.None || IsAlone(batch.Shadow) || batch.Custom >= 0 || batch.Points || batch.Mesh.PositionsOnly) continue;
             // A see-through batch is one the depth draws through the masked stage though its
             // material cuts nothing out.
-            if (batch.Shadow == ShadowKind.None || IsAlone(batch.Shadow) || IsMasked(batch.Shadow) && !batch.Masked || batch.Custom >= 0 || batch.Points || batch.Mesh.PositionsOnly) continue;
+            var seenThrough = IsMasked(batch.Shadow) && !batch.Masked;
             ref readonly var through = ref viewProjection.HasValue ? ref Nullable.GetValueRefOrDefaultRef(in viewProjection) : ref batch.ViewProjection;
             if (frustum is null || !frustum.IsOf(through)) frustum = new Frustum(Placed(through), through, depth: false);
             if (!frustum.SeesAny(batch, view.Blocks)) continue;
             var streams = batch.Mesh.Colors is null ? Streams.Default : Streams.PerVertex;
-            var wanted = NormalsPipeline(gfx, normals.RenderPass, renderWorld, batch.Cull, streams);
+            var wanted = NormalsPipeline(gfx, normals.RenderPass, renderWorld, batch.Cull, streams, seenThrough);
             if (!ReferenceEquals(wanted, pipeline))
             {
                 pipeline = wanted;
@@ -138,10 +140,12 @@ internal sealed partial class ModelRenderer
     // coordinates from the mesh or the one default as the model pass does, drawing faces' backs as
     // the model pass's pipeline of the cull does. The fragment stage compares its depth with the
     // window's and writes how far apart they lie as the depth this pass tests, keeping the least
-    // at each texel, and it blends nothing.
-    private IPipeline NormalsPipeline(IGraphicsDevice gfx, IRenderPass renderPass, RenderWorld renderWorld, CullMode cull, Streams streams)
+    // at each texel, and it blends nothing. Where seenThrough, it draws a surface the depth
+    // holds in part, by the plane of its face.
+    private IPipeline NormalsPipeline(IGraphicsDevice gfx, IRenderPass renderPass, RenderWorld renderWorld, CullMode cull, Streams streams,
+        bool seenThrough)
     {
-        if (_normalsPipelines.TryGetValue((renderPass, cull, streams), out var made)) return made;
+        if (_normalsPipelines.TryGetValue((renderPass, cull, streams, seenThrough), out var made)) return made;
         _normalsVertex ??= gfx.CreateShader(new ShaderDesc(ShaderStage.Vertex, _normalsVertexSpv));
         _normalsFragment ??= gfx.CreateShader(new ShaderDesc(ShaderStage.Fragment, _normalsFragmentSpv));
         _normalsLightsLayout ??= gfx.CreateDescriptorSetLayout(_normalsLightsBindings);
@@ -165,8 +169,9 @@ internal sealed partial class ModelRenderer
             DepthTestEnabled: true,
             DepthWriteEnabled: true,
             DepthCompareOp: CompareOp.Less,
-            DrawsBacks: cull != CullMode.Back);
-        return _normalsPipelines[(renderPass, cull, streams)] = renderWorld.TryGet<PipelineCache>() is { } cache
+            DrawsBacks: cull != CullMode.Back,
+            OffDepth: seenThrough);
+        return _normalsPipelines[(renderPass, cull, streams, seenThrough)] = renderWorld.TryGet<PipelineCache>() is { } cache
             ? cache.GetOrCreate(desc)
             : gfx.CreateGraphicsPipeline(desc);
     }

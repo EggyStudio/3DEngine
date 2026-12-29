@@ -119,9 +119,9 @@ internal sealed class ToldLights
 
     // The values of a frame's lights that change the light, each light that is none left at zero, a
     // place that holds none of them or one too faint to be kept, so one that fades out is told as
-    // it goes and one that is dark is not told as it moves. The frame's number and the sun's map,
-    // which move with the frames and the camera, are left out, as is what is found from the glow
-    // lights, their count, the box about them and which are kept.
+    // it goes and one that is dark is not told as it moves. The sun's map, which moves with the
+    // camera, is left out, as is what is found from the glow lights, their count, the box about
+    // them and which are kept.
     private static void Read(ReadOnlySpan<byte> lights, float[] values)
     {
         var floats = MemoryMarshal.Cast<byte, float>(lights);

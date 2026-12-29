@@ -48,9 +48,9 @@ public struct GiLights
     // rgb: the light from all around where a ray reaches nothing, linear, or with w 1 what the
     // environment map is multiplied by, its intensity, where the map stands in for it.
     public float4 sky;
-    // x: how many lights. y: the frame's number. z: how strongly the indirect light of the frame
-    // before is added. w: 1 where a probe's ray's hit takes every glow light by its own form, none
-    // as one point (gi.points).
+    // x: how many lights. y: unused. z: how strongly the indirect light of the frame before is
+    // added. w: 1 where a probe's ray's hit takes every glow light by its own form, none as one
+    // point (gi.points).
     public float4 counts;
     public GiLight lights[16];
     // x: how many of glows hold a light. yzw: the least corner of the box every glow light's reach

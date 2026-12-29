@@ -39,8 +39,7 @@ Sampler3D fieldAlbedo;
 [[vk::binding(4, 0)]]
 Sampler3D fieldGlow;
 
-// The window's lights, and in y of their counts the frame's whole count from the engine's start,
-// which the ways of a point's rays turn by (GlobalIlluminationRenderer.Lights).
+// The window's lights (GlobalIlluminationRenderer.Lights).
 [[vk::binding(5, 0)]]
 ConstantBuffer<GiLights> lights;
 
@@ -79,7 +78,8 @@ RWStructuredBuffer<float4> lightOwn;
 // rgb: the light the point at each of the depth's texels takes over pi, as the model pass reads it,
 // or -1 where the depth holds no surface, the store does not hold the point or none of its probes
 // stands. a: the point's distance from the eye, by which the model pass tells the gather of its own
-// surface at an edge (windowGathered in windowgather.slang), or -1 where the depth holds none.
+// surface at an edge (windowGathered in windowgather.slang), below 0 for a see-through surface, or
+// -1 where the depth holds none.
 [[vk::binding(14, 0)]] [format("rgba16f")]
 RWTexture2D<float4> gathered;
 
@@ -96,8 +96,8 @@ RWTexture2D<float4> causes;
 RWStructuredBuffer<float4> lightMerged;
 
 // The normal the model pass shades the surface at each texel of the depth with and 1 in alpha, or
-// nothing where the depth shows no surface the model pass's own shader draws, as
-// surface_normals.slang draws them.
+// 2 for a see-through surface, or nothing where the depth shows no surface the model pass's own
+// shader draws, as surface_normals.slang draws them.
 [[vk::binding(17, 0)]]
 Texture2D<float4> surfaceNormals;
 
@@ -188,8 +188,8 @@ RWStructuredBuffer<Atomic<uint>> corners;
 
 // rgb: the share of the glow lights' light at each point let through, each color's its own, or -1
 // where the lights send it none or the depth holds no surface. a: the point's distance from the
-// eye, or -1, by which the model pass tells the points of its own surface (glowGathered in
-// windowgather.slang). It stands past the corners.
+// eye as gathered holds it, by which the model pass tells the points of its own surface
+// (glowGathered in windowgather.slang). It stands past the corners.
 #if defined(RAY_QUERY)
 [[vk::binding(29, 0)]]
 #else
@@ -229,7 +229,9 @@ struct SplitPush
     float4 origin;
     // x: where the probes' own light's part from the cut starts in the store's light
     // (SplitStoreShape.LightFirst at LightCut). y: where the coarser cascades' merged light's part
-    // from the cut starts (OwnLights with MergedFirst at LightCut added).
+    // from the cut starts (OwnLights with MergedFirst at LightCut added). z: the frame's whole
+    // count from the engine's start, which the ways of a point's rays turn by and a probe's ages
+    // count from (GlobalIlluminationRenderer.Frame).
     uint4 cuts;
     // The first entries of the pools of cascades 1 to 4 in low and of 5 to 8 in high
     // (SplitStoreShape.PoolFirst), laid out once by the CPU, from which each pass works out where
@@ -308,16 +310,18 @@ struct DepthPoints : IVisiblePoints
     // The place of the point at index against the eye.
     float3 placeAt(uint index) { return screenWorld(camera(), uvOf(index), depthOf(index)) + push.origin.xyz; }
 
+    float4 givenAt(uint index) { return surfaceNormals.Load(int3(int2(texelOf(index)), 0)); }
+
     // The surface's own normal where the model pass drew it, and else the depth's.
     float3 normalAt(uint index)
     {
-        float2 uv = uvOf(index);
-        float4 given = surfaceNormals.Load(int3(int2(uv * view.sizes.xy), 0));
-        return given.w > 0.5 ? normalize(given.xyz) : depthNormal(uv, fromEyeAt(uv, depthOf(index)));
+        float4 given = givenAt(index);
+        return given.w > 0.5 ? normalize(given.xyz) : depthNormal(uvOf(index), fromEyeAt(uvOf(index), depthOf(index)));
     }
 
-    // The point's distance from the eye, which the gather keeps beside its light.
-    float distanceAt(uint index) { return length(fromEyeAt(uvOf(index), depthOf(index))); }
+    // The point's distance from the eye, which the gather keeps beside its light, below 0 for a
+    // point of a see-through surface.
+    float distanceAt(uint index) { return length(fromEyeAt(uvOf(index), depthOf(index))) * (givenAt(index).w > 1.5 ? -1.0 : 1.0); }
 
     // The way the eye's way to the point leaves it, reflected about its normal.
     float3 mirrorAt(uint index) { return reflect(normalize(fromEyeAt(uvOf(index), depthOf(index))), normalAt(index)); }
@@ -677,7 +681,7 @@ void computeMain(uint3 id : SV_DispatchThreadID)
 {
     uint index = id.y * 65536u + id.x;
     uint pass = push.pass.x, cascade = push.pass.y;
-    SplitFrame at = { push.spacing.yzw, uint(lights.counts.y) };
+    SplitFrame at = { push.spacing.yzw, push.cuts.z };
     SplitStore shape = SplitStore(push.shape.x, push.spacing.x, push.shape.y, push.shape.w, push.low, push.high);
     StoreUints store = { uints };
     StoreSumsParts sums = { sumsLight, sumsLightPast, sumsRays, sumsRaysPast, SplitSumUints * push.cuts.x };

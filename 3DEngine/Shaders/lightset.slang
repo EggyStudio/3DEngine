@@ -187,8 +187,8 @@ public ConstantBuffer<SceneFieldInfo> bouncedField;
 // rgb: the light the point at each texel of the view's depth takes from the split cascades over
 // pi, as the RadianceCascades module gathers a surface point (gi_split.slang), or -1 where the
 // depth holds no surface or the store holds no light about the point, or a texel of -1 where the
-// view takes no gather. a: the point's distance from the eye, or -1 where the depth holds no
-// surface.
+// view takes no gather. a: the point's distance from the eye, below 0 for a see-through surface,
+// or -1 where the depth holds no surface.
 [[vk::binding(42, 1)]]
 public Texture2D surfaceGathered;
 
@@ -202,7 +202,7 @@ public Texture2D surfaceSkies;
 
 // rgb: the share of the glow lights' light at each of those points that what stands between lets
 // through (glowLightsShare in gi.slang), or -1 where the lights send it none, where the depth holds
-// no surface and where the view takes no gather. a: the point's distance from the eye, or -1.
+// no surface and where the view takes no gather. a: the point's distance from the eye, as above.
 [[vk::binding(44, 1)]]
 public Texture2D surfaceGlowShares;
 

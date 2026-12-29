@@ -140,11 +140,13 @@ public sealed partial class GlobalIlluminationTests
     [InlineData(GlobalIllumination.Low, "leaning", 0.75f)]
     [InlineData(GlobalIllumination.Low, "of positions", 1f, Skip = SplitHolds.HorizonWays)]
     [InlineData(GlobalIllumination.Low, "under a film", 1f, Skip = SplitHolds.HorizonWays)]
+    [InlineData(GlobalIllumination.Low, "leaning under a level film", 0.75f)]
     [InlineData(GlobalIllumination.Low, "over a slab", 1f, Skip = SplitHolds.HorizonWays)]
     [WholeData(GlobalIllumination.High, "level", 1f, HeldWithoutRays = SplitHolds.HorizonWays)]
     [WholeData(GlobalIllumination.High, "leaning", 0.75f)]
     [WholeData(GlobalIllumination.High, "of positions", 1f, HeldWithoutRays = SplitHolds.HorizonWays)]
     [WholeData(GlobalIllumination.High, "under a film", 1f, HeldWithoutRays = SplitHolds.HorizonWays)]
+    [WholeData(GlobalIllumination.High, "leaning under a level film", 0.75f)]
     [WholeData(GlobalIllumination.High, "over a slab", 1f, HeldWithoutRays = SplitHolds.HorizonWays)]
     public void Split_A_Floor_s_Points_Take_The_Normal_Its_Surface_Is_Shaded_With_And_Else_The_Depth_s_From_Inside_Its_Edge(
         GlobalIllumination quality, string name, float expected)
@@ -159,22 +161,25 @@ public sealed partial class GlobalIlluminationTests
         // see-through film of normals leaning as much, laid over the level floor, leaves the floor
         // its own normal, which the model pass shades it by under the film, and the whole sky, as
         // does a slab of such normals close under the floor and drawn after it, its depth near
-        // enough the floor's to pass the pass's bound but further than the floor's own. The whole
-        // form draws each floor at both qualities and the short form at Low alone (WholeData), in
-        // 210 seconds where the whole takes 387.
+        // enough the floor's to pass the pass's bound but further than the floor's own. The leaning
+        // floor under a level film gathers the share at each texel, its own normal coming before
+        // the film's at those where the depth holds the film. The whole form draws each floor at
+        // both qualities and the short form at Low alone (WholeData), in 210 seconds where the
+        // whole takes 387.
         var leaning = Vector3.Normalize(new Vector3(MathF.Sqrt(3), 1, 0));
         Vector3[] corners = [new(-20, 0, -20), new(20, 0, -20), new(20, 0, 20), new(-20, 0, 20)];
         uint[] faces = [0, 2, 1, 0, 3, 2];
         Open();
         SetAmbientLight(Color.White, 1);
         SetGlobalIllumination(quality);
+        var slanted = name.StartsWith("leaning", StringComparison.Ordinal);
         var mesh = name == "of positions" ? UploadMesh(corners, faces, null, null)
-            : UploadMesh([.. corners.Select(c => new ModelVertex(c, name == "leaning" ? leaning : Vector3.UnitY, Vector2.Zero))], faces);
+            : UploadMesh([.. corners.Select(c => new ModelVertex(c, slanted ? leaning : Vector3.UnitY, Vector2.Zero))], faces);
         var floor = LoadModelFromMesh(mesh);
         // The film 2 mm over the floor, half clear and out of the light's bounces, which
         // the depth draws through its masked stage.
-        var film = name == "under a film"
-            ? LoadModelFromMesh(UploadMesh([.. corners.Select(c => new ModelVertex(c + new Vector3(0, 0.002f, 0), leaning, Vector2.Zero))], faces))
+        var film = name.EndsWith("film", StringComparison.Ordinal)
+            ? LoadModelFromMesh(UploadMesh([.. corners.Select(c => new ModelVertex(c + new Vector3(0, 0.002f, 0), slanted ? Vector3.UnitY : leaning, Vector2.Zero))], faces))
             : null;
         if (film is not null)
             film.Materials[0] = new ModelMaterial(new Color(0, 0, 0, 128)) { AlphaMode = MaterialAlphaMode.Blend, BouncesLight = false };
@@ -200,9 +205,9 @@ public sealed partial class GlobalIlluminationTests
         output.WriteLine($"{quality} {name} rays {lit.Rays is not null} middle {middle.Min():F4} to {middle.Max():F4} "
             + $"bottom {bottom.Min():F4} to {bottom.Max():F4} sides {sides.Min():F4} to {sides.Max():F4}");
         // The bounds measured, the leaning floor's gather above the share by up to 0.05.
-        var bound = name == "leaning" ? 0.06f : 0.002f;
+        var bound = slanted ? 0.06f : 0.002f;
         middle.Should().AllSatisfy(v => v.Should().BeApproximately(expected, bound, $"a point of the floor {name} gathers by its normal at {quality}"));
-        if (name != "leaning")
+        if (!slanted)
         {
             bottom.Should().AllSatisfy(v => v.Should().BeApproximately(1, bound, $"the floor {name} gathers the whole sky at the depth's bottom row at {quality}"));
             sides.Should().AllSatisfy(v => v.Should().BeApproximately(1, bound, $"and at its first and last columns at {quality}"));
@@ -212,6 +217,54 @@ public sealed partial class GlobalIlluminationTests
         if (slab is not null) UnloadModel(slab);
         CloseWindow();
         UseApp(null);
+    }
+
+    [NeedsSplitTraceTheory]
+    [Trait("Category", "Render")]
+    [InlineData(GlobalIllumination.Low)]
+    [WholeData(GlobalIllumination.High)]
+    public void Split_A_Wall_Seen_Squarely_Gathers_Alike_With_A_See_Through_Film_Before_It(GlobalIllumination quality)
+    {
+        // A black wall under a white sky, looked at squarely, with nothing before it and with a
+        // film half clear 4 cm before it, of which the depth holds scattered texels. A step from
+        // one of those to the wall is as long as the step between two texels of the depth, so a
+        // normal worked out from the depth there leans well off the wall's and the point gathers
+        // less of the sky. The film's face lies along the wall, so each point gathers what it
+        // gathers with nothing before the wall. The film's vertices lean 60 degrees, which no
+        // point takes.
+        var leaning = Vector3.Normalize(new Vector3(MathF.Sqrt(3), 0, 1));
+        uint[] faces = [0, 1, 2, 0, 2, 3];
+        Model Sheet(float z, Vector3 normal) => LoadModelFromMesh(UploadMesh(
+            [.. new Vector3[] { new(-6, -6, z), new(6, -6, z), new(6, 6, z), new(-6, 6, z) }.Select(c => new ModelVertex(c, normal, Vector2.Zero))], faces));
+        var camera = new Camera3D(new Vector3(0, 0, 1.5f), Vector3.Zero, Vector3.UnitY, 45);
+        float[] Gathered(bool filmed)
+        {
+            Open();
+            SetAmbientLight(Color.White, 1);
+            SetGlobalIllumination(quality);
+            var wall = Sheet(0, Vector3.UnitZ);
+            var film = Sheet(0.04f, leaning);
+            film.Materials[0] = new ModelMaterial(new Color(0, 0, 0, 128)) { AlphaMode = MaterialAlphaMode.Blend, BouncesLight = false };
+            Capture(() =>
+            {
+                DrawModel(wall, Vector3.Zero, 1, Color.Black);
+                if (filmed) DrawModel(film, Vector3.Zero, 1, Color.White);
+            }, camera);
+            var renderer = GetApp().World.Resource<Engine.Renderer>();
+            var surface = renderer.RenderWorld.TryGet<GlobalIlluminationRenderer>()!.Surface!;
+            var light = GlobalIlluminationStages.Of((GraphicsDevice)renderer.Context.Graphics!).ReadSurfaceGather(surface);
+            UnloadModel(wall);
+            UnloadModel(film);
+            CloseWindow();
+            UseApp(null);
+            return [.. Enumerable.Range(0, light.Length / 4).Select(i => light[i * 4])];
+        }
+
+        var bare = Gathered(false);
+        var shares = Gathered(true).Zip(bare, (under, open) => under / open).ToArray();
+        output.WriteLine($"{quality} the wall alone {bare.Min():F4} to {bare.Max():F4}, under the film {shares.Min():F4} to {shares.Max():F4} of it");
+        bare.Min().Should().BeGreaterThan(0.5f, "the wall gathers the sky before it");
+        shares.Should().AllSatisfy(share => share.Should().BeApproximately(1, 0.02f, "a point of the film faces as the wall behind it does"));
     }
 
     [NeedsSplitTraceFact]
@@ -266,6 +319,64 @@ public sealed partial class GlobalIlluminationTests
             CloseWindow();
             UseApp(null);
         }
+    }
+
+    [NeedsSplitTraceFact]
+    [Trait("Category", "Render")]
+    public void Split_A_Room_s_Light_And_Its_Probes_Ages_Are_Those_Of_An_Early_Frame_Where_The_Count_Of_Frames_Is_Past_What_A_Float_Holds()
+    {
+        // A float holds no odd whole number past 16,777,216, so a count of frames that begins there
+        // and reached the shader as one would name two frames alike, which send the same rays, and
+        // give each probe an age rounded to an even one. A room with a glowing ceiling lit from
+        // that count on has each point stand on probes of the ages it has from a count of 0, and
+        // gathers the mean light the early counts gather, within what those differ among
+        // themselves. The early counts stand a thousand apart, so that no two share a frame.
+        (float Mean, float[] Ages, int None) Lit(long first)
+        {
+            Open();
+            SetAmbientLight(Color.Black, 0);
+            SetGlobalIllumination(GlobalIllumination.Low);
+            GetApp().World.Resource<GlobalIlluminationSettings>().SplitCauseRead = true;
+            var slab = LoadModelFromMesh(GenMeshCube(1, 1, 1));
+            var lamp = LoadModelFromMesh(GenMeshCube(1, 1, 1));
+            lamp.Materials[0].Emissive = Color.White;
+            lamp.Materials[0].EmissiveIntensity = 1;
+            void Room()
+            {
+                void Box(Model model, float x0, float x1, float y0, float y1, float z0, float z1) =>
+                    DrawModelEx(model, new Vector3(x0 + x1, y0 + y1, z0 + z1) / 2, Vector3.UnitY, 0, new Vector3(x1 - x0, y1 - y0, z1 - z0), Color.Gray);
+                Box(slab, -2.3f, 2.3f, -0.3f, 0, -2.3f, 2.3f);
+                Box(lamp, -2.3f, 2.3f, 3, 3.3f, -2.3f, 2.3f);
+                Box(slab, -2.3f, -2, 0, 3, -2.3f, 2.3f);
+                Box(slab, 2, 2.3f, 0, 3, -2.3f, 2.3f);
+                Box(slab, -2, 2, 0, 3, -2.3f, -2);
+                Box(slab, -2, 2, 0, 3, 2, 2.3f);
+            }
+            var renderer = GetApp().World.Resource<Engine.Renderer>();
+            var lit = renderer.RenderWorld.TryGet<GlobalIlluminationRenderer>()!;
+            lit.Frame = first;
+            Capture(Room, new Camera3D(new Vector3(0, 1.5f, 1.6f), new Vector3(0, 1, -2), Vector3.UnitY, 70));
+            var stages = GlobalIlluminationStages.Of((GraphicsDevice)renderer.Context.Graphics!);
+            var surface = lit.Surface!;
+            var (causes, light) = (stages.ReadSplitCauses(surface), stages.ReadSurfaceGather(surface));
+            var points = light.Length / 4;
+            var read = (Enumerable.Range(0, points).Average(i => light[i * 4]), Enumerable.Range(0, points).Select(i => causes[i * 4 + 3]).ToArray(),
+                SplitCauses.Count(causes, points).None);
+            output.WriteLine($"from {first} to {lit.Frame}, mean {read.Item1:F5}, ages {read.Item2.Min()} to {read.Item2.Max()}, "
+                + $"{read.Item2.Count(age => age % 2 == 1)} of {points} odd, {read.None} gathering nothing");
+            UnloadModel(slab);
+            UnloadModel(lamp);
+            CloseWindow();
+            UseApp(null);
+            return read;
+        }
+
+        var early = new long[] { 0, 1000, 2000, 3000 }.Select(Lit).ToArray();
+        var late = Lit(16_777_217);
+        var (least, most) = (early.Min(e => e.Mean), early.Max(e => e.Mean));
+        late.None.Should().Be(0, "a probe stands about every point");
+        late.Ages.Zip(early[0].Ages, (l, e) => l == e).Count(same => same).Should().BeGreaterThan(late.Ages.Length * 9 / 10, "a probe's age counts each frame");
+        late.Mean.Should().BeApproximately((least + most) / 2, most - least, "the light is that of any other count of frames");
     }
 
     [NeedsSplitTraceFact]

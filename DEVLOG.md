@@ -70,6 +70,7 @@ Done that day
 - Item 381 at `abf2654a`. The window's picture holds its light linear until it is shown.
 - Item 383 at `43456e1f`. A wide view loses the bounced light in its foreground.
 - Item 386 at `10e0a06f`. The day sky's sun and moon drawn round in its example.
+- Item 387 at `1f34f5fc`. The lantern by Sponza's door is dark in its panes.
 - Item 388 at `b9e1914f`. The moon stands opposite the sun when it is full.
 - Item 389 at `ef771ddc`. The moon's face.
 

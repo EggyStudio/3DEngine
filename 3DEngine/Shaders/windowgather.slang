@@ -12,12 +12,15 @@ import modelvertex;
 // Whether a pixel's gather (surfaceGathered) stands on the fragment's plane, its point's distance
 // from the eye near the distance the fragment's plane lies at under the middle of the depth's texel
 // it was taken at, the gap between them weighed against a fiftieth of the distance from the eye and
-// a twentieth of a unit and the weight a quarter at least.
+// a twentieth of a unit and the weight a quarter at least. A see-through surface's point, whose
+// distance is kept below 0, is taken within a tenth of that gap, so a wall takes the gather of a
+// stain that lies on it and none of a pane's before it.
 bool gatheredOnPlane(ModelVertexOutput input, float4 gathered, float2 middle, float2 place, float3 acrossOne, float3 downOne)
 {
     float2 toTexel = middle - place;
     float expected = length(input.toEye - acrossOne * toTexel.x - downOne * toTexel.y);
-    return gathered.a >= 0.0 && exp(-abs(gathered.a - expected) / (0.02 * length(input.toEye) + 0.05)) >= 0.25;
+    float width = (0.02 * length(input.toEye) + 0.05) * (gathered.a < 0.0 ? 0.1 : 1.0);
+    return max(gathered.a, gathered.x) >= 0.0 && exp(-abs(abs(gathered.a) - expected) / width) >= 0.25;
 }
 
 // Whether a gather's point faces as the fragment's face does, its normal (surfaceSkies) within 60
@@ -28,7 +31,7 @@ bool gatheredFacing(float4 skies, float3 face) { return dot(skies.gba * 2.0 - 1.
 
 // The normal of the fragment's face toward the eye, from its plane's ways across a pixel and down
 // one.
-float3 faceOf(ModelVertexOutput input, float3 acrossOne, float3 downOne)
+public float3 faceOf(ModelVertexOutput input, float3 acrossOne, float3 downOne)
 {
     float3 face = cross(acrossOne, downOne);
     return (dot(face, input.toEye) < 0.0 ? -face : face) * rsqrt(max(dot(face, face), 1e-30));

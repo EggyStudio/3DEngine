@@ -129,7 +129,7 @@ internal sealed partial class GlobalIlluminationRenderer
         }
         var ran = _splitRan!.Value;
         _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordSplitView(renderContext.CommandBuffer, _lights!, state.Surface, _split!, ran.Field,
-            depth.View, depth.Sampler, depth.Normals, bytes, ran.Environment, ran.EnvironmentSampler, _rays, ran.FromEye, ran.Eye, glowing: _glowMarched > 0)));
+            depth.View, depth.Sampler, depth.Normals, bytes, ran.Environment, ran.EnvironmentSampler, _rays, _frame, ran.FromEye, ran.Eye, glowing: _glowMarched > 0)));
         return state.Surface;
     }
 
@@ -270,7 +270,7 @@ internal sealed partial class GlobalIlluminationRenderer
         // A hit takes the glow lights in closed form where the pixels march to them, so with none
         // marched to, the rays are traced by the kernels built without them.
         _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordSplitGather(renderContext.CommandBuffer, _lights!, first.Surface, _split, field, first.Depth,
-            first.DepthSampler, first.Normals, first.View, environment, environmentSampler, _rays, fromEye, storeEye,
+            first.DepthSampler, first.Normals, first.View, environment, environmentSampler, _rays, _frame, fromEye, storeEye,
             GpuSplitStore.ChangesOf(TakeSplitChanges(renderWorld, origin), fromEye), others,
             glowing: _glowMarched > 0, steps: steps, rest: renderWorld.TryGet<GlobalIlluminationSettings>()!.SplitRest)));
         _splitRan = (_frame, storeEye, storeOrigin, fromEye, field, environment, environmentSampler);
