@@ -424,18 +424,23 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
         light.diffuse += termTaken(only, 1u) * (cutByAlpha(input) ? creases : occlusion) * diffuseColor * bouncedHere * held;
     // The glow lights' light straight to the surface, worked out at the pixel in closed form and
     // weighed by the share the gather found let through at the depth's points around it
-    // (glowGathered). Where none of them lies on the pixel's surface, as at an edge and on a thin
-    // part, and on a surface the depth does not hold, the pixel marches to each light it keeps once
-    // instead (glowLights). The build for a frame with no glow lights leaves it out (Glowing in
-    // lights). A helper lane marches to none (helperLane), since a wave runs until its longest
-    // march ends, so a helper's marches cost its drawn lanes, and nothing after the sum takes a
-    // derivative of it. The swept light holds the glow lights' with it, so a pixel that took it
-    // takes none here.
+    // (glowGathered), or where none of them lies on the pixel's surface, as at an edge and on a
+    // thin part, at the points within a cell of the field of it (glowGatheredNear). Where no
+    // point stands so near, and on a surface the depth does not hold, the pixel marches to each
+    // light it keeps once instead (glowLights). The build for a frame with no glow lights leaves
+    // it out (Glowing in lights). A helper lane marches to none (helperLane), since a wave runs
+    // until its longest march ends, so a helper's marches cost its drawn lanes, and nothing after
+    // the sum takes a derivative of it. The swept light holds the glow lights' with it, so a
+    // pixel that took it takes none here.
     if (Glowing && lighting.indirect.x > 0.0 && !(bounces && lightSwept()))
     {
         float4 share = float4(0.0);
         if (!offDepth)
+        {
             share = glowGathered(input, screenPlace(input));
+            if (share.w <= 0.0)
+                share = glowGatheredNear(input, screenPlace(input), max(fieldCell(bouncedField, input.place), 1e-6));
+        }
         float3 glowLit = float3(0.0);
         if (share.w > 0.0)
             glowLit = share.rgb * glowLightsUnhiddenPlaced(input.place, n);

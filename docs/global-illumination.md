@@ -505,7 +505,8 @@ mirror plane](materials-light-and-shadows.md#a-mirror-plane) says.
 - **Leaves painted on cards.** The split's rays and the distance field take the whole of a surface
   drawn with `MaterialAlphaMode.Mask` as solid, the part its alpha cuts away too, so leaves painted
   on cards keep more light from each other than they do in the reference, and a tree of them in the
-  shade is drawn too dark.
+  shade is drawn too dark. The light of small emissive surfaces passes such a card by the part of it
+  cut away at `High` on a GPU that traces rays itself, and meets the whole of it elsewhere.
 - **Thin things.** A closed mesh thinner than a cell is held about its middle, so a thin wall stops
   light, but for a little of a small lamp's where the wall stands turned from the grid. In cells of
   a quarter, behind walls of 0.4, 0.8 and 1.2 cells turned by 9 and 17 degrees, a face ten units

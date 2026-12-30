@@ -166,6 +166,48 @@ public float4 glowGathered(ModelVertexOutput input, float2 place)
     return sum.w > 0.0 ? float4(sum.rgb / sum.w, 1.0) : float4(0.0);
 }
 
+// The way to the eye from the point a texel of the view's depth shows, which stands toTexel
+// pixels from the pixel's place and far from the eye.
+float3 pointToEye(ModelVertexOutput input, float3 acrossOne, float3 downOne, float2 toTexel, float far)
+{
+    float squared = max(dot(input.toEye, input.toEye), 1e-12);
+    float3 across = acrossOne - input.toEye * (dot(acrossOne, input.toEye) / squared);
+    float3 down = downOne - input.toEye * (dot(downOne, input.toEye) / squared);
+    float3 way = input.toEye - across * toTexel.x - down * toTexel.y;
+    return way * (far * rsqrt(max(dot(way, way), 1e-12)));
+}
+
+// The share of the glow lights' light let through to a pixel none of whose four texels shows its
+// surface (glowGathered), in rgb and 1 in w, the mean of those of the sixteen texels about its
+// middle whose points stand within a cell of the field of it, or 0 in w where none does. A point
+// counts by its nearness and by how squarely it faces the fragment's way. One turned away counts
+// a millionth of that at most, so such points give the share where no other lies near.
+public float4 glowGatheredNear(ModelVertexOutput input, float2 place, float cell)
+{
+    uint width, height;
+    surfaceGlowShares.GetDimensions(width, height);
+    float2 scale = gatheredScale();
+    float3 acrossOne = worldAcross(input), downOne = worldDown(input), face = faceOf(input, acrossOne, downOne);
+    int2 least = int2(floor((floor(place) + 0.5) * scale - 0.5));
+    float4 sum = float4(0.0);
+    [loop]
+    for (int i = 0; i < 16; i++)
+    {
+        int2 there = least + int2(i & 3, i >> 2) - 1;
+        if (any(there < int2(0)) || there.x >= int(width) || there.y >= int(height))
+            continue;
+        float4 share = surfaceGlowShares.Load(int3(there, 0));
+        if (share.x < 0.0)
+            continue;
+        float3 toEye = pointToEye(input, acrossOne, downOne, (float2(there) + 0.5) / scale - place, abs(share.a));
+        float facing = dot(surfaceSkies.Load(int3(there, 0)).gba * 2.0 - 1.0, face);
+        float weight = max(1.0 - length(toEye - input.toEye) / cell, 0.0)
+            * (pow(max(facing, 0.0), 4.0) + 1e-6 * pow(max(0.5 + 0.5 * facing, 0.01), 8.0));
+        sum += float4(share.rgb, 1.0) * weight;
+    }
+    return sum.w > 0.0 ? float4(sum.rgb / sum.w, 1.0) : float4(0.0);
+}
+
 // How much of the light from all around a point the split's gather gives rather than the light
 // from beyond the probes, across the outer eighth of the box about the window's eye its store holds
 // points in, reach along each axis, fromEye being the point's way from that eye, whichever view

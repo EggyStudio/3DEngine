@@ -171,8 +171,8 @@ float3 lampArriving(Lamp lamp, float3 p, float3 n, out float3 toward, out float 
 }
 
 // The flags of a ray that asks faceMet of the faces it comes to, of every copy's where one is cut
-// out, since the scene holds a cut copy opaque as it holds a solid one, and of the blended copies'
-// alone otherwise.
+// out, since the scene holds a cut copy opaque where no part of it was found cut away (CoverOf in
+// SceneField.Cover.cs), and of the blended copies' alone otherwise.
 uint askingFlags()
 {
     return push.first.y == 1u ? RAY_FLAG_FORCE_NON_OPAQUE : RAY_FLAG_NONE;

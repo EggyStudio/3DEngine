@@ -7,6 +7,25 @@ batch.
 
 ## Items done
 
+400. **The leaves' outline.** Done at `f9f75802`, pushed on 2026-12-30, its run green on every job,
+    with replies 294 and 296. It was built at `3a65e0ac` by a level bias, which macOS read 0.8 of a
+    level coarser (Verdict 172), and reads the alpha over a quarter of the coordinate's steps since.
+    The bounds of 0.0050 and 0.3 ms fell with reply 294, the first since the picture drawn at twice
+    the size and scaled down passes it too. Written on 2026-12-30 from reply 293. A cut material's
+    smaller levels hold an alpha blurred over many leaves, so far off the cutoff draws lumps where
+    the traced reference shows needles. With the alpha at the largest level Bistro's tree goes from
+    0.0093 to 0.0148 in green, with the color there too to 0.0134, for 0.0135 in the reference, but
+    it is grainy, the step from a pixel to the next 0.0072 for 0.0040.
+
+    The alpha is read a level or two finer than the color, and its edge is drawn over the window's
+    samples, set about the cutoff by its slope across the pixel. There is no history. The depth
+    pass, the shadow maps and the model pass cut alike. If that flickers, the smaller levels' alpha
+    is raised instead until each lets as much through as the largest.
+
+    It holds when the tree's green reads 0.0125 or more, the step 0.0050 or less, Bistro's frame
+    takes at most 0.3 ms more, and on a walk the change from frame to frame lies nearer than today's
+    to that of the same walk drawn at twice the size and scaled down.
+
 399. **The occlusion on leaves.** Done at `838d037c`, pushed on 2026-12-30, its run green on every
     job, with reply 292 and its sheet. The tree reads 0.21 of the reference with the split and 0.78
     with the voxels' light, for 0.13 and 0.36 before. Written on 2026-12-29 from the engine's
@@ -11987,6 +12006,21 @@ Closed as read by reply 229, pushed in `ca261661` on 2026-12-18, a review-only c
 
 ## Verdicts settled
 
+172. **Run 52683601578 of `3a65e0ac`, red on macOS (3) in two rows of item 400.** The far pattern at
+    one sample shows over 0.132 of its pixels where the other devices read 0.26, and its shadow
+    darkens the wall by 3% for 11%. The job keeps no picture. A filtered read of such a pattern
+    passes the cutoff for 0.27 of its places at level 1, 0.14 at level 1.75 and 0.10 at level 2, so
+    the Mac reads the alpha about 0.8 of a level coarser than asked.
+
+    Whether it is the bias that is taken short or the device's own level that lies higher is not
+    known. A row that prints the level by the plain read, the bias, the gradient and the level
+    itself tells them apart. The alpha is then read by a quarter of the coordinate's gradient, the
+    same level by definition. The two rows' bounds stay, since they tell something true about a Mac.
+
+    Mended at `f9f75802` by the gradient, green on macOS with the bounds as they were. The row
+    prints the four levels, but a green job keeps no output, so which of the two was off stays
+    unknown.
+
 171. **Run 52503250698 of `b506ba81`, red on examples alone.** Every test job passed. The step that
     builds the guides' code on the package stopped at `docs/materials-light-and-shadows.md`, whose
     new block on a material's name takes a model, `house`, that nothing on the page declares. The
@@ -16007,6 +16041,107 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+297. **The lamps' light through leaves, and no march beside a point (item 401).** A pixel none of
+whose four points shows its surface takes the share of those of the sixteen about it that stand
+within a cell of it (`glowGatheredNear`). The rays from the points to the lamps pass a card its
+texture cuts out by the part cut away, a number for each copy read at 4,096 places over its own mesh
+(`CoverOf`). It stands in the commit that holds this reply.
+
+**The ray.** Each ray has a level of its own from 0 to 1 and ends where the parts of the cards it
+met come together under it. The levels stand in a table, a sixteenth apart over sixteen rays, in the
+order that leaned least on the places the rays go to. Nothing in it hangs on the frame, and a still
+view differs in no pixel at the corner or the slowest place. On a walk of 3 cm steps the leaves with
+no point of their own change by 0.637 of their light a frame at the corner and 0.972 at the slowest
+place, where they changed by 0.678 and 0.997.
+
+**The leaves by night.** Middle pixel over the trace, the lamps alone against 1,024 paths of one
+bounce and the whole frame against 8,192 paths, before and with the change.
+
+| Leaves | Lamps, corner | Lamps, slowest | Frame, corner | Frame, slowest |
+|---|---|---|---|---|
+| With no point of their own | 0.20, 0.28 | 0.37, 0.37 | 0.240, 0.320 | 0.363, 0.317 |
+| With points of their own | 0.25, 0.33 | 0.17, 0.89 | | |
+| All | | | 0.391, 0.470 | 0.457, 0.569 |
+
+The leaves with no point of their own at the slowest place are the group that reads worse in the
+whole frame. Their mean distance from the trace goes from 0.708 to 0.765 of its light, where that of
+all leaves there goes from 0.529 to 0.510. The marches had given some of them more than the trace
+does, and the lamps' light summed over them goes from 0.625 to 0.488 of it.
+
+**The time.** GPU ms a frame at 1920 by 1080 and two samples a pixel, before and with the change,
+the mean of the runs.
+
+| Place | Runs | Before | With it |
+|---|---|---|---|
+| Corner by day | 3 | 66.7 | 62.7 |
+| Slowest place by day | 3 | 65.7 | 58.5 |
+| Walk's start by day | 2 | 42.7 | 40.5 |
+| Walk's end by day | 3 | 17.8 | 18.7 |
+| Walk by day | 2 | 71.0 | 70.0 |
+| Corner by night | 2 | 68.0 | 63.7 |
+| Slowest place by night | 2 | 66.8 | 62.8 |
+| Sponza at rest | 3 | 19.8 | 19.9 |
+
+At the walk's end two runs with a shorter wait read 23.6 and 24.6. Of the walk's two runs one was
+shorter by 2.2 and one longer by 0.1. The night's rows and Sponza's were read with an earlier
+spacing of the levels. Sponza has no cut copy, and its model pass reads 1.92 to 2.39 over runs of
+one form, so the 0.4 ms of the first reading was the spread of the runs.
+
+**The two forms tried last.** At most three cards a ray reads 62.5 at the corner, 60.2 at the
+slowest place and 19.0 at the walk's end, so it saves nothing, and its leaves read 0.22 and 0.31 of
+the lamps' light. Without the flag that has a ray meet each face once the three read 60.9, 60.5 and
+18.2, under 1 ms at the end and slower at the slowest place. Neither is taken.
+
+**Pixels that march.** 2.19, 1.05, 6.25 and 0 percent of the four views before. With no point within
+a cell stand 0.04, 0.02 and 0.02 percent of the first three, under the thousandth asked.
+
+**The frame by pass at the corner**, before the change, in ms by day and by night.
+
+| Pass | Day | Night |
+|---|---|---|
+| Model pass | 18.9 | 18.6 |
+| Combining the split | 14.2 | 13.8 |
+| The lamps' shares | 12.8 | 10.0 |
+| The split's trace | 7.1 | 6.9 |
+| Its seeds | 4.0 | 3.8 |
+| Its facings and own light | 6.3 | 6.2 |
+| Its gather and asks | 3.0 | 2.9 |
+| Shadows, depth, occlusion and bloom | 2.6 | 2.8 |
+
+With the change the model pass takes 13.6 and 13.5 and the shares 13.5 and 10.7. No other session
+had the GPU, and twelve programs of the desktop drew beside it. It ran at 0.80 of its top clock,
+held by its power limit in 41 percent of the readings and never by heat. The processor was throttled
+to between 0.13 and 0.30 of its top, and its own frame took 73 to 85 ms with the passes timed apart.
+
+**Rows.** `GlowCutoutTests` lights a wall past a card with a half, a quarter, three quarters and
+none of it cut away. The wall takes 0.498 to 0.511, 0.247 to 0.256, 0.748 to 0.767 and 0 of the
+light, within half the way from one level to the next. With cards whole to the rays the first three
+fail. `GlowThinTests` holds a post a pixel wide far before a wall, the lamp hidden from one of the
+two, traced and marched. With the search let past a cell all four fail, a post in shadow taking 0.12
+of the light traced and 0.07 marched.
+
+**A device without ray queries.** There the points march the field, which holds the whole card as
+solid. With the rays turned off the leaves with no point of their own go from 0.20 to 0.22 at the
+corner and from 0.37 to 0.48 at the slowest place by the search alone, and those with points stay at
+0.11 and 0.48. The guide and RENDERING.md say so.
+
+**The points without the split.** The lamps' shares read the view's depth and normals, the field and
+the list of lamps, and nothing of the store. The pixels' search reads one thing more, the normal the
+split's gather writes beside its share of the sky. With the split off the lamps' pass writes that
+normal itself and keeps its points at the same spacing. What they cost alone is the depth pass, 0.5
+ms at the corner and 0.9 at the slowest place, which the voxels' light needs as well.
+
+**Not done.** The split's other rays and the field take the whole card. Iron bars and the lamps'
+housings are black by night, before and with the change, where the trace shows them lit. Two small
+cut copies of Bistro's read nothing standing and so pass all light, and the cause has not been read.
+
+**Suite.** The whole suite passes 2,711 with 63 skipped and one failed, the swept light's row of
+item 402, where the pillar moved left 24 cells other than the whole pass, as many as at item 400. No
+kernel of the sweep takes in a file this commit changes. Alone the row passes six of six, and the
+failed run's output is kept. On the processor's device the 136 rows of drawing and order pass, and
+so do the post's, the card's being skipped there, since it has no ray queries. With the ray queries
+taken away the glow classes and the new rows pass, 34 with 3 skipped.
 
 296. **A masked material's alpha is read over a quarter of a pixel's steps, not by a level bias
 (item 400, Verdict 172).** `baseColor` takes it by `SampleGrad` with 0.25 of the texture
@@ -33810,6 +33945,13 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `838d037c`, pushed on 2026-12-30, its run green on every job. Since `98f2714f` it
+holds item 399, leaves that take their gathered light whole, and reply 292. Reply 293 stands after
+it with the frame's times when the light in the voxels runs alone. Next is item 400, the leaves'
+outline, then item 401, the glow lights at the pixel, then item 365's binding in the order of reply
+293, once the module has committed its fill and its light. Items 374, 395, 396 and the cascades'
+other items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `98f2714f`, pushed on 2026-12-29, its run green on every job. Since `dc97f47b` it
 holds reply 291 with two sheets, the light kept in the voxels, timed and bound in the scratch tree.

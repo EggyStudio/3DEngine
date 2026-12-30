@@ -16,6 +16,7 @@ RaytracingAccelerationStructure rayScene;
 
 public struct RaySurface
 {
+    // The part of its faces its texture's alpha leaves standing in a (RayInstance.Cover).
     float4 color;
     float4 emission;
     uint4 corners;
@@ -214,6 +215,38 @@ public float meshReached(float3 from, float3 way, float end)
     return query.CommittedStatus() == COMMITTED_TRIANGLE_HIT ? 0.0 : 1.0;
 }
 
+// The levels the 32 rays to a glow light end at (meshPassed), by the rays' numbers and in
+// sixteenths, four bits each from the lowest. Of each four rays one lies in each quarter from 0
+// to 1, of each eight one in each eighth and of each sixteen one in each sixteenth, in the order
+// found to lean least on the places the rays go to, so a card passes its part of the light of a
+// lamp's near side as of its far one and of a lamp half hidden as of a whole one.
+static const uint4 glowLevels = uint4(0xc791a4f3u, 0x286d0e5bu, 0x3f4a960cu, 0xb5e2d178u);
+
+// The light a ray from `from` along `way` brings past the window's solid meshes within `end`, 1
+// for the whole of it and 0 for none. A copy its texture's alpha cuts out lets through the part
+// of its faces cut away, whichever of its texels the ray passes, so leaves painted on cards let
+// the light between them through. The ray ends where the parts of the cards it met come together
+// under `least`, a level of its own, so rays whose levels lie evenly from 0 to 1 bring that part
+// of the light between them, and none passes a whole crown to bring next to nothing.
+float meshPassed(float3 from, float3 way, float end, float least)
+{
+    RayQuery<RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH> query;
+    RayDesc ray;
+    ray.Origin = from;
+    ray.Direction = way;
+    ray.TMin = 0.0;
+    ray.TMax = end;
+    query.TraceRayInline(rayScene, RAY_FLAG_NONE, SolidMask, ray);
+    float passed = 1.0;
+    while (query.Proceed())
+    {
+        passed *= 1.0 - raySurfaces[query.CandidateInstanceID()].color.a;
+        if (passed <= least)
+            query.CommitNonOpaqueTriangleHit();
+    }
+    return query.CommittedStatus() == COMMITTED_TRIANGLE_HIT ? 0.0 : 1.0;
+}
+
 // The shadows found through the device's rays, each a ray from the point a thousandth of a unit off
 // its face. The sun reaches the point where its ray toward the sun meets none of the window's
 // meshes, so a face that lies closer under another than a cell of the field takes that face's
@@ -254,15 +287,16 @@ float glowPlaceGives(float4 halves[3], int k, float3 offset, float rise, float d
 
 // The shadows a point the eye sees takes through the device's rays, a glow light's by rays to
 // places on the faces of its box that emit toward the point, so a wide light's shadow has a soft
-// edge. A face takes rays by what its middle gives the point and each ray counts by what its place
-// gives, so the share let through is one of the light in closed form (glowLightIrradiance). The
-// places are drawn in toward the faces' middles by the share of the box its mesh emits from, so a
-// round bulb is not seen past a bar by its box's corners and a block keeps its whole faces. Each
-// ray ends a thousandth of a unit short of its place, so the bars of a lantern close about its bulb
-// shade the room. Eight rays go to a light within eight of its box's half diagonals and four to one
-// past them, seen small and its shadow's edge narrow (glowLightFar). The places turn by the texel,
-// so the square of two texels whose mean a pixel reads (glowGathered in windowgather.slang) holds
-// four times as many, dealt evenly over the faces laid side by side by the first two dimensions of
+// edge. A face takes rays by what its middle gives the point and each ray counts by what its
+// place gives, so the share let through is one of the light in closed form (glowLightIrradiance).
+// The places are drawn in toward the faces' middles by the share of the box its mesh emits from,
+// so a round bulb is not seen past a bar by its box's corners and a block keeps its whole faces.
+// Each ray ends a thousandth of a unit short of its place, so the bars of a lantern close about
+// its bulb shade the room, and passes a leaf's card by the part of it cut away (meshPassed).
+// Eight rays go to a light within eight of its box's half diagonals and four to one past them,
+// seen small and its shadow's edge narrow (glowLightFar). The places turn by the texel, so the
+// square of two texels whose mean a pixel reads (glowGathered in windowgather.slang) holds four
+// times as many, dealt evenly over the faces laid side by side by the first two dimensions of
 // Sobol's sequence. They are the same in every frame, so a still view holds still.
 public struct GlowPointShadows : IHitShadows
 {
@@ -323,8 +357,9 @@ public struct GlowPointShadows : IHitShadows
             if (rise <= 0.0)
                 continue;
             float weight = glowPlaceGives(halves, k, offset, rise, distance2) / gives[k], distance = sqrt(distance2);
+            float level = (float((glowLevels[i >> 3u] >> (4u * (i & 7u))) & 15u) + (i < 16u ? 0.25 : 0.75)) / 16.0;
             given += weight;
-            seen += weight * (distance <= 2e-3 ? 1.0 : meshReached(from, toward / distance, distance - 1e-3));
+            seen += weight * (distance <= 2e-3 ? 1.0 : meshPassed(from, toward / distance, distance - 1e-3, level));
         }
         return given > 0.0 ? seen / given : 1.0;
     }

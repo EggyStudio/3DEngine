@@ -8,9 +8,16 @@ of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
 ## 2026-12-30
 
+![](.github/assets/readings/2026-12-30-item-400-leaves-finer-cut.webp)
+A tree and a bush whose leaves are pictures on cards at Bistro's corner at 13:41, cut by the alpha
+of their color's level and by the alpha two levels finer, in the split and with the light kept in
+the voxels of the scratch tree, beside the path-traced reference of 1,024 paths with the first
+face's reflection, cut from 1920 by 1080 on the development GPU and shown at one exposure.
+
 Done that day
 
 - Item 399 at `838d037c`. The occlusion on leaves.
+- Item 400 at `f9f75802`. The leaves' outline.
 
 ## 2026-12-29
 

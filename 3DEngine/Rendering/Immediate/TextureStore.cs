@@ -59,6 +59,8 @@ internal sealed class TextureStore
     private readonly Dictionary<int, System.Numerics.Vector3> _averages = [];
     // Each texture's channels averaged as the levels they hold, for a map of data rather than color.
     private readonly Dictionary<int, System.Numerics.Vector3> _levels = [];
+    // The alphas of each texture with a pixel less than solid.
+    private readonly Dictionary<int, TextureAlphas> _alphas = [];
     private readonly HashSet<int> _targets = [];
     // Cube textures, whose pixels are six faces and which nothing writes after they are made.
     private readonly HashSet<int> _cubes = [];
@@ -84,8 +86,7 @@ internal sealed class TextureStore
             var id = _next++;
             _live[id] = (width, height, filter, mipmaps, TextureWrap.Repeat);
             _uploads.Add(new Upload(id, rgba, width, height, filter, Mipmaps: mipmaps));
-            if (HasPartialAlpha(rgba)) _translucent.Add(id);
-            (_averages[id], _levels[id]) = (Average(rgba, width), Levels(rgba, width));
+            Measure(id, rgba, width);
             return id;
         }
     }
@@ -122,9 +123,7 @@ internal sealed class TextureStore
         lock (_gate)
         {
             if (!_blocks.Contains(id)) return;
-            if (HasPartialAlpha(rgba)) _translucent.Add(id);
-            else _translucent.Remove(id);
-            (_averages[id], _levels[id]) = (Average(rgba, width), Levels(rgba, width));
+            Measure(id, rgba, width);
         }
     }
 
@@ -244,9 +243,7 @@ internal sealed class TextureStore
             if (!_live.TryGetValue(id, out var texture) || rgba.Length != texture.Width * texture.Height * 4 || _cubes.Contains(id) || _blocks.Contains(id))
                 return false;
             _uploads.Add(new Upload(id, rgba, texture.Width, texture.Height, texture.Filter, Mipmaps: texture.Mipmaps, Wrap: texture.Wrap));
-            if (HasPartialAlpha(rgba)) _translucent.Add(id);
-            else _translucent.Remove(id);
-            (_averages[id], _levels[id]) = (Average(rgba, texture.Width), Levels(rgba, texture.Width));
+            Measure(id, rgba, texture.Width);
             return true;
         }
     }
@@ -320,9 +317,7 @@ internal sealed class TextureStore
             if (!_live.TryGetValue(id, out var texture) || _cubes.Contains(id) || _blocks.Contains(id) || _targets.Contains(id)) return false;
             _live[id] = texture with { Width = width, Height = height };
             _uploads.Add(new Upload(id, rgba, width, height, texture.Filter, Mipmaps: texture.Mipmaps, Wrap: texture.Wrap));
-            if (HasPartialAlpha(rgba)) _translucent.Add(id);
-            else _translucent.Remove(id);
-            (_averages[id], _levels[id]) = (Average(rgba, width), Levels(rgba, width));
+            Measure(id, rgba, width);
             return true;
         }
     }
@@ -353,6 +348,7 @@ internal sealed class TextureStore
             _translucent.Remove(id);
             _averages.Remove(id);
             _levels.Remove(id);
+            _alphas.Remove(id);
             _targets.Remove(id);
             _cubes.Remove(id);
             _blocks.Remove(id);
@@ -428,6 +424,26 @@ internal sealed class TextureStore
     internal System.Numerics.Vector3? AverageLevels(int id)
     {
         lock (_gate) return _levels.TryGetValue(id, out var levels) ? levels : null;
+    }
+
+    /// <summary>
+    /// A texture's alphas and how it wraps, or null for one whose every pixel is solid or whose
+    /// pixels were never given whole.
+    /// </summary>
+    internal (TextureAlphas Alphas, TextureWrap Wrap)? AlphasOf(int id)
+    {
+        lock (_gate) return _alphas.TryGetValue(id, out var alphas) && _live.TryGetValue(id, out var texture) ? (alphas, texture.Wrap) : null;
+    }
+
+    // Reads from a texture's whole pixels what is kept of them, whether one is neither clear nor
+    // solid, their averages and their alphas.
+    private void Measure(int id, byte[] rgba, int width)
+    {
+        if (HasPartialAlpha(rgba)) _translucent.Add(id);
+        else _translucent.Remove(id);
+        (_averages[id], _levels[id]) = (Average(rgba, width), Levels(rgba, width));
+        if (TextureAlphas.Of(rgba, width) is { } alphas) _alphas[id] = alphas;
+        else _alphas.Remove(id);
     }
 
     // The mean of the same pixels' levels as they are.

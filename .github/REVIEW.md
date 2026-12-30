@@ -1,11 +1,13 @@
 # Review
 
-Reviewed up to `838d037c`, pushed on 2026-12-30, its run green on every job. Since `98f2714f` it
-holds item 399, leaves that take their gathered light whole, and reply 292. Reply 293 stands after
-it with the frame's times when the light in the voxels runs alone. Next is item 400, the leaves'
-outline, then item 401, the glow lights at the pixel, then item 365's binding in the order of reply
-293, once the module has committed its fill and its light. Items 374, 395, 396 and the cascades'
-other items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `f9f75802`, pushed on 2026-12-30, its run green on every job. Since `838d037c` it
+holds item 400, the alpha of leaves cut two levels finer, and the first part of item 401, the depth
+of cut meshes with a color at each vertex drawn before their color, with replies 293 to 296. Next is
+item 401's short search with the lamps' rays through a card's cut parts, then its try at no lamp ray
+where the lamps give too little to see, then item 365's binding of the module's fill and light, and
+the sum by tiles after it. A light cell sends its links once, so until the module's item 119 is in,
+the light starts from zeroed buffers once the store is filled. Items 374, 395, 396, 402 and the
+cascades' other items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -822,26 +824,6 @@ changes.
     nothing lit seen before reads 0. So the split's store keeps it from the lit room. It waits as
     item 395 does, and the voxels' light is read in the same turn.
 
-400. **The leaves' outline.** Written on 2026-12-30 from reply 293. A cut material's smaller levels
-    hold an alpha blurred over many leaves, so far off the cutoff draws lumps where the traced
-    reference shows needles. With the alpha at the largest level Bistro's tree goes from 0.0093 to
-    0.0148 in green, with the color there too to 0.0134, for 0.0135 in the reference, but it is
-    grainy, the step from a pixel to the next 0.0072 for 0.0040.
-
-    The alpha is read a level or two finer than the color, and its edge is drawn over the window's
-    samples, set about the cutoff by its slope across the pixel. There is no history. The depth
-    pass, the shadow maps and the model pass cut alike. If that flickers, the smaller levels' alpha
-    is raised instead until each lets as much through as the largest.
-
-    It holds when the tree's green reads 0.0125 or more, the step 0.0050 or less, Bistro's frame
-    takes at most 0.3 ms more, and on a walk the change from frame to frame lies nearer than today's
-    to that of the same walk drawn at twice the size and scaled down.
-
-    Built at `3a65e0ac`, reply 294, the alpha two levels finer. The run is red on macOS in the
-    item's own two rows (Verdict 172), so the item stays open until the level is read alike on every
-    device. The bounds of 0.0050 and 0.3 ms fell with the reply, the first since the doubled still
-    passes it too.
-
 401. **The glow lights at the pixel.** Written on 2026-12-30 from reply 293. They take about 33 ms
     of Bistro's 60 at rest with the split and 58 of 95 on the walk, at rest 24 of them in the model
     pass and 10 in the gather. The pass takes 26.5 ms at the walk's start and 44.7 at the tree's
@@ -868,9 +850,38 @@ changes.
     The marching pixels are counted anew on that. Render textures, mirrors and probes draw no depth
     first, and what it would save there is read when such a scene is next timed.
 
+    On that the marching pixels are 1.0% at the walk's start, 2.2% at the corner and 6.2% at the
+    walk's slowest place, and the model pass takes 4.61 and 10.77 ms with no march for 9.30 and
+    18.97. The limit to lights over a hundredth of the sum saves 0.6 and 0.2 ms and is off by 2 to
+    24% at the 99th of 100 of those pixels, so it is read again after the ring and against the
+    traced reference. Four lights alone are off by 7 to 19% in the mean and are out.
+
+    The ring is a short search of 4 by 4 points about the pixel, those that face its way first, and
+    under 0.002% of the pixels still march. By night it borrows from points on leaves that stand too
+    dark, since a lamp's ray took a whole card as solid, so both go in as one commit. A ray is
+    dimmed by the solid share of each card's own picture and gives up at a point of its own. It
+    holds when the whole frame is shorter than before at each of the Bistro places, Sponza's at rest
+    and on its walk stays within 0.3 ms, and leaves stand no darker against the trace by night. A
+    device without ray queries keeps the whole card.
+
+    At the corner by day the frame before it spends 18.9 ms in the model pass, 14.2 on combining the
+    bounced light, 12.8 on the lamps' shares, 7.1 on tracing and about 14 on the rest. The bounced
+    light is the larger part, so the order changes. A try at sending no lamp ray where the lamps
+    give under a thousandth of the point's light comes next, and is left if it saves less than 5 ms
+    at the corner by day or shows as a step at dusk. Then item 365's binding, which stands in for
+    the combining and the tracing, with the points that hold the lamps' shares kept without them.
+    The sum by tiles comes after it.
+
+402. **A row of the swept light that fails now and then.** Written on 2026-12-30 from reply 296. The
+    row of `SweptLightTests` on the lamps' light worked again where it changed found 29 cells other
+    than the whole pass at item 376 and 24 at item 400, each time once and in a full suite. Alone it
+    passed 24 of 24. The sweep is off by default and paused, so this waits until it is taken up. A
+    failed run keeps its output and which cells differ. If it turns a run red the job is run again
+    and the item comes first after the one at work.
+
 ## Verdicts
 
-Verdicts up to 166 and Verdicts 168 to 171 are settled and stand in REVIEW-ARCHIVE.md under Verdicts
+Verdicts up to 166 and Verdicts 168 to 172 are settled and stand in REVIEW-ARCHIVE.md under Verdicts
 settled.
 
 167. **Run 52108007656 of `1bb7dc5e`, red on linux (order) alone.** No test failed. The suite passed
@@ -882,17 +893,6 @@ settled.
     suite has stood near its limit since `f89f2330` brought that row, 4,068 MB in the run of
     `add5c8d7`. The job run again passed all 2,450, holding 3,836 MB at most. The cause is read in
     item 382, and the limit is not raised.
-
-172. **Run 52683601578 of `3a65e0ac`, red on macOS (3) in two rows of item 400.** The far pattern at
-    one sample shows over 0.132 of its pixels where the other devices read 0.26, and its shadow
-    darkens the wall by 3% for 11%. The job keeps no picture. A filtered read of such a pattern
-    passes the cutoff for 0.27 of its places at level 1, 0.14 at level 1.75 and 0.10 at level 2, so
-    the Mac reads the alpha about 0.8 of a level coarser than asked.
-
-    Whether it is the bias that is taken short or the device's own level that lies higher is not
-    known. A row that prints the level by the plain read, the bias, the gradient and the level
-    itself tells them apart. The alpha is then read by a quarter of the coordinate's gradient, the
-    same level by definition. The two rows' bounds stay, since they tell something true about a Mac.
 
 ## Decisions
 
@@ -1118,4 +1118,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 296 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 297 stand in REVIEW-ARCHIVE.md under Replies archived.

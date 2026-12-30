@@ -1547,8 +1547,14 @@ the field. A pixel works out the light of the four brightest in its reach by its
 normal, and takes the share of it let through from the points about it on its own plane
 (`gi_split_glow`, `glowGathered`). At `High` where the device traces rays a point finds that share
 by four rays to places on the faces, eight where the light is near, turned over each two by two
-points. Elsewhere it marches the field. Nothing of either differs from frame to frame. A pixel with
-no such point marches the field itself, as does every pixel of a surface the depth does not hold
+points. A card its texture's alpha cuts out lets through the part of its faces cut away, a number a
+copy read from the part of the texture its mesh shows (`SceneFieldRenderer.CoverOf`). A ray ends
+where the parts of the cards it met come together under a level of its own (`meshPassed`), and the
+levels lie evenly from 0 to 1, so the rays bring that part of the light between them. Elsewhere the
+point marches the field, which holds the whole card as solid. Nothing of either differs from frame
+to frame. A pixel with no such point takes the share of the points among the sixteen about it that
+stand within a cell of it, those that face as it does before any other (`glowGatheredNear`). With
+none so near it marches the field itself, as does every pixel of a surface the depth does not hold
 whole.
 
 A ray's hit takes every glow light in its reach by the same form, those under a 32nd of the largest
@@ -1568,8 +1574,9 @@ about each point of its depth. It holds no probes and sends no rays from the vie
 `gi.reference` path traces the window's picture through the window's meshes (`gi_reference.slang`,
 `BounceReference`), and `gi.compare` and `gi.difference` set a frame against it. Its rays pass a
 masked copy where the texture's alpha cuts it out (`faceMet`), so a leaf painted on a card takes the
-light that comes between its neighbors. The split's rays, the field and the shapes they are marched
-through take the whole card as solid. `gi.split_cause` writes what each point's gather was read by
+light that comes between its neighbors. The rays from the points to the glow lights pass it by the
+part cut away. The split's other rays, the field and the shapes they are marched through take the
+whole card as solid. `gi.split_cause` writes what each point's gather was read by
 (`SplitCauses`), and `gi.state` says what runs. The page on [global
 illumination](../docs/global-illumination.md) holds the times of every pass and the distance from
 the reference at Sponza.
@@ -1601,7 +1608,7 @@ Each of these stands in the build. The guide's
 
 ## 5. Render targets and post processing
 
-The window and every render target are drawn at `Config.Samples` samples a pixel, 4 by default,
+The window and every render target are drawn at `Config.Samples` samples a pixel, 2 by default,
 rounded down to what the device can multisample color and depth at. With more than one sample a
 pass draws into a multisampled color image and depth image and resolves the color into the frame
 image or the target's sampled image when it ends, and a target's depth too. A pipeline rasterizes

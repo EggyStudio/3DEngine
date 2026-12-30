@@ -38,9 +38,13 @@ namespace Engine;
 /// model pass draws nothing there, or 0 for a copy nothing is cut out of. The split's rays meet
 /// the whole of its faces.
 /// </param>
+/// <param name="Cover">
+/// The part of its faces the cutoff leaves standing, 1 for a copy nothing is cut out of, by which
+/// the rays to the glow lights pass it.
+/// </param>
 internal readonly record struct RayInstance(object Mesh, Matrix4x4 World, Vector3 Color, Vector3 Emission, float Roughness = 1, float Metallic = 0, bool Carried = false,
     float LightThrough = 0, int Texture = 0, int NormalMap = 0, float NormalScale = 0, Vector3 Tint = default, float Blend = 0, bool DoubleSided = true,
-    bool EyeAlone = false, float Cutoff = 0);
+    bool EyeAlone = false, float Cutoff = 0, float Cover = 1);
 
 /// <summary>
 /// The window's meshes as the device's ray tracing sees them, a bottom-level acceleration structure
@@ -172,7 +176,8 @@ internal static unsafe class GpuRayScenes
     }
 
     private const uint CullDisableAndOpaque = 0x1 | 0x4;
-    // A blended copy's flags, its faces left to the query that meets them, opaque to none.
+    // The flags of a blended copy and of one cut out by its texture, whose faces are left to the
+    // query that meets them.
     private const uint CullDisableAndNotOpaque = 0x1 | 0x8;
 
     /// <summary>
@@ -472,7 +477,9 @@ internal static unsafe class GpuRayScenes
             var geometry = new VkAccelerationStructureGeometryKHR
             {
                 geometryType = VkGeometryTypeKHR.Triangles,
-                flags = VkGeometryFlagsKHR.Opaque,
+                // A ray meets each face once, since each face of a cut copy takes a part of its
+                // light (meshPassed in meshrays.slang).
+                flags = VkGeometryFlagsKHR.Opaque | VkGeometryFlagsKHR.NoDuplicateAnyHitInvocation,
             };
             geometry.geometry.triangles = new VkAccelerationStructureGeometryTrianglesDataKHR
             {
@@ -533,12 +540,12 @@ internal static unsafe class GpuRayScenes
                     Row1 = new Vector4(m.M12, m.M22, m.M32, moved.Y),
                     Row2 = new Vector4(m.M13, m.M23, m.M33, moved.Z),
                     IndexAndMask = (uint)i | ((instance.EyeAlone ? EyeMask : instance.Blend > 0 ? BlendedMask : SolidMask) << 24),
-                    OffsetAndFlags = (instance.Blend > 0 ? CullDisableAndNotOpaque : CullDisableAndOpaque) << 24,
+                    OffsetAndFlags = (instance.Blend > 0 || instance.Cover < 1 ? CullDisableAndNotOpaque : CullDisableAndOpaque) << 24,
                     Structure = mesh.Address,
                 };
                 shaded[i] = new SurfaceRecord
                 {
-                    Color = new Vector4(instance.Color, 1),
+                    Color = new Vector4(instance.Color, instance.Cover),
                     Emission = new Vector4(instance.Emission, instance.Carried ? 1 : 0),
                     FirstCorner = (uint)mesh.FirstCorner,
                     Roughness = instance.Roughness,

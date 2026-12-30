@@ -28,11 +28,12 @@ internal sealed partial class GlobalIlluminationRenderer
             _rays.Reserved = renderWorld.TryGet<GlobalIlluminationSettings>()!.ReservedRayCorners;
             var copies = _rayCopies;
             copies.Clear();
+            var textures = renderWorld.TryGet<TextureStore>();
             // A mesh over shader buffers, whose triangles the CPU does not hold, is passed over.
             foreach (var (instance, skinned) in fields.Drawn)
                 if (!skinned && fields.HoldsTriangles(instance.Vertices)) copies.Add(new RayInstance(instance.Vertices, instance.World, instance.Color, instance.Emission, instance.Roughness, instance.Metallic,
                     plan is not null && fields.Carried(instance, plan.CellSize), instance.LightThrough, instance.Texture, instance.NormalMap, instance.NormalScale, instance.Tint,
-                    Cutoff: instance.Cutoff));
+                    Cutoff: instance.Cutoff, Cover: fields.CoverOf(instance, textures)));
             // The blended copies after every solid one, so a solid copy's place among them is the
             // same with them as without.
             foreach (var (instance, blend, eyeAlone) in fields.Blended)
