@@ -1587,9 +1587,17 @@ A point the store holds no cell of light for takes the light of the points near 
 way, and none where there are none (`windowGatheredAbout`). The light from beyond the probes never
 stands in for it, so a closed room shows no sky where the store has too few cells.
 
-What moves is not in the store. The sun, the sky and four point lamps light it, and the spot lights
-and the glow lights do not. The fog, the probes and the render targets take the light from beyond
-the probes, as the window does while the store is first filled and after a jump of the eye.
+What moves is not cut into those boxes. A mesh with its look is filled once in a space of its own
+when it is first drawn moving, and each place it is drawn at is a copy, which the rays walk through
+beside the boxes (`VoxelMovers`, the module's `rc_voxel_copies.slang`). The light about a copy that
+moves is found again, by up to 4,096 rays a frame, so a mesh's shade and the light it sends back go
+with it. Once a mesh has come to rest and the boxes are filled with it, its copy goes. A mesh that
+bends, as a skinned one does, is in neither, so the rays pass through it. While anything moves every
+pass of the light has work in each frame, so the light takes longer than in a still world.
+
+The sun, the sky and four point lamps light the store, and the spot lights and the glow lights do
+not. The fog, the probes and the render targets take the light from beyond the probes, as the window
+does while the store is first filled and after a jump of the eye.
 
 Two things of its picture stand open. Along the edges of bars and reveals some points find no cell
 of light of their own width, and take the light of one four times as wide or of the points about

@@ -17,6 +17,9 @@ internal sealed partial class GlobalIlluminationRenderer
     private VoxelBoxes? _voxelBoxes;
     private VoxelLightFrames? _voxelFrames;
 
+    // What moves in the store, from the first frame a mesh moved in.
+    private VoxelMovers? _voxelMovers;
+
     // The color a surface sends light back in by its color, its roughness and its metal.
     private readonly Dictionary<(Vector3, float, float), Vector3> _sentColors = [];
 
@@ -44,6 +47,9 @@ internal sealed partial class GlobalIlluminationRenderer
     /// <summary>The boxes of the voxel store's levels, or null where there is none.</summary>
     internal VoxelBoxes? VoxelBoxes => _voxelBoxes;
 
+    /// <summary>What moves in the voxel store, or null where nothing did.</summary>
+    internal VoxelMovers? VoxelMovers => _voxelMovers;
+
     // Whether the light is taken from the voxel store in place of the split cascades, where the
     // program asks for it and the device made its kernels.
     private bool LightsVoxels(RenderWorld renderWorld, GraphicsDevice device) =>
@@ -66,11 +72,12 @@ internal sealed partial class GlobalIlluminationRenderer
             return;
         }
         if (WindowGather(renderContext, renderWorld, device, swept: false) is not { } view) return;
+        _voxelMovers?.Stand(window.Eye, _voxelBoxes!.Corners);
         Span<float> numbers = stackalloc float[VoxelLightFrames.Floats];
         _voxelFrames!.Write(numbers, _voxelBoxes!.Corners, _voxelLit, MemoryMarshal.Read<Matrix4x4>(view.View.AsSpan(160)), window.Eye,
-            new Extent2D(view.Surface.Width, view.Surface.Height), renderWorld.TryGet<ModelRenderer>()?.EnvironmentSource);
+            new Extent2D(view.Surface.Width, view.Surface.Height), renderWorld.TryGet<ModelRenderer>()?.EnvironmentSource, _voxelMovers);
         _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordVoxelLight(renderContext.CommandBuffer, _voxels!, _voxelLight!,
-            new GlobalIlluminationStages.VoxelLit(_lights!, field, environment, environmentSampler, _rays), view, numbers, _voxelFrames.Steps, _glowMarched > 0)));
+            new GlobalIlluminationStages.VoxelLit(_lights!, field, environment, environmentSampler, _rays), view, numbers, _voxelFrames.Steps, _glowMarched > 0, _voxelMovers)));
     }
 
     // Records what the frame fills of the voxel store, its buffers made once the field holds the
@@ -78,17 +85,38 @@ internal sealed partial class GlobalIlluminationRenderer
     private bool FillVoxels(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, SceneFieldRenderer fields, SceneFieldPlan plan, Vector3 eye)
     {
         if (!TakeVoxelScene(renderWorld, device, fields, plan)) return false;
-        if (_voxels!.Refused(device, _frame) is var (work, refused)
-            && _voxelBoxes!.Refuse(work, refused, _voxelScene!) is > 0 and var lost)
-            Logger.Warn($"The voxel store has no room for {lost} regions of the scene, whose surfaces its rays pass through.");
-        if (_voxelBoxes!.Next(_voxelScene!, eye) is { } next)
-            _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordVoxelFill(renderContext.CommandBuffer, _voxels, _voxelMeshes!, _voxelBoxes, next, _frame)));
+        if (_voxels!.Refused(device, _frame) is var (work, refused))
+        {
+            if (work.Batch.OfThings) _voxelMovers?.Refuse(work);
+            else if (_voxelBoxes!.Refuse(work, refused, _voxelScene!) is > 0 and var lost)
+                Logger.Warn($"The voxel store has no room for {lost} regions of the scene, whose surfaces its rays pass through.");
+        }
+        if (FillMovers(renderContext, renderWorld, device, fields, plan)) return true;
+        if (_voxelBoxes!.Next(_voxelScene!, eye) is not { } next) return _voxelBoxes.Shown;
+        if (next.Clears) _voxelMovers?.Forget();
+        _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordVoxelFill(renderContext.CommandBuffer, _voxels, _voxelMeshes!, _voxelBoxes, next, _frame)));
         if (_voxelChanges.Count > 0 && !_voxelBoxes.Changes)
         {
             foreach (var box in _voxelChanges) _voxelFrames!.Change(box);
             _voxelChanges.Clear();
         }
         return _voxelBoxes.Shown;
+    }
+
+    // Takes what moves once the levels are shown, and says whether the frame fills a thing that
+    // came. The still meshes wait for the frame after it, since a frame's batch fills the one or
+    // the other.
+    private bool FillMovers(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, SceneFieldRenderer fields, SceneFieldPlan plan)
+    {
+        if (!_voxelBoxes!.Shown || _voxelMovers is null && !plan.AnyMoves) return false;
+        _voxelMovers ??= new VoxelMovers(GpuVoxelStore.Form);
+        _voxelMovers.Take(fields.MovingMeshes(renderWorld.TryGet<TextureStore>()).Select(CopyOf), _voxelBoxes.Changes, _frame);
+        if (_voxelMovers.Next() is not var (work, scene)) return false;
+        if (_voxelMovers.LostAnew() is > 0 and var lost) Logger.Warn($"The voxel store has no room for {lost} meshes that move, whose surfaces its rays pass through.");
+        var meshes = GpuVoxelMeshes.Create(device, scene, fields, null);
+        _retired.Add((_frame, meshes));
+        _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordVoxelFill(renderContext.CommandBuffer, _voxels!, meshes, _voxelBoxes, work, _frame)));
+        return true;
     }
 
     // Takes the still meshes the store is filled from, again where the field built itself again
@@ -141,7 +169,7 @@ internal sealed partial class GlobalIlluminationRenderer
         RetireVoxel(_voxels);
         RetireVoxel(_voxelMeshes);
         RetireVoxel(_voxelLight);
-        (_voxels, _voxelMeshes, _voxelLight, _voxelScene, _voxelBoxes, _voxelFrames) = (null, null, null, null, null, null);
+        (_voxels, _voxelMeshes, _voxelLight, _voxelScene, _voxelBoxes, _voxelFrames, _voxelMovers) = (null, null, null, null, null, null, null);
         _voxelChanges.Clear();
     }
 

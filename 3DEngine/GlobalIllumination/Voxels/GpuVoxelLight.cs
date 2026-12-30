@@ -12,7 +12,7 @@ internal sealed class GpuVoxelLight : IDisposable
 {
     private static readonly string[] Names = ["cells", "links", "light", "table", "lists"];
 
-    private GpuVoxelLight(IBuffer[] held, IBuffer numbers) => (Held, Numbers) = (held, numbers);
+    private GpuVoxelLight(IBuffer[] held, IBuffer numbers, IBuffer copies) => (Held, Numbers, Copies) = (held, numbers, copies);
 
     /// <summary>
     /// The light's cells, their links, what they send, the table they are found in and its lists,
@@ -23,13 +23,16 @@ internal sealed class GpuVoxelLight : IDisposable
     /// <summary>The frame's numbers (<see cref="VoxelLightFrames.Write"/>).</summary>
     public IBuffer Numbers { get; }
 
+    /// <summary>What moves in the store and where it stands (<see cref="VoxelMovers"/>).</summary>
+    public IBuffer Copies { get; }
+
     /// <summary>
     /// Whether no frame has worked it out yet, so the first clears what its memory held.
     /// </summary>
     public bool Anew { get; set; } = true;
 
     /// <summary>The bytes of GPU memory it takes.</summary>
-    public ulong Bytes => Held.Aggregate(Numbers.Description.Size, (sum, buffer) => sum + buffer.Description.Size);
+    public ulong Bytes => Held.Aggregate(Numbers.Description.Size + Copies.Description.Size, (sum, buffer) => sum + buffer.Description.Size);
 
     /// <summary>Makes the buffers for a shape, what they hold not yet written.</summary>
     public static GpuVoxelLight Create(GraphicsDevice device, VoxelLightShape shape)
@@ -42,13 +45,16 @@ internal sealed class GpuVoxelLight : IDisposable
         }).ToArray();
         var numbers = device.CreateBuffer(new BufferDesc(4 * VoxelLightFrames.Floats, BufferUsage.Uniform | BufferUsage.TransferDst));
         device.Name(numbers, "Voxel light's numbers");
-        return new GpuVoxelLight(held, numbers);
+        var copies = device.CreateBuffer(new BufferDesc(4 * (ulong)VoxelMovers.Shape.Uints, BufferUsage.Storage | BufferUsage.TransferDst));
+        device.Name(copies, "Voxel light's copies");
+        return new GpuVoxelLight(held, numbers, copies);
     }
 
     /// <inheritdoc />
     public void Dispose()
     {
         Numbers.Dispose();
+        Copies.Dispose();
         foreach (var buffer in Held) buffer.Dispose();
     }
 }
@@ -62,7 +68,7 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
     /// <summary>
     /// The floats of a frame's numbers, as <c>gi_voxel_light.slang</c> lays them out.
     /// </summary>
-    public const int Floats = 176;
+    public const int Floats = 180;
 
     /// <summary>
     /// The shape of the light, the module's defaults but for the cells of the points seen where
@@ -70,11 +76,13 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
     /// </summary>
     public VoxelLightShape Shape { get; } = viewCells is { } cells ? new() { ViewCells = cells } : new();
 
-    private static readonly VoxelLightSettings Settings = new();
+    // Up to 4,096 rays a frame find the light beside what moves again, since with fewer the light
+    // on a mesh that stops takes more frames to come to rest.
+    private static readonly VoxelLightSettings Settings = new() { MovingRays = 4_096 };
 
     // Where the numbers lie, in floats.
     private const int StoreAt = 28, EyeAt = 32, CornerAt = 36, RightAt = 40, DownAt = 44, AheadAt = 48, SizeAt = 52, ShapeAt = 56, AsksAt = 60, WidthsAt = 64,
-        TurnAt = 68, BoxesAt = 72, LampsAt = 136, SunAt = 168;
+        TurnAt = 68, BoxesAt = 72, LampsAt = 136, SunAt = 168, CopiesAt = 176;
 
     // Where the frame's lights lie among the floats of theirs (gi.slang), the sun's way and its
     // color, the sky's color with whether an environment map colors it, their count and the first
@@ -165,7 +173,9 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
     /// <param name="eye">The eye in the world.</param>
     /// <param name="size">The depth's texels.</param>
     /// <param name="sky">The environment map the light from all around is read from.</param>
-    public void Write(Span<float> to, IReadOnlyList<Vector3> corners, ReadOnlySpan<float> given, Matrix4x4 fromEye, Vector3 eye, Extent2D size, object? sky)
+    /// <param name="movers">What moves in the store, where anything did.</param>
+    public void Write(Span<float> to, IReadOnlyList<Vector3> corners, ReadOnlySpan<float> given, Matrix4x4 fromEye, Vector3 eye, Extent2D size, object? sky,
+        VoxelMovers? movers = null)
     {
         to.Clear();
         TakeLamps(given, eye);
@@ -199,6 +209,7 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
             Put(to, LampsAt + 4 * (_lamps.Length + l), _sent[l] * MathF.PI, 0);
         }
 
+        movers?.Copies.Tell(_changes);
         var turn = _changes.Next(corners, sunned ? way : null, _lamps);
         if (turn is { } moves)
         {
@@ -207,6 +218,7 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
             {
                 Put(to, BoxesAt + 8 * b, moves.Boxes[b].Low, moves.Boxes[b].Margin);
                 Put(to, BoxesAt + 8 * b + 4, moves.Boxes[b].High, 0);
+                uints[BoxesAt + 8 * b + 7] = moves.Boxes[b].Copy;
             }
         }
         (uints[StoreAt], uints[StoreAt + 1], uints[StoreAt + 2], uints[StoreAt + 3]) =
@@ -214,7 +226,10 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
         (uints[SizeAt], uints[SizeAt + 1], uints[SizeAt + 2], uints[SizeAt + 3]) = (size.Width, size.Height, _frame++, Anew(to, given, sky) ? 1u : 0u);
         (uints[ShapeAt], uints[ShapeAt + 1], uints[ShapeAt + 2], uints[ShapeAt + 3]) =
             ((uint)Shape.ViewCells, (uint)Shape.EndCells, (uint)Shape.TableSlots - 1, (uint)Shape.Rays);
-        (uints[AsksAt], uints[AsksAt + 1], uints[AsksAt + 2], uints[AsksAt + 3]) = ((uint)Shape.Asks, (uint)Settings.JumpAsks, (uint)Settings.JumpFrames, 0);
+        (uints[AsksAt], uints[AsksAt + 1], uints[AsksAt + 2], uints[AsksAt + 3]) = ((uint)Shape.Asks, (uint)Settings.JumpAsks, (uint)Settings.JumpFrames, turn is { Moves: true } ? 1u : 0u);
+        var copies = VoxelMovers.Shape;
+        (uints[CopiesAt], uints[CopiesAt + 1], uints[CopiesAt + 2], uints[CopiesAt + 3]) =
+            ((uint)copies.Copies, (uint)copies.Things, (uint)copies.Entries, (uint)Settings.MovingRays);
         (to[WidthsAt], to[WidthsAt + 1]) = (Settings.CellPixels, Settings.EndPixels);
         Shape.Steps(_steps, (int)size.Width, (int)size.Height, turn);
     }

@@ -12,13 +12,16 @@ internal readonly record struct VoxelStride(int Level, int Axis, bool Up);
 /// <summary>
 /// What a frame does to the voxel store, in the order it is recorded.
 /// </summary>
-internal sealed class VoxelWork(VoxelStoreShape shape, int began)
+internal sealed class VoxelWork(VoxelStoreShape shape, int began, bool things = false)
 {
     /// <summary>Whether every region is let go first.</summary>
     public bool Clears { get; set; }
 
     /// <summary>The regions filled, those of each level under a row of its own.</summary>
-    public VoxelBatch Batch { get; } = new(shape);
+    public VoxelBatch Batch { get; } = new(shape, things);
+
+    /// <summary>The things its batch fills, by their numbers (<see cref="VoxelMovers"/>).</summary>
+    public List<int> Things { get; } = [];
 
     /// <summary>The steps of the levels' boxes after it.</summary>
     public List<VoxelStride> Strides { get; } = [];

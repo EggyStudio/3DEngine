@@ -241,4 +241,47 @@ public sealed class VoxelLightTests(ITestOutputHelper output) : IDisposable
         after.Average().Should().BeApproximately(before.Average(), 0.03f, "the same block stands before the eye");
         after.Zip(before).Should().AllSatisfy(pair => pair.First.Should().BeApproximately(pair.Second, 0.1f));
     }
+
+    [NeedsVulkanFact]
+    public void A_Cube_That_Moves_Shades_The_Floor_As_One_That_Stood_There_From_The_Start()
+    {
+        var block = Open(voxels: true, sky: 1);
+        void Draw(float x, float turn = 0) => Frame(new(0, 2.5f, 6), new(0, 0, 0), () =>
+        {
+            Block(block, new(-20, -1, -20), new(20, 0, 20));
+            DrawModelEx(block, new(x, 1.1f, 0), Vector3.UnitY, turn, new(2, 2, 2), new Color(200, 200, 200));
+        });
+        void Rest(float x, int frames, float turn = 0)
+        {
+            for (int frame = 0; frame < frames; frame++) Draw(x, turn);
+        }
+        UntilShown(() => Draw(1.5f));
+        Rest(1.5f, 150);
+        Renderer.VoxelMovers.Should().BeNull("nothing moved yet");
+        var stood = Rows();
+        SetVoxelLight(false);
+        Rest(-1.5f, 40);
+        SetVoxelLight(true);
+        UntilShown(() => Draw(-1.5f));
+        Rest(-1.5f, 150);
+        var left = Rows();
+        for (int frame = 1; frame <= 60; frame++) Draw(-1.5f + 0.05f * frame, 6 * frame);
+        var passing = Rows();
+        Rest(1.5f, 100);
+        var moved = Rows();
+        (Renderer.VoxelMovers!.Copies.Standing, Renderer.VoxelMovers.Read).Should().Be((1, true), "the cube stands as a copy");
+        var (own, same, on) = (Apart(left, stood), Apart(moved, stood), Apart(passing, stood));
+        output.WriteLine($"where it came from {own:F4}, as it came {on:F4}, at rest there {same:F4} from the cube that stood there");
+        own.Should().BeGreaterThan(0.05f, "the shade goes with the cube");
+        same.Should().BeLessThan(0.01f, "the light about it is that of a cube that stood there");
+        on.Should().BeLessThan(own / 2, "and follows it as it goes");
+        // Its copy goes once the store is filled with it, and the light stays.
+        Rest(1.5f, 1100);
+        Renderer.VoxelMovers.Copies.Standing.Should().Be(0, "it is one of the still meshes again");
+        Apart(Rows(), stood).Should().BeLessThan(0.01f);
+    }
+
+    // The mean of how far two pictures' points are apart where both show a surface.
+    private static float Apart(float[][] a, float[][] b) =>
+        a.SelectMany(row => row).Zip(b.SelectMany(row => row)).Where(pair => pair.First >= 0 && pair.Second >= 0).Average(pair => MathF.Abs(pair.First - pair.Second));
 }

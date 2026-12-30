@@ -337,6 +337,23 @@ internal sealed partial class SceneFieldPlan
     /// <summary>Whether a mesh drawn this frame is still, built into the cascades around it rather than stamped.</summary>
     public bool IsStill(in Instance instance) => _still.ContainsKey(instance);
 
+    /// <summary>
+    /// Whether the mesh at a place among those drawn this frame moved and is not still yet, one
+    /// that bends aside.
+    /// </summary>
+    public bool Moves(int place) => !_orderSkinned[place] && _orderFrames[place] < Settled && _orderMovedAt[place] != Never;
+
+    /// <summary>Whether any mesh drawn this frame moves (<see cref="Moves"/>).</summary>
+    public bool AnyMoves
+    {
+        get
+        {
+            for (int place = 0; place < _orderCount; place++)
+                if (Moves(place)) return true;
+            return false;
+        }
+    }
+
     /// <summary>Whether the last frame drew the meshes the frame before did in the same order, and was read by place.</summary>
     public bool ReadByPlace { get; private set; }
 

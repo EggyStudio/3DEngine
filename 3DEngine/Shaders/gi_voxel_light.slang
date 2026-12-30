@@ -16,6 +16,10 @@ import screenmarch;
 const uint lightPass = 0;
 static const uint PixelsPass = 18u;
 
+// The first of the passes made for a frame in which copies may stand, the same in the same order,
+// and the two that lay the copies into their grids after them.
+static const uint CopiesPass = 20u, GridsEmptied = 40u, CopiesStood = 41u;
+
 // The most levels a store has here.
 static const uint MostLevels = 7u;
 
@@ -42,19 +46,23 @@ struct VoxelLightNumbers
     // The cells of the view and of the rays' ends, the table's slots less one and a frame's rays.
     uint4 shape;
     // The asks of a frame, those past which the eye has jumped, the frames after a jump that send
-    // all the rays there is room for, and whether a face's way is taken from the depth's slope.
+    // all the rays there is room for, and whether a copy moved in the turn.
     uint4 asks;
     // xy: how many texels wide a cell of the view and an end are at least.
     float4 widths;
     // The turn's frame, its boxes, the lights that moved and those that came back to their place.
     uint4 turn;
-    // xyz: a box's low corner and its high one. w: the low one's margin.
+    // xyz: a box's low corner and its high one. w: the low one's margin and in the bits of the
+    // high one's the copy whose places it holds (VoxelLightBox).
     float4 boxes[2u * VoxelLightBoxes];
     // xyz: a lamp's place in the world and its light. w: 1 at the place of one that stands.
     float4 lamps[2u * VoxelLamps];
     // xyz: the way to the sun. w: 1 where there is one.
     float4 sunWay;
     float4 sunLight;
+    // The copies, things and entries there is room for, and the rays of a frame that copies which
+    // move may ask for.
+    uint4 copies;
 };
 [[vk::binding(0, 0)]]
 ConstantBuffer<VoxelLightNumbers> numbers;
@@ -116,8 +124,23 @@ RWTexture2D<float4> skies;
 [[vk::binding(16, 0)]]
 ConstantBuffer<ScreenView> view;
 
+// What moves and where it stands (VoxelMovers), as the rays read it and as the passes that lay it
+// into its grids write it.
+[[vk::binding(17, 0)]]
+StructuredBuffer<uint> movers;
+
+[[vk::binding(18, 0)]]
+RWStructuredBuffer<Atomic<uint>> moverGrids;
+
 groupshared Atomic<uint> groupClaims[VoxelLookClaims];
 groupshared uint groupNotes[VoxelLookNotes];
+
+struct Read : IVoxelReads
+{
+    StructuredBuffer<uint> uints;
+
+    uint load(uint index) { return uints[index]; }
+};
 
 struct Write : IVoxelWrites
 {
@@ -190,6 +213,47 @@ struct Store : IVoxelStore
     uint recordAt(uint index) { return records[index]; }
 };
 
+// Whether copies may stand in the frame, by the passes made for it.
+bool copiesStand() { return lightPass >= CopiesPass; }
+
+VoxelCopyShape copyShapeOf()
+{
+    VoxelCopyShape shape;
+    shape.copies = numbers.copies.x;
+    shape.things = numbers.copies.y;
+    shape.entries = numbers.copies.z;
+    return shape;
+}
+Read copyReads()
+{
+    Read all = { movers };
+    return all;
+}
+
+// The places of the store's levels and of the copies beside them.
+struct Places : IVoxelPlaces
+{
+    Store store;
+
+    uint levels() { return store.levels(); }
+    int side() { return store.side(); }
+    VoxelLevel levelAt(uint level) { return store.levelAt(level); }
+    bool moves() { return copiesStand(); }
+    VoxelPose poseOf(uint copy) { return voxelPoseOf(copyShapeOf(), copyReads(), copy); }
+};
+
+// The rays through the store, and through the copies where they may stand.
+struct Rays : IVoxelRays
+{
+    Store store;
+
+    VoxelMet met(float3 origin, float3 way, float to, float3 face, uint seed)
+    {
+        return copiesStand() ? walkVoxelsAndCopies(store, copyShapeOf(), copyReads(), origin, way, to, face, true, seed)
+                             : walkVoxels(store, origin, way, to, face, true, seed);
+    }
+};
+
 struct Lamps : IVoxelLamps
 {
     VoxelLamp lampAt(uint index)
@@ -210,7 +274,7 @@ struct Boxes : IVoxelLightBoxes
         box.low = numbers.boxes[2u * index].xyz;
         box.high = numbers.boxes[2u * index + 1u].xyz;
         box.margin = numbers.boxes[2u * index].w;
-        box.copy = 0u;
+        box.copy = asuint(numbers.boxes[2u * index + 1u].w);
         return box;
     }
 };
@@ -255,6 +319,34 @@ float3 normalAt(int2 texel, float3 fromEye)
     return isDrawn(given.w) ? normalize(given.xyz) : slopeAt(texel, fromEye);
 }
 
+// Whether a copy stands in the cell of a grid that holds a place.
+bool standsAbout(float3 p)
+{
+    VoxelCopyShape shape = copyShapeOf();
+    for (uint grid = 0u; grid < VoxelGrids; grid++)
+    {
+        if (voxelStandingIn(copyReads(), grid) == 0u)
+            continue;
+        float3 low = float3(asfloat(movers[4u * grid]), asfloat(movers[4u * grid + 1u]), asfloat(movers[4u * grid + 2u]));
+        int3 cell = int3(floor((p - low) / asfloat(movers[4u * grid + 3u])));
+        if (any(cell < 0) || any(cell > 63))
+            continue;
+        uint bit = voxelCodeOf(cell) & 63u;
+        if ((movers[voxelGridBitsAt(shape, grid, cell) + (bit >> 5)] & 1u << (bit & 31u)) != 0u)
+            return true;
+    }
+    return false;
+}
+
+// The width of the finest cells that stand about a place.
+float cellAbout(float3 p)
+{
+    uint level = 0u;
+    while (level + 1u < numbers.store.x && (any(p < numbers.levels[level].xyz) || any(p > numbers.levels[level].xyz + numbers.levels[level].w * numbers.store.y)))
+        level++;
+    return numbers.levels[level].w;
+}
+
 // The window's depth as the light reads it, with the way of each texel's face and that of the
 // normal it is shaded by.
 struct WindowPicture : IVoxelPicture
@@ -272,8 +364,22 @@ struct WindowPicture : IVoxelPicture
         return way << 16 | (isDrawn(held) && !isSeeThrough(held) ? voxelWayBits(faceOfAlpha(held)) : way);
     }
 
-    // The store holds what stands still alone.
-    uint copyAt(uint2 pixel) { return 0u; }
+    // The copy is told by what a short ray onto the pixel's face meets, half a cell to either
+    // side of it, where a copy stands about the pixel.
+    uint copyAt(uint2 pixel)
+    {
+        if (!copiesStand())
+            return 0u;
+        int2 texel = int2(pixel);
+        float3 fromEye = fromEyeAt(texel, depthOf(texel)), p = numbers.eye.xyz + fromEye;
+        if (!standsAbout(p))
+            return 0u;
+        float held = surfaceNormals.Load(int3(texel, 0)).w, near = 0.5 * cellAbout(p);
+        float3 face = isDrawn(held) && !isSeeThrough(held) ? faceOfAlpha(held) : slopeAt(texel, fromEye);
+        Store store;
+        VoxelMet met = walkVoxelsAndCopies(store, copyShapeOf(), copyReads(), p + face * near, -face, 2.0 * near, face, false, 0u);
+        return met.kind == VoxelMissed ? 0u : met.copy;
+    }
 };
 
 VoxelLightShape shapeOf()
@@ -308,7 +414,7 @@ VoxelLightFrame frameOf()
     frame.noises = numbers.down.w;
     frame.jumpAsks = numbers.asks.y;
     frame.jumpFrames = numbers.asks.z;
-    frame.movingRays = 0u;
+    frame.movingRays = numbers.copies.w;
     frame.slope = false;
     frame.draw = 0u;
     return frame;
@@ -322,7 +428,7 @@ VoxelLightTurn turnOf()
     turn.lights = numbers.turn.z;
     turn.back = numbers.turn.w;
     turn.opens = numbers.store.w != 0u;
-    turn.moves = false;
+    turn.moves = numbers.asks.w != 0u;
     return turn;
 }
 
@@ -351,9 +457,14 @@ void computeMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID, uint3
     VoxelLightShape shape = shapeOf();
     VoxelLightFrame frame = frameOf();
     Store store;
-    VoxelStoreRays<Store> rays = { store };
-    VoxelStill<Store> places = { store };
-    switch (lightPass)
+    Rays rays = { store };
+    Places places = { store };
+    if (lightPass == GridsEmptied)
+        emptyVoxelGrids(copyShapeOf(), shares(moverGrids), i);
+    if (lightPass == CopiesStood)
+        standVoxelCopies(copyShapeOf(), shares(moverGrids), i);
+    uint pass = lightPass % CopiesPass;
+    switch (lightPass < GridsEmptied ? pass : PixelsPass)
     {
     case 0:
         if (i == 0u)
@@ -384,7 +495,7 @@ void computeMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID, uint3
     case 19: sweepVoxelLights(shape, frame, places, shares(cells), writes(links), shares(table), shares(lists), i); break;
     }
     // The pixels' pass by itself, since a barrier stands where every thread of a group comes by.
-    if (lightPass == PixelsPass)
+    if (pass == PixelsPass)
     {
         uint2 at = 8u * group.xy + uint2(local.x & 7u, local.x >> 3);
         clearVoxelLooks(GroupClaims(), GroupNotes(), local.x);

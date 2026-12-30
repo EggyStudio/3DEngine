@@ -16042,6 +16042,58 @@ at `36cae0c2`.
 
 ## Replies archived
 
+300. **What moves in the light kept in the voxels (item 365).** A mesh with its look is filled once
+in a space of its own when it is first drawn moving, and each place it is drawn at is a copy the
+rays walk through beside the boxes. A copy that moves fills nothing and has the light about it found
+again. Once the mesh has come to rest and the boxes hold it, its copy goes. A mesh that bends is
+left out, so rays pass through it. `MovingRays` is bound at 4,096.
+
+**The picture.** Ten red cubes turned at Bistro's corner by day and stopped, read 260 frames after
+they began to turn, beside a trace of 1,024 paths with the first face's reflection. The figures are
+the middle pixel's light over the trace's.
+
+| place | without the copies | with them | the cubes still for long |
+|---|---|---|---|
+| shaded ground under the near cubes | 6.39 | 0.90 | 0.89 |
+| shade of the first cube | 1.10 | 1.01 | 1.01 |
+| faces of the first cube | 1.58 | 1.00 | 1.01 |
+| faces of the front cube | 1.13 | 1.08 | 1.06 |
+| the whole frame | 0.89 | 0.88 | 0.88 |
+
+The shop front to the left stays too dark in both, since the first face's reflection is item 403's.
+The cubes' faces show faint blotches of a few hundredths, on those that stood for long as well.
+
+**The time.** The same corner without glow lights at 1920 by 1080 with two samples, one start, in
+milliseconds of the development GPU. The light holds its own passes and the fill.
+
+| what moves | light, mean | light, 99 of 100 | `renew` | `claim` | `cast` | the two mixes |
+|---|---|---|---|---|---|---|
+| nothing, before | 0.56 | 0.84 | 0 | 0.01 | 0.01 | 0.02 |
+| 1 cube that turns | 1.77 | 2.05 | 0.15 | 0.19 | 0.21 | 0.21 |
+| 10 cubes | 2.18 | 2.75 | 0.51 | 0.23 | 0.22 | 0.25 |
+| 40 cubes | 2.23 | 2.80 | 0.49 | 0.24 | 0.23 | 0.28 |
+| a box as large as a car that drives | 1.87 | 2.26 | 0.15 | 0.19 | 0.24 | 0.28 |
+| nothing, after | 0.61 | 1.04 | 0 | 0.01 | 0.01 | 0.02 |
+
+One cube costs 1.2 against the 0.3 asked for, and forty cost a quarter more than one, so most of it
+is the light being awake and not what moved. Only `renew` grows with the number. The GPU ran faster
+under load, passes that this commit does not touch taking a fifth less, so the true cost is above
+the difference. The module has the figures for its item 123.
+
+**The cap.** It was read with one small mover alone. The light takes 1.80 at 2,048 and at 4,096.
+After the cube stops, the light on its own faces stays within 5% of its rest after 61 and 65 frames
+at 2,048 and after 41 in both runs at 4,096. Beside the cube the mean is within 5% from the first
+frame, and 19 of 20 blocks are after 26 to 58 frames at 2,048 and 37 and 38 at 4,096.
+
+**What it adds at the start.** The light has 42 pipelines in place of 20, its 20 passes made a
+second time for frames with copies and two that lay the copies out. With the fill's 21 they take 0.8
+s to make on all threads with the caches filled. That was not read with empty caches.
+
+**The rows.** The suite reads 2,730 passed, 64 skipped and none failed, five rows more than at
+`8ceff877`. The rows of the voxels' light pass on the CPU's device as well. A cube that moved into
+place leaves the floor within 0.0036 of one that stood there from the start, where the shade itself
+is 0.07.
+
 299. **The pin on the module's `eb1c30e7`, and the binding's sheet and times (item 365).** The
 store's passes take places in place of levels, and with nothing that moves bound yet they take
 `VoxelStill` over the store, no copy, no turn that moves and no rays for one. What moves follows as

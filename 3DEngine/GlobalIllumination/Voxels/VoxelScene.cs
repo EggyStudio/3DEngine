@@ -219,6 +219,9 @@ internal sealed class VoxelScene
         batch.AddTriangles(row, copy, _firsts[copy] + start, triangles);
     }
 
+    /// <summary>Adds all of a copy's triangles to a level of a batch by its row.</summary>
+    public void AddWholeTo(VoxelBatch batch, int row, int copy) => batch.AddTriangles(row, copy, _firsts[copy], _copies[copy].Triangles);
+
     /// <summary>
     /// The boxes about the copies that stand in only one of two scenes, or none where both hold
     /// the same.

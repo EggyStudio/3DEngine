@@ -13,10 +13,18 @@ internal sealed partial class SceneFieldRenderer
         float Metallic, float Stands, bool Both);
 
     /// <summary>The still meshes drawn this frame whose triangles the CPU holds.</summary>
-    internal IEnumerable<StillMesh> StillMeshes(TextureStore? textures)
+    internal IEnumerable<StillMesh> StillMeshes(TextureStore? textures) => _plan is { } plan ? Meshes(textures, place => plan.IsStill(Drawn[place].Instance)) : [];
+
+    /// <summary>
+    /// The meshes drawn this frame that move and do not bend, as they stand in it.
+    /// </summary>
+    internal IEnumerable<StillMesh> MovingMeshes(TextureStore? textures) =>
+        _plan is { AnyMoves: true } plan ? Meshes(textures, plan.Moves) : [];
+
+    private IEnumerable<StillMesh> Meshes(TextureStore? textures, Func<int, bool> taken)
     {
-        foreach (var (instance, skinned) in _drawn)
-            if (!skinned && _plan is not null && _plan.IsStill(instance) && _indices.TryGetValue(instance.Vertices, out var indices) && indices.Length >= 3)
+        for (int place = 0; place < _drawn.Count; place++)
+            if (_drawn[place] is (var instance, false) && taken(place) && _indices.TryGetValue(instance.Vertices, out var indices) && indices.Length >= 3)
                 yield return new StillMesh(instance.Mesh, instance.Vertices, indices, instance.World, instance.Color, instance.Roughness, instance.Metallic,
                     CoverOf(instance, textures), instance.DoubleSided);
     }

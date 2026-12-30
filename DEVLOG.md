@@ -21,6 +21,12 @@ an edge taking the light of the points within a cell of it, beside the path-trac
 8,192 paths with the first face's reflection and the distance of each from it, cut from 1920 by 1080
 on the development GPU and shown at one exposure a place.
 
+![](.github/assets/readings/2026-12-30-item-365-voxel-light.webp)
+Bistro's corner at 13:42 and at 22:00 and Sponza's atrium at 12:00 with the bounced light of the
+split cascades and with that kept in the voxels, beside the path-traced reference with the first
+face's reflection, and where each of the two is darker or brighter than it, from 1920 by 1080 on the
+development GPU.
+
 Done that day
 
 - Item 399 at `838d037c`. The occlusion on leaves.

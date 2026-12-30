@@ -11,9 +11,10 @@ internal sealed class GpuVoxelStore : IDisposable
 {
     /// <summary>
     /// The shape of the store, the module's defaults with room for a side of each level's box
-    /// beside it.
+    /// beside it and for what moves, a thousand widths of cells of which a mesh takes five at
+    /// most.
     /// </summary>
-    public static readonly VoxelStoreShape Form = Beside(new VoxelStoreShape());
+    public static readonly VoxelStoreShape Form = Beside(new VoxelStoreShape { ThingWidths = 1024 });
 
     // The buffers by the names the module gives them, those that keep the store first.
     private static readonly string[] Names = ["tops", "blocks", "bricks", "records", "held", "pages", "batch", "entries", "regions", "counts", "touched", "cuts",

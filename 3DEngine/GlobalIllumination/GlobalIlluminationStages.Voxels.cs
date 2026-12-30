@@ -9,9 +9,11 @@ namespace Engine;
 internal sealed unsafe partial class GlobalIlluminationStages
 {
     // The fill's stages after the sweep's, the module's passes in their order and the two that
-    // step a level's box, and the light's after them.
+    // step a level's box, and the light's after them, its passes where nothing moves, the same
+    // where copies may stand, and the two that lay the copies into their grids.
     private const int VoxelFillStage = SweepStage + SweepKernelCount, StepRead = 19, StepWritten = 20, VoxelFillPasses = 21,
-        VoxelLightStage = VoxelFillStage + VoxelFillPasses, VoxelLightPasses = 20, StageCount = VoxelLightStage + VoxelLightPasses;
+        VoxelLightStage = VoxelFillStage + VoxelFillPasses, VoxelLightPasses = 20, GridsEmptied = 40, CopiesStood = 41,
+        StageCount = VoxelLightStage + CopiesStood + 1;
 
     // The buffers gi_voxel_fill.slang binds in their order by the module's names, the scene's
     // corners and copies given apart, and the cells bound again by rows of four uints.
@@ -23,13 +25,13 @@ internal sealed unsafe partial class GlobalIlluminationStages
 
     // The bindings of gi_voxel_light.slang in their order, the frame's numbers, the store's
     // regions, blocks, bricks and records, the light's five buffers, the lights, the light from
-    // all around, a view's depth and normals, the light and the shares of the sky it takes, and
-    // its camera.
+    // all around, a view's depth and normals, the light and the shares of the sky it takes, its
+    // camera, and the copies of what moves, bound twice, to read and to lay into their grids.
     private static readonly VkDescriptorType[] VoxelLightTypes = [VkDescriptorType.UniformBuffer,
         VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer,
         VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer,
         VkDescriptorType.UniformBuffer, VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler, VkDescriptorType.SampledImage,
-        VkDescriptorType.StorageImage, VkDescriptorType.StorageImage, VkDescriptorType.UniformBuffer];
+        VkDescriptorType.StorageImage, VkDescriptorType.StorageImage, VkDescriptorType.UniformBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer];
 
     // What the passes that step a box are pushed, the level's first entry and the first beside
     // its box, the axis and whether the step goes up, the regions across, and where the taken
@@ -65,7 +67,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
     // for them, a pass told by the constant the kernel is made with.
     private void MakeVoxels(byte[] fill, byte[] light)
     {
-        var made = new ComputeStage[VoxelFillPasses + VoxelLightPasses];
+        var made = new ComputeStage[StageCount - VoxelFillStage];
         Parallel.For(0, made.Length, i => made[i] = i < VoxelFillPasses
             ? device.MakeComputeStage(fill, VoxelFillTypes, (uint)sizeof(BoxStep), pass: (uint)i)
             : device.MakeComputeStage(light, VoxelLightTypes, 0, pass: (uint)(i - VoxelFillPasses)));
@@ -173,12 +175,13 @@ internal sealed unsafe partial class GlobalIlluminationStages
     /// <paramref name="steps"/> have it (<see cref="VoxelLightFrames"/>), the last of them writing
     /// the light each point of <paramref name="view"/> takes, its share of the sky and its
     /// normal. Where <paramref name="glowing"/> says, the shares of the glow lights' light let
-    /// through to each point follow, as the split cascades' frame finds them. What they write is
-    /// left ready for the model pass to read.
+    /// through to each point follow, as the split cascades' frame finds them. The copies of
+    /// <paramref name="movers"/> are laid into their grids before the light. What the passes write
+    /// is left ready for the model pass to read.
     /// </summary>
     /// <returns>What the recording holds, to free once no frame in flight reads it.</returns>
     public IDisposable RecordVoxelLight(ICommandBuffer commandBuffer, GpuVoxelStore store, GpuVoxelLight light, in VoxelLit lit, SplitView view,
-        ReadOnlySpan<float> numbers, IReadOnlyList<VoxelLightStep> steps, bool glowing)
+        ReadOnlySpan<float> numbers, IReadOnlyList<VoxelLightStep> steps, bool glowing, VoxelMovers? movers = null)
     {
         var meshes = lit.Rays is not null && SplitTracesRays;
         var shares = (meshes ? RaySplitStage : SplitStage) + GlowSharesKernel;
@@ -190,6 +193,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
         WriteView(cmd, view.Surface, view.View);
         fixed (float* data = numbers)
             api.vkCmdUpdateBuffer(cmd, ((VulkanBuffer)light.Numbers).Buffer, 0, (ulong)numbers.Length * 4, data);
+        if (movers is not null) WriteCopies(cmd, light.Copies, movers);
         AfterVoxels(cmd);
         if (light.Anew)
         {
@@ -200,9 +204,20 @@ internal sealed unsafe partial class GlobalIlluminationStages
         TurnGathered(cmd, view.Surface, written: true);
         var set = VoxelLightSet(run, store, light, lit, view);
         api.vkCmdBindDescriptorSets(cmd, VkPipelineBindPoint.Compute, GiStages[VoxelLightStage].Layout, 0, 1, &set, 0, null);
+        if (movers is { Copies: { EmptyGroups: > 0 } copies })
+        {
+            foreach (var (pass, groups) in (ReadOnlySpan<(int, int)>)[(GridsEmptied, copies.EmptyGroups), (CopiesStood, copies.StandGroups)])
+            {
+                api.vkCmdBindPipeline(cmd, VkPipelineBindPoint.Compute, GiStages[VoxelLightStage + pass].Pipeline);
+                api.vkCmdDispatch(cmd, (uint)groups, 1, 1);
+                AfterVoxels(cmd);
+            }
+            MarkGlobalIllumination(commandBuffer, "gi_voxel_light_copies");
+        }
+        var first = VoxelLightStage + (movers is { Read: true } ? VoxelLightPasses : 0);
         foreach (var step in steps)
         {
-            api.vkCmdBindPipeline(cmd, VkPipelineBindPoint.Compute, GiStages[VoxelLightStage + (int)step.Pass].Pipeline);
+            api.vkCmdBindPipeline(cmd, VkPipelineBindPoint.Compute, GiStages[first + (int)step.Pass].Pipeline);
             api.vkCmdDispatch(cmd, (uint)step.GroupsX, (uint)step.GroupsY, 1);
             AfterVoxels(cmd);
             MarkGlobalIllumination(commandBuffer, VoxelLightMarks[(int)step.Pass]);
@@ -220,6 +235,25 @@ internal sealed unsafe partial class GlobalIlluminationStages
         }
         TurnGathered(cmd, view.Surface, written: false);
         return run;
+    }
+
+    // Writes the frame's copies and the things' rows where one came, in parts of what one command
+    // writes at most.
+    private void WriteCopies(VkCommandBuffer cmd, IBuffer to, VoxelMovers movers)
+    {
+        const int most = 16_384;
+        void Write(ReadOnlySpan<uint> uints, int at)
+        {
+            for (int from = 0; from < uints.Length; from += most)
+            {
+                var part = uints.Slice(from, Math.Min(most, uints.Length - from));
+                fixed (uint* data = part)
+                    device.Api.vkCmdUpdateBuffer(cmd, ((VulkanBuffer)to).Buffer, (ulong)(at + from) * 4, (ulong)part.Length * 4, data);
+            }
+        }
+        Write(movers.Copies.Frame, 0);
+        if (movers.ThingsAnew) Write(movers.Copies.Things, VoxelMovers.Shape.ThingsAt);
+        movers.ThingsAnew = false;
     }
 
     private static VkDescriptorSet VoxelLightSet(ProbeRun run, GpuVoxelStore store, GpuVoxelLight light, in VoxelLit lit, SplitView view)
@@ -241,6 +275,8 @@ internal sealed unsafe partial class GlobalIlluminationStages
         Image(14, view.Surface.LightView, null, VkImageLayout.General);
         Image(15, view.Surface.SkiesView, null, VkImageLayout.General);
         Buffer(16, view.Surface.View);
+        Buffer(17, light.Copies);
+        Buffer(18, light.Copies);
         return set;
     }
 }
