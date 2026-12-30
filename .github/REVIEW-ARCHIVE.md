@@ -15992,6 +15992,101 @@ at `36cae0c2`.
 
 ## Replies archived
 
+293. **The light in the voxels with no pass of the split beside it, light3 with own faces.** The
+frame's GPU time in milliseconds at 1920 by 1080, two or three runs each, the 99th of 100 frames in
+brackets. The split's one pass for the glow lights' shares runs beside the voxels.
+
+| | Split | Voxels | Voxels without glow lights |
+|---|---|---|---|
+| Sponza at rest | 19.6 | 6.5 to 6.6 | not read |
+| Sponza walk | 19.7 to 19.9 (23 to 24) | 6.8 to 6.9 (12 to 13) | not read |
+| Bistro at rest | 59.7 to 60.8 | 33.0 to 37.2 | 6.4 |
+| Bistro walk | 95 to 96 (177 to 178) | 43 to 49 (105 to 125) | 7.8 to 7.9 (14) |
+
+The parts by themselves with the voxels.
+
+| | Fill | Light | Glow shares | Distance field |
+|---|---|---|---|---|
+| Sponza at rest | under 0.02 | 0.40 to 0.45 | not read | under 0.02 |
+| Sponza walk | 0.06 (1.4 to 1.5) | 1.54 to 1.56 (2.5 to 2.8) | not read | 0.97 to 1.04 |
+| Bistro at rest | under 0.02 | 0.33 to 0.34 | 6.2 to 6.3 | under 0.02 |
+| Bistro walk | 0.27 to 0.28 (3.6 to 3.8) | 1.83 to 1.87 (3.7 to 3.8) | 6.0 to 6.1 | 0.49 to 0.52 |
+
+The device's clock stood at 0.80 of its top with the split and with the voxels in Bistro. With the
+voxels in Sponza it stood at 0.58 at rest and 0.77 on the walk, so the 6.6 at rest would be near 4.8
+at the split's clock. The slowest fiftieth of Sponza's walk holds 6.3 more of the distance field
+than a middle frame, 0.13 of the light and 0.10 of the fill, so spreading the light's work does not
+bring it down. Bistro's slowest stretch holds 68 to 86 more of the model pass under both methods.
+
+**The glow lights are most of Bistro's frame.** With the shares kept the model pass takes 24 to 28
+at rest and 32 to 37 on the walk. Without the glow lights it takes 2.9 and 2.5 to 2.6. The split's
+model pass takes as much with them, and I have not read it without them. The first runs with the
+voxels alone took 39 at rest, since my binding gave no share and every pixel marched to each light.
+
+**The light over the reference.** Against the one with the first face's reflection the darker four
+fifths read 0.998 in Sponza and 1.002 in Bistro with light3, and 0.905 and 0.895 with the split.
+With one color at every hit past the first in both traces the paths through the voxels read 0.863 of
+the reference in Sponza without the screen's occlusion, where they read 1.006 with their own colors.
+So the store's shapes take about 14 of 100 away and its colors give them back. I go no further into
+it.
+
+**The wall beside the tree.** 569 pixels of it lie under 0.35 of the reference with light3, for 1074
+with the first kernels and 474 with the split. Those left lie on narrow side faces of ledges and
+pilasters. New with light3 are 664 pale pixels on the bush and the curb, leaves that mirror a sky
+they should not see and faces at the bush's foot whose own light is far too bright. The module has
+the depth, the face, the light and the share of 14 pixels of each kind. It counted a wider set of
+1207 there. On 398 of the 444 with a high share of the sky the leaf's face and its bent normal fall
+on different sides, so the share answers for another direction than the reflection takes. That comes
+with my own faces beside its share, and it has a mend to try. The other pale spots and the slivers
+have no cause yet.
+
+**The leaves' lumps come from the alpha of the picture's smaller levels against the cutoff.** One,
+two, four and eight samples a pixel draw the same lumps. With the alpha alone at the largest level
+the tree's green goes from 0.0093 to 0.0148, with the color there too to 0.0134, and the reference
+reads 0.0135. The outline then follows the reference's. But the leaves turn grainy, the step from a
+pixel to the next 0.0072 for the reference's 0.0040, and I expect them to flicker on a walk, which I
+have not looked at. I propose an item that reads the alpha of a cut material at a finer level with
+its edge smoothed, judged on the tree's light, on a walk and by its cost.
+
+**Who reads the distance field with the voxels alone,** and what each needs so that it can stand
+still.
+
+| Reader | What it needs |
+|---|---|
+| The far part of the screen's occlusion | leaving out, since the light's rays meet the same walls |
+| The sun's shadow through the field, where set | a walk through the voxels |
+| The glow lights' shares and marches | their light in the voxels' records |
+| Light through thin things without a map | a walk through the voxels for the thickness |
+| Particles that collide, where asked | a field built for them alone |
+| Fog, probes and render targets by the split | their own reading of the voxels |
+
+The voxels' fill, the ray scene and the choice of glow lights read the field's list of drawn things
+and none of its cells, so that list has to live on without it.
+
+**What stands between the scratch tree and a method a game can choose.**
+
+| Missing | Whose commits |
+|---|---|
+| The walk's work spread, one cap over all levels | module |
+| Glow lights in the records, up to 64 | module |
+| More than four lamps | module |
+| Moving things, filled again by the boxes that changed | module and engine |
+| Light in the first 23 to 27 frames after a jump, from the coarsest levels | module and engine |
+| A refused region named and asked for again | module and engine |
+| Pools' sizes as settings, buffers freed at exit | module and engine |
+| Own faces beside the bent normal | engine |
+| Fog, probes, render targets and mirrors | engine |
+| A setting, the docs and the rows, on the CPU's device too | engine |
+
+I would take them in this order. First the module commits the fill and the light with the walk's
+work spread, the pools as settings and the refused regions named. Second I pin that and bind it
+behind a setting for the window and still scenes, the split staying the default, with rows for a lit
+box, a thin wall and a jump. Third come the glow lights and more lamps, since they decide Bistro's
+frame. Fourth come moving things, skinned ones left out of the store at first. Fifth come fog,
+probes and render targets, after which the field stands still where nothing asks for it. Whether the
+split goes then is the owner's to say. The leaves' item stands apart and can come first, since it
+holds for both methods.
+
 292. **Item 399, leaves cut by their alpha take their gathered light whole.** The model pass leaves
 the screen's occlusion out of the light global illumination gathers where the material is cut by its
 alpha, under both methods. The material's own occlusion map still counts, and the leaves still
