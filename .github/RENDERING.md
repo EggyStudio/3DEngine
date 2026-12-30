@@ -1912,7 +1912,11 @@ and the pattern of nine surfaces of ten further from the reference's (`build/reg
 The lights' set binds the result at binding 9 for the window's view, and the window's lighting
 buffer says to read it, so `lit` multiplies its material occlusion, which scales the ambient,
 environment and probe light and the light global illumination gathers alone, by the occlusion at
-half the fragment's position. In Manor's rooms Alchemy's term, which the horizons replaced, took
+half the fragment's position. A surface cut by its alpha (`cutByAlpha`), as leaves on cards are,
+takes the gathered light without it, since the gather's rays have met the cards around it already,
+and still darkens what stands beside it. At Bistro's corner at 13:41 a tree of such cards, whose
+light all comes from around it, takes 1.6 times the light with the split cascades that it takes
+under the occlusion. In Manor's rooms Alchemy's term, which the horizons replaced, took
 0.08 ms of the GPU and 0.16 ms of the CPU. The window's occlusion may be worked out by the circular
 occluders instead (`SetAmbientOcclusionMethod`, `CircularOccluders`), Isheden's CORTAO taken at its
 commit 420b168 under `Shaders/cortao`, three compute stages recorded ahead of the first pass: a

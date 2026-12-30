@@ -213,6 +213,9 @@ float widenedRoughness(float roughness, float3 n)
     return sqrt(sqrt(saturate(alpha * alpha + spread)));
 }
 
+// Whether the material cuts the surface out where its alpha is below a cutoff.
+bool cutByAlpha(ModelVertexOutput input) { return !solidMaterial && !sideByInstance && input.emission.w > 0.0; }
+
 // The color as the material's alpha mode means it. Alpha is ignored for an opaque material, cut
 // out below the cutoff for a masked one and solid above it, and kept for a blended one, whose
 // clear parts are cut out so they leave the depth buffer alone. The mode rides in the
@@ -360,7 +363,8 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
         roughness = widenedRoughness(roughness, n);
     // Occlusion darkens the light from all around, which reaches into a crease less, and leaves
     // the direct light, which the shadow map takes care of.
-    float occlusion = lerp(1.0, occlusionMap.Sample(input.uv).r, saturate(materialOcclusionStrength(input))) * screenOcclusion(input);
+    float creases = lerp(1.0, occlusionMap.Sample(input.uv).r, saturate(materialOcclusionStrength(input)));
+    float occlusion = creases * screenOcclusion(input);
     float alpha = roughness * roughness;
     float3 f0 = lerp(float3(0.04), albedo, metallic);
     float3 diffuseColor = albedo * (1.0 - metallic);
@@ -400,8 +404,11 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
     // add their share of. The light swept through the field's cells has no such end.
     bool distant = Bouncing && lighting.indirect.x > 0.0;
     float held = !bounces ? 0.0 : lightSwept() ? 1.0 : splitHold(input.place - lighting.split.yzw, lighting.split.x);
+    // A surface cut out by its alpha, as leaves painted on cards are, takes the gathered light
+    // without the screen's occlusion, since the gather's rays have met the cards around it already
+    // and the light they shut out would be taken away twice.
     if (bounces)
-        light.diffuse += termTaken(only, 1u) * occlusion * diffuseColor * bouncedHere * held;
+        light.diffuse += termTaken(only, 1u) * (cutByAlpha(input) ? creases : occlusion) * diffuseColor * bouncedHere * held;
     // The glow lights' light straight to the surface, worked out at the pixel in closed form and
     // weighed by the share the gather found let through at the depth's points around it
     // (glowGathered). Where none of them lies on the pixel's surface, as at an edge and on a thin

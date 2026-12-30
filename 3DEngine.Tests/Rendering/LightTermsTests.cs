@@ -23,6 +23,26 @@ public sealed partial class LightTermsTests : IDisposable
     [GeneratedRegex(@"^(?<what>[^:]+): (?<r>-?[0-9.]+) (?<g>-?[0-9.]+) (?<b>-?[0-9.]+)", RegexOptions.Multiline)]
     private static partial Regex Line();
 
+    // What light.terms answers of a pixel, read over frames of a scene.
+    private static string Terms(int x, int y, Action draw)
+    {
+        Func<string?> later;
+        using (ConsoleHost.Lend(GetApp().World, GetApp()))
+        {
+            ConsoleHost.Run($"light.terms {x} {y}").Text.Should().StartWith($"reading the light of the pixel {x} {y}");
+            later = ConsoleHost.Pending!;
+        }
+        string? answer = null;
+        for (int frame = 0; frame < 60 && answer is null; frame++)
+        {
+            draw();
+            using (ConsoleHost.Lend(GetApp().World, GetApp()))
+                answer = later();
+        }
+        answer.Should().NotBeNull("each of the terms is drawn and read within two frames");
+        return answer!;
+    }
+
     [NeedsVulkanFact(SplitAtWindowSize = true)]
     public void A_Sunlit_Pixels_Light_Is_The_Sum_Of_Its_Terms_The_Suns_The_Largest()
     {
@@ -48,21 +68,8 @@ public sealed partial class LightTermsTests : IDisposable
         for (int frame = 0; frame < SceneFieldPlan.SettleFrames + 20; frame++) Draw();
 
         // A pixel of the sunlit floor before the wall.
-        Func<string?> later;
-        using (ConsoleHost.Lend(GetApp().World, GetApp()))
-        {
-            ConsoleHost.Run("light.terms 80 70").Text.Should().StartWith("reading the light of the pixel 80 70");
-            later = ConsoleHost.Pending!;
-        }
-        string? answer = null;
-        for (int frame = 0; frame < 60 && answer is null; frame++)
-        {
-            Draw();
-            using (ConsoleHost.Lend(GetApp().World, GetApp()))
-                answer = later();
-        }
-        answer.Should().NotBeNull("each of the terms is drawn and read within two frames");
-        var lines = Line().Matches(answer!).ToDictionary(m => m.Groups["what"].Value.Trim(),
+        var answer = Terms(80, 70, Draw);
+        var lines = Line().Matches(answer).ToDictionary(m => m.Groups["what"].Value.Trim(),
             m => new Vector3(float.Parse(m.Groups["r"].Value, CultureInfo.InvariantCulture), float.Parse(m.Groups["g"].Value, CultureInfo.InvariantCulture), float.Parse(m.Groups["b"].Value, CultureInfo.InvariantCulture)));
         var summed = lines["the terms and that"];
         var drawn = lines["drawn with every term"];

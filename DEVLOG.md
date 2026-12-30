@@ -41,6 +41,22 @@ drawn, in the path-traced reference that takes each card as solid and in the one
 card where its alpha is cut away, cut from 1920 by 1080 on the development GPU and shown at one
 exposure, with the median light of each.
 
+![](.github/assets/readings/2026-12-29-item-365-light-jump.webp)
+The same two views after a jump of the eye, 38 to 53 frames after it in Sponza and 27 to 33 in
+Bistro, where the light kept in the voxels had come back after 23 and 27 frames, beside the split
+and the path-traced reference at one exposure a scene.
+
+![](.github/assets/readings/2026-12-29-item-365-light-still.webp)
+Sponza's atrium at 12:00 and Bistro's corner at 13:41 with the eye at rest, in the split, with the
+light kept in the voxels of the scratch tree and in the path-traced reference of 1,024 paths, drawn
+at 1920 by 1080 on the development GPU, all panels of a scene at one exposure.
+
+![](.github/assets/readings/2026-12-29-item-399-leaves-whole.webp)
+A tree and a bush whose leaves are pictures on cards at Bistro's corner at 13:41, before and after a
+cut surface takes its gathered light without the screen's occlusion, in the split and with the light
+kept in the voxels of the scratch tree, beside the path-traced reference of 1,024 paths, cut from
+1920 by 1080 on the development GPU and shown at one exposure.
+
 Done that day
 
 - Item 384 at `c1cd29d6`. A board beside thin walls, and a long floor whose pools refuse.

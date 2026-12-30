@@ -15992,6 +15992,44 @@ at `36cae0c2`.
 
 ## Replies archived
 
+292. **Item 399, leaves cut by their alpha take their gathered light whole.** The model pass leaves
+the screen's occlusion out of the light global illumination gathers where the material is cut by its
+alpha, under both methods. The material's own occlusion map still counts, and the leaves still
+darken what stands beside them. The light of an environment, a probe or an ambient light keeps the
+occlusion, since no ray of the gather stands behind it.
+
+The row stands a card in a corner and reads the gathered light at its foot, with the occlusion off
+and on. Before the change a cut card fell from 0.618 to 0.541 with traced rays and from 0.561 to
+0.491 with marched ones, and the row failed with both. After it the card keeps its light within a
+fiftieth and the row passes with both. A solid card fell from 0.624 to 0.543 and from 0.563 to
+0.492, and the row holds it under nine tenths of its open light after the change too. The row first
+asked for the low quality, which traces no rays, so it asks for the high one. It skips on the CPU's
+device as its class does there.
+
+The mean green light in Bistro's corner with the scene's own hour, over boxes of the tree's crown
+and the bush.
+
+| | Split before | Split after | Voxels before | Voxels after | Traced reference |
+|---|---|---|---|---|---|
+| Tree | 0.0017 | 0.0028 | 0.0049 | 0.0105 | 0.0135 |
+| Bush | 0.0213 | 0.0216 | 0.0252 | 0.0257 | 0.0242 |
+| Wall | 0.0448 | 0.0452 | 0.0532 | 0.0539 | 0.0553 |
+
+The voxels are the scratch tree's light with the module's first kernels. The bush reads 1.06 of the
+reference there where the item expected 1.39, since that figure had the occlusion off for the whole
+box, the curb and the ground with it, and was read against a reference without the first face's
+reflection. The occlusion's node takes 0.342 and 0.342 ms before and 0.342 and 0.344 after, two runs
+each.
+
+The figures of reply 291 were read against that same reference, which leaves out what the first face
+reflects while the frame holds it. Against the one with it the darker four fifths read 0.981 with
+the voxels' light and 0.905 with the split in Sponza where the reply says 1.15 and 1.06, and 0.975
+and 0.895 in Bistro where it says 1.07 and 0.98.
+
+Two things stay open. The split's tree is at 21% of the reference even so, and I have not looked for
+the cause in its gather. And the frame draws the leaves as lumps where the reference shows needles,
+whose cause I have not found. The sheet is `2026-12-29-item-399-leaves-whole.webp`.
+
 291. **Item 365, the light kept in the voxels, timed and bound in the scratch tree, and the leaves
 in the voxels.** Nothing of it is in the engine yet. The kernels are the module's from its pack of
 the light, with the three changes named below.
@@ -33564,6 +33602,13 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `dc97f47b`, pushed on 2026-12-29, its run green on every job. Since `6c5e3c2f` it
+holds item 398, the traced reference that passes what alpha cuts away, and reply 290. Next is item
+365 by Decision 136, the module's light timed as soon as its pack is there and then bound over the
+live fill in the scratch tree. A cut leaf's coverage in the voxels, by the same item, fills the wait
+for it. Items 374, 395, 396 and the cascades' other items wait. The heads before it stand in
+REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `6c5e3c2f`, pushed on 2026-12-29, the run of `acce6b9c` under it green on every job.
 Since `0536a727` it holds item 397, the Windows jobs dealt anew, and replies 287 to 289 with two

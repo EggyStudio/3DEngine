@@ -569,8 +569,11 @@ off about the normal the model pass shades it with, its vertices' normal bent by
 normal map, drawn beside the depth. A point of a see-through mesh takes the normal of the solid
 surface it lies on, or that of its own face's plane where none lies close enough behind it, and a
 point of a mesh drawn through a program's shader, of points or of positions alone takes the normal
-worked out from the depth around it. A render texture that draws models through a camera, as each
-half of a split screen, works out its own the same way before it is drawn, and the two halves of
+worked out from the depth around it. A material cut by its alpha (`MaterialAlphaMode.Mask`), as
+leaves painted on cards are, takes the light global illumination gathers without this darkening,
+since the gather's rays have met the cards around it already, and darkens what stands beside it as
+any surface does. A render texture that draws models through a camera, as each half of a split
+screen, works out its own the same way before it is drawn, and the two halves of
 `games/Sumo` at 640 by 720 take about 0.1 ms more of the GPU with it on, as `./e3d command profile`
 gives `targets`. `games/Manor` turns it on for its rooms.
 

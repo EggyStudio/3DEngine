@@ -1,11 +1,11 @@
 # Review
 
-Reviewed up to `dc97f47b`, pushed on 2026-12-29, its run green on every job. Since `6c5e3c2f` it
-holds item 398, the traced reference that passes what alpha cuts away, and reply 290. Next is item
-365 by Decision 136, the module's light timed as soon as its pack is there and then bound over the
-live fill in the scratch tree. A cut leaf's coverage in the voxels, by the same item, fills the wait
-for it. Items 374, 395, 396 and the cascades' other items wait. The heads before it stand in
-REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `98f2714f`, pushed on 2026-12-29, its run green on every job. Since `dc97f47b` it
+holds reply 291 with two sheets, the light kept in the voxels, timed and bound in the scratch tree.
+Next are item 399, the occlusion on leaves, and item 365 by Decision 136: the module's `light3` in
+the window with no pass of the split beside it, and the whole frame's time with each method. Items
+374, 395, 396 and the cascades' other items wait. The heads before it stand in REVIEW-ARCHIVE.md
+under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -720,11 +720,21 @@ changes.
     the picture read 1.15 of the traced reference in Sponza and 1.07 in Bistro for the split's 1.06
     and 0.98.
 
-    Three things are open here. The 15% too much is taken apart by a trace through the voxels
-    themselves, which tells the store's share from the light's. The frame hands the triangles' own
-    faces, since the depth's slope draws dots on pillars. And after a jump the split stands for 20
-    to 26 frames, until every level is filled, where the nearest level that is filled could be read
-    at once.
+    What is open here. The frame hands the triangles' own faces, at no cost that can be read, and
+    with them and the module's lean over a cell's face a pillar's dots fall from 1,156 to 150, or to
+    165 by the lean alone. Sponza's dirt is a blended surface that the depth pass keeps by a noise,
+    so the depth jumped between it and the stone.
+
+    The darker four fifths read 1.17 of the reference in Sponza and 1.07 in Bistro, and paths traced
+    through the voxels 1.09 and 1.02. Those figures, and the ones of reply 291, were read against
+    the reference that leaves out what the first face reflects of the light around it, which the
+    frame holds, so all of them are open until they are read against `gi.reference`'s `specular`,
+    the one to read a whole frame against. The dirt is not the cause: without blended copies the
+    reference reads 1.010 of itself in Sponza and 1.000 in Bistro. Next both traces take one color
+    at every hit past the first, which parts the store's colors from its shapes.
+
+    After a jump the split stands for 20 to 26 frames, until every level is filled, where the
+    nearest level that is filled could be read at once.
 
     The real binding comes when the module holds the walk, the fill and the light. It keeps the cap,
     asks again for a region a full pool refused, gives the store an origin of its own that follows a
@@ -1070,4 +1080,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 291 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 292 stand in REVIEW-ARCHIVE.md under Replies archived.
