@@ -1,11 +1,11 @@
 # Review
 
-Reviewed up to `98f2714f`, pushed on 2026-12-29, its run green on every job. Since `dc97f47b` it
-holds reply 291 with two sheets, the light kept in the voxels, timed and bound in the scratch tree.
-Next are item 399, the occlusion on leaves, and item 365 by Decision 136: the module's `light3` in
-the window with no pass of the split beside it, and the whole frame's time with each method. Items
-374, 395, 396 and the cascades' other items wait. The heads before it stand in REVIEW-ARCHIVE.md
-under Head records.
+Reviewed up to `838d037c`, pushed on 2026-12-30, its run green on every job. Since `98f2714f` it
+holds item 399, leaves that take their gathered light whole, and reply 292. Reply 293 stands after
+it with the frame's times when the light in the voxels runs alone. Next is item 400, the leaves'
+outline, then item 401, the glow lights at the pixel, then item 365's binding in the order of reply
+293, once the module has committed its fill and its light. Items 374, 395, 396 and the cascades'
+other items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -712,34 +712,29 @@ changes.
     longest frame from 8.0 to 4.9 ms at a mean of 0.39 and leaves no hole. A batch costs 0.8 ms
     before its pieces, so the module tries one batch over several levels.
 
-    The light was timed and bound on 2026-12-29, in the scratch tree for the window alone, at the
-    split's place in the frame. With the fill it takes 0.41 ms at rest and 1.63 on a walk of 4 units
-    a second in Sponza, and 0.39 and 2.33 in Bistro, where the split's whole pass takes 14.8 to 14.9
-    and 36.9 to 56.1 in the same runs. It is less work: nothing that moves, no glow lights, four
-    lamps, and the sky's share comes from the split, which runs beside it. The darker four fifths of
-    the picture read 1.15 of the traced reference in Sponza and 1.07 in Bistro for the split's 1.06
-    and 0.98.
+    The light was bound in the scratch tree on 2026-12-29 for the window alone, and since 2026-12-30
+    with no pass of the split beside it but the glow lights' shares, by reply 293. Sponza's whole
+    frame takes 6.5 ms of the GPU at rest and 6.8 on the walk for the split's 19.6 and 19.8, and
+    Bistro's 33 to 37 and 43 to 49 for 60 and 95. Without glow lights Bistro's takes 6.4 and 7.9.
+    The fill and the light take 0.4 and 1.6 in Sponza, 0.35 and 2.1 in Bistro. The darker four
+    fifths of the picture read 0.998 and 1.002 of the traced reference with the first face's
+    reflection, the split's 0.905 and 0.895, and both floors seen flat lie nearer it than the
+    split's, so a smooth floor gets no ray of its own.
 
-    What is open here. The frame hands the triangles' own faces, at no cost that can be read, and
-    with them and the module's lean over a cell's face a pillar's dots fall from 1,156 to 150, or to
-    165 by the lean alone. Sponza's dirt is a blended surface that the depth pass keeps by a noise,
-    so the depth jumped between it and the stone.
+    What is open. The frame hands the triangles' own faces, at no cost that can be read, and a
+    pillar's dots fall from 1,156 to 150. With them the sky's share, taken for the face, answers for
+    another way than the reflection on some leaves, which mirror a sky they should not see, and a
+    few dark slivers stay on narrow sides of ledges. Both are the module's after its speed. The
+    slowest frames of Sponza's walk, 12 to 13 ms, are the distance field's update, whose readers
+    reply 293 lists with what each needs. After a jump the split stands for 20 to 26 frames, until
+    every level is filled, where the nearest level that is filled could be read at once.
 
-    The darker four fifths read 1.17 of the reference in Sponza and 1.07 in Bistro, and paths traced
-    through the voxels 1.09 and 1.02. Those figures, and the ones of reply 291, were read against
-    the reference that leaves out what the first face reflects of the light around it, which the
-    frame holds, so all of them are open until they are read against `gi.reference`'s `specular`,
-    the one to read a whole frame against. The dirt is not the cause: without blended copies the
-    reference reads 1.010 of itself in Sponza and 1.000 in Bistro. Next both traces take one color
-    at every hit past the first, which parts the store's colors from its shapes.
-
-    After a jump the split stands for 20 to 26 frames, until every level is filled, where the
-    nearest level that is filled could be read at once.
-
-    The real binding comes when the module holds the walk, the fill and the light. It keeps the cap,
-    asks again for a region a full pool refused, gives the store an origin of its own that follows a
-    moved world, makes the lists aside from the frame's thread, where they took 37 to 135 ms at
-    worst, and frees its buffers at exit.
+    The real binding comes when the module holds the walk, the fill and the light, in the order of
+    reply 293: behind a setting for the window and still scenes first, then glow lights and more
+    lamps, then what moves, then fog, probes and render targets, after which the field stands still
+    where nothing asks for it. It keeps the cap, asks again for a region a full pool refused, gives
+    the store an origin of its own that follows a moved world, makes the lists aside from the
+    frame's thread, where they took 37 to 135 ms at worst, and frees its buffers at exit.
 
 367. **The light the whole picture is short of.** Written on 2026-12-25 from reply 256. Over the
     whole of Sponza with the lamps on, the split's picture holds less light than the traced one:
@@ -827,19 +822,39 @@ changes.
     nothing lit seen before reads 0. So the split's store keeps it from the lit room. It waits as
     item 395 does, and the voxels' light is read in the same turn.
 
-399. **The occlusion on leaves.** Written on 2026-12-29 from the engine's reading of Bistro's tree.
-    Its mean green is 0.0124 in the traced reference, 0.0017 in the split and 0.0054 with the
-    voxels' light, and the screen's occlusion takes 40 to 50% of that, light that is shut in
-    already: without it the split reads 0.0029 and the voxels 0.0107. The sun's shadow maps cut
-    masked cards rightly and the leaves' color holds 95% of the reference's.
+400. **The leaves' outline.** Written on 2026-12-30 from reply 293. A cut material's smaller levels
+    hold an alpha blurred over many leaves, so far off the cutoff draws lumps where the traced
+    reference shows needles. With the alpha at the largest level Bistro's tree goes from 0.0093 to
+    0.0148 in green, with the color there too to 0.0134, for 0.0135 in the reference, but it is
+    grainy, the step from a pixel to the next 0.0072 for 0.0040.
 
-    A surface whose material is cut takes no screen occlusion on its gathered light, under both
-    methods. It still darkens what stands beside it. The bush below reads 1.39 for 1.27 with the
-    voxels' light then, in a box that holds some of the curb, so the picture is read with it.
+    The alpha is read a level or two finer than the color, and its edge is drawn over the window's
+    samples, set about the cutoff by its slope across the pixel. There is no history. The depth
+    pass, the shadow maps and the model pass cut alike. If that flickers, the smaller levels' alpha
+    is raised instead until each lets as much through as the largest.
 
-    It holds when a masked card in a corner reads its gathered light whole in a row that fails
-    before, a solid one reads as today, and a sheet of the tree and the bush stands beside the
-    reference's, with the occlusion's time as it was.
+    It holds when the tree's green reads 0.0125 or more, the step 0.0050 or less, Bistro's frame
+    takes at most 0.3 ms more, and on a walk the change from frame to frame lies nearer than today's
+    to that of the same walk drawn at twice the size and scaled down.
+
+401. **The glow lights at the pixel.** Written on 2026-12-30 from reply 293. They take about 33 ms
+    of Bistro's 60 at rest with the split and 58 of 95 on the walk, at rest 24 of them in the model
+    pass and 10 in the gather. The pass takes 26.5 ms at the walk's start and 44.7 at the tree's
+    corner, 8.0 and 19.3 when no pixel marches, 21.9 and 32.3 when none sums, 2.8 and 3.6 with
+    neither. So most of it goes to the 1.2 and 2.2% of the pixels that find no share and march to
+    every light.
+
+    First, a pixel without a share takes it from a wider ring of the depth's points that face its
+    way and lie within about a cell of it. One that still has to march goes to the lights over a
+    hundredth of its sum alone, eight at most, and gives the others their mean share. This holds
+    when no more than a thousandth of the pixels march, the pass comes within 2 ms of the one with
+    no marches, and no light passes a wall and no edge turns dark.
+
+    Then the sum. The lights that hold 99 of 100 of it are 4 to 13 in the median of three views and
+    29 at the walk's end, so a list a tile gives about a half, and the lights past four half
+    diagonals are summed once a tile's corner. It holds when the model pass takes under 6 ms at rest
+    with the lights on, no pixel is off by more than a hundredth of its light, and no seam shows
+    between tiles.
 
 ## Verdicts
 
@@ -1080,4 +1095,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 293 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 294 stand in REVIEW-ARCHIVE.md under Replies archived.

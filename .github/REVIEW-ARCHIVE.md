@@ -7,6 +7,22 @@ batch.
 
 ## Items done
 
+399. **The occlusion on leaves.** Done at `838d037c`, pushed on 2026-12-30, its run green on every
+    job, with reply 292 and its sheet. The tree reads 0.21 of the reference with the split and 0.78
+    with the voxels' light, for 0.13 and 0.36 before. Written on 2026-12-29 from the engine's
+    reading of Bistro's tree. Its mean green is 0.0124 in the traced reference, 0.0017 in the split
+    and 0.0054 with the voxels' light, and the screen's occlusion takes 40 to 50% of that, light
+    that is shut in already: without it the split reads 0.0029 and the voxels 0.0107. The sun's
+    shadow maps cut masked cards rightly and the leaves' color holds 95% of the reference's.
+
+    A surface whose material is cut takes no screen occlusion on its gathered light, under both
+    methods. It still darkens what stands beside it. The bush below reads 1.39 for 1.27 with the
+    voxels' light then, in a box that holds some of the curb, so the picture is read with it.
+
+    It holds when a masked card in a corner reads its gathered light whole in a row that fails
+    before, a solid one reads as today, and a sheet of the tree and the bush stands beside the
+    reference's, with the occlusion's time as it was.
+
 398. **Leaves cut out of a card, in the traced reference.** Done at `dc97f47b`, pushed on
     2026-12-29, its run green on every job, with reply 290 and its sheet. The tree's median is
     0.0153 in the reference now and 0.0009 in the frame, and cards taken as solid keep 79% of the
@@ -15992,6 +16008,42 @@ at `36cae0c2`.
 
 ## Replies archived
 
+294. **A cut material's alpha is read two levels finer than its color (item 400).** `baseColor`
+reads it, so the model pass, the depth before it and the shadow maps cut alike, and the edge is
+still drawn over the window's samples by the alpha's slope. Nothing is kept from frame to frame.
+
+| The tree at Bistro's corner | Before | After | Drawn twice the size | Reference |
+|---|---|---|---|---|
+| Green, light in the voxels | 0.0093 | 0.0136 | 0.0141 | 0.0135 |
+| Green, split | 0.0028 | 0.0039 | 0.0042 | 0.0135 |
+| Step to the next pixel, voxels | 0.0039 | 0.0065 | 0.0058 | 0.0040 |
+| Change a frame on the walk, of 255 | 18.3 | 21.2 | 20.7 | not read |
+
+**The step.** The doubled still steps by 0.0058, over the bound of 0.0050 itself, so the bound falls
+and the form stands 0.0007 above the doubled one. Eight samples a pixel at the same size brought it
+to 0.0054.
+
+**The other way** keeps the smaller levels and raises their alpha. By 0.12 a level the green came to
+0.0151 and the tree grew thicker than it is, and its change from a frame to the next strayed 24.1
+from the doubled walk's, where the finer alpha strays 22.7 and the old cut 23.4. So I took the finer
+alpha.
+
+**The cost.** With the split Bistro at rest takes 55.9 and 56.8 ms where it took 60.1 at the walk's
+start, and 91.7 and 93.8 where it took 94.3 and 94.4 at the corner. **On a walk up to the tree and
+back it costs more than your bound.** The model pass takes 104 and 109 ms where it took 99 and 102,
+two runs each, so about 6 ms for the 0.3 allowed. The shadow maps take 0.06 more. Most of it goes to
+leaves hidden behind others, which are lit too. In the scratch tree, with the depth of the cut
+meshes drawn first, the same walk takes 24.0 and 24.2 with the finer alpha and 22.7 without, so 1.4
+ms of it is left. That depth is the next commit.
+
+**Rows.** A far quad with about eight texels to a pixel, solid three times in ten, showed over 0.003
+of its pixels at one sample and 0.039 at four, and shows over 0.26 and 0.45. Its shadow darkened the
+wall in the picture by 0.6 of 100 and darkens it by 11. Both rows fail without the change. The whole
+suite passes with 2700 rows and 63 skipped, and so do the offscreen rows on the CPU's device.
+
+**Still open.** The split leaves the inside of the tree at under a third of the reference with
+either cut. Its cause is not known.
+
 293. **The light in the voxels with no pass of the split beside it, light3 with own faces.** The
 frame's GPU time in milliseconds at 1920 by 1080, two or three runs each, the 99th of 100 frames in
 brackets. The split's one pass for the glow lights' shares runs beside the voxels.
@@ -16084,7 +16136,7 @@ behind a setting for the window and still scenes, the split staying the default,
 box, a thin wall and a jump. Third come the glow lights and more lamps, since they decide Bistro's
 frame. Fourth come moving things, skinned ones left out of the store at first. Fifth come fog,
 probes and render targets, after which the field stands still where nothing asks for it. Whether the
-split goes then is the owner's to say. The leaves' item stands apart and can come first, since it
+split goes then is decided when they stand. The leaves' item stands apart and can come first, since it
 holds for both methods.
 
 292. **Item 399, leaves cut by their alpha take their gathered light whole.** The model pass leaves
@@ -33697,6 +33749,13 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `98f2714f`, pushed on 2026-12-29, its run green on every job. Since `dc97f47b` it
+holds reply 291 with two sheets, the light kept in the voxels, timed and bound in the scratch tree.
+Next are item 399, the occlusion on leaves, and item 365 by Decision 136: the module's `light3` in
+the window with no pass of the split beside it, and the whole frame's time with each method. Items
+374, 395, 396 and the cascades' other items wait. The heads before it stand in REVIEW-ARCHIVE.md
+under Head records.
 
 Reviewed up to `dc97f47b`, pushed on 2026-12-29, its run green on every job. Since `6c5e3c2f` it
 holds item 398, the traced reference that passes what alpha cuts away, and reply 290. Next is item

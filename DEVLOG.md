@@ -6,6 +6,12 @@ under `.github/assets/readings` as WebP files named by their day, each on the da
 the notes written beside them as Markdown files named the same way. A line under Done names the item
 of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
+## 2026-12-30
+
+Done that day
+
+- Item 399 at `838d037c`. The occlusion on leaves.
+
 ## 2026-12-29
 
 ![](.github/assets/readings/2026-12-29-item-391-dots-on-the-pillar.webp)
@@ -54,8 +60,8 @@ at 1920 by 1080 on the development GPU, all panels of a scene at one exposure.
 ![](.github/assets/readings/2026-12-29-item-399-leaves-whole.webp)
 A tree and a bush whose leaves are pictures on cards at Bistro's corner at 13:41, before and after a
 cut surface takes its gathered light without the screen's occlusion, in the split and with the light
-kept in the voxels of the scratch tree, beside the path-traced reference of 1,024 paths, cut from
-1920 by 1080 on the development GPU and shown at one exposure.
+kept in the voxels of the scratch tree, beside the path-traced reference of 1,024 paths with the
+first face's reflection, cut from 1920 by 1080 on the development GPU and shown at one exposure.
 
 Done that day
 

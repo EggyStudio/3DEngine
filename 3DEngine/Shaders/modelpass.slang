@@ -148,10 +148,20 @@ public float sunContact(ModelVertexOutput input, float held = 0.0)
 
 // The material's color times its texture at this point, in linear color. The texture is bound
 // through a view that decodes it from sRGB as it is sampled, so filtering blends linear values.
+// A masked material's alpha is read CutFiner levels finer than its color. The smaller levels blur
+// the alpha toward its mean, by which a far pattern is cut in blots where the mean lies over the
+// cutoff and is left out whole where it lies under it. Every pass that cuts a surface out calls
+// this, so each cuts it alike.
 public float4 baseColor(ModelVertexOutput input)
 {
-    return materialColor(input) * boundTexture.Sample(input.uv);
+    float4 texel = boundTexture.Sample(input.uv);
+    if (cutByAlpha(input))
+        texel.a = boundTexture.SampleBias(input.uv, -CutFiner).a;
+    return materialColor(input) * texel;
 }
+
+// How many of its texture's levels finer than its color a masked material's alpha is read.
+static const float CutFiner = 2.0;
 
 // The same times the mesh's color at this point.
 public float4 baseColor(ModelStreamsOutput input)

@@ -42,11 +42,86 @@ public sealed partial class OffscreenRenderTests
         Count(image, 0, 48, 96, 49, c => c.B > 40 && c.R < 10).Should().BeGreaterThan(10, "the solid half of the quad is drawn");
     }
 
-    // A quad of the texture given, masked and blue, before a red wall, drawn at the samples given.
-    private Image MaskedBeforeAWall(int samples, Image pattern, string name)
+    [NeedsVulkanTheory]
+    [InlineData(1)]
+    [InlineData(4)]
+    public void A_Far_Masked_Pattern_Finer_Than_A_Pixel_Is_Cut_Out_Rather_Than_Left_Out_Whole(int samples)
+    {
+        // A quad whose texture has about eight texels to a pixel, each patch of two by two solid
+        // three times in ten. The level its color is read at holds near three tenths everywhere,
+        // under the cutoff of a half, so a cut read there would leave nothing of the quad.
+        var image = MaskedBeforeAWall(samples, Patches(512), "patches-" + samples, levels: true);
+
+        var share = Count(image, 28, 28, 68, 68, c => c.B > 30) / 1600f;
+        share.Should().BeInRange(0.15f, 0.6f, $"the quad's solid patches show, over {share} of its pixels");
+    }
+
+    [NeedsVulkanFact]
+    public void A_Masked_Pattern_Finer_Than_The_Shadow_Maps_Texels_Casts_The_Shadow_Of_Its_Solid_Part()
+    {
+        // The same pattern on a unit square a unit in front of a wall, which the sun along -X and
+        // -Z throws a unit to the left, beside the wall with no square before it.
+        Open(64, 64);
+        var camera = new Camera3D(new Vector3(0, 0, 4), Vector3.Zero, Vector3.UnitY, 45);
+        var wall = LoadModelFromMesh(GenMeshPlane(4, 4, 1, 1));
+        var square = LoadModelFromMesh(GenMeshPlane(1, 1, 1, 1));
+        var texture = LoadTextureFromImage(Patches(1024));
+        GenTextureMipmaps(ref texture);
+        SetTextureFilter(texture, TextureFilter.Trilinear);
+        square.Materials[0] = new ModelMaterial(Color.White, texture) { AlphaMode = MaterialAlphaMode.Mask };
+        CreateDirectionalLight(Vector3.Normalize(new Vector3(-1, 0, -1)), Color.White, 1, castsShadows: true);
+        float Lit(bool shaded)
+        {
+            var image = Capture(() =>
+            {
+                ClearBackground(Color.Black);
+                BeginMode3D(camera);
+                DrawModelEx(wall, Vector3.Zero, Vector3.UnitX, 90, Vector3.One, Color.White);
+                if (shaded) DrawModelEx(square, new Vector3(0.75f, 0, 1), Vector3.UnitX, 90, Vector3.One, Color.White);
+                EndMode3D();
+            }, shaded ? "patches shade" : "patches bare");
+            var sum = 0f;
+            for (int y = 27; y < 37; y++)
+            for (int x = 22; x < 32; x++)
+                sum += GetImageColor(image, x, y).R / 100f;
+            return sum;
+        }
+
+        var (bare, shaded) = (Lit(false), Lit(true));
+        shaded.Should().BeLessThan(0.96f * bare, $"the solid patches keep a part of the sun off the wall, {shaded} of {bare}");
+        UnloadModel(square);
+        UnloadModel(wall);
+        UnloadTexture(texture);
+    }
+
+    // A white picture of the size given whose every patch of two by two texels is solid three
+    // times in ten and clear else, the same on every run.
+    private static Image Patches(int size)
+    {
+        var random = new Random(1);
+        var pixels = new byte[size * size * 4];
+        Array.Fill(pixels, (byte)255);
+        for (int y = 0; y < size; y += 2)
+        for (int x = 0; x < size; x += 2)
+        {
+            var alpha = random.NextDouble() < 0.3 ? (byte)255 : (byte)0;
+            foreach (var at in new[] { y * size + x, y * size + x + 1, (y + 1) * size + x, (y + 1) * size + x + 1 })
+                pixels[at * 4 + 3] = alpha;
+        }
+        return new Image(pixels, size, size);
+    }
+
+    // A quad of the texture given, masked and blue, before a red wall, drawn at the samples given,
+    // the texture with its smaller levels where asked for.
+    private Image MaskedBeforeAWall(int samples, Image pattern, string name, bool levels = false)
     {
         Open(96, 96, samples);
         var texture = LoadTextureFromImage(pattern);
+        if (levels)
+        {
+            GenTextureMipmaps(ref texture);
+            SetTextureFilter(texture, TextureFilter.Trilinear);
+        }
         SetTextureWrap(texture, TextureWrap.Clamp);
         var camera = new Camera3D(new Vector3(0, 0, 5), Vector3.Zero, Vector3.UnitY, 45);
         var wall = LoadModelFromMesh(GenMeshCube(8, 8, 0.1f));

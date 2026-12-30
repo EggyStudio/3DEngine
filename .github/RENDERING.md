@@ -349,6 +349,23 @@ the cutoff for mask, zero for blend), read by `alphaTested`. In a draw whose ins
 side (constant 4, `sideByInstance`) `w` names the side instead. A tint with alpha on a model whose
 file says opaque blends it, as raylib's tint fades a model.
 
+A masked material's alpha is read two of its texture's levels finer than its color, in `baseColor`,
+which the model pass, the depth drawn ahead of it and the shadow maps all call, so they cut alike. A
+texture's smaller levels blur the alpha toward its mean. Cut there, a far tree's leaves run together
+in blots where the mean lies over the cutoff and are gone where it lies under it. At Bistro's
+corner, with the light kept in the voxels of the scratch tree, the green of a tree's light rose from
+0.0093 to 0.0136 with the finer alpha, where the path-traced reference has 0.0135. With the split it
+rose from 0.0028 to 0.0039, since the split gives the inside of the tree too little light. In the
+voxels' light the green steps by 0.0065 from a pixel to the next, by 0.0058 in the same view drawn
+at twice the size and scaled down, and by 0.0040 in the reference of 1,024 paths. On a short walk
+past the tree its pixels change by 21.2 of 255 from a frame to the next, where they changed by 18.3
+and where the walk drawn at twice the size and scaled down changes by 20.7. The other way tried
+keeps the smaller levels and raises their alpha. It drew the tree thicker and strayed further from
+the doubled walk's change from a frame to the next, 24.1 for 22.7. Bistro's frame at rest took 56 to
+57 ms for 60 at the walk's start and 92 to 94 for 94 at the corner. On a walk up to the tree the
+model pass took 104 and 109 ms where it took 99 and 102, most of it for leaves hidden behind others.
+`OffscreenRenderTests.Coverage` draws a far pattern finer than a pixel, and its shadow.
+
 An opaque material's batches are kept apart from the others, and their pipelines set the fragment
 stage's specialization constant 0, `solidMaterial`, which folds `alphaTested`'s discard away. A
 stage that can discard lets a device turn its early depth test off, as lavapipe and the tiling
