@@ -350,8 +350,12 @@ side (constant 4, `sideByInstance`) `w` names the side instead. A tint with alph
 file says opaque blends it, as raylib's tint fades a model.
 
 A masked material's alpha is read two of its texture's levels finer than its color, in `baseColor`,
-which the model pass, the depth drawn ahead of it and the shadow maps all call, so they cut alike. A
-texture's smaller levels blur the alpha toward its mean. Cut there, a far tree's leaves run together
+which the model pass, the depth drawn ahead of it and the shadow maps all call, so they cut alike.
+It is read by `SampleGrad` over a quarter of the steps the texture coordinate takes from a pixel to
+the next, which is two levels finer by definition. By a level bias of two, a macOS run showed 0.132
+of a far pattern's pixels where the other devices show 0.26. `OffscreenRenderTests.Coverage` writes
+the level each kind of read has to its output. A texture's smaller levels blur the alpha toward its
+mean. Cut there, a far tree's leaves run together
 in blots where the mean lies over the cutoff and are gone where it lies under it. At Bistro's
 corner, with the light kept in the voxels of the scratch tree, the green of a tree's light rose from
 0.0093 to 0.0136 with the finer alpha, where the path-traced reference has 0.0135. With the split it

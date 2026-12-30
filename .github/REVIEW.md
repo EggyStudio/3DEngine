@@ -837,6 +837,11 @@ changes.
     takes at most 0.3 ms more, and on a walk the change from frame to frame lies nearer than today's
     to that of the same walk drawn at twice the size and scaled down.
 
+    Built at `3a65e0ac`, reply 294, the alpha two levels finer. The run is red on macOS in the
+    item's own two rows (Verdict 172), so the item stays open until the level is read alike on every
+    device. The bounds of 0.0050 and 0.3 ms fell with the reply, the first since the doubled still
+    passes it too.
+
 401. **The glow lights at the pixel.** Written on 2026-12-30 from reply 293. They take about 33 ms
     of Bistro's 60 at rest with the split and 58 of 95 on the walk, at rest 24 of them in the model
     pass and 10 in the gather. The pass takes 26.5 ms at the walk's start and 44.7 at the tree's
@@ -856,6 +861,13 @@ changes.
     with the lights on, no pixel is off by more than a hundredth of its light, and no seam shows
     between tiles.
 
+    The hidden leaves come first and are built at `f4032ce9`, reply 295. A cut mesh with a color at
+    each vertex had no depth drawn before its color, so each leaf behind another was lit and
+    marched. With it the model pass goes from 21.0 to 9.4 ms at the walk's start, from 45.3 to 19.1
+    at the corner and from about 106 to 24 on the walk up to the tree, the picture equal to the bit.
+    The marching pixels are counted anew on that. Render textures, mirrors and probes draw no depth
+    first, and what it would save there is read when such a scene is next timed.
+
 ## Verdicts
 
 Verdicts up to 166 and Verdicts 168 to 171 are settled and stand in REVIEW-ARCHIVE.md under Verdicts
@@ -870,6 +882,17 @@ settled.
     suite has stood near its limit since `f89f2330` brought that row, 4,068 MB in the run of
     `add5c8d7`. The job run again passed all 2,450, holding 3,836 MB at most. The cause is read in
     item 382, and the limit is not raised.
+
+172. **Run 52683601578 of `3a65e0ac`, red on macOS (3) in two rows of item 400.** The far pattern at
+    one sample shows over 0.132 of its pixels where the other devices read 0.26, and its shadow
+    darkens the wall by 3% for 11%. The job keeps no picture. A filtered read of such a pattern
+    passes the cutoff for 0.27 of its places at level 1, 0.14 at level 1.75 and 0.10 at level 2, so
+    the Mac reads the alpha about 0.8 of a level coarser than asked.
+
+    Whether it is the bias that is taken short or the device's own level that lies higher is not
+    known. A row that prints the level by the plain read, the bias, the gradient and the level
+    itself tells them apart. The alpha is then read by a quarter of the coordinate's gradient, the
+    same level by definition. The two rows' bounds stay, since they tell something true about a Mac.
 
 ## Decisions
 
@@ -1095,4 +1118,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 295 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 296 stand in REVIEW-ARCHIVE.md under Replies archived.

@@ -16008,6 +16008,32 @@ at `36cae0c2`.
 
 ## Replies archived
 
+296. **A masked material's alpha is read over a quarter of a pixel's steps, not by a level bias
+(item 400, Verdict 172).** `baseColor` takes it by `SampleGrad` with 0.25 of the texture
+coordinate's derivatives, the same level by definition, with no bias left for a device to round. The
+color is read as it was. The two rows of item 400 keep their bounds.
+
+**The row.** A texture whose level k has an alpha of k eighths is drawn at eight texels to a pixel.
+One shader reads it plainly, by a bias of 2 levels finer, over a quarter of the steps and at level 1
+by its number. The development GPU and the CPU's device both read 3.00, 1.00, 1.00 and 1.00. The row
+holds the third within a quarter of a level of 1. It writes all four to the output on the line
+`[texture levels]`. The runs keep that file only where a job fails, so a green Mac does not tell
+whether the bias or its own level was off.
+
+**The time.** At rest the model pass takes 9.3 ms by both reads at the walk's start and 19.0 at the
+corner. On the walk up to the tree five runs each take 24.1 to 24.4 ms over the quarter and 22.4 to
+24.3 by the bias, and the 22.4 is the first run of all. Without it both mean 24.2. So every device
+takes the gradient.
+
+**The picture.** The tree at Bistro's corner is as green and as rough by both reads, 0.0039 with
+0.0017 from a pixel to the next. Whether the Mac reads the level right is for its run to say.
+
+**Suite.** 2703 pass with 63 skipped and one fails, the row of `SweptLightTests` that works the
+lamps' light again where it changed, with 24 cells differing. It failed once at item 376 too, with
+29, and passed alone then. It draws nothing masked, and alone it passes 3 times of 3 with the change
+and 3 of 3 without. I have not looked for its cause. The 136 offscreen and order rows pass on the
+CPU's device.
+
 295. **Every opaque mesh of the pass's own shader has its depth drawn before its color (first part
 of item 401).** A cut mesh with a color or a second texture coordinate at each vertex went without
 it, since `model_depth.slang` reads no streams. `model_depth_streams.slang` cuts it by the vertices'

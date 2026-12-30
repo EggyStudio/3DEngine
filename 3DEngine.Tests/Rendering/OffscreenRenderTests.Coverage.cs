@@ -1,4 +1,5 @@
 using System.Numerics;
+using Engine.Tests.Assets.Textures;
 using FluentAssertions;
 using static Engine.E3D;
 
@@ -91,6 +92,52 @@ public sealed partial class OffscreenRenderTests
         shaded.Should().BeLessThan(0.96f * bare, $"the solid patches keep a part of the sun off the wall, {shaded} of {bare}");
         UnloadModel(square);
         UnloadModel(wall);
+        UnloadTexture(texture);
+    }
+
+    [NeedsVulkanFact]
+    public void A_Quarter_Of_A_Pixels_Steps_Across_A_Texture_Reads_It_Two_Levels_Finer()
+    {
+        // A texture whose level k has an alpha of k eighths, drawn at eight texels to a pixel, so a
+        // plain read has level 3 and the steps by which a masked material's alpha is read level 1.
+        // The read by a level bias and the read of level 1 by its number are written down beside
+        // them, to tell which of the four a device takes from another level.
+        Open(32, 32, samples: 1);
+        var path = Path.Combine(_folder.Path, "levels.ktx2");
+        File.WriteAllBytes(path, Ktx2Files.Solid(146, 256, level => Ktx2Files.Bc7(255, 255, 255, Math.Min(32 * level + 1, 255))));
+        var texture = LoadTexture(path);
+        var target = LoadRenderTexture(32, 32, PixelFormat.UncompressedR8G8B8A8);
+        var shader = LoadShaderFromMemory("""
+            import engine;
+
+            [shader("fragment")]
+            float4 fragmentMain(VertexOutput input) : SV_Target
+            {
+                float2 across = 0.25 * ddx(input.uv), down = 0.25 * ddy(input.uv);
+                return float4(boundTexture.Sample(input.uv).a, boundTexture.SampleBias(input.uv, -2.0).a,
+                    boundTexture.SampleGrad(input.uv, across, down).a, boundTexture.SampleLevel(input.uv, 1.0).a);
+            }
+            """, "levels.slang");
+        Capture(() =>
+        {
+            BeginTextureMode(target);
+            ClearBackground(Color.Blank);
+            rlDisableColorBlend();
+            BeginShaderMode(shader);
+            DrawTexturePro(texture, new Rectangle(0, 0, 256, 256), new Rectangle(0, 0, 32, 32), Vector2.Zero, 0, Color.White);
+            EndShaderMode();
+            rlEnableColorBlend();
+            EndTextureMode();
+            ClearBackground(Color.Black);
+        }, "levels");
+
+        var read = GetImageColor(LoadImageFromTexture(target.Texture), 16, 16);
+        static float Level(byte alpha) => (alpha - 1) / 32f;
+        var said = $"a plain read has level {Level(read.R):0.00}, a bias of 2 levels finer {Level(read.G):0.00}, a quarter of the steps {Level(read.B):0.00} and level 1 by its number {Level(read.A):0.00}";
+        Console.WriteLine($"[texture levels] {said}");
+        Level(read.B).Should().BeInRange(0.75f, 1.25f, said);
+        UnloadShader(shader);
+        UnloadRenderTexture(target);
         UnloadTexture(texture);
     }
 

@@ -12,14 +12,20 @@ internal static class Ktx2Files
     /// block <paramref name="block"/>, its levels supercompressed by <paramref name="scheme"/> as the
     /// header says, though they are not.
     /// </summary>
-    public static byte[] Solid(uint vkFormat, int size, byte[] block, uint scheme = 0, int? count = null)
+    public static byte[] Solid(uint vkFormat, int size, byte[] block, uint scheme = 0, int? count = null) =>
+        Solid(vkFormat, size, _ => block, scheme, count);
+
+    /// <summary>
+    /// The same with every block of a level the one <paramref name="block"/> gives for it.
+    /// </summary>
+    public static byte[] Solid(uint vkFormat, int size, Func<int, byte[]> block, uint scheme = 0, int? count = null)
     {
         var levels = count ?? System.Numerics.BitOperations.Log2((uint)size) + 1;
         var data = new List<byte[]>();
         for (int level = 0; level < levels; level++)
         {
             var side = Math.Max(1, (size >> level + 2) + ((size >> level) % 4 == 0 ? 0 : 1));
-            data.Add([.. Enumerable.Repeat(block, side * side).SelectMany(b => b)]);
+            data.Add([.. Enumerable.Repeat(block(level), side * side).SelectMany(b => b)]);
         }
         var head = 80 + 24 * levels;
         var places = new int[levels];
