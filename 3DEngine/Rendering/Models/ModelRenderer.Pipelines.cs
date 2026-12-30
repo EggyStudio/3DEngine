@@ -72,13 +72,16 @@ internal sealed partial class ModelRenderer
     // The pipeline of the depth draw the window's scene pass draws before its colors, through the
     // vertex stage the batch's color draw takes, so the two place each fragment at the same depth,
     // leaving out the faces it leaves out, writing no color, with no fragment stage for a material
-    // that cuts nothing out and model_depth.slang's cut for a masked one, its alpha taken as the
-    // samples it covers as the color draw's is.
+    // that cuts nothing out and model_depth.slang's cut for a masked one, or
+    // model_depth_streams.slang's for a mesh with streams, its alpha taken as the samples it covers
+    // as the color draw's is.
     private IPipeline? DepthPipeline(IGraphicsDevice gfx, IRenderPass renderPass, RenderWorld renderWorld, CullMode cull, Streams streams,
         VertexFormat? positions, bool solid, bool masked)
     {
         if (_depthPipelines.TryGetValue((renderPass, cull, streams, positions, solid, masked), out var kept)) return kept;
-        var fragment = solid ? null : _depthCutShader ??= gfx.CreateShader(new ShaderDesc(ShaderStage.Fragment, _depthCutSpv!));
+        var fragment = solid ? null
+            : streams == Streams.None ? _depthCutShader ??= gfx.CreateShader(new ShaderDesc(ShaderStage.Fragment, _depthCutSpv!))
+            : _depthCutStreamsShader ??= gfx.CreateShader(new ShaderDesc(ShaderStage.Fragment, _depthCutStreamsSpv!));
         var made = MakePipeline(gfx, renderPass, renderWorld, VertexShader(gfx, streams), fragment, cull, blend: false, streams: streams, positions: positions,
             solid: solid, coverage: masked, writesColor: false, waitingAs: (renderPass, cull, streams, positions, solid, masked));
         if (made is not null) _depthPipelines[(renderPass, cull, streams, positions, solid, masked)] = made;

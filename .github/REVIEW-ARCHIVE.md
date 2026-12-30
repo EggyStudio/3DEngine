@@ -16008,6 +16008,41 @@ at `36cae0c2`.
 
 ## Replies archived
 
+295. **Every opaque mesh of the pass's own shader has its depth drawn before its color (first part
+of item 401).** A cut mesh with a color or a second texture coordinate at each vertex went without
+it, since `model_depth.slang` reads no streams. `model_depth_streams.slang` cuts it by the vertices'
+alpha as the color draw does. Bistro's leaves are such meshes, so each leaf behind another was lit
+and marched to the lamps.
+
+| Bistro, split, finer alpha, in ms | Model pass before | After | Frame before | After |
+|---|---|---|---|---|
+| At rest, the walk's start | 21.0 | 9.4 | 53.7 | 43.2 |
+| At rest, the corner | 45.3 | 19.1 | 94.7 | 68.4 |
+| Walk up to the tree and back | 104.1 and 109.1 | 24.0 and 24.2 | 171.5 and 177.3 | 93.2 and 93.2 |
+
+**The picture.** Two frames of one view differ by their history, so a scratch hook drew the scene
+three times inside one frame, without the new cut, with it and without it again, and compared the
+three images. At six views of Bistro, one of them at night, all 122 comparisons are equal to the
+bit. With one pixel column in 64 left out of the depth's cut on purpose, none of 10 was equal, about
+2,000 pixels off in each.
+
+**The other meshes with streams.** A solid one had its depth drawn first already, its depth needing
+no fragment stage. A skinned one is posed into a vertex buffer and drawn as any other, with streams
+or not, by the reading of the code. The row holds each kind but the skinned one.
+
+**What still goes without its depth first, in the window's scene pass.** A program's own shader
+does, since it may place its fragments where it likes. A translucent mesh hides nothing. Points have
+no depth pipeline. A batch that writes no depth, as a sky, has none to draw. Render textures,
+mirrors and probes ask for no depth first at all, solid meshes with them. I have not timed one of
+those.
+
+**Rows.** One counts the depth and color draws of a square, solid, cut and see through, plain, with
+colors and with a second coordinate. Before the change the cut square with colors had 0 depth draws
+and has 1. The other cuts a square by its vertices' alpha before a red one, at one sample and four.
+With the vertices' alpha left out of the depth's cut it shows black where the red one belongs.
+
+**Suite.** 2703 pass with 63 skipped, and the 135 offscreen and order rows pass on the CPU's device.
+
 294. **A cut material's alpha is read two levels finer than its color (item 400).** `baseColor`
 reads it, so the model pass, the depth before it and the shadow maps cut alike, and the edge is
 still drawn over the window's samples by the alpha's slope. Nothing is kept from frame to frame.

@@ -25,9 +25,9 @@ public sealed class ModelOrderTests : IDisposable
         _folder.Dispose();
     }
 
-    private static void Open()
+    private static void Open(int samples = 1)
     {
-        var config = Config.Default.WithWindow("order test", 160, 120) with { Headless = true, Offscreen = true, Samples = 1 };
+        var config = Config.Default.WithWindow("order test", 160, 120) with { Headless = true, Offscreen = true, Samples = samples };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
     }
 
@@ -257,6 +257,80 @@ public sealed class ModelOrderTests : IDisposable
         Calls(both, 3, "two panes").Should().Be(1, "each copy stands in the draw by its back faces and then by its front ones");
         Calls(both, 1, "one of two panes").Should().Be(2, "a mesh with no copy beside it is drawn by a pipeline for each side");
         foreach (var mesh in new[] { both, front }) UnloadMesh(mesh);
+    }
+
+    // A square two units wide facing the camera, with a color or a second texture coordinate at
+    // each corner where given, the corners from the lower left round.
+    private static ModelMesh Square(Color[]? colors = null, Vector2[]? second = null) => UploadMesh(
+        [.. new[] { (-1, -1), (1, -1), (1, 1), (-1, 1) }.Select(c => new ModelVertex(new Vector3(c.Item1, c.Item2, 0), Vector3.UnitZ, new Vector2(c.Item1, c.Item2)))],
+        [0, 1, 2, 0, 2, 3], colors, second);
+
+    [NeedsVulkanFact]
+    public void An_Opaque_Mesh_Has_Its_Depth_Drawn_Before_Its_Color_Whatever_It_Holds_At_Each_Vertex()
+    {
+        // A square alone in the frame, solid and cut out, of a mesh of its positions, normals and
+        // texture coordinates, of one with a color at each vertex and of one with a second texture
+        // coordinate. Its depth is drawn first, so what hides behind it is not lit. A see-through
+        // one, and one of a program's shader, have no depth drawn for them first.
+        Open();
+        var shader = LoadShaderFromMemory("""
+            import modelpass;
+
+            [shader("fragment")]
+            float4 fragmentMain(ModelVertexOutput input) : SV_Target { return alphaTested(baseColor(input), input); }
+            """, "own.slang");
+        var meshes = new[] { ("plain", Square()), ("with colors", Square(colors: [.. Enumerable.Repeat(Color.White, 4)])), ("with a second coordinate", Square(second: new Vector2[4])) };
+        (int Depth, int Color) Calls(ModelMesh mesh, ModelMaterial material, string name)
+        {
+            Capture(() =>
+            {
+                ClearBackground(Color.Black);
+                BeginMode3D(_camera);
+                DrawMesh(mesh, material, Matrix4x4.Identity);
+                EndMode3D();
+            }, name);
+            var calls = GetApp().World.Resource<Engine.Renderer>().RenderWorld.Get<ModelRenderer>().CallsByPass;
+            return (calls.GetValueOrDefault("camera depth"), calls.GetValueOrDefault("camera"));
+        }
+
+        foreach (var (name, mesh) in meshes)
+        {
+            var solid = new ModelMaterial(Color.White) { AlphaMode = MaterialAlphaMode.Opaque };
+            Calls(mesh, solid, name + " solid").Should().Be((1, 1), $"a solid square {name} is lit where its depth is the nearest");
+            Calls(mesh, solid with { AlphaMode = MaterialAlphaMode.Mask }, name + " cut").Should().Be((1, 1), $"a square {name} cut out by its alpha is lit where its depth is the nearest");
+            Calls(mesh, new ModelMaterial(new Color(255, 255, 255, 128)), name + " clear").Should().Be((0, 1), $"a see-through square {name} hides nothing");
+            Calls(mesh, solid with { Shader = shader }, name + " of a shader").Should().Be((0, 1), $"a square {name} is drawn by the program's shader alone");
+        }
+        foreach (var (_, mesh) in meshes) UnloadMesh(mesh);
+        UnloadShader(shader);
+    }
+
+    [NeedsVulkanTheory]
+    [InlineData(1)]
+    [InlineData(4)]
+    public void A_Mesh_Cut_By_The_Alpha_Of_Its_Vertices_Hides_Nothing_Where_It_Is_Cut(int samples)
+    {
+        // A blue square whose vertices' alpha climbs from none at its left to all at its right, cut
+        // at a half, before a red one. Its left half shows the red one and its right half hides it.
+        // A depth drawn first without the vertices' alpha would hide the red one everywhere.
+        Open(samples);
+        SetAmbientLight(Color.White, 1);
+        Color clear = new(0, 0, 255, 0), whole = new(0, 0, 255, 255);
+        var (cut, behind) = (Square(colors: [clear, whole, whole, clear]), Square());
+        var image = Capture(() =>
+        {
+            ClearBackground(Color.Black);
+            BeginMode3D(_camera);
+            DrawMesh(cut, new ModelMaterial(Color.White) { AlphaMode = MaterialAlphaMode.Mask, AlphaCutoff = 0.5f }, Matrix4x4.CreateTranslation(0, 0, 0.5f));
+            DrawMesh(behind, new ModelMaterial(Color.Red) { AlphaMode = MaterialAlphaMode.Opaque }, Matrix4x4.Identity);
+            EndMode3D();
+        }, "cut by its vertices");
+
+        var (left, right) = (GetImageColor(image, 65, 60), GetImageColor(image, 95, 60));
+        (left.R > 40 && left.B < left.R / 2).Should().BeTrue($"the square behind shows where the nearer one is cut, not {left}");
+        (right.B > 40 && right.R < right.B / 2).Should().BeTrue($"the nearer square hides it elsewhere, not {right}");
+        UnloadMesh(cut);
+        UnloadMesh(behind);
     }
 
     [NeedsVulkanFact]

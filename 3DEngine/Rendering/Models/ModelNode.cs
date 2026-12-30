@@ -180,15 +180,16 @@ internal sealed partial class ModelRenderer : IDisposable
     // can differ in format.
     private readonly Dictionary<(IRenderPass Pass, CullMode Cull, bool Points, bool Blend, Streams Streams, bool Depth, ModelBuild Build, VertexFormat? Positions, bool Solid, bool Masked, bool OffDepth, bool Equal, bool OneOfTwo, bool Sided), IPipeline> _pipelines = [];
     // The pipelines of the depth draw the window's scene pass draws before its colors
-    // (DepthPipeline), and model_depth.slang's cut of a masked material, without which a masked
-    // batch is colored with no depth drawn for it first.
+    // (DepthPipeline), and the cut of a masked material, model_depth.slang's or, for a mesh with
+    // streams, model_depth_streams.slang's, without which a masked batch is colored with no depth
+    // drawn for it first.
     private readonly Dictionary<(IRenderPass Pass, CullMode Cull, Streams Streams, VertexFormat? Positions, bool Solid, bool Masked), IPipeline> _depthPipelines = [];
-    private readonly byte[]? _depthCutSpv;
+    private readonly byte[]? _depthCutSpv, _depthCutStreamsSpv;
     // The calls the cull of each batch whose depth is drawn first kept, which both rounds draw
     // from, and where each planned batch's calls lie among them, by its place in the plan.
     private readonly List<SeenCall> _kept = [];
     private (int Start, int Count)[] _keptOf = [];
-    private IShader? _depthCutShader;
+    private IShader? _depthCutShader, _depthCutStreamsShader;
 
     // How a pipeline reads a mesh's colors and second texture coordinates beside its vertices, not
     // at all, a vertex at a time from the mesh, which has both where it has either, or once from a
@@ -404,12 +405,14 @@ internal sealed partial class ModelRenderer : IDisposable
     /// <param name="normals">The compiled <c>surface_normals.slang</c>, which draws the normals the
     /// model pass shades the meshes with beside their depth (<see cref="DrawSurfaceNormals"/>), or
     /// none where every reader of the depth takes the normal the depth gives.</param>
-    /// <param name="depthCut">The compiled <c>model_depth.slang</c>, which cuts a masked material
-    /// out of the depth the window's scene pass draws before its colors, or none where a masked
-    /// batch is colored with no depth drawn for it first.</param>
+    /// <param name="depthCut">The compiled <c>model_depth.slang</c> and
+    /// <c>model_depth_streams.slang</c>, which cut a masked material out of the depth the window's
+    /// scene pass draws before its colors, the second on a mesh with a color or a second texture
+    /// coordinate at each vertex, or none where such a batch is colored with no depth drawn for it
+    /// first.</param>
     public ModelRenderer(ShaderProgram model, ShaderProgram shadow, ShaderProgram? streams = null, ShaderProgram? subsurface = null,
         (ShaderProgram? Model, ShaderProgram? Streams) lampless = default, (ShaderProgram? Model, ShaderProgram? Streams) unbounced = default,
-        ShaderProgram? normals = null, ShaderProgram? depthCut = null)
+        ShaderProgram? normals = null, (ShaderProgram? Model, ShaderProgram? Streams) depthCut = default)
     {
         foreach (var (build, programs) in new[] { (ModelBuild.Whole, (Model: (ShaderProgram?)model, Streams: streams)), (ModelBuild.Lampless, lampless), (ModelBuild.Unbounced, unbounced) })
         {
@@ -427,7 +430,7 @@ internal sealed partial class ModelRenderer : IDisposable
         _plainFragmentInputs = model.InputLocations(ShaderStage.Fragment);
         _shadowVertexSpv = shadow.Vertex;
         _shadowMaskSpv = shadow.Fragment;
-        _depthCutSpv = depthCut?.Fragment;
+        (_depthCutSpv, _depthCutStreamsSpv) = (depthCut.Model?.Fragment, depthCut.Streams?.Fragment);
         // The material and lights sets as model.slang declares them, so a binding added to
         // modelpass.slang reaches every pipeline with no layout typed here.
         _materialBindings = ShaderProgram.Merge([Uniforms], model.LayoutOf(0));
@@ -515,10 +518,11 @@ internal sealed partial class ModelRenderer : IDisposable
                             "A shader of the program's own gives it the normal its stream packs.");
             // An opaque batch of the pass's own shader drawn solid or cut out and writing its depth
             // has its depth drawn first where the pass asks, a masked one through model_depth.slang
-            // where it reads no streams. A program's own shader, which may place its fragments
-            // where it likes, and what is translucent or drawn as points are drawn as they were.
+            // or, where its mesh has streams, model_depth_streams.slang. A program's own shader,
+            // which may place its fragments where it likes, and what is translucent, drawn as
+            // points or writes no depth are drawn once, each fragment lit as it comes.
             var first = depthFirst && program is null && b < view.Opaque && !batch.Points && batch.Depth
-                && (batch.Solid || batch.Masked && streams == Streams.None && _depthCutSpv is not null);
+                && (batch.Solid || batch.Masked && (streams == Streams.None ? _depthCutSpv : _depthCutStreamsSpv) is not null);
             var depthDrawn = first ? DepthPipeline(gfx, renderPass, renderWorld, batch.Cull, streams, positions, batch.Solid, batch.Masked) : null;
             // A batch drawn twice is planned twice, once for each side, or not at all while a
             // worker makes the pipeline of either.
@@ -671,6 +675,7 @@ internal sealed partial class ModelRenderer : IDisposable
         _shadowMaskShader?.Dispose();
         _shadowVertexShader?.Dispose();
         _depthCutShader?.Dispose();
+        _depthCutStreamsShader?.Dispose();
         _noLightsBuffer?.Dispose();
         _defaultLayout?.Dispose();
         foreach (var shader in _fragmentShaders.Concat(_streamsFragmentShaders)) shader?.Dispose();

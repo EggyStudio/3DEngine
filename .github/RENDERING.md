@@ -366,6 +366,18 @@ the doubled walk's change from a frame to the next, 24.1 for 22.7. Bistro's fram
 model pass took 104 and 109 ms where it took 99 and 102, most of it for leaves hidden behind others.
 `OffscreenRenderTests.Coverage` draws a far pattern finer than a pixel, and its shadow.
 
+The window's scene pass draws the depth of each opaque batch of the pass's own shader before any
+color, and the color draw takes only the fragments whose depth equals it, so a surface hidden behind
+another is not lit. A solid batch's depth has no fragment stage. A masked one's is cut by
+`model_depth.slang`, or by `model_depth_streams.slang` where its mesh has a color or a second
+texture coordinate at each vertex, since the vertices' alpha cuts as well. Without the second one
+such a mesh was colored with no depth drawn first. Bistro's leaves have a color at each vertex, so
+each leaf behind another was lit and marched to the glow lights. With the split the model pass took
+21.0 ms at rest at the walk's start and 45.3 at the corner, and takes 9.4 and 19.1. On the walk up
+to the tree it took 104 to 109 and takes 24. A program's own shader, which may place its fragments
+where it likes, a translucent batch, points and a batch that writes no depth are drawn once, each
+fragment lit as it comes. `ModelOrderTests` counts the depth draws by the kind of mesh.
+
 An opaque material's batches are kept apart from the others, and their pipelines set the fragment
 stage's specialization constant 0, `solidMaterial`, which folds `alphaTested`'s discard away. A
 stage that can discard lets a device turn its early depth test off, as lavapipe and the tiling
