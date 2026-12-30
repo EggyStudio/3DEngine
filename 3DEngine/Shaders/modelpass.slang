@@ -112,14 +112,15 @@ public float2 screenPlace(ModelVertexOutput input)
 }
 
 // The light the module's gather took at the point of the view's depth a fragment's pixel shows
-// (gi_split.slang), its own surface's at an edge (windowGathered in windowgather.slang), or -1
-// where it took none, and in sky the store's share of the sky along the way that point reflects
-// the eye's.
+// (gi_split.slang, gi_voxel_light.slang), its own surface's at an edge (windowGathered in
+// windowgather.slang), or -1 where it took none, and in sky the store's share of the sky along
+// the way that point reflects the eye's.
 public float3 surfaceGatheredAt(ModelVertexOutput input, out float sky) { return windowGathered(input, screenPlace(input), sky); }
 
 // The light of the nearest texel around a fragment's pixel the gather took any at, or -1 where it
-// took none around it either (windowGatheredNear in windowgather.slang), and in sky the store's
-// share of the sky along the way that texel's point reflects the eye's.
+// took none around it either, below that where a surface there has no cell of light
+// (windowGatheredNear in windowgather.slang), and in sky the store's share of the sky along the
+// way that texel's point reflects the eye's.
 public float3 surfaceGatheredNear(ModelVertexOutput input, out float sky) { return windowGatheredNear(screenPlace(input), sky); }
 
 // The share of the light from all around that reaches the pixel a fragment is at, 1 where the view
@@ -319,7 +320,7 @@ public float3 unlit(float3 albedo)
 // stays where it is. Neither holds the material's emission.
 // Whether the light's term numbered k is drawn, every one where none is asked for (only of 0) and
 // the one asked for alone otherwise, which light.terms reads a pixel's light by in turn: 1 the
-// indirect light the split cascades gather, 2 the glow lights', 3 the reflection of a mirror's
+// indirect light the pixels gather, 2 the glow lights', 3 the reflection of a mirror's
 // plane, 4 and 5 a reflection probe's capture scattered and reflected, 6 and 7 the environment's, 8
 // and 9 the ambient lights', 10 a directional light's share of the ground's light past the store's
 // reach, 11 and 12 each light's own scattered and reflected, 13 what the surface itself gives off.
@@ -385,13 +386,15 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
     float3 v = normalize(input.toEye);
     float nv = max(dot(n, v), 1e-4);
 
-    // The indirect light where global illumination is on, the light the split cascades' gather took
-    // at the pixel's point of the depth, which stands in for the diffuse share of the light from
-    // all around, the environment's, a probe's and the ambient lights', its rays having met that
-    // light where they met nothing. Where the gather took none there, the nearest texel's around
-    // that took any, and none past them, so past the store's reach the pixel takes the light from
-    // beyond the probes alone. While the store waits for the field the view takes no gather, the
-    // light from beyond the probes lighting it alone.
+    // The indirect light where global illumination is on, the light the split cascades' gather
+    // took at the pixel's point of the depth, which stands in for the diffuse share of the light
+    // from all around, the environment's, a probe's and the ambient lights', its rays having met
+    // that light where they met nothing. Where the gather took none there, the nearest texel's
+    // around that took any, and none past them, so past the store's reach the pixel takes the
+    // light from beyond the probes alone. A surface the voxel store holds no cell of light for
+    // takes the light of the points near it that face its way, and none where there are none.
+    // While the store waits for the field the view takes no gather, the light from beyond the
+    // probes lighting it alone.
     float3 bouncedHere = float3(-1.0);
     // The share of the sky the store lets through along the way the point the gather read
     // reflects the eye's, 1 where the pixel takes no gather.
@@ -401,8 +404,10 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
     {
         float sky;
         float3 world = surfaceGatheredAt(input, sky);
-        if (world.x < 0.0)
+        if (world.x < 0.0 && !cellMissing(world))
             world = surfaceGatheredNear(input, sky);
+        if (cellMissing(world))
+            world = windowGatheredAbout(input, screenPlace(input), max(fieldCell(bouncedField, input.place), 1e-6), sky);
         if (world.x >= 0.0)
         {
             bouncedHere = world;
@@ -410,7 +415,7 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
         }
     }
     bool bounces = bouncedHere.x >= 0.0;
-    // Across the outer eighth of the box the split's store holds, the indirect light fades to the
+    // Across the outer eighth of the box the store holds, the indirect light fades to the
     // light from beyond the probes, which past it takes its place whole (splitHold). Where global
     // illumination is on that light is a sky over a ground (distantAround), the environment's and
     // the ambient lights' light from above and the ground's under it, which the directional lights

@@ -12,7 +12,7 @@ internal sealed unsafe partial class GraphicsDevice
         public VkDescriptorType[] Descriptors { get; init; } = [];
     }
 
-    internal ComputeStage MakeComputeStage(ReadOnlySpan<byte> spirv, VkDescriptorType[] types, uint pushSize, uint[]? counts = null)
+    internal ComputeStage MakeComputeStage(ReadOnlySpan<byte> spirv, VkDescriptorType[] types, uint pushSize, uint[]? counts = null, uint? pass = null)
     {
         var bindings = stackalloc VkDescriptorSetLayoutBinding[types.Length];
         for (int b = 0; b < types.Length; b++)
@@ -24,7 +24,7 @@ internal sealed unsafe partial class GraphicsDevice
         _deviceApi.vkCreateDescriptorSetLayout(&setInfo, null, out var setLayout).CheckResult();
 
         var push = new VkPushConstantRange { stageFlags = VkShaderStageFlags.Compute, offset = 0, size = pushSize };
-        var layoutInfo = new VkPipelineLayoutCreateInfo { setLayoutCount = 1, pSetLayouts = &setLayout, pushConstantRangeCount = 1, pPushConstantRanges = &push };
+        var layoutInfo = new VkPipelineLayoutCreateInfo { setLayoutCount = 1, pSetLayouts = &setLayout, pushConstantRangeCount = pushSize > 0 ? 1u : 0, pPushConstantRanges = &push };
         _deviceApi.vkCreatePipelineLayout(&layoutInfo, null, out var layout).CheckResult();
 
         VkShaderModule module;
@@ -34,11 +34,14 @@ internal sealed unsafe partial class GraphicsDevice
             _deviceApi.vkCreateShaderModule(&moduleInfo, null, out module).CheckResult();
         }
         VkPipeline pipeline;
+        var value = pass ?? 0;
+        var entry = new VkSpecializationMapEntry { constantID = 0, offset = 0, size = sizeof(uint) };
+        var constant = new VkSpecializationInfo { mapEntryCount = 1, pMapEntries = &entry, dataSize = sizeof(uint), pData = &value };
         fixed (byte* name = "main"u8)
         {
             var info = new VkComputePipelineCreateInfo
             {
-                stage = new VkPipelineShaderStageCreateInfo { stage = VkShaderStageFlags.Compute, module = module, pName = name },
+                stage = new VkPipelineShaderStageCreateInfo { stage = VkShaderStageFlags.Compute, module = module, pName = name, pSpecializationInfo = pass is null ? null : &constant },
                 layout = layout,
             };
             pipeline = CreateComputePipeline(&info, spirv);

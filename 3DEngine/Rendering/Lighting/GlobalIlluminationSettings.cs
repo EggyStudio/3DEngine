@@ -49,6 +49,20 @@ internal sealed class GlobalIlluminationSettings
     public bool SweptLight { get; set; }
 
     /// <summary>
+    /// Whether the window's bounced light is taken from the still world kept as voxels in place
+    /// of the split cascades, on a device that makes its kernels, the fog, the probes and the
+    /// render targets then taking the light from beyond the probes alone. No program reaches it.
+    /// </summary>
+    public bool VoxelLight { get; set; }
+
+    /// <summary>
+    /// How many cells of light the voxel store keeps for the points the window sees, read as its
+    /// buffers are made, or null for the module's number, which a full window fits in. No program
+    /// reaches it.
+    /// </summary>
+    public int? VoxelLightCells { get; set; }
+
+    /// <summary>
     /// Whether the split cascades read each pixel's gather by its causes after gathering it
     /// (<see cref="GpuSurfaceGather.Causes"/>), which <c>gi.split_cause</c> sets for the frames it
     /// reads.

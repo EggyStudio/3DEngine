@@ -295,12 +295,15 @@ internal sealed unsafe partial class GlobalIlluminationStages
 
     // A split pass's set over a view's depth, normals and camera (surface's view buffer), the
     // store, the field and the lights, writing the gathered light, the causes and the shares of
-    // the sky and of the glow lights into gathered's.
-    private VkDescriptorSet SplitSet(ProbeRun run, int stage, bool meshes, GpuGiLights lights, GpuSurfaceGather surface, GpuSplitStore store,
+    // the sky and of the glow lights into gathered's. Without a store, as the glow lights' shares
+    // are found beside the light in the voxels, that light's buffers stand in for it, which the
+    // pass does not read.
+    private VkDescriptorSet SplitSet(ProbeRun run, int stage, bool meshes, GpuGiLights lights, GpuSurfaceGather surface, GpuSplitStore? store,
         GpuSceneField field, IImageView depth, ISampler depthSampler, IImageView normals, IImageView environment, ISampler environmentSampler,
-        GpuRayScene? rays, GpuSurfaceGather gathered)
+        GpuRayScene? rays, GpuSurfaceGather gathered, GpuVoxelLight? instead = null)
     {
         var set = run.Set(stage);
+        var unread = instead?.Held[0]!;
         if (meshes) device.WriteRayScene(set, RaySceneFirst, rays!);
         run.Image(set, 0, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)depth).View, depthSampler, VkImageLayout.ShaderReadOnlyOptimal);
         run.Image(set, 1, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)field.View).View, field.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
@@ -308,29 +311,29 @@ internal sealed unsafe partial class GlobalIlluminationStages
         run.Image(set, 3, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)field.AlbedoView).View, field.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
         run.Image(set, 4, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)field.GlowView).View, field.Sampler, VkImageLayout.ShaderReadOnlyOptimal);
         run.Buffer(set, 5, VkDescriptorType.UniformBuffer, lights.Lights);
-        run.Buffer(set, 6, VkDescriptorType.StorageBuffer, store.SumsLight);
-        run.Buffer(set, 7, VkDescriptorType.StorageBuffer, store.SumsRays);
+        run.Buffer(set, 6, VkDescriptorType.StorageBuffer, store?.SumsLight ?? unread);
+        run.Buffer(set, 7, VkDescriptorType.StorageBuffer, store?.SumsRays ?? unread);
         run.Buffer(set, 8, VkDescriptorType.UniformBuffer, surface.View);
         run.Image(set, 9, VkDescriptorType.CombinedImageSampler, ((VulkanImageView)environment).View, environmentSampler, VkImageLayout.ShaderReadOnlyOptimal);
         run.Image(set, 10, VkDescriptorType.SampledImage, ((VulkanImageView)field.SecondView).View, null, VkImageLayout.ShaderReadOnlyOptimal);
         run.Image(set, 11, VkDescriptorType.SampledImage, ((VulkanImageView)field.FacesView).View, null, VkImageLayout.ShaderReadOnlyOptimal);
-        run.Buffer(set, 12, VkDescriptorType.StorageBuffer, store.Uints);
-        run.Buffer(set, 13, VkDescriptorType.StorageBuffer, store.Light);
-        run.Buffer(set, 16, VkDescriptorType.StorageBuffer, store.Merged);
+        run.Buffer(set, 12, VkDescriptorType.StorageBuffer, store?.Uints ?? unread);
+        run.Buffer(set, 13, VkDescriptorType.StorageBuffer, store?.Light ?? unread);
+        run.Buffer(set, 16, VkDescriptorType.StorageBuffer, store?.Merged ?? unread);
         run.Image(set, 17, VkDescriptorType.SampledImage, ((VulkanImageView)normals).View, null, VkImageLayout.ShaderReadOnlyOptimal);
-        run.Buffer(set, (uint)(meshes ? RaySceneFirst + 3 : RaySceneFirst), VkDescriptorType.UniformBuffer, store.Changes);
+        run.Buffer(set, (uint)(meshes ? RaySceneFirst + 3 : RaySceneFirst), VkDescriptorType.UniformBuffer, store?.Changes ?? instead!.Numbers);
         run.Image(set, 14, VkDescriptorType.StorageImage, ((VulkanImageView)gathered.LightView).View, null, VkImageLayout.General);
         // The gathered light stands in for the causes where the surface holds none, the pass that
         // writes them not dispatched.
         run.Image(set, 15, VkDescriptorType.StorageImage, ((VulkanImageView)(gathered.CausesView ?? gathered.LightView)).View, null, VkImageLayout.General);
         run.Image(set, (uint)(meshes ? RaySceneFirst + 4 : RaySceneFirst + 1), VkDescriptorType.StorageImage, ((VulkanImageView)gathered.SkiesView).View, null,
             VkImageLayout.General);
-        run.Buffer(set, (uint)(meshes ? RaySceneFirst + 5 : RaySceneFirst + 2), VkDescriptorType.StorageBuffer, store.Coarse);
+        run.Buffer(set, (uint)(meshes ? RaySceneFirst + 5 : RaySceneFirst + 2), VkDescriptorType.StorageBuffer, store?.Coarse ?? unread);
         // The parts from the cut, past the coarser cascades' merged light below it.
-        run.Buffer(set, (uint)(meshes ? RaySceneFirst + 6 : RaySceneFirst + 3), VkDescriptorType.StorageBuffer, store.SumsLightPast);
-        run.Buffer(set, (uint)(meshes ? RaySceneFirst + 7 : RaySceneFirst + 4), VkDescriptorType.StorageBuffer, store.SumsRaysPast);
-        run.Buffer(set, (uint)(meshes ? RaySceneFirst + 8 : RaySceneFirst + 5), VkDescriptorType.StorageBuffer, store.LightPast);
-        run.Buffer(set, (uint)(meshes ? RaySceneFirst + 9 : RaySceneFirst + 6), VkDescriptorType.StorageBuffer, store.CoarsePast);
+        run.Buffer(set, (uint)(meshes ? RaySceneFirst + 6 : RaySceneFirst + 3), VkDescriptorType.StorageBuffer, store?.SumsLightPast ?? unread);
+        run.Buffer(set, (uint)(meshes ? RaySceneFirst + 7 : RaySceneFirst + 4), VkDescriptorType.StorageBuffer, store?.SumsRaysPast ?? unread);
+        run.Buffer(set, (uint)(meshes ? RaySceneFirst + 8 : RaySceneFirst + 5), VkDescriptorType.StorageBuffer, store?.LightPast ?? unread);
+        run.Buffer(set, (uint)(meshes ? RaySceneFirst + 9 : RaySceneFirst + 6), VkDescriptorType.StorageBuffer, store?.CoarsePast ?? unread);
         // The view's own corners, since the ask and the trace run over each view's points in turn.
         run.Buffer(set, (uint)(meshes ? RaySceneFirst + 10 : RaySceneFirst + 7), VkDescriptorType.StorageBuffer, surface.Corners!);
         run.Image(set, (uint)(meshes ? RaySceneFirst + 11 : RaySceneFirst + 8), VkDescriptorType.StorageImage, ((VulkanImageView)gathered.GlowSharesView!).View, null,

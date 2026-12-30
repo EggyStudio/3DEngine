@@ -500,6 +500,8 @@ mirror plane](materials-light-and-shadows.md#a-mirror-plane) says.
   as.
 - **Mirrors.** A glossy surface reflects the light from all around alone, so a mirror in a room
   sealed from the sky shows the sky as far as the occlusion leaves it.
+- **Metal.** A rough metal scatters no light and reflects the light from all around alone, not the
+  lit walls about it, so iron bars and lamp housings are drawn darker than in the reference.
 - **Light through.** The split's rays end at leaves, a hedge or a net as at a solid surface, so the
   ground under them takes none of the light they let through.
 - **Leaves painted on cards.** The split's rays and the distance field take the whole of a surface
@@ -558,6 +560,7 @@ boxes leave parts of global illumination out. The same is in a running program t
 | `gi.split_rest <on\|off>` | The setting, off unless set, that has the split cascades' probes rest once their light has settled, sending no rays until the scene or its light changes where their rays may pass or a point comes into view, a room lit through a narrow gap reading darker at rest, one of the research scenes at 0.94 of its light |
 | `field.march <x> <y> <z> [dx] [dy] [dz] [sun]` | Marches the scene's distance field from a point along a way, or toward the sun, as the passes march it, and says where it met a surface, in which cascade and cell, and each step, with `sun` marching on from that surface toward the sun as a split ray's hit does |
 | `gi.rays <on\|off>` | The setting of whether `High` traces the split's rays through the GPU's own, against the meshes' triangles in place of the field |
+| `gi.voxels [on\|off]` | Takes the window's bounced light from the still world kept as voxels in place of the split cascades, or gives it back to them. The method is still being built, and what moves, spot lights and glow lights bounce no light in it |
 | `gi.forms <list> <frames> <folder>` | Reads forms of the light one after another into one table, a line of the list a form, each with its passes' times, its difference from the folder's `reference.png` and a picture ([Trying forms of the light](editing-while-running.md#trying-forms-of-the-light)) |
 | `gi.split_empty [on\|off]` | Empties the split cascades' store, so the light fills anew from the next frame, or turns whether each save of a kernel does so too |
 | `gi.reference <png> <samples> [bounces] [specular\|gloss]` | Path traces the window's picture through the GPU's rays, as the reference global illumination is measured by, `-1` bounces for as many as a path takes, `specular` for the first face's reflection of the indirect light and `gloss` for every face's |

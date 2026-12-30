@@ -168,6 +168,11 @@ public static partial class E3D
     internal static void SetSweptLight(bool on) =>
         World.GetOrInsertResource(static () => new GlobalIlluminationSettings()).SweptLight = on;
 
+    // Takes the window's bounced light from the still world kept as voxels in place of the split
+    // cascades, or gives it back to them.
+    internal static void SetVoxelLight(bool on) =>
+        World.GetOrInsertResource(static () => new GlobalIlluminationSettings()).VoxelLight = on;
+
     /// <summary>
     /// Takes the light reaching the surfaces global illumination's rays meet from all around times
     /// <paramref name="gain"/>, 1 by default, so each bounce past the first sends on more or less

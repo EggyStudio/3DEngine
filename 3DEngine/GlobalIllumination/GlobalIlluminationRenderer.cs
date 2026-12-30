@@ -112,6 +112,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         NoteLights(lights, environment is null ? null : renderWorld.TryGet<ModelRenderer>()?.EnvironmentSource,
             renderWorld.TryGet<GlobalIlluminationSettings>()!.HitsRead(meshes));
         if (Sweeps(renderWorld, device)) NoteSwept(lights, plan);
+        if (LightsVoxels(renderWorld, device)) NoteVoxels(lights);
         _fieldRebuilt = 0;
         foreach (var build in plan?.Builds ?? [])
             if (build.Changed is { } changed)
@@ -165,6 +166,9 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         for (int k = 0; k < _splitChanges.Count; k++)
             _splitChanges[k] = new SceneFieldPlan.Box(step.Moved(_splitChanges[k].Min), step.Moved(_splitChanges[k].Max));
         ForgetLamps();
+        // The voxels stand in the world's numbers, so all of them are filled again where it
+        // moved.
+        RetireVoxels();
         _glowPlaces.Move(step);
         foreach (var state in _splitViews.Values)
         {
@@ -348,6 +352,7 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         if (_surface is not null) _retired.Add((_frame, _surface));
         RetireSplit();
         RetireSweep(plan);
+        RetireVoxels();
         (_lights, _rays, _surface) = (null, null, null);
     }
 
@@ -361,6 +366,9 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         _surface?.Dispose();
         _split?.Dispose();
         _sweep?.Dispose();
+        _voxels?.Dispose();
+        _voxelMeshes?.Dispose();
+        _voxelLight?.Dispose();
         foreach (var state in _splitViews.Values) state.Dispose();
         _black?.Dispose();
     }

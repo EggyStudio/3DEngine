@@ -102,6 +102,16 @@ internal static class GlobalIlluminationCommands
         return Shown(settings);
     }
 
+    [Command("gi.voxels", "Takes the window's bounced light from the still world kept as voxels in place of the split cascades, or gives it back to them, or with no word says which lights it: gi.voxels [on|off]")]
+    internal static string Voxels(string on = "")
+    {
+        if (!ConsoleHost.World!.TryGetResource<GlobalIlluminationSettings>(out var settings) || settings.Quality == GlobalIllumination.Off)
+            return "global illumination is off, and SetGlobalIllumination turns it on";
+        if (on is not ("on" or "off" or "")) return "The word is on, off or nothing.";
+        if (on.Length > 0) settings.VoxelLight = on == "on";
+        return settings.VoxelLight ? "the window's bounced light is taken from the voxels" : "the window's bounced light is taken from the split cascades";
+    }
+
     [Command("gi.split_empty", "Empties the split cascades' store, so its light fills anew from the next frame on, or with a word turns whether each save of a kernel does too: gi.split_empty [on|off]")]
     internal static string SplitEmpty(string saves = "")
     {

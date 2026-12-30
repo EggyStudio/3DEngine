@@ -1569,6 +1569,33 @@ frame from the coarsest to the finest (`gi_sweep.slang`, the module's `rc_sweep.
 `SweepTurns`), with the lamps' light worked out at each cell (`SweepLamps`). A view reads the cells
 about each point of its depth. It holds no probes and sends no rays from the view.
 
+**The light in the voxels.**
+
+A third method waits behind the internal `SetVoxelLight`, off by default, which `gi.voxels on` turns
+on as a program runs. The still meshes are cut into the cells of seven boxes about the eye, one
+within another, the finest with cells a sixteenth of a unit wide and the widest 2,048 units across,
+each cell holding the faces that pass through it (`gi_voxel_fill.slang`, `VoxelScene`,
+`GpuVoxelStore`). A box follows the eye by regions of 64 cells, and the side that comes in is filled
+beside it before it steps (`VoxelBoxes`). Cells of light on the surfaces the eye sees send rays
+through that store and keep what they find, and each point of the window's depth takes the light of
+the cells about it (`gi_voxel_light.slang`, `GpuVoxelLight`, the module's `rc_voxel_light.slang`).
+The point is read by the way of its own face, which the image of the view's normals holds in its
+alpha (`facecode.slang`). While the method is on the split holds no store, and of its passes only
+the one that finds the glow lights' shares runs.
+
+A point the store holds no cell of light for takes the light of the points near it that face its
+way, and none where there are none (`windowGatheredAbout`). The light from beyond the probes never
+stands in for it, so a closed room shows no sky where the store has too few cells.
+
+What moves is not in the store. The sun, the sky and four point lamps light it, and the spot lights
+and the glow lights do not. The fog, the probes and the render targets take the light from beyond
+the probes, as the window does while the store is first filled and after a jump of the eye.
+
+Two things of its picture stand open. Along the edges of bars and reveals some points find no cell
+of light of their own width, and take the light of one four times as wide or of the points about
+them. And rough metal reflects the light from all around alone, as it does with the split, so bars
+and lamp housings are darker than in the reference.
+
 **Reading it.**
 
 `gi.reference` path traces the window's picture through the window's meshes (`gi_reference.slang`,

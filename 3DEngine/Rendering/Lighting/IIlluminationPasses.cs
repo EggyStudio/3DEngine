@@ -16,11 +16,12 @@ internal interface IIlluminationPasses
     void Move(WorldStep step);
 
     /// <summary>
-    /// How far from the window's eye along each axis the split cascades' store holds a point, in
-    /// the world's units, or 0 where the views take no split gather, the device making no stage for
-    /// them or the light swept through the field's cells in their place. While the store waits for
-    /// the field to be whole it is the same, every view then taking no gather and the light from
-    /// beyond the probes alone.
+    /// How far from the window's eye along each axis the split cascades' store holds a point, or
+    /// the voxel store where it lights the window in their place, in the world's units, or 0
+    /// where the views take neither's gather, the device making no stage for them or the light
+    /// swept through the field's cells in their place. While the store waits for the field to be
+    /// whole it is the same, every view then taking no gather and the light from beyond the
+    /// probes alone.
     /// </summary>
     float SplitReach(RenderWorld renderWorld, IGraphicsDevice device);
 

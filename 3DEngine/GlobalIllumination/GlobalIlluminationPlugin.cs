@@ -67,7 +67,8 @@ internal sealed class GlobalIlluminationPlugin : IPlugin
                         : null,
                     () => [.. Renderer.SweepKernels.Select(kernel => kernel.Length == 0
                         ? server.LoadSync<ShaderProgram>("shaders/gi_sweep.slang").Compute
-                        : Renderer.Build("gi_sweep.slang", kernel, "The light is not swept through the field")?.Compute)]);
+                        : Renderer.Build("gi_sweep.slang", kernel, "The light is not swept through the field")?.Compute)],
+                    () => (server.LoadSync<ShaderProgram>("shaders/gi_voxel_fill.slang").Compute, server.LoadSync<ShaderProgram>("shaders/gi_voxel_light.slang").Compute));
             if (device is not null)
                 world.InsertResource(_kernels = new LiveKernels(world.TryGetResource<Config>(out var config) && RunMode.IsLive(config),
                     LiveKernels.Folders(RunMode.Kernels(), AppContext.BaseDirectory), GlobalIlluminationStages.Of(device).Lay));

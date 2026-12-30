@@ -16042,6 +16042,70 @@ at `36cae0c2`.
 
 ## Replies archived
 
+298. **The light in the voxels behind a setting (item 365).** The window's bounced light can be
+taken from the still world kept as voxels, by the internal `SetVoxelLight` and by `gi.voxels on` in
+a running program. The split stays the default. With the setting on the split holds no store, and of
+its passes only the one that finds the lamps' shares runs. The module is pinned at `b95b1183`. It
+stands in the commit that holds this reply.
+
+**With the setting off** the picture is equal to the bit to the last commit's, at Low and at High,
+two starts a side, in a scene with a lamp, shadows and a see-through pane.
+
+**The time at the corner**, in GPU ms a frame at 1920 by 1080 and two samples a pixel, on the code
+of this commit.
+
+| | Day | Night |
+|---|---|---|
+| Frame | 30.9, 28.1, 28.0 | 30.2 |
+| Model pass | 13.6, 13.5, 13.4 | 13.3 |
+| The lamps' shares | 13.5, 10.9, 10.8 | 13.7 |
+| The light's own passes | 1.0, 1.0, 1.0 | |
+
+The last commit read 62.7 there by day and 63.7 by night. The lamps' shares take either about 10.8
+or about 13.5 from one start to the next on the same code, and the cause has not been read. The
+cells of light are measured by a picture 720 lines tall, as the module gives their width. The first
+readings of 29.9 and 31.9 had measured them by 1,080 lines. The wider cells do not shorten the
+frame, since the light's own passes are 1 ms of it.
+
+**The light over the trace.** The darker four fifths of the corner by day read 0.932, 0.938 and
+0.946 of it over three starts, and 0.941 and 0.948 without the search for a point that has no cell.
+The split read 0.907 and the trial's last form 1.011. The whole frame reads 0 percent off by day and
+7 percent too dark by night.
+
+**A point without a cell.** It takes the light of those of the sixteen points about it that face its
+way and stand within a cell of the field of it (`windowGatheredAbout`), and none where there are
+none. In a closed room under a sky of 10, with room for 64 cells of light, 888 of 1,536 points find
+none on the GPU and 1,062 on the CPU's device, and the brightest pixel is 0 on both. Without the
+search it is 255. The row that counts such points with the full number of cells is held until the
+module's mend, with the reason in it.
+
+**The map of those points** counted its rows from the picture's bottom. Counted from the top the 142
+points on the CPU's device lie in the rows 0 to 3 of their group, 29, 62, 37 and 14 of them, and
+none in the rows 4 to 7. Those are the lowest thread numbers, and the thread of the highest number
+asks for a key.
+
+**The dark bands about the barred windows** came with cells measured by 1,080 lines. They go with
+the module's height, with cells half as wide again, and with the bars left out of the fill, where
+the panes grow brighter than in the trace. Of the corner's pixels 0.51 percent are lit by a cell
+four times as wide as their own, 0.01 percent by one sixteen times as wide, and 0.07 percent find
+none. They lie in thin lines along bars and reveals and not over the area the bands had.
+
+**Not in it.** What moves, spot lights, the glow lights' bounce and more than four point lamps. The
+gain a program sets on the bounce. The fog, the probes and the render targets take the light from
+beyond the probes, and so does the window while the store is first filled and after a jump. The work
+buffers take about 316 MB beside the store's 84. The scene is gathered on the frame's thread, and a
+texture whose cut parts arrive after the field is whole is not noticed. Iron bars and lamp housings
+are too dark by day in both methods, which item 403 holds.
+
+**Rows.** `VoxelLightTests` holds a floor under an even sky, the closed room, a roof that comes and
+goes, a jump of the eye, and that one method runs at a time. `VoxelBoxesTests` holds that every
+region a ray may read is filled as the boxes follow the eye. The 74 rows held for the split read at
+the new pin with none gone from failed to passed or back.
+
+**Suite.** 2,725 rows passed, 64 were skipped and none failed. On the CPU's device the 6 rows of the
+voxels' light passed and the held one was skipped. With the device's rays turned off the glow rows
+passed but for one whose reference needs those rays.
+
 297. **The lamps' light through leaves, and no march beside a point (item 401).** A pixel none of
 whose four points shows its surface takes the share of those of the sixteen about it that stand
 within a cell of it (`glowGatheredNear`). The rays from the points to the lamps pass a card its
@@ -30989,6 +31053,54 @@ The review's working copy is carried as it stands, with the ruling on pairs of c
 
 ## Items closed, parked or shortened
 
+401. **The glow lights at the pixel, as it stood until its two first parts were in.** Written on 2026-12-30 from reply 293. They take about 33 ms
+    of Bistro's 60 at rest with the split and 58 of 95 on the walk, at rest 24 of them in the model
+    pass and 10 in the gather. The pass takes 26.5 ms at the walk's start and 44.7 at the tree's
+    corner, 8.0 and 19.3 when no pixel marches, 21.9 and 32.3 when none sums, 2.8 and 3.6 with
+    neither. So most of it goes to the 1.2 and 2.2% of the pixels that find no share and march to
+    every light.
+
+    First, a pixel without a share takes it from a wider ring of the depth's points that face its
+    way and lie within about a cell of it. One that still has to march goes to the lights over a
+    hundredth of its sum alone, eight at most, and gives the others their mean share. This holds
+    when no more than a thousandth of the pixels march, the pass comes within 2 ms of the one with
+    no marches, and no light passes a wall and no edge turns dark.
+
+    Then the sum. The lights that hold 99 of 100 of it are 4 to 13 in the median of three views and
+    29 at the walk's end, so a list a tile gives about a half, and the lights past four half
+    diagonals are summed once a tile's corner. It holds when the model pass takes under 6 ms at rest
+    with the lights on, no pixel is off by more than a hundredth of its light, and no seam shows
+    between tiles.
+
+    The hidden leaves come first and are built at `f4032ce9`, reply 295. A cut mesh with a color at
+    each vertex had no depth drawn before its color, so each leaf behind another was lit and
+    marched. With it the model pass goes from 21.0 to 9.4 ms at the walk's start, from 45.3 to 19.1
+    at the corner and from about 106 to 24 on the walk up to the tree, the picture equal to the bit.
+    The marching pixels are counted anew on that. Render textures, mirrors and probes draw no depth
+    first, and what it would save there is read when such a scene is next timed.
+
+    On that the marching pixels are 1.0% at the walk's start, 2.2% at the corner and 6.2% at the
+    walk's slowest place, and the model pass takes 4.61 and 10.77 ms with no march for 9.30 and
+    18.97. The limit to lights over a hundredth of the sum saves 0.6 and 0.2 ms and is off by 2 to
+    24% at the 99th of 100 of those pixels, so it is read again after the ring and against the
+    traced reference. Four lights alone are off by 7 to 19% in the mean and are out.
+
+    The ring is a short search of 4 by 4 points about the pixel, those that face its way first, and
+    under 0.002% of the pixels still march. By night it borrows from points on leaves that stand too
+    dark, since a lamp's ray took a whole card as solid, so both go in as one commit. A ray is
+    dimmed by the solid share of each card's own picture and gives up at a point of its own. It
+    holds when the whole frame is shorter than before at each of the Bistro places, Sponza's at rest
+    and on its walk stays within 0.3 ms, and leaves stand no darker against the trace by night. A
+    device without ray queries keeps the whole card.
+
+    At the corner by day the frame before it spends 18.9 ms in the model pass, 14.2 on combining the
+    bounced light, 12.8 on the lamps' shares, 7.1 on tracing and about 14 on the rest. The bounced
+    light is the larger part, so the order changes. A try at sending no lamp ray where the lamps
+    give under a thousandth of the point's light comes next, and is left if it saves less than 5 ms
+    at the corner by day or shows as a step at dusk. Then item 365's binding, which stands in for
+    the combining and the tracing, with the points that hold the lamps' shares kept without them.
+    The sum by tiles comes after it.
+
 364. **The split made fast by leaving out what does not change.** Written on 2026-12-25 from
     Decision 134. At 1920 by 1080 with the lamps on the split's passes take 34 to 39 ms, about 30 of
     them in the rays, the hits' light, the seeds, the merges and the facings, all redone in every
@@ -33945,6 +34057,15 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `f9f75802`, pushed on 2026-12-30, its run green on every job. Since `838d037c` it
+holds item 400, the alpha of leaves cut two levels finer, and the first part of item 401, the depth
+of cut meshes with a color at each vertex drawn before their color, with replies 293 to 296. Next is
+item 401's short search with the lamps' rays through a card's cut parts, then its try at no lamp ray
+where the lamps give too little to see, then item 365's binding of the module's fill and light, and
+the sum by tiles after it. A light cell sends its links once, so until the module's item 119 is in,
+the light starts from zeroed buffers once the store is filled. Items 374, 395, 396, 402 and the
+cascades' other items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `838d037c`, pushed on 2026-12-30, its run green on every job. Since `98f2714f` it
 holds item 399, leaves that take their gathered light whole, and reply 292. Reply 293 stands after

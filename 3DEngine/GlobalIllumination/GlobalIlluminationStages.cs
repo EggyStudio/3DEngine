@@ -20,7 +20,7 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
     // build with the device's rays, each build's from its first stage on in the order of
     // Renderer.SplitKernels.
     private const int GlowFacesStage = 0, SplitStage = 1, RaySplitStage = SplitStage + SplitKernelCount;
-    private readonly ComputeStage[] _giStages = new ComputeStage[SweepStage + SweepKernelCount];
+    private readonly ComputeStage[] _giStages = new ComputeStage[StageCount];
 
     // The split's kernels by their place in Renderer.SplitKernels, the traces without the glow
     // lights after the whole ones, and the glow lights' shares let through last.
@@ -156,14 +156,17 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
     /// where each of its kernels is given, and the pipelines the first time a frame asks for them.
     /// <paramref name="sweep"/> loads the kernels of <c>gi_sweep.slang</c>, which sweep the light
     /// through the field, each built with its names of <see cref="Renderer.SweepKernels"/>, and is
-    /// asked the first time a frame sweeps the light.
+    /// asked the first time a frame sweeps the light. <paramref name="voxels"/> loads
+    /// <c>gi_voxel_fill.slang</c>, which fills the voxel store, and <c>gi_voxel_light.slang</c>,
+    /// which works out the light in it, and is asked the first time a frame takes its light from
+    /// the voxels.
     /// </summary>
     public void InitializeGlobalIllumination(byte[]? glowFaces = null, IReadOnlyList<byte[]?>? split = null, IReadOnlyList<byte[]?>? raySplit = null,
-        Func<IReadOnlyList<byte[]?>>? sweep = null)
+        Func<IReadOnlyList<byte[]?>>? sweep = null, Func<(byte[]? Fill, byte[]? Light)>? voxels = null)
     {
         if (!device.IsInitialized || CanBounceLight) return;
         _giSpirv = [glowFaces ?? [], .. Kernels(split), .. Kernels(raySplit)];
-        _sweepKernels = sweep;
+        (_sweepKernels, _voxelKernels) = (sweep, voxels);
     }
 
     // A build's kernels as given, one not given left empty.
@@ -242,6 +245,6 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
         ForgetForm();
         Destroy(_giStages.Where(stage => stage.Pipeline.Handle != 0));
         Array.Clear(_giStages);
-        (_giSpirv, _stagesMade, _sweepKernels) = (null, false, null);
+        (_giSpirv, _stagesMade, _sweepKernels, _voxelKernels) = (null, false, null, null);
     }
 }

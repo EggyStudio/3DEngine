@@ -69,8 +69,9 @@ internal sealed partial class GlobalIlluminationRenderer
 
     /// <inheritdoc />
     public float SplitReach(RenderWorld renderWorld, IGraphicsDevice device) =>
-        renderWorld.TryGet<GlobalIlluminationSettings>() is not null && device is GraphicsDevice made && !Sweeps(renderWorld, made)
-        && GlobalIlluminationStages.Of(made).SplitsCascades ? (float)GpuSplitStore.Reach(SplitShape) : 0;
+        renderWorld.TryGet<GlobalIlluminationSettings>() is null || device is not GraphicsDevice made || Sweeps(renderWorld, made) ? 0
+        : LightsVoxels(renderWorld, made) ? Engine.VoxelBoxes.Reach(GpuVoxelStore.Form)
+        : GlobalIlluminationStages.Of(made).SplitsCascades ? (float)GpuSplitStore.Reach(SplitShape) : 0;
 
     /// <inheritdoc />
     public bool GathersViews => GathersSwept || GathersSplit;
@@ -203,11 +204,21 @@ internal sealed partial class GlobalIlluminationRenderer
         if (Sweeps(renderWorld, device))
         {
             if (_split is not null) RetireSplit();
+            RetireVoxels();
             DropViews();
             RunSweep(renderContext, renderWorld, device, field, environment, environmentSampler);
             return;
         }
         RetireSweep(renderWorld.TryGet<SceneFieldRenderer>()?.Plan);
+        // And so does the light in the voxels, for the window's points alone.
+        if (LightsVoxels(renderWorld, device))
+        {
+            if (_split is not null) RetireSplit();
+            DropViews();
+            RunVoxels(renderContext, renderWorld, device, field, environment, environmentSampler);
+            return;
+        }
+        RetireVoxels();
         var settings = renderWorld.TryGet<GlobalIlluminationSettings>()!;
         if (settings.SplitEmptied)
         {

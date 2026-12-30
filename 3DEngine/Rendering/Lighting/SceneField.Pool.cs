@@ -73,21 +73,9 @@ internal sealed partial class SceneFieldRenderer
             }
             if (!_indices.TryGetValue(vertices, out var indices)) continue;
             var count = indices.Length / 3;
-            // Each corner's place, and in w its vertex's color, three sRGB bytes, red lowest, white
-            // for a mesh with none, and above them a bit set where the edge from it to the
-            // triangle's next corner is open, no other triangle's, which field_splat.slang reads to
-            // keep a cell beyond the edge in front.
-            var open = OpenEdgesOf(vertices, indices);
-            var colors = _store?.StreamsOf(mesh)?.Colors is { } given && given.Length == vertices.Length ? given : null;
-            for (int i = 0; i < count * 3; i++)
-            {
-                var at = ((_cornerCount - start) * 3 + i) * 4;
-                var position = vertices[indices[i]].Position;
-                (mapped[at], mapped[at + 1], mapped[at + 2]) =
-                    (BitConverter.SingleToUInt32Bits(position.X), BitConverter.SingleToUInt32Bits(position.Y), BitConverter.SingleToUInt32Bits(position.Z));
-                var color = colors?[indices[i]] ?? Color.White;
-                mapped[at + 3] = color.R | (uint)color.G << 8 | (uint)color.B << 16 | ((open[i >> 5] >> (i & 31) & 1u) << 24);
-            }
+            // Four uints a corner, which field_splat.slang reads, its open edges to keep a cell
+            // beyond one in front.
+            PackCorners(mesh, vertices, indices, mapped.AsSpan((_cornerCount - start) * 12, count * 12));
             _pooled[vertices] = (_cornerCount, count);
             _cornerCount += count;
         }

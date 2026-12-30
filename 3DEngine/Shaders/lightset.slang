@@ -72,17 +72,17 @@ public struct Lighting
     // which a pixel's place in the screen's images is taken back by (screenPlace).
     public float4 ambientOcclusion;
     // 1 in x when the view's light from all around is indirect light, the split cascades' gather
-    // (surfaceGathered), in every view where global illumination is on. y: 1 where that is the
-    // light swept through the scene field's cells instead (lightSwept). zw: the view's pixels
-    // across and down where global illumination is on.
+    // or the voxel store's (surfaceGathered), in every view where global illumination is on. y: 1
+    // where that is the light swept through the scene field's cells instead (lightSwept). zw: the
+    // view's pixels across and down where global illumination is on.
     public float4 indirect;
     // x: the switches a reading sets, 1 where every surface is drawn white, the light alone
     // (gi.albedo off), 2 where the reflection of the indirect light is left out (gi.specular off)
     // and 4 where the materials' normal maps are, the faces lit by their own normals (gi.normals
     // off), set with global illumination off as well. 8 where the surfaces' roughness is left as
-    // the materials give it, and 128 where it takes the light the split cascades' gather took at
-    // its point. The one term of the light alone light.terms asks for, numbered as termTaken lists
-    // them, in 256ths. yzw: unused.
+    // the materials give it, and 128 where it takes the light the split cascades or the voxel
+    // store gave its point. The one term of the light alone light.terms asks for, numbered as
+    // termTaken lists them, in 256ths. yzw: unused.
     public float4 switches;
     // rgb: what the environment map's light on the scene is multiplied by, the share and the tint
     // the program set, linear, apart from the sky the map draws, which reads environment.x alone.
@@ -103,9 +103,9 @@ public struct Lighting
     // place plus it (placeOf).
     public float4 origin;
     // x: how far from the window's eye along each axis the split cascades' store holds a point,
-    // across whose outer band its light fades to the light from beyond the probes (splitHold), 0
-    // where the view takes no split gather. yzw: the window's eye, about which the store holds its
-    // points in every view.
+    // or the voxel store where it lights the window, across whose outer band its light fades to
+    // the light from beyond the probes (splitHold), 0 where the view takes neither's gather. yzw:
+    // the window's eye, about which the store holds its points in every view.
     public float4 split;
 };
 
@@ -187,12 +187,13 @@ public ConstantBuffer<SceneFieldInfo> bouncedField;
 // rgb: the light the point at each texel of the view's depth takes from the split cascades over
 // pi, as the RadianceCascades module gathers a surface point (gi_split.slang), or -1 where the
 // depth holds no surface or the store holds no light about the point, or a texel of -1 where the
-// view takes no gather. a: the point's distance from the eye, below 0 for a see-through surface,
-// or -1 where the depth holds no surface.
+// view takes no gather. Where the voxel store gives the light instead, a surface it holds no cell
+// of light for has -2 (cellMissing in windowgather.slang). a: the point's distance from the eye,
+// below 0 for a see-through surface, or -1 where the depth holds no surface.
 [[vk::binding(42, 1)]]
 public Texture2D surfaceGathered;
 
-// r: the share of the sky the split's store lets through along the way each of those points
+// r: the share of the sky the store lets through along the way each of those points
 // reflects the eye's way (splitSkyAlong in gi_split.slang), 1 where the store does not hold the
 // point or the view takes no gather, which the environment's reflection is weighed by.
 // gba: the point's normal, each axis halved and raised by a half, which a pixel's gather is told

@@ -6,6 +6,7 @@
 // and the plain build adds up what a pixel reads. SWEEP_READ reads that at each texel of a view's
 // depth, and SWEEP_FILL gives a texel whose read found no light that of one near it.
 import scenefield;
+import facecode;
 import gi;
 import probelight;
 import screenmarch;
@@ -293,7 +294,7 @@ void run(int3 cell, int3 block, int lane)
     float3 fromEye = fromEyeAt(uv, d);
     float3 face = depthNormal(uv, fromEye);
     float4 given = surfaceNormals.Load(int3(texel, 0));
-    float3 n = given.w > 0.5 ? normalize(given.xyz) : face;
+    float3 n = isDrawn(given.w) ? normalize(given.xyz) : face;
     float3 mirrored = reflect(normalize(fromEye), n);
     SceneVolume volume;
     CountedField field = { fieldRead(), frame.origin.xyz };

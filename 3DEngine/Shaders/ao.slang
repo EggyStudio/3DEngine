@@ -16,6 +16,7 @@
 // (CircularOccluders, ao_cortao_*.slang), worked out ahead of this pass, which the history and
 // blurs then take as they take the horizons'.
 import fullscreen;
+import facecode;
 import scenefield;
 
 struct AoPush
@@ -183,7 +184,7 @@ float2 occlude(float2 uv, float2 pixel)
     // the pixels on either side along each axis, so an edge does not lean it toward what is behind.
     float4 given = surfaceNormals.SampleLevel(uv, 0);
     float3 n;
-    if (given.w > 0.5)
+    if (isDrawn(given.w))
         n = normalize(given.xyz);
     else
     {

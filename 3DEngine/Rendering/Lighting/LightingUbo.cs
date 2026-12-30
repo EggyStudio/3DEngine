@@ -90,9 +90,10 @@ internal struct LightingUbo
 
     /// <summary>
     /// x: 1 when the view's light from all around is indirect light, the split cascades' gather
-    /// bound beside the buffer, the window's, a render target's and a probe capture's alike. y: 1
-    /// where that is the light swept through the scene field's cells instead, a texel for each of
-    /// the view's depth's, and zw: the view's pixels across and down there.
+    /// or the voxel store's bound beside the buffer, the window's, a render target's and a probe
+    /// capture's alike. y: 1 where that is the light swept through the scene field's cells
+    /// instead, a texel for each of the view's depth's, and zw: the view's pixels across and down
+    /// there.
     /// </summary>
     public Vector4 Indirect;
 
@@ -101,7 +102,8 @@ internal struct LightingUbo
     /// light left out and 4 the materials' normal maps left out (<c>gi.albedo</c>,
     /// <c>gi.specular</c> and <c>gi.normals</c>), 8 the surfaces' roughness left unwidened, where
     /// specular antialiasing is off (<c>SetSpecularAntialiasing</c>), and 128 the light the split
-    /// cascades' gather took at a pixel's point read, with the one term of the light alone
+    /// cascades or the voxel store gave a pixel's point read, with the one term of the light
+    /// alone
     /// <c>light.terms</c> asks for in 256ths. yzw: unused.
     /// </summary>
     public Vector4 Switches;
@@ -138,9 +140,10 @@ internal struct LightingUbo
     public Vector4 Origin;
 
     /// <summary>
-    /// x: how far from the window's eye along each axis the split cascades' store holds a point
-    /// (<see cref="IIlluminationPasses.SplitReach"/>), across whose outer band its light fades to
-    /// the light from beyond the probes, 0 where the view takes no split gather. yzw: the window's
+    /// x: how far from the window's eye along each axis the split cascades' store holds a point,
+    /// or the voxel store where it lights the window (<see
+    /// cref="IIlluminationPasses.SplitReach"/>), across whose outer band its light fades to the
+    /// light from beyond the probes, 0 where the view takes neither's gather. yzw: the window's
     /// eye against the frame's origin, about which the store holds its points in every view,
     /// written as it is.
     /// </summary>

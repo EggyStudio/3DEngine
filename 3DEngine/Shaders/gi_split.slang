@@ -18,6 +18,7 @@
 // the same store by the gather's pass alone, run over its depth after the window's frame, and its
 // points ask for probes and trace their rays beside the window's the frame after.
 import gi;
+import facecode;
 import probelight;
 import scenefield;
 import screenmarch;
@@ -316,12 +317,11 @@ struct DepthPoints : IVisiblePoints
     float3 normalAt(uint index)
     {
         float4 given = givenAt(index);
-        return given.w > 0.5 ? normalize(given.xyz) : depthNormal(uvOf(index), fromEyeAt(uvOf(index), depthOf(index)));
+        return isDrawn(given.w) ? normalize(given.xyz) : depthNormal(uvOf(index), fromEyeAt(uvOf(index), depthOf(index)));
     }
 
-    // The point's distance from the eye, which the gather keeps beside its light, below 0 for a
-    // point of a see-through surface.
-    float distanceAt(uint index) { return length(fromEyeAt(uvOf(index), depthOf(index))) * (givenAt(index).w > 1.5 ? -1.0 : 1.0); }
+    // The point's distance from the eye, kept beside its light, below 0 on a see-through surface.
+    float distanceAt(uint index) { return length(fromEyeAt(uvOf(index), depthOf(index))) * (isSeeThrough(givenAt(index).w) ? -1.0 : 1.0); }
 
     // The way the eye's way to the point leaves it, reflected about its normal.
     float3 mirrorAt(uint index) { return reflect(normalize(fromEyeAt(uvOf(index), depthOf(index))), normalAt(index)); }

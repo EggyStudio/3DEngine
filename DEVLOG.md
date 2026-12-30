@@ -14,6 +14,13 @@ of their color's level and by the alpha two levels finer, in the split and with 
 the voxels of the scratch tree, beside the path-traced reference of 1,024 paths with the first
 face's reflection, cut from 1920 by 1080 on the development GPU and shown at one exposure.
 
+![](.github/assets/readings/2026-12-30-item-401-leaves-by-night.webp)
+Leaves painted on cards and thin edges at Bistro's corner and at the slowest place of its walk at
+22:00, before and with the lamps' rays passing a card by the part of it cut away and a pixel beside
+an edge taking the light of the points within a cell of it, beside the path-traced reference of
+8,192 paths with the first face's reflection and the distance of each from it, cut from 1920 by 1080
+on the development GPU and shown at one exposure a place.
+
 Done that day
 
 - Item 399 at `838d037c`. The occlusion on leaves.

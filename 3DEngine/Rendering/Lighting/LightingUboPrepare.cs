@@ -81,9 +81,9 @@ internal sealed class LightingUboPrepare : IPrepareSystem
             windowUbo.AmbientOcclusion.Z = moved.Jitter.M41 * shown.Extent.Width / 2;
             windowUbo.AmbientOcclusion.W = moved.Jitter.M42 * shown.Extent.Height / 2;
         }
-        // And its light from all around the indirect light the split cascades gather, or the light
-        // swept through the field's cells once its volume holds any, read by each view's pixels at
-        // the texels of its depth.
+        // And its light from all around the indirect light the split cascades or the voxel store
+        // give, or the light swept through the field's cells once its volume holds any, read by
+        // each view's pixels at the texels of its depth.
         var bounces = Illumination.BouncesIn(renderWorld);
         var swept = bounces && renderWorld.TryGet<IIlluminationPasses>()?.ReadsSwept(renderWorld, renderContext.Device) == true;
         System.Numerics.Vector4 Indirect(Extent2D? pixels) =>
@@ -93,11 +93,11 @@ internal sealed class LightingUboPrepare : IPrepareSystem
         {
             var settings = renderWorld.TryGet<GlobalIlluminationSettings>()!;
             // The switches a reading sets, and 128 where the window's pixels take the light the
-            // split cascades gather at their points.
+            // split cascades or the voxel store give at their points.
             windowUbo.Switches.X = (settings.AlbedoOff ? 1 : 0) + (settings.SpecularOff ? 2 : 0) + 128 + settings.Term * 256;
-            // And how far from the window's eye the split cascades' store holds a point, past which
-            // a view's pixels take the light from beyond the probes alone, and that eye, which
-            // every view's fade is about, none while the store waits for the field.
+            // And how far from the window's eye the store that lights them holds a point, past
+            // which a view's pixels take the light from beyond the probes alone, and that eye,
+            // which every view's fade is about, none while the store waits for the field.
             var splitReach = renderWorld.TryGet<IIlluminationPasses>()?.SplitReach(renderWorld, renderContext.Device) ?? 0;
             var storeEye = Illumination.SplitEyeIn(renderWorld) is { } splitEye ? origin.Against(splitEye) : System.Numerics.Vector3.Zero;
             windowUbo.Split = new System.Numerics.Vector4(splitReach, storeEye.X, storeEye.Y, storeEye.Z);

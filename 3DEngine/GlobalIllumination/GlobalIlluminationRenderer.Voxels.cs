@@ -1,0 +1,153 @@
+using System.Numerics;
+using System.Runtime.InteropServices;
+using RadianceCascades;
+using static Engine.Illumination;
+
+namespace Engine;
+
+// The light bounced through the voxel store in place of the split cascades.
+internal sealed partial class GlobalIlluminationRenderer
+{
+    // The store with the still meshes it is filled from, and the light kept in it, or none of
+    // them where the light is not taken from the voxels.
+    private GpuVoxelStore? _voxels;
+    private GpuVoxelMeshes? _voxelMeshes;
+    private GpuVoxelLight? _voxelLight;
+    private VoxelScene? _voxelScene;
+    private VoxelBoxes? _voxelBoxes;
+    private VoxelLightFrames? _voxelFrames;
+
+    // The color a surface sends light back in by its color, its roughness and its metal.
+    private readonly Dictionary<(Vector3, float, float), Vector3> _sentColors = [];
+
+    // The boxes the scene changed in, which the light is told of once the store is filled there
+    // again.
+    private readonly List<SceneFieldPlan.Box> _voxelChanges = [];
+
+    // How many still meshes the field held as the scene was last looked through.
+    private int _voxelStill;
+
+    // The frame's lights in the world's own numbers, the sun's, the sky's and the lamps'.
+    private readonly float[] _voxelLit = new float[LitFloats];
+
+    // Whether the device's memory did not hold the store, so the split cascades light the frames.
+    private bool _voxelsLeftOff;
+
+    /// <summary>
+    /// The voxel store, or null where the light is not taken from it or not yet.
+    /// </summary>
+    internal GpuVoxelStore? Voxels => _voxels;
+
+    /// <summary>The light kept in the voxel store, or null where there is none.</summary>
+    internal GpuVoxelLight? VoxelLight => _voxelLight;
+
+    /// <summary>The boxes of the voxel store's levels, or null where there is none.</summary>
+    internal VoxelBoxes? VoxelBoxes => _voxelBoxes;
+
+    // Whether the light is taken from the voxel store in place of the split cascades, where the
+    // program asks for it and the device made its kernels.
+    private bool LightsVoxels(RenderWorld renderWorld, GraphicsDevice device) =>
+        !_voxelsLeftOff && renderWorld.TryGet<GlobalIlluminationSettings>() is { VoxelLight: true } && BouncesIn(renderWorld) && !Sweeps(renderWorld, device)
+        && GlobalIlluminationStages.Of(device).LightsVoxels;
+
+    // Notes the lights before they are placed against the frame's origin.
+    private void NoteVoxels(ReadOnlySpan<byte> lights) => MemoryMarshal.Cast<byte, float>(lights)[..LitFloats].CopyTo(_voxelLit);
+
+    // Records the frame's fill of the voxel store and its light over the window's points, which
+    // take the light from beyond the probes alone until every level is filled.
+    private void RunVoxels(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, GpuSceneField field, IImageView environment,
+        ISampler environmentSampler)
+    {
+        if (renderWorld.TryGet<WindowView>() is not { } window || renderWorld.TryGet<SceneFieldRenderer>() is not { Plan: { } plan } fields
+            || !FillVoxels(renderContext, renderWorld, device, fields, plan, window.Eye))
+        {
+            if (_surface is not null) _retired.Add((_frame, _surface));
+            _surface = null;
+            return;
+        }
+        if (WindowGather(renderContext, renderWorld, device, swept: false) is not { } view) return;
+        Span<float> numbers = stackalloc float[VoxelLightFrames.Floats];
+        _voxelFrames!.Write(numbers, _voxelBoxes!.Corners, _voxelLit, MemoryMarshal.Read<Matrix4x4>(view.View.AsSpan(160)), window.Eye,
+            new Extent2D(view.Surface.Width, view.Surface.Height), renderWorld.TryGet<ModelRenderer>()?.EnvironmentSource);
+        _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordVoxelLight(renderContext.CommandBuffer, _voxels!, _voxelLight!,
+            new GlobalIlluminationStages.VoxelLit(_lights!, field, environment, environmentSampler, _rays), view, numbers, _voxelFrames.Steps, _glowMarched > 0)));
+    }
+
+    // Records what the frame fills of the voxel store, its buffers made once the field holds the
+    // scene, and says whether rays may read it.
+    private bool FillVoxels(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, SceneFieldRenderer fields, SceneFieldPlan plan, Vector3 eye)
+    {
+        if (!TakeVoxelScene(renderWorld, device, fields, plan)) return false;
+        if (_voxels!.Refused(device, _frame) is var (work, refused)
+            && _voxelBoxes!.Refuse(work, refused, _voxelScene!) is > 0 and var lost)
+            Logger.Warn($"The voxel store has no room for {lost} regions of the scene, whose surfaces its rays pass through.");
+        if (_voxelBoxes!.Next(_voxelScene!, eye) is { } next)
+            _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordVoxelFill(renderContext.CommandBuffer, _voxels, _voxelMeshes!, _voxelBoxes, next, _frame)));
+        if (_voxelChanges.Count > 0 && !_voxelBoxes.Changes)
+        {
+            foreach (var box in _voxelChanges) _voxelFrames!.Change(box);
+            _voxelChanges.Clear();
+        }
+        return _voxelBoxes.Shown;
+    }
+
+    // Takes the still meshes the store is filled from, again where the field built itself again
+    // for a mesh that came, went or changed, and says whether there are any to fill it from.
+    private bool TakeVoxelScene(RenderWorld renderWorld, GraphicsDevice device, SceneFieldRenderer fields, SceneFieldPlan plan)
+    {
+        if (_voxelScene is null && !plan.Whole) return false;
+        if (_voxelScene is not null && _voxelStill == plan.StillCount && !plan.Builds.Any(build => build.Changed is not null)) return true;
+        _voxelStill = plan.StillCount;
+        List<VoxelScene.Copy> copies = [.. fields.StillMeshes(renderWorld.TryGet<TextureStore>()).Select(CopyOf)];
+        var changed = _voxelScene is null ? [] : VoxelScene.Between(_voxelScene.Copies, copies);
+        if (_voxelScene is not null && changed.Count == 0) return true;
+        try
+        {
+            _voxels ??= GpuVoxelStore.Create(device, GpuVoxelStore.Form);
+            _voxelFrames ??= new VoxelLightFrames(GpuVoxelStore.Form, renderWorld.TryGet<GlobalIlluminationSettings>()?.VoxelLightCells);
+            _voxelLight ??= GpuVoxelLight.Create(device, _voxelFrames.Shape);
+            var scene = new VoxelScene(copies, _voxelScene);
+            var meshes = GpuVoxelMeshes.Create(device, scene, fields, _voxelMeshes);
+            if (_voxelMeshes is not null) _retired.Add((_frame, _voxelMeshes));
+            (_voxelScene, _voxelMeshes) = (scene, meshes);
+        }
+        catch (DeviceMemoryException e)
+        {
+            Logger.Warn($"The light in the voxels is left off, the split cascades lighting the frames. {e.Message}");
+            _voxelsLeftOff = true;
+            RetireVoxels();
+            return false;
+        }
+        _voxelBoxes ??= new VoxelBoxes(GpuVoxelStore.Form);
+        if (changed.Count > 0)
+        {
+            _voxelBoxes.Change(_voxelScene, changed);
+            _voxelChanges.AddRange(changed);
+        }
+        return true;
+    }
+
+    // A still mesh as the store is filled with it, in the color it sends light back in.
+    private VoxelScene.Copy CopyOf(SceneFieldRenderer.StillMesh mesh)
+    {
+        var look = (mesh.Color, mesh.Roughness, mesh.Metallic);
+        if (!_sentColors.TryGetValue(look, out var sent)) _sentColors[look] = sent = VoxelScene.SentColor(mesh.Color, mesh.Roughness, mesh.Metallic);
+        return new VoxelScene.Copy(mesh.Mesh, mesh.Vertices, mesh.Indices, mesh.World, sent, mesh.Stands, mesh.Both);
+    }
+
+    // Lets the voxel store and its light go once no frame in flight reads them.
+    private void RetireVoxels()
+    {
+        RetireVoxel(_voxels);
+        RetireVoxel(_voxelMeshes);
+        RetireVoxel(_voxelLight);
+        (_voxels, _voxelMeshes, _voxelLight, _voxelScene, _voxelBoxes, _voxelFrames) = (null, null, null, null, null, null);
+        _voxelChanges.Clear();
+    }
+
+    // Lets a part of them go. Every frame without the voxels comes by here, so it makes nothing.
+    private void RetireVoxel(IDisposable? held)
+    {
+        if (held is not null) _retired.Add((_frame, held));
+    }
+}

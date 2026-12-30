@@ -1,9 +1,9 @@
 // The light the RadianceCascades module's gather took at the point of the view's depth a
 // fragment's pixel shows, the window's, a render target's or a probe's face's, as the model pass
 // reads it (surfaceGatheredAt in modelpass.slang), and the share of the glow lights' light let
-// through there. The split's gather and the light swept through the field's cells (lightSwept in
-// lightset.slang) hold a texel for each of the depth's, which every pixel whose middle falls in it
-// reads.
+// through there. The split's gather, the voxel store's and the light swept through the field's
+// cells (lightSwept in lightset.slang) hold a texel for each of the depth's, which every pixel
+// whose middle falls in it reads.
 module windowgather;
 
 import lightset;
@@ -46,7 +46,8 @@ float2 gatheredScale()
 }
 
 // The light the module's gather took at the point of the view's depth the pixel at place shows
-// (gi_split.slang), or -1 where it took none, and in sky the share of the sky the store lets
+// (gi_split.slang, gi_voxel_light.slang), or -1 where it took none, and in sky the share of the
+// sky the store lets
 // through along the way the same texel's point reflects the eye's (surfaceSkies). A pixel's gather
 // stands at the middle of the depth's texel its own middle falls in, which at the depth's half size
 // may show another surface where the pixel lies at an edge. A pixel along a column's edge
@@ -110,11 +111,16 @@ public float3 windowGathered(ModelVertexOutput input, float2 place, out float sk
     return onPlane;
 }
 
+// Whether a texel shows a surface the voxel store holds no cell of light for. The light all
+// around the scene may not stand in for its light, since a room closed to the sky holds such
+// texels too.
+public bool cellMissing(float3 gathered) { return gathered.x < -1.5; }
+
 // The light of the nearest of the eight depth texels around the pixel at place whose gather took
-// any, whatever surface its point stands on, or -1 where none did, which a pixel of the split's
-// gather reads where its own took none, as where its own texel shows the sky past an edge, and in
+// any, whatever surface its point stands on, or -1 where none did, which a pixel reads where its
+// own took none, as where its own texel shows the sky past an edge, and in
 // sky the share of the sky along the way that texel's point reflects the eye's, 1 where none took
-// any.
+// any. Where none took any and one of them shows a surface with no cell of light, it is -2.
 public float3 windowGatheredNear(float2 place, out float sky)
 {
     uint width, height;
@@ -139,6 +145,8 @@ public float3 windowGatheredNear(float2 place, out float sky)
                 found = gathered.rgb;
                 sky = surfaceSkies.Load(int3(there, 0)).r;
             }
+            else if (found.x < 0.0 && cellMissing(gathered.rgb))
+                found = gathered.rgb;
         }
     return found;
 }
@@ -208,7 +216,40 @@ public float4 glowGatheredNear(ModelVertexOutput input, float2 place, float cell
     return sum.w > 0.0 ? float4(sum.rgb / sum.w, 1.0) : float4(0.0);
 }
 
-// How much of the light from all around a point the split's gather gives rather than the light
+// The light at the pixel at place where the voxel store holds no cell of light for its surface
+// (cellMissing), the mean of the light of those of the sixteen texels about its middle whose
+// points face as it does and stand within reach of it, by how near and how squarely, and in sky
+// their share of the sky. Where there is no such point both are 0.
+public float3 windowGatheredAbout(ModelVertexOutput input, float2 place, float reach, out float sky)
+{
+    uint width, height;
+    surfaceGathered.GetDimensions(width, height);
+    float2 scale = gatheredScale();
+    float3 acrossOne = worldAcross(input), downOne = worldDown(input), face = faceOf(input, acrossOne, downOne);
+    int2 least = int2(floor((floor(place) + 0.5) * scale - 0.5));
+    float4 sum = float4(0.0);
+    float weights = 0.0;
+    [loop]
+    for (int i = 0; i < 16; i++)
+    {
+        int2 there = least + int2(i & 3, i >> 2) - 1;
+        if (any(there < int2(0)) || there.x >= int(width) || there.y >= int(height))
+            continue;
+        float4 light = surfaceGathered.Load(int3(there, 0));
+        if (light.x < 0.0)
+            continue;
+        float3 toEye = pointToEye(input, acrossOne, downOne, (float2(there) + 0.5) / scale - place, abs(light.a));
+        float4 skies = surfaceSkies.Load(int3(there, 0));
+        float weight = max(1.0 - length(toEye - input.toEye) / reach, 0.0) * pow(max(dot(skies.gba * 2.0 - 1.0, face), 0.0), 4.0);
+        sum += float4(light.rgb, skies.r) * weight;
+        weights += weight;
+    }
+    sum = weights > 0.0 ? sum / weights : float4(0.0);
+    sky = sum.a;
+    return sum.rgb;
+}
+
+// How much of the light from all around a point the store's gather gives rather than the light
 // from beyond the probes, across the outer eighth of the box about the window's eye its store holds
 // points in, reach along each axis, fromEye being the point's way from that eye, whichever view
 // draws the point. Past the box the gather takes none, so the fade keeps a floor from stepping

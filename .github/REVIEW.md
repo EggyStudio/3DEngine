@@ -1,12 +1,11 @@
 # Review
 
-Reviewed up to `f9f75802`, pushed on 2026-12-30, its run green on every job. Since `838d037c` it
-holds item 400, the alpha of leaves cut two levels finer, and the first part of item 401, the depth
-of cut meshes with a color at each vertex drawn before their color, with replies 293 to 296. Next is
-item 401's short search with the lamps' rays through a card's cut parts, then its try at no lamp ray
-where the lamps give too little to see, then item 365's binding of the module's fill and light, and
-the sum by tiles after it. A light cell sends its links once, so until the module's item 119 is in,
-the light starts from zeroed buffers once the store is filled. Items 374, 395, 396, 402 and the
+Reviewed up to `af93c988`, pushed on 2026-12-30, its run green on every job. Since `f9f75802` it
+holds the second part of item 401, a short search for the lamps' shares and the lamps' light through
+the cut parts of leaves, with reply 297. Next is item 365's binding of the module's fill and light
+behind a setting, the split the default, on the module's `246ebf0f` or later. A change of the store
+or a light is named to it there, so nothing starts anew. Item 403, the black metals, comes after it,
+then the sum by tiles with the lamps' rays left out by day. Items 374, 395, 396, 402 and the
 cascades' other items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
@@ -824,60 +823,42 @@ changes.
     nothing lit seen before reads 0. So the split's store keeps it from the lit room. It waits as
     item 395 does, and the voxels' light is read in the same turn.
 
-401. **The glow lights at the pixel.** Written on 2026-12-30 from reply 293. They take about 33 ms
-    of Bistro's 60 at rest with the split and 58 of 95 on the walk, at rest 24 of them in the model
-    pass and 10 in the gather. The pass takes 26.5 ms at the walk's start and 44.7 at the tree's
-    corner, 8.0 and 19.3 when no pixel marches, 21.9 and 32.3 when none sums, 2.8 and 3.6 with
-    neither. So most of it goes to the 1.2 and 2.2% of the pixels that find no share and march to
-    every light.
+401. **The glow lights at the pixel.** Written on 2026-12-30 from reply 293, its full wording until
+    its first two parts in REVIEW-ARCHIVE.md under Items closed, parked or shortened. The hidden
+    leaves are drawn no more since `f4032ce9`, reply 295. The short search and the rays through a
+    card's cut parts are in at `af93c988`, reply 297. At the corner by day the frame goes from 66.7
+    to 62.7 ms, at the slowest place from 65.7 to 58.5, and by night all leaves go from 0.391 to
+    0.470 and from 0.457 to 0.569 of the trace.
 
-    First, a pixel without a share takes it from a wider ring of the depth's points that face its
-    way and lie within about a cell of it. One that still has to march goes to the lights over a
-    hundredth of its sum alone, eight at most, and gives the others their mean share. This holds
-    when no more than a thousandth of the pixels march, the pass comes within 2 ms of the one with
-    no marches, and no light passes a wall and no edge turns dark.
+    What is left is the sum, after item 365's binding. The lights that hold 99 of 100 of it are 4 to
+    13 in the median of three views and 29 at the walk's end, so a list a tile gives about a half,
+    and the lights past four half diagonals are summed once a tile's corner. It holds when no pixel
+    is off by more than a hundredth of its light and no seam shows between tiles.
 
-    Then the sum. The lights that hold 99 of 100 of it are 4 to 13 in the median of three views and
-    29 at the walk's end, so a list a tile gives about a half, and the lights past four half
-    diagonals are summed once a tile's corner. It holds when the model pass takes under 6 ms at rest
-    with the lights on, no pixel is off by more than a hundredth of its light, and no seam shows
-    between tiles.
-
-    The hidden leaves come first and are built at `f4032ce9`, reply 295. A cut mesh with a color at
-    each vertex had no depth drawn before its color, so each leaf behind another was lit and
-    marched. With it the model pass goes from 21.0 to 9.4 ms at the walk's start, from 45.3 to 19.1
-    at the corner and from about 106 to 24 on the walk up to the tree, the picture equal to the bit.
-    The marching pixels are counted anew on that. Render textures, mirrors and probes draw no depth
-    first, and what it would save there is read when such a scene is next timed.
-
-    On that the marching pixels are 1.0% at the walk's start, 2.2% at the corner and 6.2% at the
-    walk's slowest place, and the model pass takes 4.61 and 10.77 ms with no march for 9.30 and
-    18.97. The limit to lights over a hundredth of the sum saves 0.6 and 0.2 ms and is off by 2 to
-    24% at the 99th of 100 of those pixels, so it is read again after the ring and against the
-    traced reference. Four lights alone are off by 7 to 19% in the mean and are out.
-
-    The ring is a short search of 4 by 4 points about the pixel, those that face its way first, and
-    under 0.002% of the pixels still march. By night it borrows from points on leaves that stand too
-    dark, since a lamp's ray took a whole card as solid, so both go in as one commit. A ray is
-    dimmed by the solid share of each card's own picture and gives up at a point of its own. It
-    holds when the whole frame is shorter than before at each of the Bistro places, Sponza's at rest
-    and on its walk stays within 0.3 ms, and leaves stand no darker against the trace by night. A
-    device without ray queries keeps the whole card.
-
-    At the corner by day the frame before it spends 18.9 ms in the model pass, 14.2 on combining the
-    bounced light, 12.8 on the lamps' shares, 7.1 on tracing and about 14 on the rest. The bounced
-    light is the larger part, so the order changes. A try at sending no lamp ray where the lamps
-    give under a thousandth of the point's light comes next, and is left if it saves less than 5 ms
-    at the corner by day or shows as a step at dusk. Then item 365's binding, which stands in for
-    the combining and the tracing, with the points that hold the lamps' shares kept without them.
-    The sum by tiles comes after it.
+    The try at no lamp ray where the lamps give under a thousandth of the point's light saves 4.0 ms
+    at the corner by day and 9.2 at the slowest place, the shares going from 13.5 to 8.3 ms, and
+    nothing by night. It is not in, since its look over the hours is not read against two starts of
+    one form. It is taken up with the list a tile, by one bound for both, on the lamp's light after
+    the exposure, so that dusk falls under it by itself. Its kernels are kept.
 
 402. **A row of the swept light that fails now and then.** Written on 2026-12-30 from reply 296. The
     row of `SweptLightTests` on the lamps' light worked again where it changed found 29 cells other
-    than the whole pass at item 376 and 24 at item 400, each time once and in a full suite. Alone it
-    passed 24 of 24. The sweep is off by default and paused, so this waits until it is taken up. A
-    failed run keeps its output and which cells differ. If it turns a run red the job is run again
-    and the item comes first after the one at work.
+    than the whole pass at item 376 and 24 at items 400 and 401, each time once and in a full suite.
+    Alone it passed 30 of 30. The sweep is off by default and paused, so this waits until it is
+    taken up. A failed run keeps its output and which cells differ. If it turns a run red the job is
+    run again and the item comes first after the one at work.
+
+403. **Metals are black, by night and by day.** Written on 2026-12-30 from reply 297 and widened the
+    same day. Iron bars, lamp posts and housings stand black at Bistro's corner where the trace
+    shows them lit. By day the darkest pixels about the barred windows, mostly bars and housings,
+    have over the wall beside them 0.03 of its light with the split, 0.16 with the voxels' light and
+    0.34 in the trace. To test first: a metal has no diffuse part, and what is too rough for the
+    sharp reflections gets no light in its place. The cheapest stand-in is the pixel's own bounced
+    light, over pi, times the metal's color by the environment's closed form for its roughness, the
+    lamps' shares taken alike. Two small cut copies of Bistro's read nothing standing and pass all
+    light, and their cause is read with it. It comes right after item 365's binding, and holds when
+    those pixels read within a tenth of the trace by day and by night, or as near as the wall beside
+    them.
 
 ## Verdicts
 
@@ -1118,4 +1099,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 297 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 298 stand in REVIEW-ARCHIVE.md under Replies archived.
