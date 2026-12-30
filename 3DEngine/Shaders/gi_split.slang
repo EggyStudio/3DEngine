@@ -96,9 +96,9 @@ RWTexture2D<float4> causes;
 [[vk::binding(16, 0)]]
 RWStructuredBuffer<float4> lightMerged;
 
-// The normal the model pass shades the surface at each texel of the depth with and 1 in alpha, or
-// 2 for a see-through surface, or nothing where the depth shows no surface the model pass's own
-// shader draws, as surface_normals.slang draws them.
+// The normal the model pass shades the surface at each texel of the depth with, and in alpha its
+// face's way or that it is see-through (facecode.slang), or nothing where the depth shows no
+// surface the model pass's own shader draws, as surface_normals.slang draws them.
 [[vk::binding(17, 0)]]
 Texture2D<float4> surfaceNormals;
 

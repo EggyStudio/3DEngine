@@ -77,8 +77,8 @@ internal sealed record AmbientOcclusionImage(IImageView View, ISampler Sampler);
 /// The depth of the window's meshes that cast shadows at half the window's size this frame, which
 /// the occlusion is worked out from and global illumination gathers its pixels on, and
 /// beside it in <paramref name="Normals"/> the normal the model pass shades each texel's surface
-/// with and 1 in alpha, or nothing where the depth shows no surface the model pass's own shader
-/// draws (<see cref="ModelRenderer.DrawSurfaceNormals"/>).
+/// with and its face's way in alpha (<c>facecode.slang</c>), or nothing where the depth shows no
+/// surface the model pass's own shader draws (<see cref="ModelRenderer.DrawSurfaceNormals"/>).
 /// </summary>
 internal sealed record WindowDepth(IImageView View, ISampler Sampler, Extent2D Extent, IImageView Normals);
 
@@ -502,8 +502,8 @@ internal sealed class AmbientOcclusionRenderer : IDisposable
 
         var depth = device.CreateDepthTarget(extent.Width, extent.Height);
         device.Name(depth.DepthView.Image, $"Ambient occlusion depth of {view}");
-        // Half floats, a normal's three and whether the texel holds one, with a depth of its own
-        // that keeps at each texel the fragment nearest the window's depth.
+        // Half floats, a normal's three and its face's way (facecode.slang), with a depth of its
+        // own that keeps at each texel the fragment nearest the window's depth.
         var normals = device.CreateRenderTarget(extent.Width, extent.Height, ImageFormat.R16G16B16A16_Float, multisampled: false);
         device.Name(normals.ColorView.Image, $"Surface normals of {view}");
         var occlusion = device.CreateRenderTarget(extent.Width, extent.Height, ImageFormat.R8G8B8A8_UNorm, depth: false, multisampled: false);

@@ -47,16 +47,15 @@ float2 gatheredScale()
 
 // The light the module's gather took at the point of the view's depth the pixel at place shows
 // (gi_split.slang, gi_voxel_light.slang), or -1 where it took none, and in sky the share of the
-// sky the store lets
-// through along the way the same texel's point reflects the eye's (surfaceSkies). A pixel's gather
-// stands at the middle of the depth's texel its own middle falls in, which at the depth's half size
-// may show another surface where the pixel lies at an edge. A pixel along a column's edge
-// would take the light of the wall behind it, a line of specks a pixel wide down the edge, and a
-// floor's pixel by a wall the wall's light, a line of light along the corner. So a pixel whose
-// gather stands on another surface reads the nearest of the eight texels around whose gather lies
-// on its plane and faces as it does. Where none does it reads its own if that lies on its plane,
-// else the nearest around on its plane, else its own, so a pixel the normals find no texel for
-// reads the texel the distance alone chooses.
+// sky the store lets through along the way the same texel's point reflects the eye's
+// (surfaceSkies). A pixel's gather stands at the middle of the depth's texel its own middle falls
+// in, which at the depth's half size may show another surface where the pixel lies at an edge. A
+// pixel along a column's edge would take the light of the wall behind it, a line of specks a
+// pixel wide down the edge, and a floor's pixel by a wall the wall's light, a line of light along
+// the corner. So a pixel whose gather stands on another surface reads the nearest of the eight
+// texels around whose gather lies on its plane and faces as it does. Where none does it reads its
+// own if that lies on its plane, else the nearest around on its plane, else its own, so a pixel
+// the normals find no texel for reads the texel the distance alone chooses.
 public float3 windowGathered(ModelVertexOutput input, float2 place, out float sky)
 {
     uint width, height;

@@ -16042,6 +16042,55 @@ at `36cae0c2`.
 
 ## Replies archived
 
+299. **The pin on the module's `eb1c30e7`, and the binding's sheet and times (item 365).** The
+store's passes take places in place of levels, and with nothing that moves bound yet they take
+`VoxelStill` over the store, no copy, no turn that moves and no rays for one. What moves follows as
+a commit of its own, built in a scratch tree, where a cube that moves shades the floor to within
+0.0034 of one that stood there from the start.
+
+**The picture against the last pin.** Equal to the bit cannot be read, since two starts of one build
+differ on both devices, the threads racing for the cells. In a closed room of 160 by 90 points at
+eleven moments, two starts of one build differ in 5,200 to 13,200 of the 14,400 points. The old pin
+against the new was read over six starts a side on the CPU's device and two on the GPU, and it
+differs by as much and no more. The means of the room's light over the starts lie within the spread
+of the old pin's own starts or beside it, with no lean that holds over the moments. Over the starts
+they stand at 0.994 to 1.007 of the old pin's on both devices.
+
+**The rows.** The suite reads 2,725 passed, 64 skipped and none failed, as on `2443d7a6`. Of the 74
+held rows none goes from failed to passed or back, and about two dozen of their figures move by
+small amounts.
+
+**The times**, on the development GPU at 1920 by 1080 with two samples, one start, in milliseconds.
+The light holds its own passes and the fill.
+
+| Bistro by day | frames | whole frame, mean | light, mean | light, middle | light, most |
+|---|---|---|---|---|---|
+| slowest place at rest, no glow lights | 2,027 | 6.48 | 0.57 | 0.50 | 1.23 |
+| after a jump, no glow lights | 4,031 | 6.57 | 0.72 | 0.53 | 6.02 |
+| the walk, with glow lights | 845 | 25.9 | 1.80 | 1.37 | 5.58 |
+| the corner, with glow lights | 616 | 29.3 | 0.45 | | |
+
+The rest reads 0.50 in the middle frame where `2443d7a6` read 0.44, and 0.43 later in the same run
+after a turn of the sun, so one start does not tell the pins apart there. A turn of 0.9 degrees
+takes 1.6 to 2.0 for 16 frames, 1.2 to 1.35 for six and 0.75 for 30 more.
+
+**The fill.** All of Sponza fills in 21 frames and 67 ms of the GPU, 5.7 in the longest, against the
+bar of two seconds. After the jump in Bistro it takes 14 frames and 44 ms, 4.8 in the longest. The
+pass `close` takes 0.14 a frame in Sponza and 0.18 in Bistro, 0.18 and 0.25 at most. The slab and
+the cubes alone are not read, nor the time the processor takes to gather the triangles and to make
+the pipelines.
+
+**Why Bistro wakes at rest.** The module has these figures. The scale of the fine cells never leaves
+its full value, so the view does not run out of cells. Each burst starts with one cell asked for,
+sends 64 or 128 rays, and then reads links for 19 to 44 frames. That took 470 of 2,026 frames. The
+module takes it for the fault its item 122 mends, which it has not shown for Bistro, so the same
+rest is read again once that is pinned. At a turn 82,381 rays wait and go out at 4,096 a frame,
+which takes the 21 frames.
+
+**The sheet.** `2026-12-30-item-365-voxel-light.webp` shows Bistro's corner by day and by night and
+Sponza by day under the split, the voxels and the trace. Comments in four files that still said the
+normals' alpha holds 1 name the face's way it holds.
+
 298. **The light in the voxels behind a setting (item 365).** The window's bounced light can be
 taken from the still world kept as voxels, by the internal `SetVoxelLight` and by `gi.voxels on` in
 a running program. The split stays the default. With the setting on the split holds no store, and of
@@ -31053,6 +31102,15 @@ The review's working copy is carried as it stands, with the ruling on pairs of c
 
 ## Items closed, parked or shortened
 
+365. **The scene as voxels, its paragraph on the binding until its first part was in.**
+
+    The real binding comes when the module holds the walk, the fill and the light, in the order of
+    reply 293: behind a setting for the window and still scenes first, then glow lights and more
+    lamps, then what moves, then fog, probes and render targets, after which the field stands still
+    where nothing asks for it. It keeps the cap, asks again for a region a full pool refused, gives
+    the store an origin of its own that follows a moved world, makes the lists aside from the
+    frame's thread, where they took 37 to 135 ms at worst, and frees its buffers at exit.
+
 401. **The glow lights at the pixel, as it stood until its two first parts were in.** Written on 2026-12-30 from reply 293. They take about 33 ms
     of Bistro's 60 at rest with the split and 58 of 95 on the walk, at rest 24 of them in the model
     pass and 10 in the gather. The pass takes 26.5 ms at the walk's start and 44.7 at the tree's
@@ -34057,6 +34115,14 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `af93c988`, pushed on 2026-12-30, its run green on every job. Since `f9f75802` it
+holds the second part of item 401, a short search for the lamps' shares and the lamps' light through
+the cut parts of leaves, with reply 297. Next is item 365's binding of the module's fill and light
+behind a setting, the split the default, on the module's `246ebf0f` or later. A change of the store
+or a light is named to it there, so nothing starts anew. Item 403, the black metals, comes after it,
+then the sum by tiles with the lamps' rays left out by day. Items 374, 395, 396, 402 and the
+cascades' other items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `f9f75802`, pushed on 2026-12-30, its run green on every job. Since `838d037c` it
 holds item 400, the alpha of leaves cut two levels finer, and the first part of item 401, the depth

@@ -70,8 +70,9 @@ Sampler2D history;
 [[vk::binding(5, 0)]]
 Sampler2D circular;
 
-// The normal the model pass shades each texel's surface with and 1 in alpha, or nothing where the
-// depth shows no surface the model pass's own shader draws (surface_normals.slang).
+// The normal the model pass shades each texel's surface with and its face's way in alpha
+// (facecode.slang), or nothing where the depth shows no surface the model pass's own shader draws
+// (surface_normals.slang).
 [[vk::binding(6, 0)]]
 Sampler2D surfaceNormals;
 

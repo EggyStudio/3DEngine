@@ -1,12 +1,13 @@
 # Review
 
-Reviewed up to `af93c988`, pushed on 2026-12-30, its run green on every job. Since `f9f75802` it
-holds the second part of item 401, a short search for the lamps' shares and the lamps' light through
-the cut parts of leaves, with reply 297. Next is item 365's binding of the module's fill and light
-behind a setting, the split the default, on the module's `246ebf0f` or later. A change of the store
-or a light is named to it there, so nothing starts anew. Item 403, the black metals, comes after it,
-then the sum by tiles with the lamps' rays left out by day. Items 374, 395, 396, 402 and the
-cascades' other items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `2443d7a6`, pushed on 2026-12-30, its run green on every job. Since `af93c988` it
+holds the first binding of item 365, the window's bounced light from the still world kept as voxels
+behind `gi.voxels`, the split the default, with reply 298. Its readings and the sheet are in. Next
+is the module's `eb1c30e` with the light on what moves, then item 404, the lamps let go where they
+cannot be seen, then item 403, the reflection of the gathered light. The glow lights go into the
+cells of the voxels' light by the module's item 124, whose form is weighed first, and item 401's sum
+by tiles waits for it. Items 374, 395, 396, 402 and the cascades' other items wait. The heads before
+it stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -730,12 +731,34 @@ changes.
     reply 293 lists with what each needs. After a jump the split stands for 20 to 26 frames, until
     every level is filled, where the nearest level that is filled could be read at once.
 
-    The real binding comes when the module holds the walk, the fill and the light, in the order of
-    reply 293: behind a setting for the window and still scenes first, then glow lights and more
-    lamps, then what moves, then fog, probes and render targets, after which the field stands still
-    where nothing asks for it. It keeps the cap, asks again for a region a full pool refused, gives
-    the store an origin of its own that follows a moved world, makes the lists aside from the
-    frame's thread, where they took 37 to 135 ms at worst, and frees its buffers at exit.
+    The first binding is in at `2443d7a6`, reply 298, for the window and still scenes behind
+    `gi.voxels`. At the corner by day the frame takes 28.0 to 30.9 ms for the split's 62.7, by night
+    30.2 for 63.7, the light's own passes 1.0 of it. The darker four fifths read 0.932 to 0.946 of
+    the trace by day for the split's 0.907, and the whole frame reads 7% too dark by night. The
+    lamps' shares go from 13.5 to 10.8 ms by themselves a minute or two after a start, with equal
+    inputs, which is left so.
+
+    Read on that commit over three starts, voxels against split. The corner takes 30.4 ms for 62.0
+    by day and 27.5 for 60.1 by night, the slowest place 29.5 for 58.7 and 27.1 for 57.7, the walk
+    by day 26.0 for 69.3 in the mean, Sponza at rest 6.35 for 19.4 and on its walk 6.0 for 19.1.
+    Without the glow lights Bistro takes 6.3 to 6.75. A sun turned by 0.9 degrees takes the light's
+    passes from 0.43 to 1.4 ms for 16 to 20 frames, which is accepted for now. At rest they take
+    0.44, and Bistro wakes for 38 frames every 245 to 290. Both are the module's to explain. The
+    first frame of a turn takes 2.6 ms more in the environment's pass, which becomes an item when a
+    sun that moves is next timed.
+
+    By night the middle pixel holds 0.50 of the trace's light, the split's 0.60, which the whole
+    frame's 7% hides. Of the trace's light 0.71 comes straight from the lamps and is matte, 0.20 is
+    the first face's reflection, which no surface has here, and 0.09 is bounced, which the voxels do
+    not take from the glow lights yet. The matte part reads 0.83 of the trace's. Bistro carries 130
+    lamps and 64 are lit, so the trace is drawn once with those 64 alone to say how much that is.
+
+    What is left, in this order. The light on what moves, with the module's `eb1c30e`. The glow
+    lights in the cells of the light, by the module's item 124, since without them Bistro's frame at
+    rest is 6.4 ms for 33 to 37. More than four point lamps, spot lights and the bounce gain. Then
+    fog, probes and render targets, after which the field stands still where nothing asks for it.
+    The lists are made aside from the frame's thread, where they took 37 to 135 ms at worst, and
+    none is made anew in each frame before the voxels are the default.
 
 367. **The light the whole picture is short of.** Written on 2026-12-25 from reply 256. Over the
     whole of Sponza with the lamps on, the split's picture holds less light than the traced one:
@@ -830,16 +853,17 @@ changes.
     to 62.7 ms, at the slowest place from 65.7 to 58.5, and by night all leaves go from 0.391 to
     0.470 and from 0.457 to 0.569 of the trace.
 
-    What is left is the sum, after item 365's binding. The lights that hold 99 of 100 of it are 4 to
-    13 in the median of three views and 29 at the walk's end, so a list a tile gives about a half,
-    and the lights past four half diagonals are summed once a tile's corner. It holds when no pixel
-    is off by more than a hundredth of its light and no seam shows between tiles.
+    What is left is the sum. It waits for the form of the module's item 124, which keeps the lamps'
+    light in the cells of the voxels' light, and is built where that form leaves lamps to the pixel.
+    The lights that hold 99 of 100 of it are 4 to 13 in the median of three views and 29 at the
+    walk's end, so a list a tile gives about a half, and the lights past four half diagonals are
+    summed once a tile's corner. It holds when no pixel is off by more than a hundredth of its light
+    and no seam shows between tiles.
 
     The try at no lamp ray where the lamps give under a thousandth of the point's light saves 4.0 ms
     at the corner by day and 9.2 at the slowest place, the shares going from 13.5 to 8.3 ms, and
     nothing by night. It is not in, since its look over the hours is not read against two starts of
-    one form. It is taken up with the list a tile, by one bound for both, on the lamp's light after
-    the exposure, so that dusk falls under it by itself. Its kernels are kept.
+    one form. Item 404 takes its place. Its kernels are kept.
 
 402. **A row of the swept light that fails now and then.** Written on 2026-12-30 from reply 296. The
     row of `SweptLightTests` on the lamps' light worked again where it changed found 29 cells other
@@ -848,17 +872,32 @@ changes.
     taken up. A failed run keeps its output and which cells differ. If it turns a run red the job is
     run again and the item comes first after the one at work.
 
-403. **Metals are black, by night and by day.** Written on 2026-12-30 from reply 297 and widened the
-    same day. Iron bars, lamp posts and housings stand black at Bistro's corner where the trace
-    shows them lit. By day the darkest pixels about the barred windows, mostly bars and housings,
-    have over the wall beside them 0.03 of its light with the split, 0.16 with the voxels' light and
-    0.34 in the trace. To test first: a metal has no diffuse part, and what is too rough for the
-    sharp reflections gets no light in its place. The cheapest stand-in is the pixel's own bounced
-    light, over pi, times the metal's color by the environment's closed form for its roughness, the
-    lamps' shares taken alike. Two small cut copies of Bistro's read nothing standing and pass all
-    light, and their cause is read with it. It comes right after item 365's binding, and holds when
-    those pixels read within a tenth of the trace by day and by night, or as near as the wall beside
-    them.
+403. **The first face's reflection of the gathered light.** Written on 2026-12-30 from reply 297 for
+    black metals and widened the same day to every surface. Iron bars, lamp posts and housings stand
+    black at Bistro's corner where the trace shows them lit. By day the darkest pixels about the
+    barred windows have over the wall beside them 0.03 of its light with the split, 0.16 with the
+    voxels' light and 0.34 in the trace. By night a fifth of the trace's light at the corner is the
+    first face's reflection of the lamps, which no surface has here. The stand-in for both is the
+    pixel's gathered light with the lamps' matte light, over pi, times the environment's closed form
+    for its color, roughness and metal. Two small cut copies of Bistro's read nothing standing and
+    pass all light, and their cause is read with it. It comes after item 404. It holds when the
+    pixels about the windows read within a tenth of the trace by day and by night, or as near as the
+    wall beside them, when it is said how much of the fifth comes back, and when neither a day nor
+    Sponza turns brighter than the trace.
+
+404. **A lamp's reach follows what can be seen of it.** Written on 2026-12-30 from the readings of
+    item 365. By day the glow lights give 7,000 times less than by night and cost the same 21 to 25
+    ms at Bistro, where their light is under 0.7% of the picture's at 99 of 100 pixels. Every lamp's
+    reach is 17.32 units, whatever it gives. It becomes the distance past which its light after the
+    screen's exposure falls under a small share of white, 17.32 at most, with the window that takes
+    a lamp to 0 at its reach. One whose reach is under its own size leaves the list, for the rays
+    and for the sum. A lamp then grows out of nothing at dusk, and a dark room by day keeps its
+    lamps by its exposure. It serves both methods.
+
+    It holds when by day 999 of 1,000 pixels are within one step of 8 bits of the picture with all
+    lamps, when the corner by day comes within 1 ms of the frame without lamps, when the night there
+    is equal to the bit or its difference is named, and when a sun led over dusk gives no jump
+    between two frames that all lamps do not give. The share is chosen from two or three read.
 
 ## Verdicts
 
@@ -1099,4 +1138,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 298 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 299 stand in REVIEW-ARCHIVE.md under Replies archived.
