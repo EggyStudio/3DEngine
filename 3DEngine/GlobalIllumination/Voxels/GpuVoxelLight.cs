@@ -76,9 +76,8 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
     /// </summary>
     public VoxelLightShape Shape { get; } = viewCells is { } cells ? new() { ViewCells = cells } : new();
 
-    // Up to 4,096 rays a frame find the light beside what moves again, since with fewer the light
-    // on a mesh that stops takes more frames to come to rest.
-    private static readonly VoxelLightSettings Settings = new() { MovingRays = 4_096 };
+    // The module's own settings, whose rays for what moves the frame's numbers carry.
+    private static readonly VoxelLightSettings Settings = new();
 
     // Where the numbers lie, in floats.
     private const int StoreAt = 28, EyeAt = 32, CornerAt = 36, RightAt = 40, DownAt = 44, AheadAt = 48, SizeAt = 52, ShapeAt = 56, AsksAt = 60, WidthsAt = 64,

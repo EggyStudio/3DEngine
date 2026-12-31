@@ -16042,6 +16042,46 @@ at `36cae0c2`.
 
 ## Replies archived
 
+302. **The pin on the module's `4924196a` (item 365).** A pixel whose group found no place for its
+key asks for its cell by itself, for which the pixels' pass takes the lists. The module's own
+settings carry 4,096 rays a frame for what moves, so the engine's go. The row of the closed room
+that waited for this runs again. `standsAbout` stays, since this commit of the module has no
+function in its place.
+
+**No point goes without its cell.** In Bistro at 1920 by 1080 every point of the window reads a cell
+of its own at the corner (512,528 points) and at the slowest view (506,664), in the first frame
+counted after a jump too. The last pin left 0.07% without one and 0.51% lit by a wider one.
+
+**The light at rest.** Two pixels ask at a time, 128 rays go the frame after, and the light then
+works for 20 to 24 frames. At the slowest view that came 7 times in 2,028 frames and 7 times in
+4,024, at the corner 3 times in 2,025 and never in 4,024. Such a frame takes 0.32 ms over the 0.56
+at rest and 0.70 at most, where a turn takes 1.44 in the mean and 2.70 at most. The code that counts
+lay in both. The depth is equal to the bit between frames, so it is not what wakes the light. At the
+slowest view six groups of 8,029 have a full table of keys. At the corner none has, and the asks
+there are not explained.
+
+**The light against the last pin.** A room of 160 by 90 points at nine moments, six starts a side on
+each device. The mean of the light over the starts is 0.993 to 1.002 of the last pin's on the GPU
+and 0.992 to 1.007 on lavapipe. At one moment on the GPU the two sides do not meet, the frames after
+the eye jumped back, where the light is 0.7% less with this pin. On lavapipe that moment reads
+0.999. Up to 10 of 14,400 points stand more than 0.05 outside all starts of the other side, and 53
+in the frame after the jump on the GPU. In that room six points had no cell on lavapipe with the
+last pin and have one with this. In the frame after the jump 6,029 points still wait for theirs on
+the GPU, 24 fewer.
+
+**The rows.** The suite on the GPU reads 2,731 passed, 63 skipped and one failed, with the package
+rows left out. The failure is item 402's row, an eye past a step of the finest cascade, with 29
+cells other than the whole pass, and alone it passed 6 of 6. Item 376 saw the row fail with the same
+count and reply 296 with 24, so this is the third sighting in a suite. The output is kept. It says
+how many cells differ and not which. The light rows on the GPU with the device's rays read 51 passed
+and without them 19 passed. The class on lavapipe under the limit holds 3,420 MB at most and reads 8
+passed. Of the 74 held rows none goes from failed to passed or back, and against the last pin one
+figure moves by more than 0.001.
+
+**On reply 301.** The cube's row by itself held 2,854 MB on the code as committed, not 2,822. The
+suite on the GPU leaves `PackageContentsTests` out, here as there. Two of its rows failed at my side
+for that reply, since they read a package of 2026-12-02 that lacks a shader of a later commit.
+
 301. **The memory of the voxels' light on the CPU's device (item 365).** Run 52851632707 ended three
 jobs at their memory limit, and no test failed in it. It was the commit's doing, by two causes in
 the engine and one in the tests, and each is mended in this commit. The limit stands as it was and

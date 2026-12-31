@@ -167,11 +167,7 @@ public sealed partial class VoxelLightTests(ITestOutputHelper output) : IDisposa
         brightest.Should().BeLessThan(8, "a pixel whose point finds no cell takes the light of those near it or none, and never the sky's");
     }
 
-    // The light of the points near them stands in for theirs.
-    private const string UnaskedPoints = "Some devices leave a tenth of a closed room's points without a cell of light and never "
-        + "ask for one, so this test fails there until each point the store holds no cell for is asked for.";
-
-    [NeedsVulkanFact(Skip = UnaskedPoints)]
+    [NeedsVulkanFact]
     public void Nearly_Every_Point_Of_A_Closed_Room_Finds_A_Cell_Of_The_Light()
     {
         var points = LightOfAClosedRoom(Open(voxels: true, sky: 10));

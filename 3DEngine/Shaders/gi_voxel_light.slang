@@ -515,7 +515,7 @@ void computeMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID, uint3
         GroupMemoryBarrierWithGroupSync();
         loadVoxelLooks(shape, frame, places, shares(cells), shares(light), shares(table), shares(lists), GroupClaims(), GroupNotes(), local.x);
         GroupMemoryBarrierWithGroupSync();
-        VoxelPixelLight pixel = lightVoxelPixel(shape, frame, places, shares(cells), shares(light), shares(table), GroupNotes(), local.x);
+        VoxelPixelLight pixel = lightVoxelPixel(shape, frame, places, shares(cells), shares(light), shares(table), shares(lists), GroupNotes(), local.x);
         if (all(at < frame.size))
             putPixel(int2(at), pixel);
     }
