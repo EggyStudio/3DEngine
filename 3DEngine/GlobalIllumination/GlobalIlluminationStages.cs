@@ -159,14 +159,15 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
     /// asked the first time a frame sweeps the light. <paramref name="voxels"/> loads
     /// <c>gi_voxel_fill.slang</c>, which fills the voxel store, and <c>gi_voxel_light.slang</c>,
     /// which works out the light in it, and is asked the first time a frame takes its light from
-    /// the voxels.
+    /// the voxels. <paramref name="moving"/> loads the light's build with <c>MOVING_COPIES</c>,
+    /// which reads what moves, and is asked on another thread the first time a mesh moves.
     /// </summary>
     public void InitializeGlobalIllumination(byte[]? glowFaces = null, IReadOnlyList<byte[]?>? split = null, IReadOnlyList<byte[]?>? raySplit = null,
-        Func<IReadOnlyList<byte[]?>>? sweep = null, Func<(byte[]? Fill, byte[]? Light)>? voxels = null)
+        Func<IReadOnlyList<byte[]?>>? sweep = null, Func<(byte[]? Fill, byte[]? Light)>? voxels = null, Func<byte[]?>? moving = null)
     {
         if (!device.IsInitialized || CanBounceLight) return;
         _giSpirv = [glowFaces ?? [], .. Kernels(split), .. Kernels(raySplit)];
-        (_sweepKernels, _voxelKernels) = (sweep, voxels);
+        (_sweepKernels, _voxelKernels, _copiesKernel) = (sweep, voxels, moving);
     }
 
     // A build's kernels as given, one not given left empty.
@@ -243,6 +244,7 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
     public void Dispose()
     {
         ForgetForm();
+        ForgetCopies();
         Destroy(_giStages.Where(stage => stage.Pipeline.Handle != 0));
         Array.Clear(_giStages);
         (_giSpirv, _stagesMade, _sweepKernels, _voxelKernels) = (null, false, null, null);

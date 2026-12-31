@@ -58,12 +58,12 @@ internal sealed class VoxelMovers(VoxelStoreShape store)
     public bool ThingsAnew { get; set; }
 
     /// <summary>
-    /// How many meshes that move the store has no room for, whose surfaces its rays pass through,
-    /// or 0 where they are no more than were given before.
+    /// How many meshes that move the store has no room for, whole or in part, whose surfaces its
+    /// rays pass through there, or 0 where they are no more than were given before.
     /// </summary>
     public int LostAnew()
     {
-        var lost = _things.Values.Count(thing => thing.Number is null);
+        var lost = _things.Values.Count(thing => thing.Number is null || thing.Refusals > MostRefusals);
         if (lost <= _lost) return 0;
         return _lost = lost;
     }

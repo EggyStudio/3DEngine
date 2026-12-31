@@ -420,6 +420,18 @@ public partial class SlangCompilerTests : IDisposable
             new SlangLoader(_folder.Path, shaders).Compile(source, "gi_sweep.slang", defines).Stages.Keys.Should().Equal([ShaderStage.Compute], string.Join(' ', defines));
     }
 
+    [NeedsSlangFact]
+    public void The_Light_In_The_Voxels_Is_Built_Apart_For_What_Moves()
+    {
+        // Each pass is a pipeline of its own made from the whole kernel, so the walk through what
+        // moves stands in a build of its own and costs a still world neither time nor memory.
+        var shaders = Path.Combine(AppContext.BaseDirectory, "source", "shaders");
+        var source = File.ReadAllText(Path.Combine(shaders, "gi_voxel_light.slang"));
+        SlangLoader.BuildsOf(source, shaders).Select(build => string.Join(' ', build)).Should().Contain("MOVING_COPIES");
+        int BytesOf(params string[] defines) => new SlangLoader(_folder.Path, shaders).Compile(source, "gi_voxel_light.slang", defines).Compute!.Length;
+        BytesOf().Should().BeLessThan(BytesOf("MOVING_COPIES") * 3 / 4);
+    }
+
     [Fact]
     public void Layouts_Merge_By_Binding_The_First_Giving_The_Kind_And_Each_Its_Stages()
     {

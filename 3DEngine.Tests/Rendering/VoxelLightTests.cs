@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 using FluentAssertions;
 using Xunit.Abstractions;
 using static Engine.E3D;
@@ -11,7 +12,7 @@ namespace Engine.Tests.Rendering;
 /// </summary>
 [Collection("E3D")]
 [Trait("Category", "Render")]
-public sealed class VoxelLightTests(ITestOutputHelper output) : IDisposable
+public sealed partial class VoxelLightTests(ITestOutputHelper output) : IDisposable
 {
     private readonly int _validationErrorsBefore = GraphicsDevice.ValidationErrors.Count;
 
@@ -20,7 +21,14 @@ public sealed class VoxelLightTests(ITestOutputHelper output) : IDisposable
         GraphicsDevice.ValidationErrors.Skip(_validationErrorsBefore).Should().BeEmpty("the validation layer, where it runs, reports nothing wrong with the voxels' passes");
         CloseWindow();
         UseApp(null);
+        if (OperatingSystem.IsLinux() && !RuntimeInformation.RuntimeIdentifier.Contains("musl", StringComparison.Ordinal)) GiveBack(0);
     }
+
+    // Hands back to the system the memory that was freed and that glibc keeps. The tests' process
+    // is held to a limit by what it holds, and a device on the processor makes its pipelines in
+    // that memory, so each app leaves far more there than the next one takes.
+    [LibraryImport("libc.so.6", EntryPoint = "malloc_trim")]
+    private static partial int GiveBack(nuint kept);
 
     // A window under an even sky, its light taken from the voxels or gathered by the split.
     private static Model Open(bool voxels, float sky, int? cells = null)
@@ -259,9 +267,18 @@ public sealed class VoxelLightTests(ITestOutputHelper output) : IDisposable
         Rest(1.5f, 150);
         Renderer.VoxelMovers.Should().BeNull("nothing moved yet");
         var stood = Rows();
-        SetVoxelLight(false);
+        // The first frame it moves in starts to make the pipelines that read it, and it is drawn
+        // turning to and fro until they stand.
+        Draw(1.5f, 1);
+        Renderer.VoxelMovers.Should().BeNull("no frame waits for the pipelines that read a copy");
+        int frames = 0;
+        for (; Renderer.VoxelMovers is null && frames < 20_000; frames++) Draw(1.5f, frames % 2);
+        output.WriteLine($"read after {frames} frames");
+        Renderer.VoxelMovers.Should().NotBeNull("the pipelines stand in the end");
+        SetGlobalIllumination(GlobalIllumination.Off);
         Rest(-1.5f, 40);
-        SetVoxelLight(true);
+        Renderer.Voxels.Should().BeNull("the store goes with the light, so it is filled anew where the cube stands");
+        SetGlobalIllumination(GlobalIllumination.High);
         UntilShown(() => Draw(-1.5f));
         Rest(-1.5f, 150);
         var left = Rows();

@@ -84,8 +84,10 @@ public sealed class VoxelMoversTests
             work = Frame(movers, 1 + refusal, false, Cube(0));
             work.Should().NotBeNull("a refused thing is asked for again");
         }
+        movers.LostAnew().Should().Be(0, "it may find room yet");
         movers.Refuse(work!);
         Frame(movers, 9, false, Cube(0)).Should().BeNull("but not without end");
+        (movers.LostAnew(), movers.LostAnew()).Should().Be((1, 0), "and is told of once as lost");
         movers.Forget();
         Frame(movers, 10, false, Cube(0)).Should().NotBeNull("a store that let all it held go is filled with it again");
     }

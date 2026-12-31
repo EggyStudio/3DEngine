@@ -1595,6 +1595,14 @@ with it. Once a mesh has come to rest and the boxes are filled with it, its copy
 bends, as a skinned one does, is in neither, so the rays pass through it. While anything moves every
 pass of the light has work in each frame, so the light takes longer than in a still world.
 
+The passes that send rays, take the pose of a cell or ask what shows at a pixel have a second
+pipeline, which reads the copies and is made from a build of the shader of its own
+(`MOVING_COPIES`). Those are made when a mesh first moves, on threads of their own, so no frame
+waits for them and a still world never makes them (`GlobalIlluminationStages.ReadsCopies`). Until
+they stand the light is the still world's and the rays pass through what moves. With an empty driver
+cache what moves joins the light some 6 seconds after the first mesh moved, and with a filled one
+after a few frames.
+
 The sun, the sky and four point lamps light the store, and the spot lights and the glow lights do
 not. The fog, the probes and the render targets take the light from beyond the probes, as the window
 does while the store is first filled and after a jump of the eye.

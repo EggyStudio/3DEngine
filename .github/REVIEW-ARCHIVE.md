@@ -16042,6 +16042,77 @@ at `36cae0c2`.
 
 ## Replies archived
 
+301. **The memory of the voxels' light on the CPU's device (item 365).** Run 52851632707 ended three
+jobs at their memory limit, and no test failed in it. It was the commit's doing, by two causes in
+the engine and one in the tests, and each is mended in this commit. The limit stands as it was and
+no row is skipped.
+
+**The walk through the copies lay in every pipeline.** The shader held it in all its passes, so even
+the first set of 20 was made from 2,075 KB where `8ceff877` had 943. It is built apart by the name
+`MOVING_COPIES`, and the build for a still world is back at 943 KB. The build for what moves holds
+1,591.
+
+**The second set was made in the first frame.** It holds the 13 passes that send rays, take a pose
+or ask for a pixel's copy, and the two that lay the copies out, 15 where there were 22. They are
+made on threads of their own from the first frame in which a mesh moves. Until they stand the light
+reads no copy and stays the still world's. A world in which nothing moves never makes them, and its
+first frame makes 63 pipelines as at `8ceff877`.
+
+**glibc keeps what was freed.** After the row of the moving cube the tests' process held 2,664 MB
+with 150 to 300 in use. The class gives it back after each row with `malloc_trim`, where the C
+library is glibc and in the tests alone. The cube's row turned to the split and back to have the
+store filled anew, which made the split's pipelines as well. It turns global illumination off and on
+in their place.
+
+**The memory.** Read on lavapipe with four processors, two arenas and an empty cache, under the
+limit of 4,096 MB. The figures are the most the process held, in MB.
+
+| what ran | `8ceff877` | `666e099e` | this commit |
+|---|---|---|---|
+| one method lights the window | 3,101 | ended at 4,113 | 3,108 |
+| the floor under an even sky | 2,063 | 4,032 | 2,026 |
+| the room with thin walls, both cases | 2,062 | ended at 4,110 | 2,081 |
+| the roof that comes and goes | 2,018 | 4,028 | 2,030 |
+| the eye that jumps | 2,013 | 4,038 | 2,054 |
+| the cube that moves | no such row | ended at 4,333 | 2,822 |
+| the class in one process | 3,601 | ended at 4,101 | 3,179 |
+| the suite in one process | 3,827 | not read | 3,525 |
+
+The suite's run was lost in both trees to a test of the split cascades that took over ten minutes on
+four of the slow cores, after 57 and 59 minutes. The voxels' rows had passed by then and held the
+most of the run. The rest of the suite ran in parts and held 2,164 MB at most. The Windows job was
+not read at my side.
+
+**The time on lavapipe.** The first frame of the floor's row by itself took 26 s at `8ceff877` and
+75 at `666e099e`. In the suite the first frame of a voxel row takes 18 to 21 s on this commit and 16
+to 20 at `8ceff877`. The rows that move nothing take 301 s together there beside 285, and the row of
+the cube 78 more. The 15 pipelines are made in 17 to 19 s there.
+
+**No frame waits.** The row of the moving cube on the GPU with an empty driver cache, its frames
+paced at 60 a second and 16.7 ms the longest at rest. The pacing hides whatever stays under 16 ms.
+
+| threads | validation layer | the pipelines stand after | the longest frame until then |
+|---|---|---|---|
+| 1, three starts | off | 17.5, 17.9 and 17.8 s | 16.7, 16.8 and 16.7 ms |
+| 16, three starts | off | 5.5, 5.7 and 5.8 s | 16.7, 18.0 and 18.1 ms |
+| 16 | on | 8.3 s | 439 ms, one frame |
+| 1 | on | 30.9 s | 35 ms |
+| 16 | on, its shader checks off | 5.6 s | 16.7 ms |
+
+In four earlier starts without the layer, two showed one frame of 33 and of 40 ms. The driver holds
+no lock over all making of pipelines, since 16 threads are three times as fast as one and the frames
+do not see it. The long frame is the layer's own check of the shaders. Half the processors make
+them. So with an empty driver cache what moves joins the light some 6 s after the first mesh moved,
+and with a filled one after 3 frames.
+
+**The two small mends.** The lost meshes are asked for before the next batch, so the warning comes
+where the first mesh that moves finds no room. A thing refused three times counts as lost, and
+`VoxelMoversTests` holds it.
+
+**The rows.** The suite reads 2,731 passed, 64 skipped and none failed. The row of the cube asserts
+that the frame it first moves in makes nothing, and a row of the shader compiler holds that the
+still build is under three quarters of the other.
+
 300. **What moves in the light kept in the voxels (item 365).** A mesh with its look is filled once
 in a space of its own when it is first drawn moving, and each place it is drawn at is a copy the
 rays walk through beside the boxes. A copy that moves fills nothing and has the light about it found

@@ -17,7 +17,8 @@ internal sealed partial class GlobalIlluminationRenderer
     private VoxelBoxes? _voxelBoxes;
     private VoxelLightFrames? _voxelFrames;
 
-    // What moves in the store, from the first frame a mesh moved in.
+    // What moves in the store, from the first frame in which a mesh moves and the light can read
+    // it.
     private VoxelMovers? _voxelMovers;
 
     // The color a surface sends light back in by its color, its roughness and its metal.
@@ -103,16 +104,16 @@ internal sealed partial class GlobalIlluminationRenderer
         return _voxelBoxes.Shown;
     }
 
-    // Takes what moves once the levels are shown, and says whether the frame fills a thing that
-    // came. The still meshes wait for the frame after it, since a frame's batch fills the one or
-    // the other.
+    // Takes what moves once the levels are shown and the light can read it, and says whether the
+    // frame fills a thing that came. The still meshes wait for the frame after it, since a
+    // frame's batch fills the one or the other.
     private bool FillMovers(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, SceneFieldRenderer fields, SceneFieldPlan plan)
     {
-        if (!_voxelBoxes!.Shown || _voxelMovers is null && !plan.AnyMoves) return false;
+        if (!_voxelBoxes!.Shown || _voxelMovers is null && !(plan.AnyMoves && GlobalIlluminationStages.Of(device).ReadsCopies)) return false;
         _voxelMovers ??= new VoxelMovers(GpuVoxelStore.Form);
         _voxelMovers.Take(fields.MovingMeshes(renderWorld.TryGet<TextureStore>()).Select(CopyOf), _voxelBoxes.Changes, _frame);
+        if (_voxelMovers.LostAnew() is > 0 and var lost) Logger.Warn($"The voxel store has no room for all of {lost} meshes that move, and its rays pass through what is missing.");
         if (_voxelMovers.Next() is not var (work, scene)) return false;
-        if (_voxelMovers.LostAnew() is > 0 and var lost) Logger.Warn($"The voxel store has no room for {lost} meshes that move, whose surfaces its rays pass through.");
         var meshes = GpuVoxelMeshes.Create(device, scene, fields, null);
         _retired.Add((_frame, meshes));
         _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordVoxelFill(renderContext.CommandBuffer, _voxels!, meshes, _voxelBoxes, work, _frame)));

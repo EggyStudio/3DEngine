@@ -9,11 +9,17 @@ namespace Engine;
 internal sealed unsafe partial class GlobalIlluminationStages
 {
     // The fill's stages after the sweep's, the module's passes in their order and the two that
-    // step a level's box, and the light's after them, its passes where nothing moves, the same
-    // where copies may stand, and the two that lay the copies into their grids.
+    // step a level's box, and the light's after them, its passes where nothing moves, those that
+    // read the copies of what moves, and the two that lay the copies into their grids.
     private const int VoxelFillStage = SweepStage + SweepKernelCount, StepRead = 19, StepWritten = 20, VoxelFillPasses = 21,
         VoxelLightStage = VoxelFillStage + VoxelFillPasses, VoxelLightPasses = 20, GridsEmptied = 40, CopiesStood = 41,
         StageCount = VoxelLightStage + CopiesStood + 1;
+
+    // The light's passes that send rays, take the pose of a cell or ask what shows at a pixel.
+    // Each has a second pipeline that reads the copies of what moves, and the others read none.
+    private static readonly VoxelLightPass[] CopiesRead = [VoxelLightPass.Claim, VoxelLightPass.Make, VoxelLightPass.Tie, VoxelLightPass.Renew,
+        VoxelLightPass.Cast, VoxelLightPass.Shade, VoxelLightPass.LightEnds, VoxelLightPass.LightEndsAgain, VoxelLightPass.Gather, VoxelLightPass.MixWide,
+        VoxelLightPass.MixFine, VoxelLightPass.Pixels, VoxelLightPass.Sweep];
 
     // The buffers gi_voxel_fill.slang binds in their order by the module's names, the scene's
     // corners and copies given apart, and the cells bound again by rows of four uints.
@@ -42,9 +48,15 @@ internal sealed unsafe partial class GlobalIlluminationStages
         public uint Top, Beside, Axis, Up, Across, BrickPagesAt, RecordPagesAt, Unused;
     }
 
-    // What loads the two kernels, asked the first time a frame lights the voxels, so a program
-    // whose light is not taken from them loads and makes neither.
+    // What loads the fill's kernel and the light's, asked the first time a frame lights the
+    // voxels, so a program whose light is not taken from them loads and makes neither.
     private Func<(byte[]? Fill, byte[]? Light)>? _voxelKernels;
+
+    // What loads the light's kernel that reads the copies, asked the first time a mesh moves,
+    // what makes its pipelines, and what has that stop before the next.
+    private Func<byte[]?>? _copiesKernel;
+    private Task<ComputeStage[]>? _copiesMade;
+    private CancellationTokenSource? _copiesLeft;
 
     /// <summary>
     /// Whether the voxel store can be filled and lit, its kernels loaded and made into pipelines
@@ -67,11 +79,79 @@ internal sealed unsafe partial class GlobalIlluminationStages
     // for them, a pass told by the constant the kernel is made with.
     private void MakeVoxels(byte[] fill, byte[] light)
     {
-        var made = new ComputeStage[StageCount - VoxelFillStage];
+        var made = new ComputeStage[VoxelFillPasses + VoxelLightPasses];
         Parallel.For(0, made.Length, i => made[i] = i < VoxelFillPasses
             ? device.MakeComputeStage(fill, VoxelFillTypes, (uint)sizeof(BoxStep), pass: (uint)i)
             : device.MakeComputeStage(light, VoxelLightTypes, 0, pass: (uint)(i - VoxelFillPasses)));
         made.CopyTo(_giStages, VoxelFillStage);
+    }
+
+    /// <summary>
+    /// Whether the light can read the copies of what moves. The first time it is asked a thread
+    /// of its own starts to make the pipelines that do, and it says no until they stand, so no
+    /// frame waits for them and a world in which nothing moves makes none.
+    /// </summary>
+    internal bool ReadsCopies
+    {
+        get
+        {
+            if (_copiesKernel is { } load)
+            {
+                _copiesKernel = null;
+                _copiesLeft = new CancellationTokenSource();
+                var left = _copiesLeft.Token;
+                _copiesMade = Task.Factory.StartNew(() => MakeCopies(load, left), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+                return false;
+            }
+            if (_copiesMade is { IsCompleted: true } done)
+            {
+                if (done.IsCompletedSuccessfully)
+                    for (int pass = VoxelLightPasses; pass < done.Result.Length; pass++) _giStages[VoxelLightStage + pass] = done.Result[pass];
+                else Logger.Warn($"The driver made no pipeline that reads what moves in the voxels, so their light passes through it. {done.Exception?.GetBaseException().Message}");
+                (_copiesMade, _copiesLeft) = (null, null);
+            }
+            return _giStages[VoxelLightStage + GridsEmptied].Pipeline.Handle != 0;
+        }
+    }
+
+    // Makes the pipelines that read the copies and the two that lay them into their grids on
+    // threads of their own, half as many as the processors, so the frames drawn meanwhile keep
+    // the rest and the pool's threads.
+    private ComputeStage[] MakeCopies(Func<byte[]?> load, CancellationToken left)
+    {
+        var made = new ComputeStage[CopiesStood + 1];
+        if (load() is not { Length: > 0 } light) return made;
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        var passes = new System.Collections.Concurrent.ConcurrentQueue<int>([.. CopiesRead.Select(pass => VoxelLightPasses + (int)pass), GridsEmptied, CopiesStood]);
+        void Make()
+        {
+            while (!left.IsCancellationRequested && passes.TryDequeue(out var pass))
+                made[pass] = device.MakeComputeStage(light, VoxelLightTypes, 0, pass: (uint)(pass - VoxelLightPasses));
+        }
+        try
+        {
+            Task.WaitAll([.. Enumerable.Range(0, Math.Max(1, Environment.ProcessorCount / 2)).Select(_ =>
+                Task.Factory.StartNew(Make, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default))]);
+        }
+        catch
+        {
+            Destroy(made.Where(stage => stage.Pipeline.Handle != 0));
+            throw;
+        }
+        Logger.Info($"The pipelines that read what moves in the voxels were made in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms beside the frames.");
+        return made;
+    }
+
+    // Has the thread that makes them stop and lets go of what it made.
+    private void ForgetCopies()
+    {
+        _copiesLeft?.Cancel();
+        if (_copiesMade is { } making)
+        {
+            Task.WaitAny(making);
+            if (making.IsCompletedSuccessfully) Destroy(making.Result.Where(stage => stage.Pipeline.Handle != 0));
+        }
+        (_copiesKernel, _copiesMade, _copiesLeft) = (null, null, null);
     }
 
     /// <summary>
@@ -214,10 +294,11 @@ internal sealed unsafe partial class GlobalIlluminationStages
             }
             MarkGlobalIllumination(commandBuffer, "gi_voxel_light_copies");
         }
-        var first = VoxelLightStage + (movers is { Read: true } ? VoxelLightPasses : 0);
+        var reads = movers is { Read: true };
         foreach (var step in steps)
         {
-            api.vkCmdBindPipeline(cmd, VkPipelineBindPoint.Compute, GiStages[first + (int)step.Pass].Pipeline);
+            var stage = VoxelLightStage + (int)step.Pass + (reads && CopiesRead.Contains(step.Pass) ? VoxelLightPasses : 0);
+            api.vkCmdBindPipeline(cmd, VkPipelineBindPoint.Compute, GiStages[stage].Pipeline);
             api.vkCmdDispatch(cmd, (uint)step.GroupsX, (uint)step.GroupsY, 1);
             AfterVoxels(cmd);
             MarkGlobalIllumination(commandBuffer, VoxelLightMarks[(int)step.Pass]);
