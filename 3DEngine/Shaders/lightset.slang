@@ -66,10 +66,11 @@ public struct Lighting
     // channels past the knee in z bent toward 1 on their own by the strength in w (tonemapKnee).
     public float4 output;
     // 1 in x when the view's ambient light is darkened by ambientOcclusionMap, the window's or a
-    // render texture's drawn through a camera, never a probe's faces, and 1 in y when the shadowed
-    // directional light is darkened by its green channel, the sun's contact shadows through the
-    // scene's distance field. zw: the pixels temporal antialiasing moved the window's frame by,
-    // which a pixel's place in the screen's images is taken back by (screenPlace).
+    // render texture's drawn through a camera, never a probe's faces, 2 where the light gathered
+    // at its pixels' points holds the occlusion already, and 1 in y when the shadowed directional
+    // light is darkened by its green channel, the sun's contact shadows through the scene's
+    // distance field. zw: the pixels temporal antialiasing moved the window's frame by, which a
+    // pixel's place in the screen's images is taken back by (screenPlace).
     public float4 ambientOcclusion;
     // 1 in x when the view's light from all around is indirect light, the split cascades' gather
     // or the voxel store's (surfaceGathered), in every view where global illumination is on. y: 1

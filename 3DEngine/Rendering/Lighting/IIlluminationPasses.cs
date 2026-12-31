@@ -40,6 +40,12 @@ internal interface IIlluminationPasses
     bool ReadsSwept(RenderWorld renderWorld, IGraphicsDevice device);
 
     /// <summary>
+    /// Whether the light gathered at the window's points holds the screen's occlusion already, as
+    /// the voxel store's does, which darkens the bounced light by it and not the lamps' own.
+    /// </summary>
+    bool OccludesGathered(RenderWorld renderWorld, IGraphicsDevice device);
+
+    /// <summary>
     /// Gathers the pixels of render target <paramref name="id"/> ahead of its pass from the split
     /// cascades' store or the swept light where the window's frame of them ran
     /// (<see cref="GatherView"/>).

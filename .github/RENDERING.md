@@ -1630,6 +1630,13 @@ its lamps' light after some hundred frames. A point light's own light stays the 
 its shadow map, and the cells give what the lit surfaces send on. The spot lights do not light the
 store.
 
+The screen's occlusion darkens the bounced light a pixel takes from the cells and leaves the lamps'
+light as it is, since the rays to a lamp have met what stands near the point. The two parts come
+apart from the cells, so the pixels' pass reads the occlusion's map, darkens the one and adds the
+other. A surface cut out by its alpha, as a leaf on a card is, takes both whole. The image of the
+view's normals marks such a surface by the sign of its alpha. The model pass then lays the occlusion
+over the gathered light no second time (`IIlluminationPasses.OccludesGathered`).
+
 The fog, the probes and the render targets take the light from beyond the probes and march to the
 glow lights through the scene's field, as the window does while the store is first filled and after
 a jump of the eye.
@@ -2030,7 +2037,9 @@ half the fragment's position. A surface cut by its alpha (`cutByAlpha`), as leav
 takes the gathered light without it, since the gather's rays have met the cards around it already,
 and still darkens what stands beside it. At Bistro's corner at 13:41 a tree of such cards, whose
 light all comes from around it, takes 1.6 times the light with the split cascades that it takes
-under the occlusion. In Manor's rooms Alchemy's term, which the horizons replaced, took
+under the occlusion. Where the window is lit by the voxel store the gathered light holds the
+occlusion already, over its bounced part alone, and `lit` leaves it out there. In Manor's rooms
+Alchemy's term, which the horizons replaced, took
 0.08 ms of the GPU and 0.16 ms of the CPU. The window's occlusion may be worked out by the circular
 occluders instead (`SetAmbientOcclusionMethod`, `CircularOccluders`), Isheden's CORTAO taken at its
 commit 420b168 under `Shaders/cortao`, three compute stages recorded ahead of the first pass: a

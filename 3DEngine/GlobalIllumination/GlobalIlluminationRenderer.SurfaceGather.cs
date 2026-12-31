@@ -74,6 +74,9 @@ internal sealed partial class GlobalIlluminationRenderer
         : GlobalIlluminationStages.Of(made).SplitsCascades ? (float)GpuSplitStore.Reach(SplitShape) : 0;
 
     /// <inheritdoc />
+    public bool OccludesGathered(RenderWorld renderWorld, IGraphicsDevice device) => device is GraphicsDevice made && LightsVoxels(renderWorld, made);
+
+    /// <inheritdoc />
     public bool GathersViews => GathersSwept || GathersSplit;
 
     private bool GathersSplit => _splitRan?.Frame == _frame && _split is not null;

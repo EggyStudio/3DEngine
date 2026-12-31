@@ -45,7 +45,8 @@ struct VoxelLightNumbers
     float4 corner;
     float4 right;
     float4 down;
-    // xyz: the way of depth 1 to the middle, along which a texel's depth is measured.
+    // xyz: the way of depth 1 to the middle, along which a texel's depth is measured. w: 1 where
+    // the screen's occlusion is bound.
     float4 ahead;
     // The depth's texels across and down, the frames before this one and whether a light or the
     // store changed.
@@ -142,6 +143,11 @@ StructuredBuffer<uint> movers;
 
 [[vk::binding(18, 0)]]
 RWStructuredBuffer<Atomic<uint>> moverGrids;
+
+// How much of the light from all around the screen's occlusion lets through, in red, a texel for
+// each of the depth's, or any image where the view has none.
+[[vk::binding(19, 0)]]
+Texture2D<float4> occlusion;
 
 groupshared Atomic<uint> groupClaims[VoxelLookClaims];
 groupshared uint groupNotes[VoxelLookNotes];
@@ -426,7 +432,9 @@ VoxelLightTurn turnOf()
 }
 
 // Writes a texel's light, the bounced and the lamps' own, and the share of the sky its reflection
-// sees, with the surface's normal beside it.
+// sees, with the surface's normal beside it. The screen's occlusion darkens the bounced light
+// alone, since the rays to the lamps have met what stands near the point, and not that of a
+// surface cut out by its alpha, whose rays have met the cards around it.
 void putPixel(int2 texel, VoxelPixelLight pixel)
 {
     float d = depthOf(texel);
@@ -437,8 +445,10 @@ void putPixel(int2 texel, VoxelPixelLight pixel)
         return;
     }
     float3 fromEye = fromEyeAt(texel, d);
-    float far = length(fromEye) * (isSeeThrough(surfaceNormals.Load(int3(texel, 0)).w) ? -1.0 : 1.0);
-    gathered[texel] = float4(pixel.found ? pixel.light + pixel.lamps : float3(-2.0), far);
+    float held = surfaceNormals.Load(int3(texel, 0)).w;
+    float far = length(fromEye) * (isSeeThrough(held) ? -1.0 : 1.0);
+    float open = numbers.ahead.w > 0.5 && !isCutOut(held) ? occlusion.Load(int3(texel, 0)).r : 1.0;
+    gathered[texel] = float4(pixel.found ? pixel.light * open + pixel.lamps : float3(-2.0), far);
     skies[texel] = float4(pixel.found ? pixel.sky : 0.0, normalAt(texel, fromEye) * 0.5 + 0.5);
 }
 

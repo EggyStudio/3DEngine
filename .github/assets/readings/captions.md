@@ -223,3 +223,4 @@
 2026-12-31-item-407-mend.webp | Bistro's corner by night while a cube turns, at three frames that flashed with the module's fe4509c6 and at the same frames with a5686d35, where no square flashes.
 2026-12-31-item-410-foot.webp | The floor under a cube that turns among the lamps of Bistro's corner by night in two recordings of the module's a5686d35, where the shadow at its foot goes in the first and stays in the second.
 2026-12-31-item-410-store.webp | A cube at Bistro's corner by night in the first run of a build, before and after a mesh that begins to move stays in the store of voxels, where the shade at its foot goes before and stays after.
+2026-12-31-item-409-occlusion.webp | Bistro's corner and street by night in the light of the voxels beside the path traced picture, with the screen's occlusion over all the light and over the bounced light alone, where the walls and the awning come nearer the trace and the chairs still stand on the ground.

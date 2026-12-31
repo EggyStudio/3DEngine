@@ -7,6 +7,27 @@ batch.
 
 ## Items done
 
+410. **Dark spots on a turning cube and a floor without its shadow.** Done at `7e4ceba2`, pushed on
+    2026-12-31, its run green on every job, Linux with 3,441 MB at most. The floor at the foot of
+    the cube holds 0.95, 0.95 and 0.99 of its rest at frames 100, 300 and 600 of the first run after
+    a build, for 1.45, 1.36 and 1.30. The spots are the module's item 131. Written on 2026-12-31 and
+    read the same day over three recordings each of the module's `fe4509c6`, `3b045ecb` and
+    `a5686d35`, by night among 130 lamps, against the trace of the cube standing in the same pose.
+    All three have both faults, so neither came with the last two pins. The light is out of date and
+    not wrong, since it is at its rest once the cube has stood.
+
+    The floor loses its shadow in the first run after a build alone. The passes that read copies
+    take 10 s to make from an empty cache of pipelines, and for 237 frames the cube stood neither in
+    the store nor in a copy. A mesh that begins to move so stays in the store until those passes
+    stand, which is the mend here.
+
+    That the floor keeps the light for 600 frames, and the spots, have one cause and are the
+    module's item 131. The asks a turning cube owes want 770,000 rays and a frame sends 4,096 at
+    most, in some 2,550 threads, so a round takes 190 frames at the least.
+
+    It holds when a row reads that no frame has the mesh in neither, and when the floor at the
+    cube's foot keeps its shadow in a recording from an empty cache.
+
 407. **The lamps' own light from the cells.** Done at `616395a6`, pushed on 2026-12-31, its run
     green on every job, Linux in order with 3,388 MB at most. The whole frame at the Bistro's corner
     with 130 lamps takes 6.7 ms at rest by day and by night, for 8.9 and 27.5, and the lamps 0.6 and
@@ -16152,6 +16173,57 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+309. **The screen's occlusion darkens the bounced light alone (item 409).** With the voxels the
+pixels' pass lays the occlusion over the light the cells bounce and adds the lamps' light as it is,
+and the model pass lays it over the gathered light no second time. Of the item's three forms this
+one is nearest the trace in both views. The light was read in blocks of 8 by 8 pixels beside a trace
+of 2,048 paths without the first face's reflection, six starts a side by night, and by day six
+before and three after. Sponza was read once a side over the whole picture, beside its trace with
+the reflection.
+
+| view | light over the trace, before and after | mean distance to the trace, before | after |
+|---|---|---|---|
+| corner by night | 0.802, 0.890 | 0.318 (0.316 to 0.322) | 0.283 (0.280 to 0.285) |
+| street by night | 0.794, 0.844 | 0.329 (0.322 to 0.335) | 0.314 (0.312 to 0.318) |
+| corner by day | 1.004, 1.001 | 0.175 (0.172 to 0.179) | 0.169 (0.169 to 0.170) |
+| Sponza by day | 0.997, 0.998 | 0.047 | 0.047 |
+
+The other forms were put together from the parts of one run. With the occlusion also over the lamps'
+part within 0.06, 0.12 and 0.25 m the distance is 0.290, 0.297 and 0.305 at the corner and 0.316,
+0.318 and 0.322 in the street, where the form taken has 0.283 and 0.312 in that run. With no
+occlusion at all it is 0.283 and 0.305 by night, so as near or nearer, but by day it is 0.198 at the
+corner where 0.172 with it and 0.247 in the street where 0.204. So the occlusion stays over the
+bounced light.
+
+No foot floats. At ten feet of chairs, posts and a hedge the light beside the foot was read over the
+light around it, in the run of the parts. At nine of them the ground at the foot is still darker
+than in the trace, and at one post in the street it reads 1.24 where the trace has 1.10 and 0.92
+before.
+
+A first build darkened the leaves, since the gather could not tell a surface cut out by its alpha,
+and the corner by day beside the trace showed it where the night did not. The image of the view's
+normals marks such a surface by the sign of its alpha (`facecode.slang`), and it takes its light
+whole.
+
+The model pass at the corner by day takes 3.73 ms before and 3.71 after with the split, and 2.38 and
+2.41 with the voxels, the means of nine readings a side. The last holds one reading of 2.87, and the
+middle readings are 2.39 and 2.36. All the voxels' light takes 1.33 and 1.28 ms. With the split the
+picture of a scene of fixed frames, with a cut card, a lamp, a point light and the occlusion, is
+equal to the bit before and after, two runs a side.
+
+Two rows hold it, one with the sky and a lamp apart and one with a card cut out and solid. Each
+fails without its change, and the first also where the model pass darkens a second time. Both pass
+on the GPU and on lavapipe. The whole suite on the GPU gives 2,744 passed, 63 skipped and none
+failed, without the tests of the package's contents. The passes run under the validation layer with
+nothing reported.
+
+Reply 308's 2,550 a frame counts the threads, one for each link and one for each ask, and not the
+rays. Outside a jump a frame sends at most 4,096 rays, so the 770,000 a turning cube owes take at
+least 190 frames.
+
+One start of fifteen by night, before the change, showed a violet streak on the road at the corner
+that the trace has not. It belongs to the blotches of the module's item 129.
 
 308. **A mesh that begins to move stays in the store of voxels until the light can read its copy
 (item 410).** The passes that read copies are made when something first moves. From an empty
@@ -34844,6 +34916,17 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `4a1c32d8`, pushed on 2026-12-31, its run green on every job. Since `616395a6` the
+module stands at `a5686d35`, by which no square flashes beside a mesh that turns among many lamps
+(reply 307). The split is still the default. Next is the mend of item 410, by which a mesh that
+begins to move stays in the store of voxels until the passes that read copies stand, then item 409,
+the occlusion over the lamps' own light, then item 402, then item 403, the reflection of the
+gathered light. The module's `5abba74b`, the light after a jump of the eye, is taken with its asks
+cut into parts, by which the cast with a mover among many lamps is to come under 1 ms. Its items
+131, the asks a mover owes, 130, the dark dashes along ledges, and 128, the steps in a still dark
+room, are taken as soon as each is green. Items 374, 395, 396, 401 and the cascades' other items
+wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `616395a6`, pushed on 2026-12-31, its run green on every job. Since `a86c1b58` a
 pixel reads the lamps' own light with its shadows from the cells of the light where the voxels are

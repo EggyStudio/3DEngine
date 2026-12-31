@@ -36,11 +36,16 @@ and at the same frames with a5686d35, where no square flashes.
 The floor under a cube that turns among the lamps of Bistro's corner by night in two recordings of
 the module's a5686d35, where the shadow at its foot goes in the first and stays in the second.
 
+![](.github/assets/readings/2026-12-31-item-410-store.webp)
+A cube at Bistro's corner by night in the first run of a build, before and after a mesh that begins
+to move stays in the store of voxels, where the shade at its foot goes before and stays after.
+
 Done that day
 
 - Item 404 at `db5fa7f3`. A lamp's reach follows what can be seen of it.
 - Item 406 at `a86c1b58`. A white flash as the sun sets in the Bistro example.
 - Item 407 at `616395a6`. The lamps' own light from the cells.
+- Item 410 at `7e4ceba2`. Dark spots on a turning cube and a floor without its shadow.
 
 ## 2026-12-30
 

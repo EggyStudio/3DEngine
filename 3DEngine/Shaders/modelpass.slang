@@ -228,7 +228,7 @@ float widenedRoughness(float roughness, float3 n)
 }
 
 // Whether the material cuts the surface out where its alpha is below a cutoff.
-bool cutByAlpha(ModelVertexOutput input) { return !solidMaterial && !sideByInstance && input.emission.w > 0.0; }
+public bool cutByAlpha(ModelVertexOutput input) { return !solidMaterial && !sideByInstance && input.emission.w > 0.0; }
 
 // The color as the material's alpha mode means it. Alpha is ignored for an opaque material, cut
 // out below the cutoff for a masked one and solid above it, and kept for a blended one, whose
@@ -424,9 +424,11 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
     float held = !bounces ? 0.0 : lightSwept() ? 1.0 : splitHold(input.place - lighting.split.yzw, lighting.split.x);
     // A surface cut out by its alpha, as leaves painted on cards are, takes the gathered light
     // without the screen's occlusion, since the gather's rays have met the cards around it already
-    // and the light they shut out would be taken away twice.
+    // and the light they shut out would be taken away twice. Nor does any surface where the
+    // gather has darkened its bounced light by it and left the lamps' own as it is.
+    bool darkened = cutByAlpha(input) || lighting.ambientOcclusion.x > 1.5;
     if (bounces)
-        light.diffuse += termTaken(only, 1u) * (cutByAlpha(input) ? creases : occlusion) * diffuseColor * bouncedHere * held;
+        light.diffuse += termTaken(only, 1u) * (darkened ? creases : occlusion) * diffuseColor * bouncedHere * held;
     // The glow lights' light straight to the surface, worked out at the pixel in closed form and
     // weighed by the share the gather found let through at the depth's points around it
     // (glowGathered), or where none of them lies on the pixel's surface, as at an edge and on a

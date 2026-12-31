@@ -154,9 +154,10 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
     /// <param name="eye">The eye in the world.</param>
     /// <param name="size">The depth's texels.</param>
     /// <param name="sky">The environment map the light from all around is read from.</param>
+    /// <param name="occluded">Whether the screen's occlusion darkens the bounced light.</param>
     /// <param name="movers">What moves in the store, where anything did.</param>
     public void Write(Span<float> to, IReadOnlyList<Vector3> corners, ReadOnlySpan<float> given, IReadOnlyList<GlowLights.Light> glows, Matrix4x4 fromEye,
-        Vector3 eye, Extent2D size, object? sky, VoxelMovers? movers = null)
+        Vector3 eye, Extent2D size, object? sky, bool occluded, VoxelMovers? movers = null)
     {
         to.Clear();
         TakeLamps(given, glows);
@@ -176,7 +177,7 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
         Put(to, CornerAt, corner, Settings.Band);
         Put(to, RightAt, (Flat(1, -1) - corner) / size.Width, Settings.Kept);
         Put(to, DownAt, (Flat(-1, 1) - corner) / size.Height, Settings.Noises);
-        Put(to, AheadAt, ahead, 0);
+        Put(to, AheadAt, ahead, occluded ? 1 : 0);
 
         var sunned = given[GivenSun + 3] > 0.5f;
         var way = new Vector3(given[GivenSun], given[GivenSun + 1], given[GivenSun + 2]);

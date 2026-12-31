@@ -32,12 +32,14 @@ internal sealed unsafe partial class GlobalIlluminationStages
     // The bindings of gi_voxel_light.slang in their order, the frame's numbers, the store's
     // regions, blocks, bricks and records, the light's five buffers, the lights, the light from
     // all around, a view's depth and normals, the light and the shares of the sky it takes, its
-    // camera, and the copies of what moves, bound twice, to read and to lay into their grids.
+    // camera, the copies of what moves, bound twice, to read and to lay into their grids, and the
+    // view's occlusion.
     private static readonly VkDescriptorType[] VoxelLightTypes = [VkDescriptorType.UniformBuffer,
         VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer,
         VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer,
         VkDescriptorType.UniformBuffer, VkDescriptorType.CombinedImageSampler, VkDescriptorType.CombinedImageSampler, VkDescriptorType.SampledImage,
-        VkDescriptorType.StorageImage, VkDescriptorType.StorageImage, VkDescriptorType.UniformBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer];
+        VkDescriptorType.StorageImage, VkDescriptorType.StorageImage, VkDescriptorType.UniformBuffer, VkDescriptorType.StorageBuffer, VkDescriptorType.StorageBuffer,
+        VkDescriptorType.SampledImage];
 
     // What the passes that step a box are pushed, the level's first entry and the first beside
     // its box, the axis and whether the step goes up, the regions across, and where the taken
@@ -261,7 +263,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
             | VkAccessFlags2.IndirectCommandRead);
 
     /// <summary>What the passes over a view read of the frame beside the view.</summary>
-    internal readonly record struct VoxelLit(GpuGiLights Lights, IImageView Environment, ISampler EnvironmentSampler);
+    internal readonly record struct VoxelLit(GpuGiLights Lights, IImageView Environment, ISampler EnvironmentSampler, IImageView? Occlusion);
 
     /// <summary>
     /// Records a frame of the light in <paramref name="store"/> as <paramref name="numbers"/> and
@@ -356,6 +358,8 @@ internal sealed unsafe partial class GlobalIlluminationStages
         Buffer(16, view.Surface.View);
         Buffer(17, light.Copies);
         Buffer(18, light.Copies);
+        // The set must hold an image, and the numbers say whether the occlusion is read.
+        Image(19, lit.Occlusion ?? view.Normals, null, VkImageLayout.ShaderReadOnlyOptimal);
         return set;
     }
 }

@@ -82,11 +82,12 @@ internal sealed partial class GlobalIlluminationRenderer
         }
         if (WindowGather(renderContext, renderWorld, device, split: false) is not { } view) return;
         _voxelMovers?.Stand(window.Eye, _voxelBoxes!.Corners);
+        var occlusion = renderWorld.TryGet<AmbientOcclusionSettings>() is { On: true } ? renderWorld.TryGet<AmbientOcclusionImage>()?.View : null;
         Span<float> numbers = stackalloc float[VoxelLightFrames.Floats];
         _voxelFrames!.Write(numbers, _voxelBoxes!.Corners, _voxelLit, _glowRanked, MemoryMarshal.Read<Matrix4x4>(view.View.AsSpan(160)), window.Eye,
-            new Extent2D(view.Surface.Width, view.Surface.Height), renderWorld.TryGet<ModelRenderer>()?.EnvironmentSource, _voxelMovers);
+            new Extent2D(view.Surface.Width, view.Surface.Height), renderWorld.TryGet<ModelRenderer>()?.EnvironmentSource, occlusion is not null, _voxelMovers);
         _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordVoxelLight(renderContext.CommandBuffer, _voxels!, _voxelLight!,
-            new GlobalIlluminationStages.VoxelLit(_lights!, environment, environmentSampler), view, numbers, _voxelFrames.Steps, _voxelMovers)));
+            new GlobalIlluminationStages.VoxelLit(_lights!, environment, environmentSampler, occlusion), view, numbers, _voxelFrames.Steps, _voxelMovers)));
         // The cells gave the pixels the small emitters' light with the bounced.
         _glowInGather = true;
     }

@@ -68,8 +68,10 @@ internal sealed class LightingUboPrepare : IPrepareSystem
         // after the scene to bend and encode.
         var windowUbo = ubo;
         windowUbo.Output.Y = 1;
-        // The window's view is darkened by its occlusion.
-        if (renderWorld.TryGet<AmbientOcclusionSettings>() is { On: true }) windowUbo.AmbientOcclusion.X = 1;
+        // The window's view is darkened by its occlusion, 2 where the light gathered at its
+        // points holds it already.
+        if (renderWorld.TryGet<AmbientOcclusionSettings>() is { On: true })
+            windowUbo.AmbientOcclusion.X = renderWorld.TryGet<IIlluminationPasses>()?.OccludesGathered(renderWorld, renderContext.Device) == true ? 2 : 1;
         // And the sun's contact shadows through the scene's distance field, which that pass traces,
         // 2 where they are kept past the shadow map's reach alone, the default.
         if (AmbientOcclusionRenderer.ContactShadows(renderWorld) is not null)

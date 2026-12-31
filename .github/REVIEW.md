@@ -1,15 +1,16 @@
 # Review
 
-Reviewed up to `4a1c32d8`, pushed on 2026-12-31, its run green on every job. Since `616395a6` the
-module stands at `a5686d35`, by which no square flashes beside a mesh that turns among many lamps
-(reply 307). The split is still the default. Next is the mend of item 410, by which a mesh that
-begins to move stays in the store of voxels until the passes that read copies stand, then item 409,
-the occlusion over the lamps' own light, then item 402, then item 403, the reflection of the
-gathered light. The module's `5abba74b`, the light after a jump of the eye, is taken with its asks
-cut into parts, by which the cast with a mover among many lamps is to come under 1 ms. Its items
-131, the asks a mover owes, 130, the dark dashes along ledges, and 128, the steps in a still dark
-room, are taken as soon as each is green. Items 374, 395, 396, 401 and the cascades' other items
-wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `7e4ceba2`, pushed on 2026-12-31, its run green on every job. Since `4a1c32d8` a mesh
+that begins to move stays in the store of voxels until the passes that read copies stand, so no
+light passes through it in the first run after a build (item 410, reply 308). The split is still the
+default. Next is item 409, the occlusion over the lamps' own light, then item 402, then item 403,
+the reflection of the gathered light. The module's next pin takes three commits together,
+`5abba74b`, the light after a jump of the eye, `8b998771`, the asks cut into parts, and the first
+step of its item 131, by which a frame with a mover sends 16,384 rays. It does not take `8b998771`
+without the commit after it, which mends a sun counted twice where a box changes among lamps. The
+module's items 131, the asks a mover owes, 130, the dark dashes along ledges, and 128, the steps in
+a still dark room, are taken as soon as each is green. Items 374, 395, 396, 401 and the cascades'
+other items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -852,23 +853,6 @@ changes.
     It holds when the blocks' mean distance to the trace is less than with today's form in both
     views, and when no foot of a chair or a post floats that stands on the ground today.
 
-410. **Dark spots on a turning cube and a floor without its shadow.** Written on 2026-12-31 and read
-    the same day over three recordings each of the module's `fe4509c6`, `3b045ecb` and `a5686d35`,
-    by night among 130 lamps, against the trace of the cube standing in the same pose. All three
-    have both faults, so neither came with the last two pins. The light is out of date and not
-    wrong, since it is at its rest once the cube has stood.
-
-    The floor loses its shadow in the first run after a build alone. The passes that read copies
-    take 10 s to make from an empty cache of pipelines, and for 237 frames the cube stood neither in
-    the store nor in a copy. A mesh that begins to move so stays in the store until those passes
-    stand, which is the mend here.
-
-    That the floor keeps the light for 600 frames, and the spots, have one cause and are the
-    module's item 131. The asks a turning cube owes want 770,000 rays and a frame sends 2,550.
-
-    It holds when a row reads that no frame has the mesh in neither, and when the floor at the
-    cube's foot keeps its shadow in a recording from an empty cache.
-
 ## Verdicts
 
 Verdicts up to 166 and Verdicts 168 to 173 are settled and stand in REVIEW-ARCHIVE.md under Verdicts
@@ -1108,4 +1092,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 308 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 309 stand in REVIEW-ARCHIVE.md under Replies archived.

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Numerics;
 using FluentAssertions;
 using static Engine.E3D;
@@ -8,6 +7,16 @@ namespace Engine.Tests.Rendering;
 // The gathered light on a card cut out by its alpha, which the screen's occlusion leaves whole.
 public sealed partial class LightTermsTests
 {
+    // A white picture with a hole in it.
+    internal static Texture2D Holed()
+    {
+        var picture = GenImageColor(64, 64, Color.White);
+        for (int y = 16; y < 32; y++)
+            for (int x = 24; x < 40; x++)
+                ImageDrawPixel(ref picture, x, y, new Color(0, 0, 0, 0));
+        return LoadTextureFromImage(picture);
+    }
+
     [NeedsVulkanFact(SplitAtWindowSize = true)]
     public void A_Card_Cut_By_Its_Alpha_Takes_The_Gathered_Light_Whole_Where_A_Solid_One_Is_Darkened()
     {
@@ -20,11 +29,7 @@ public sealed partial class LightTermsTests
         SetSceneField(2, 0.25f);
         SetGlobalIllumination(GlobalIllumination.High);
         SetAmbientLight(new Color(220, 230, 255), 1);
-        var picture = GenImageColor(64, 64, Color.White);
-        for (int y = 16; y < 32; y++)
-            for (int x = 24; x < 40; x++)
-                ImageDrawPixel(ref picture, x, y, new Color(0, 0, 0, 0));
-        var holed = LoadTextureFromImage(picture);
+        var holed = Holed();
         var block = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         var card = LoadModelFromMesh(GenMeshPlane(2, 2, 1, 1));
         var view = new Camera3D(new Vector3(0, 0.8f, 2.6f), new Vector3(0, 0.4f, 0), Vector3.UnitY, 60);
@@ -44,8 +49,7 @@ public sealed partial class LightTermsTests
         float Gathered(Vector3 point)
         {
             var at = GetWorldToScreenEx(point, view, 160, 90);
-            var line = Line().Matches(Terms((int)at.X, (int)at.Y, Draw)).Single(m => m.Groups["what"].Value.EndsWith("indirect light"));
-            return float.Parse(line.Groups["g"].Value, CultureInfo.InvariantCulture);
+            return LightTermsTests.Gathered((int)at.X, (int)at.Y, Draw);
         }
         var settled = false;
         (float Foot, float Floor) Read(MaterialAlphaMode mode, float occlusion)

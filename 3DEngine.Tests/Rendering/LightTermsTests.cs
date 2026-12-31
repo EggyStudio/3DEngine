@@ -43,6 +43,13 @@ public sealed partial class LightTermsTests : IDisposable
         return answer!;
     }
 
+    // The green of the gathered light the model pass gives a pixel.
+    internal static float Gathered(int x, int y, Action draw)
+    {
+        var line = Line().Matches(Terms(x, y, draw)).Single(m => m.Groups["what"].Value.EndsWith("indirect light"));
+        return float.Parse(line.Groups["g"].Value, CultureInfo.InvariantCulture);
+    }
+
     [NeedsVulkanFact(SplitAtWindowSize = true)]
     public void A_Sunlit_Pixels_Light_Is_The_Sum_Of_Its_Terms_The_Suns_The_Largest()
     {

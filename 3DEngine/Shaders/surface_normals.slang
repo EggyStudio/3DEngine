@@ -60,7 +60,7 @@ NormalFragmentOutput fragmentMain(NormalVertexOutput input)
     if (off > 2.0 * slope + 1e-6)
         discard;
     NormalFragmentOutput output;
-    output.normal = float4(n, offDepth ? seeThroughAlpha() : faceAlpha(face));
+    output.normal = float4(n, offDepth ? seeThroughAlpha() : faceAlpha(face, cutByAlpha(base)));
     output.off = offDepth ? 0.5 + off : off;
     return output;
 }
