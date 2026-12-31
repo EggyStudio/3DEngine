@@ -295,6 +295,15 @@ internal sealed class Renderer : IDisposable
     /// </summary>
     internal static readonly string[][] SplitKernels = [[], ["SEEN_HITS"], ["SEED_HITS"], ["SEEN_HITS", "NO_GLOW_LIGHTS"], ["SEED_HITS", "NO_GLOW_LIGHTS"], ["GLOW_SHARES"]];
 
+    /// <summary>
+    /// The names each kernel of the light in the voxels is built with
+    /// (<c>gi_voxel_light.slang</c>), the passes that trace a cell's rays with <c>CELL_RAYS</c>,
+    /// the pixels' pass with <c>CELL_PIXELS</c> and all the others with none. Each pass is a
+    /// pipeline of its own, which a device makes from the whole of its kernel, so the few large
+    /// passes stand apart from the many small ones.
+    /// </summary>
+    internal static readonly string[][] VoxelLightKernels = [[], ["CELL_RAYS"], ["CELL_PIXELS"]];
+
     // A built-in shader compiled with defines, or none, said in the log with otherwise, where the
     // build is not in the cache and there is no compiler to make it.
     internal static ShaderProgram? Build(string file, string[] defines, string otherwise)

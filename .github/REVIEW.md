@@ -1,15 +1,16 @@
 # Review
 
-Reviewed up to `47f9f82c`, pushed on 2026-12-31, its run green on every job. Since `2443d7a6` the
-light in the voxels takes a pixel's own face, `8ceff877` with reply 299, meshes that move shade it
-and send light back into it, `666e099e` with reply 300, the pipelines for them are made beside the
-frames once a mesh moves, `8c10f818` with reply 301 and Verdict 173, and every point of the window
-reads a cell of its own, `47f9f82c` with reply 302. The split is still the default. Next is item
-404, the lamps let go where they cannot be seen, with item 406, then item 405, the voxels' light
-that steps in a still dark room, then item 402 while the module's item 124 ends. The module's commit
-with a pixel's lamps in the cells of the light comes before everything else once it is green, then
-item 403, the reflection of the gathered light. Items 374, 395, 396, 401 and the cascades' other
-items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `a86c1b58`, pushed on 2026-12-31, its run green on every job. Since `47f9f82c` a
+pixel takes a glowing lamp no further than the exposure shows its light, while what a ray meets
+takes it at its whole reach (item 404, reply 303), and the Bistro example's metering camera keeps
+one exposure and the exposure that follows the scene moves by the frame's time (item 406, reply
+304). The split is still the default. Next is the module's `fe4509c6`, by which a pixel reads its
+lamps from the cells of the light (item 407, reply 306), its passes built in three parts so that a
+CPU's device holds them. Then item 408, the dark dashes along ledges, then item 409, the occlusion
+over the lamps' own light, then item 402, then item 403, the reflection of the gathered light. The
+module's mend of the bright squares beside a mover is taken as soon as it is green, and so is that
+of item 128, the steps in a still dark room. Items 374, 395, 396, 401 and the cascades' other items
+wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -800,8 +801,10 @@ changes.
     and in a full suite on the GPU. Alone it passed 36 of 36. With item 404 it names the first cells
     that differ.
 
-    After the third sighting it comes after item 405, for as long as the module's item 124 is not
-    there to bind. The first thing to read is what an earlier row leaves on the device, a buffer's
+    After the third sighting it comes after item 407. A first reading on 2026-12-31 finds the same
+    with no earlier row. While something moved a short time ago, 19 to 28 of 3.1 million stored
+    values lie one step of the last digit apart between two whole passes over the same lamps and the
+    same distances. The first thing to read is what an earlier row leaves on the device, a buffer's
     old content or a frame's number, by the rows that ran before it in the suites that failed. The
     sweep is paused and off by default, so if a day's readings do not find the cause, the row keeps
     its message and the item waits. If it turns a run red, the job is run again.
@@ -819,62 +822,59 @@ changes.
     wall beside them, when it is said how much of the fifth comes back, and when neither a day nor
     Sponza turns brighter than the trace.
 
-404. **A lamp's reach follows what can be seen of it.** Written on 2026-12-30 from the readings of
-    item 365. By day the glow lights give 7,000 times less than by night and cost the same 21 to 25
-    ms at Bistro, where their light is under 0.7% of the picture's at 99 of 100 pixels. Every lamp's
-    reach is 17.32 units, whatever it gives. It becomes the distance past which its light after the
-    screen's exposure falls under a small share of white, 17.32 at most, with the window that takes
-    a lamp to 0 at its reach. One whose reach is under its own size leaves the list, for the rays
-    and for the sum. A lamp then grows out of nothing at dusk, and a dark room by day keeps its
-    lamps by its exposure. It serves both methods.
+407. **The lamps' own light from the cells.** Written on 2026-12-31. The module's `fe4509c6` gives a
+    pixel the light of up to 256 lamps with its shadows from the cells it reads, `f47d55d7` finds a
+    cell behind one that was let go, and `8cf27b7` lets the bounces take 256 lamps for four. The
+    three are taken together. With the voxels on the frame sets `pixelLamps`, and neither the
+    pixels' march to the lamps nor the pass of their shares runs. The split keeps both.
 
-    It holds when by day 999 of 1,000 pixels are within one step of 8 bits of the picture with all
-    lamps, when the corner by day comes within 1 ms of the frame without lamps, when the night there
-    is equal to the bit or its difference is named, and when a sun led over dusk gives no jump
-    between two frames that all lamps do not give. The share is chosen from two or three read.
+    Read with it. The time of each pass of the light with one cube that turns, at 512, 1,024 and
+    4,096 rays for what moves, first and by itself, since the module's item 123 waits for it. The
+    corner by day and by night with all lamps against none. `Renew` there with one mover in each of
+    a turn's four frames. The walk at the corner, whether the bounced light of new cells is seen to
+    come later, since a cell has its 64 links after 53 frames for 28. The rays asked for at rest
+    there and at the slowest view, which were 3 in 2,025 frames and 7 in 4,024. A sheet of the
+    corner by day and by night beside the split, for the shadows' edges, as wide as a cell, and for
+    the thin and the small moving things that cast none.
 
-    Read on 2026-12-31 with the cut at 1/1024 of white, since 1/300 fails by night on a fifth of the
-    pixels and 1/3072 is no nearer. The corner by day takes 4.5 to 4.7 ms with no lamps, 5.0 with
-    one that lights no pixel, 5.5 with 64 of them, 8.0 to 8.5 with 64 cut and 29.8 with all at whole
-    reach. So 21 of 25 ms go and the bar of 1 ms is missed. What is left are the points that do
-    stand near a lamp, and they go with the module's item 124, by which a pixel reads its lamps from
-    the cells with no ray and no loop. Item 401's try, no ray where the lamps give under a
-    thousandth of the point's light, comes back only if the corner then still takes over 1 ms more
-    than without lamps.
+    It holds when the corner takes no more than 1 ms over the frame without lamps by day and by
+    night, when `Renew` stays under 0.2 ms, and when the sheet is ruled on. A render texture takes
+    the lamps as the window's exposure leaves them, which is read before the voxels are the default.
 
-    A reach that follows the exposure in the rays as well makes the split flicker in a metered dark
-    room. In a still view 653 to 2,127 of 8,040 blocks of 8 by 8 pixels step by more than 2 of 255 a
-    frame, for none with all lamps, since each drift of the exposure is told as 64 lamps that
-    changed. So a lamp has two reaches. The hits keep the whole one, the pixel's own light and its
-    shares take the cut, and nothing that follows the exposure is told to a store of light as a
-    change, which gives up 2.8 ms of the split's gain by day.
+408. **Dark dashes along ledges and smudges under them with the voxels.** Written on 2026-12-31 from
+    item 407's sheets. On the far fronts of the Bistro's corner the ledges carry a row of dark
+    dashes, by day and by night, at rest as in motion, where the split and the trace have none.
+    Under the ledge above the third window stands a dark smudge, 0.35 to 0.47 of the split's light
+    in four starts of four at `a86c1b58` and in two of four with the module's `fe4509c6`, 0.90 in
+    the others, and it is there without any lamp. 183 to 277 blocks of 6 by 6 pixels lie under 0.6
+    of the split's light.
 
-    It holds besides when in the still room no more blocks step than with all lamps, when from the
-    tenth frame in that room on no block is darker by more than 2 of 255 than with all lamps, the
-    exposure moved by the frame's time in both, and by day with the voxels when it differs no more
-    than two readings with all lamps do.
+    First the cause by a reading at one ledge and at the smudge. For two pixels side by side, one
+    dark and one not, the key each reads, the place its cell keeps, that place's distance to the
+    drawn face and whether it lies under or behind it, and the light the cell shows. A cell keeps
+    the place of the pixel that asked for it first, which would let the smudge come and go with the
+    start, and a ledge narrower than a cell and askew to the grid would give a row of cells of which
+    each second stands wrong. The reading says whether it is that. The mend goes to the module if
+    the cells are wrong and stays here if the pixels read the wrong ones.
 
-405. **The voxels' light steps in a still dark room.** Written on 2026-12-31 from item 404's
-    reading. A metered camera stands still for 200 frames in a closed room with one lamp. With the
-    voxels 247 to 297 of 8,040 blocks step by more than 2 of 255 from a frame to the next, with the
-    split none. It is counted again first with the exposure moved by the frame's time, item 406,
-    since an uneven clock steps the whole picture. If the steps stay, then whether the light is
-    awake there and what told it so, a turn, a change, a lamp or the exposure. A light at rest
-    writes nothing, so else the steps come from the lamps' shares or the pixel's mix. Then where the
-    blocks lie and how large the steps are before the exposure. The cause says whether it is mended
-    here or in the module.
+    It holds when no ledge of the corner has dashes by day or by night in four starts, and when the
+    blocks under 0.6 of the split's light are no more than the trace has.
 
-    It comes right after item 404. It holds when no more blocks step than with the split, or when
-    what is left is the light still coming to rest and it is said for how many frames.
+409. **The occlusion darkens the lamps' own light.** Written on 2026-12-31 from item 407's readings.
+    With the lamps' light in the cells it lies in the gathered light, which the occlusion darkens.
+    At the Bistro's corner by night it takes 9.6% off the lamps' own light, under 6% in half of the
+    small squares and over 29% in one of twenty, and 9.4% off the picture. With the split, whose
+    pixels march to the lamps, it takes 1.3% off the picture. The cells' light holds the lamps'
+    shadows already, so what the occlusion takes is taken twice, except for shadows narrower than a
+    cell, which it stands in for.
 
-406. **A white flash as the sun sets in the Bistro example.** Written on 2026-12-31. The example
-    gives the camera another exposure in the frame the sun sets, also while the camera meters for
-    itself, and the whole picture jumps by about 200 of 255. A camera that meters is given none. The
-    exposure that follows the scene also moves by a stopwatch of its own where `--frame-time` sets
-    the frame's time, though that switch promises a run that reads no clock. It moves by the frame's
-    time, as does whatever else a drawn frame moves by a clock. One small commit after item 404. It
-    holds when a sun led over dusk gives no such step and when two runs at a set frame time have the
-    same exposure in every frame.
+    First a reading against the trace at the corner and in the street by night, the light over the
+    trace's in blocks of 8 by 8 pixels, with the occlusion over both parts, over the bounced part
+    alone, and over the lamps' part where it is narrower than a cell. The kernel hands the two parts
+    apart, so each needs no pass of its own. The form nearest the trace is taken.
+
+    It holds when the blocks' mean distance to the trace is less than with today's form in both
+    views, and when no foot of a chair or a post floats that stands on the ground today.
 
 ## Verdicts
 
@@ -1115,4 +1115,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 304 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 306 stand in REVIEW-ARCHIVE.md under Replies archived.

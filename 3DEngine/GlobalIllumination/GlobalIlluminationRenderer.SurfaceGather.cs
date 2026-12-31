@@ -106,7 +106,7 @@ internal sealed partial class GlobalIlluminationRenderer
         var swept = GathersSwept;
         if (!swept && _splitHoldsAt != _frame || !Matrix4x4.Invert(camera, out var inverse)) return null;
         if (swept) size = depth.Extent;
-        if (!_splitViews.TryGetValue(id, out var state) || !Fits(state.Surface, depth.Extent, size, swept))
+        if (!_splitViews.TryGetValue(id, out var state) || !Fits(state.Surface, depth.Extent, size, split: !swept))
         {
             if (state is not null) _retired.Add((_frame, state));
             // Cleared by the frame's own commands, as a probe's faces are each made again in every
@@ -136,8 +136,8 @@ internal sealed partial class GlobalIlluminationRenderer
 
     // Whether a gather is of that size for a view of those pixels and holds what the method that
     // gathers it writes.
-    private static bool Fits(GpuSurfaceGather surface, Extent2D size, Extent2D pixels, bool swept, bool causes = false) =>
-        (surface.Width, surface.Height, surface.Pixels, surface.Corners is null, surface.Causes is not null) == (size.Width, size.Height, pixels, swept, causes);
+    private static bool Fits(GpuSurfaceGather surface, Extent2D size, Extent2D pixels, bool split, bool causes = false) =>
+        (surface.Width, surface.Height, surface.Pixels, surface.Corners is not null, surface.Causes is not null) == (size.Width, size.Height, pixels, split, causes);
 
     // Lets the views go that were drawn longer ago than the frame before.
     private void DropViews()
@@ -165,11 +165,11 @@ internal sealed partial class GlobalIlluminationRenderer
         return held;
     }
 
-    // The window as a view the split or the swept light gathers, its gather made anew where the one
-    // it has does not fit, each point read from the window's depth through its camera without
-    // temporal antialiasing's move, as the occlusion reads it, or none, its gather let go, where
-    // the window has no depth or no camera of its own.
-    private GlobalIlluminationStages.SplitView? WindowGather(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, bool swept,
+    // The window as a view the split, the swept light or the light in the voxels gathers, its
+    // gather made anew where the one it has does not fit, each point read from the window's depth
+    // through its camera without temporal antialiasing's move, as the occlusion reads it, or
+    // none, its gather let go, where the window has no depth or no camera of its own.
+    private GlobalIlluminationStages.SplitView? WindowGather(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, bool split,
         bool causes = false)
     {
         if (renderWorld.TryGet<WindowDepth>() is not { } depth || renderWorld.TryGet<WindowView>() is not { } window
@@ -179,13 +179,13 @@ internal sealed partial class GlobalIlluminationRenderer
             _surface = null;
             return null;
         }
-        var pixels = swept ? depth.Extent : swapchain.Extent;
-        if (_surface is null || !Fits(_surface, depth.Extent, pixels, swept, causes))
+        var pixels = split ? swapchain.Extent : depth.Extent;
+        if (_surface is null || !Fits(_surface, depth.Extent, pixels, split, causes))
         {
             if (_surface is not null) _retired.Add((_frame, _surface));
             // Cleared by the frame's own commands, as the views' gathers are, so the frame that
             // first gathers the window or meets it resized waits on no submit of its own.
-            _surface = GpuSurfaceGather.Create(device, depth.Extent.Width, depth.Extent.Height, pixels, causes, renderContext.CommandBuffer, split: !swept);
+            _surface = GpuSurfaceGather.Create(device, depth.Extent.Width, depth.Extent.Height, pixels, causes, renderContext.CommandBuffer, split);
         }
         var seen = window.Turned is { } turned ? new ViewEye(window.Eye, turned * window.Back) : (ViewEye?)null;
         return new GlobalIlluminationStages.SplitView(_surface, depth.View, depth.Sampler, depth.Normals,
@@ -215,7 +215,7 @@ internal sealed partial class GlobalIlluminationRenderer
         {
             if (_split is not null) RetireSplit();
             DropViews();
-            RunVoxels(renderContext, renderWorld, device, field, environment, environmentSampler);
+            RunVoxels(renderContext, renderWorld, device, environment, environmentSampler);
             return;
         }
         RetireVoxels();
@@ -246,7 +246,7 @@ internal sealed partial class GlobalIlluminationRenderer
         // The views drawn this frame are kept for the split's frame after.
         _splitHoldsAt = _frame;
         var origin = renderWorld.TryGet<RenderOrigin>();
-        if (WindowGather(renderContext, renderWorld, device, swept: false, settings.SplitCauseRead) is { } first)
+        if (WindowGather(renderContext, renderWorld, device, split: true, settings.SplitCauseRead) is { } first)
         {
             RunSplit(renderContext, renderWorld, device, field, environment, environmentSampler, origin, renderWorld.TryGet<WindowView>()!.Eye, first,
                 HeldSplitViews(origin));

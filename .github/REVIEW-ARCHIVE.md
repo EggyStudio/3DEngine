@@ -7,6 +7,76 @@ batch.
 
 ## Items done
 
+406. **A white flash as the sun sets in the Bistro example.** Done at `a86c1b58`, pushed on
+    2026-12-31. The largest step over dusk is 5.9 of 255 for 204.8 with the split and 7.4 for 199.8
+    with the voxels. A camera given no exposure leaves the night at 23 of 255, since the meter
+    counts all under a 4,096th as a 4,096th, so while it meters it stands at ISO 800, 1/50 s and f/2
+    at every hour. Written on 2026-12-31. The example gives the camera another exposure in the frame
+    the sun sets, also while the camera meters for itself, and the whole picture jumps by about 200
+    of 255. A camera that meters is given none. The exposure that follows the scene also moves by a
+    stopwatch of its own where `--frame-time` sets the frame's time, though that switch promises a
+    run that reads no clock. It moves by the frame's time, as does whatever else a drawn frame moves
+    by a clock. One small commit after item 404. It holds when a sun led over dusk gives no such
+    step and when two runs at a set frame time have the same exposure in every frame.
+
+405. **The voxels' light steps in a still dark room.** Read on 2026-12-31 and closed with no code.
+    The steps are the light still coming to rest, 425 to 450 frames after the walk, and at rest no
+    block steps. 1,282,887 links wait after the walk at 4,096 a frame, the fine cells' 609,024 last
+    in the order, and the steps begin when their turn comes. The ends that are let go have no part
+    in it. The steps go with the cells whose shown light changes by over a twentieth, a correlation
+    of 0.88. The mend is the module's item 128, and the recording is made once more with it. Written
+    on 2026-12-31 from item 404's reading. A metered camera stands still for 200 frames in a closed
+    room with one lamp. With the voxels 247 to 297 of 8,040 blocks step by more than 2 of 255 from a
+    frame to the next, with the split none. It is counted again first with the exposure moved by the
+    frame's time, item 406, since an uneven clock steps the whole picture. If the steps stay, then
+    whether the light is awake there and what told it so, a turn, a change, a lamp or the exposure.
+    A light at rest writes nothing, so else the steps come from the lamps' shares or the pixel's
+    mix. Then where the blocks lie and how large the steps are before the exposure. The cause says
+    whether it is mended here or in the module.
+
+    It comes right after item 404. It holds when no more blocks step than with the split, or when
+    what is left is the light still coming to rest and it is said for how many frames.
+
+404. **A lamp's reach follows what can be seen of it.** Done at `db5fa7f3`, pushed on 2026-12-31,
+    its run green on every job. The corner by day takes 41.9 ms with the split for 60.9 and 9.2 with
+    the voxels for 27.9. Two bars are missed and named in reply 303. The lamps left cost 3 to 4 ms
+    over none in the place of 1, which goes on as item 407, and 998 of 1,000 pixels lie within a
+    step by day with the voxels and 990 with the split, as many as between two readings with every
+    lamp. Written on 2026-12-30 from the readings of item 365. By day the glow lights give 7,000
+    times less than by night and cost the same 21 to 25 ms at Bistro, where their light is under
+    0.7% of the picture's at 99 of 100 pixels. Every lamp's reach is 17.32 units, whatever it gives.
+    It becomes the distance past which its light after the screen's exposure falls under a small
+    share of white, 17.32 at most, with the window that takes a lamp to 0 at its reach. One whose
+    reach is under its own size leaves the list, for the rays and for the sum. A lamp then grows out
+    of nothing at dusk, and a dark room by day keeps its lamps by its exposure. It serves both
+    methods.
+
+    It holds when by day 999 of 1,000 pixels are within one step of 8 bits of the picture with all
+    lamps, when the corner by day comes within 1 ms of the frame without lamps, when the night there
+    is equal to the bit or its difference is named, and when a sun led over dusk gives no jump
+    between two frames that all lamps do not give. The share is chosen from two or three read.
+
+    Read on 2026-12-31 with the cut at 1/1024 of white, since 1/300 fails by night on a fifth of the
+    pixels and 1/3072 is no nearer. The corner by day takes 4.5 to 4.7 ms with no lamps, 5.0 with
+    one that lights no pixel, 5.5 with 64 of them, 8.0 to 8.5 with 64 cut and 29.8 with all at whole
+    reach. So 21 of 25 ms go and the bar of 1 ms is missed. What is left are the points that do
+    stand near a lamp, and they go with the module's item 124, by which a pixel reads its lamps from
+    the cells with no ray and no loop. Item 401's try, no ray where the lamps give under a
+    thousandth of the point's light, comes back only if the corner then still takes over 1 ms more
+    than without lamps.
+
+    A reach that follows the exposure in the rays as well makes the split flicker in a metered dark
+    room. In a still view 653 to 2,127 of 8,040 blocks of 8 by 8 pixels step by more than 2 of 255 a
+    frame, for none with all lamps, since each drift of the exposure is told as 64 lamps that
+    changed. So a lamp has two reaches. The hits keep the whole one, the pixel's own light and its
+    shares take the cut, and nothing that follows the exposure is told to a store of light as a
+    change, which gives up 2.8 ms of the split's gain by day.
+
+    It holds besides when in the still room no more blocks step than with all lamps, when from the
+    tenth frame in that room on no block is darker by more than 2 of 255 than with all lamps, the
+    exposure moved by the frame's time in both, and by day with the voxels when it differs no more
+    than two readings with all lamps do.
+
 400. **The leaves' outline.** Done at `f9f75802`, pushed on 2026-12-30, its run green on every job,
     with replies 294 and 296. It was built at `3a65e0ac` by a level bias, which macOS read 0.8 of a
     level coarser (Verdict 172), and reads the alpha over a quarter of the coordinate's steps since.
@@ -16059,6 +16129,161 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+306. **The module at `fe4509c6`, where the lamps' own light comes from the cells (item 407).** With
+the voxels on a pixel takes up to 256 lamps with their shadows from the cells it reads. It sends no
+ray to a lamp, the model pass sums no glow light, and no ray scene of the meshes is kept. The split
+keeps all three.
+
+**The whole frame at Bistro's corner, 1920 by 1080, 130 lamps, in ms.**
+
+| the scene | before | with the pin |
+|---|---|---|
+| by day at rest | 8.91 | 6.72 |
+| by night at rest | 27.54 | 6.66 |
+| by day, one cube turning | 10.53 | 10.01 |
+| by night, one cube turning | 30.67 | 10.24 |
+
+**The bars.**
+
+| the bar | read | holds |
+|---|---|---|
+| the corner at rest within 1 ms of no lamps | 0.6 by day, 0.7 by night | yes |
+| `Renew` under 0.2 ms with a mover, by the frame of the turn | 0.54, 0.18, 0.21, 0.21 | no |
+| the sheet | goes in, ruled on 2026-12-31 | yes |
+
+`Cast` misses too. With the cube turning it takes 2.95 ms among 130 lamps for 0.19 without lamps,
+and 6.9 in its longest frame. Each ask of a cell walks over all lamps many times. Both have a mend
+under way in the module.
+
+**One turning cube at three caps of its rays, in ms.** Without lamps the cap moves little, so the
+passes cost by being awake.
+
+| rays a frame for what moves | 512 | 1,024 | 4,096 |
+|---|---|---|---|
+| the light's passes, no lamps | 1.94 | 1.97 | 1.99 |
+| `Cast`, no lamps | 0.18 | 0.20 | 0.21 |
+| the light's passes, 130 lamps | 4.76 | 5.21 | 5.71 |
+| `Cast`, 130 lamps | 2.06 | 2.60 | 3.05 |
+
+**Asks at rest.** None in 2,016 frames at the corner. At the slowest view 20 in 10 of 4,018 frames,
+where it was 7 in 4,024.
+
+**After a walk to the corner.** By day the light is at rest some 220 frames after the end, where it
+took about 800. By night the lamps' light of new cells comes over 160 frames, where each pixel had
+it at once. The first frame is 2.9 of 255 from the settled one in the mean, the 53rd 2.1 and the
+120th 0.6.
+
+**The look.** By night the upper floors under their floodlights and the colored lamps' light on the
+far walls stand near the trace, where the split leaves them brown. On a pale door close to the eye
+and on the cobbles there are faint colored blotches some 20 to 60 pixels wide, which the split does
+not have. They are the module's next. The sheets are `2026-12-31-item-407-night.webp` and
+`2026-12-31-item-407-parts.webp`.
+
+**After the walk the blotches are far stronger than at rest.** The strip
+`2026-12-31-item-407-walk.webp` shows a wall and a scooter 1, 10 and 53 frames after the end and at
+rest. With the cells whole walls carry colored blotches that hardly fade by the 53rd frame. The
+split is clean from the first. They are the module's item 129.
+
+**By day at the far front.** A dark smudge under a ledge stands with the voxels before the pin as
+well. In four starts a side its light over the split's is 0.40, 0.42, 0.47 and 0.35 before and 0.90,
+0.91, 0.38 and 0.40 with the pin. The dark dashes along the ledges stand in all eight. Both are item
+408.
+
+**A fault that stands in it.** The module's session read bright squares at this pin. After one cube
+turned for 200 frames among 49 lamps, 7 of 20 draws showed squares far from the cube at 14 to 92
+times their light for some five frames, and the whole picture was up to 3 times as bright. The
+engine shows them too. At the corner by night among 130 lamps, three recordings of 600 frames with
+one cube turning held eight such events of three to nine frames each. The largest lit 2,085 of 8,040
+blocks at up to 16 times their light and made the picture a third brighter, and in another a block
+reached 90 times. Its mend is the module's item 127, and the three recordings are read again with
+it. The voxels are off by default.
+
+**The engine's side.** Each lamp keeps its place in the module's table from frame to frame
+(`VoxelLamps`), the emitters by the mean of their faces and the point lights with their own light
+left to the model pass and its shadow maps. The spot lights still light no cell.
+
+**The occlusion and the highlights.** The lamps' own light lies in the gathered light, so the
+occlusion darkens it, where the model pass's sum was not darkened. At the corner by night it takes
+9.6% off the lamps' own light and 9.4% off the picture. In half of the squares of 16 by 16 pixels it
+takes under 6%, in one of twenty over 29%. With the split it takes 1.3% off the picture. Item 409
+rules on it. A glossy surface shows no highlight of a glow light and showed none before, since the
+sum was matte too. A point light keeps its highlight, which the model pass draws.
+
+**The memory on the CPU's device.** That device holds memory for each pipeline by the size of the
+kernel it is made from, and each pass is a pipeline made from the whole kernel. With the pin the
+kernel grew from 990 to 1,384 KB in a still world and from 1,630 to 2,211 KB with what moves, most
+of it in `Cast`, 161 to 307 KB by itself, and in `Shade`, 97 to 201 KB. Each holds the walk through
+the store at four or five places. So every row grew, and not the two new ones alone.
+
+The kernel is built in three parts, `Cast` and `Shade` with 503 KB, the pixels' pass with 259 and
+all the others with 633, and with what moves 936, 387 and 901. Fewer pipelines made at once held the
+peak no lower, 3,732 MB made one by one for 3,518 in the row of both methods.
+
+| a row in a process of its own, MB at most | before | the pin in one kernel | in three |
+|---|---|---|---|
+| both methods in turn | 3,265 | 3,564 | 3,067 |
+| a cube that moves | 3,006 | 3,561 | 2,518 |
+| a roof that comes and goes | 2,153 | 2,493 | 1,982 |
+| an eye that jumps | 2,142 | 2,393 | 1,959 |
+| a floor under an even sky | 2,170 | 2,419 | 1,989 |
+| a room with thin walls | 2,079 | 2,357 | 1,942 |
+| a closed room | 2,089 | 2,353 | 1,900 |
+| a small emitter, new |  | 2,496 | 2,028 |
+| a point light, new |  | 2,406 | 1,965 |
+| the class | 3,420 | 3,875 | 3,131 |
+| the whole suite in one process | | | 3,527 |
+
+The suite in one process on the CPU's device passed 2,565 rows and skipped 167. Two failed, the
+package's rows, since the newest package here is of 2026-12-02 and lacks a shader made since.
+
+**The start with three kernels.** The driver reads three kernels in place of one and has all of them
+sooner, since most pipelines are made from a smaller one. Two readings each with the caches of the
+pipelines empty, in seconds. The CPU's device had four cores.
+
+| from empty caches, s | one kernel | three |
+|---|---|---|
+| the development GPU, the still world's pipelines | 5.8, 5.9 | 3.1, 3.0 |
+| the development GPU, those for what moves, beside the frames | 8.6, 8.9 | 3.1, 4.2 |
+| the CPU's device, the still world's pipelines | 2.9, 3.3 | 1.9, 1.9 |
+| the CPU's device, the first frame | 5.5, 6.0 | 4.7, 4.5 |
+| the same with no compiled shader kept either | 5.4, 5.3 | 6.1, 6.2 |
+
+The last line is the first run of a program built from source, where the shader compiler makes two
+builds more. A program from the package has them compiled. The frame in which a mesh first moves
+makes no pipeline, with one kernel as with three, since a thread of its own makes them.
+
+**The rows.** Three are new. A small emitter lights the floor under it to 0.472 where its solid
+angle gives 0.477, none of it past a slab, and is gone in the frame it goes. A point light alone
+puts nothing into the gathered light and beside a wall what the wall sends on. Each lamp keeps its
+place while others come, go and move. Without the emitters in the table the first fails, and without
+the bits that leave a point light's own light out the second. The whole suite holds 2,805 rows on
+the development GPU, 2,742 passed, 63 skipped and none failed. Of the 74 held rows 60 fail and 14
+pass as with the pin before, one of them moved, from 0.0010 to 0.0002 under zero. The glow lights'
+classes without ray queries passed 30 of 32, one was skipped, and the one that needs the traced
+reference fails there as it did with earlier pins. The row on the light's builds names all of them
+and asks that the kernel most passes are made from is less than half of the three. The suite's run
+on the development GPU was before the kernel stood in three parts. With them the 326 rows of the
+voxels, the glow lights, the shaders, the global illumination and the frame's allocations ran there
+again, 298 passed, 26 were skipped and the package's two failed as on the CPU's device.
+
+305. **The steps in a still room come from the narrow cells, whose links are made last (item 405).**
+Bistro's corner in a closed room, 960 by 540, a walk of 180 frames, read in 8,040 blocks of 8 by 8
+pixels.
+
+After the walk 9,516 cells of the narrowest width stand new, each asking for 64 links, 1,282,887
+links with those of the ends. At 4,096 rays a frame that is 313 frames, and the narrow cells' own
+links are last in the order. While they come, a cell shows the mean of its wide neighbor less and
+less and its own more and more.
+
+The blocks that move by more than 2 of 255 from a frame to the next number 13 a frame before those
+links begin, then 309, 198, 71 and 30 in each fifty frames, then none for 1,800 frames. The room is
+at rest 425 to 450 frames after the walk ends. The changes of the 9,516 cells and those of the
+blocks go together with a correlation of 0.88.
+
+Keeping the links of cells that leave the view brought it to rest 50 frames sooner and moved as many
+blocks, so that is not the cause. The mend is the module's item 128, and the recording and the walk
+are kept for it.
 
 304. **No flash as the sun sets in the Bistro example (item 406).** While its camera meters it
 stands at ISO 800, 1/50 s and f/2 at every hour, and the meter alone follows the light. Held with M
@@ -34517,6 +34742,28 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `db5fa7f3`, pushed on 2026-12-31, its run green on every job. Since `47f9f82c` a
+pixel takes a glowing lamp no further than the exposure shows its light, while what a ray meets
+takes it at its whole reach (item 404, reply 303). `a86c1b58` after it is read and pushed, by which
+the Bistro example's metering camera keeps one exposure and the exposure that follows the scene
+moves by the frame's time (item 406, reply 304). The split is still the default. Next is the
+module's `fe4509c6`, taken with `8cf27b7` and `f47d55d7` before it, by which a pixel reads its lamps
+from the cells of the light (item 407), then item 408, the dark dashes along ledges, then item 402,
+then item 403, the reflection of the gathered light. The steps in a still dark room are the module's
+item 128, whose mend is taken and recorded here once it is green. Items 374, 395, 396, 401 and the
+cascades' other items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
+
+Reviewed up to `47f9f82c`, pushed on 2026-12-31, its run green on every job. Since `2443d7a6` the
+light in the voxels takes a pixel's own face, `8ceff877` with reply 299, meshes that move shade it
+and send light back into it, `666e099e` with reply 300, the pipelines for them are made beside the
+frames once a mesh moves, `8c10f818` with reply 301 and Verdict 173, and every point of the window
+reads a cell of its own, `47f9f82c` with reply 302. The split is still the default. Next is item
+404, the lamps let go where they cannot be seen, with item 406, then item 405, the voxels' light
+that steps in a still dark room, then item 402 while the module's item 124 ends. The module's commit
+with a pixel's lamps in the cells of the light comes before everything else once it is green, then
+item 403, the reflection of the gathered light. Items 374, 395, 396, 401 and the cascades' other
+items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `2443d7a6`, pushed on 2026-12-30, its run green on every job. Since `af93c988` it
 holds the first binding of item 365, the window's bounced light from the still world kept as voxels

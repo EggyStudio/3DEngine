@@ -423,13 +423,20 @@ public partial class SlangCompilerTests : IDisposable
     [NeedsSlangFact]
     public void The_Light_In_The_Voxels_Is_Built_Apart_For_What_Moves()
     {
-        // Each pass is a pipeline of its own made from the whole kernel, so the walk through what
-        // moves stands in a build of its own and costs a still world neither time nor memory.
+        // Each pass is a pipeline of its own made from the whole of its kernel, so the walk
+        // through what moves stands in builds of its own and costs a still world neither time nor
+        // memory, and the kernel most passes are made from holds none of the few large ones.
         var shaders = Path.Combine(AppContext.BaseDirectory, "source", "shaders");
         var source = File.ReadAllText(Path.Combine(shaders, "gi_voxel_light.slang"));
-        SlangLoader.BuildsOf(source, shaders).Select(build => string.Join(' ', build)).Should().Contain("MOVING_COPIES");
-        int BytesOf(params string[] defines) => new SlangLoader(_folder.Path, shaders).Compile(source, "gi_voxel_light.slang", defines).Compute!.Length;
-        BytesOf().Should().BeLessThan(BytesOf("MOVING_COPIES") * 3 / 4);
+        var kernels = Engine.Renderer.VoxelLightKernels;
+        string[][] moving = [.. kernels.Select(kernel => (string[])["MOVING_COPIES", .. kernel])];
+        SlangLoader.BuildsOf(source, shaders).Select(build => string.Join(' ', build))
+            .Should().BeEquivalentTo(kernels.Concat(moving).Where(build => build.Length > 0).Select(build => string.Join(' ', build)));
+        int[] BytesOf(string[][] builds) => [.. builds.Select(defines => new SlangLoader(_folder.Path, shaders).Compile(source, "gi_voxel_light.slang", defines).Compute!.Length)];
+        var (still, moves) = (BytesOf(kernels), BytesOf(moving));
+        still.Sum().Should().BeLessThan(moves.Sum() * 3 / 4);
+        still[0].Should().BeLessThan(still.Sum() / 2);
+        moves[0].Should().BeLessThan(moves.Sum() / 2);
     }
 
     [Fact]

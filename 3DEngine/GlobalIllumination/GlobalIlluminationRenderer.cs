@@ -32,6 +32,10 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
     // How many glow lights light each pixel straight, those lit where gi.march is on and none where
     // the split's rays carry the emitters' light.
     private int _glowMarched;
+    // Every carried emitter in the order of what it sends about the eye, those past the lit ones
+    // too, and whether the light gathered at the window's points holds their light.
+    private readonly List<GlowLights.Light> _glowRanked = [];
+    private bool _glowInGather;
     // Whether the split's rays take the carried emitters' own light where they meet them.
     private bool _glowAtHits;
 
@@ -128,8 +132,9 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordLights(renderContext.CommandBuffer, _lights, field.Field, lights, _fieldRebuilt,
             origin.Against(_fieldChanged.Min), origin.Against(_fieldChanged.Max))));
 
+        _glowInGather = false;
         GatherSurfaces(renderContext, renderWorld, device, field.Field, view, sampler);
-        renderWorld.Set(new IlluminationBinding(_lights, field.Field, _glowMarched, _surface));
+        renderWorld.Set(new IlluminationBinding(_lights, field.Field, _glowInGather ? 0 : _glowMarched, _surface));
     }
 
     /// <summary>
@@ -317,12 +322,13 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
         {
             _glowFound = GlowLights.Write(bytes.AsSpan(GlowLights.Offset, GlowLights.Size), field.Drawn, eye, plan.CellSize, field.BoundsOf, field.ShareOf,
                 _glowPlaces, field.GlowPartsOf, renderWorld.TryGet<RenderOrigin>(),
-                renderWorld.TryGet<BloomRenderer>()?.MostExposure(renderWorld.TryGet<FrameEffects>()) ?? 1);
+                renderWorld.TryGet<BloomRenderer>()?.MostExposure(renderWorld.TryGet<FrameEffects>()) ?? 1, _glowRanked);
             _glowCount = (int)MemoryMarshal.Cast<byte, float>(bytes.AsSpan(GlowLights.Offset, 4))[0];
         }
         else
         {
             _glowPlaces.Forget();
+            _glowRanked.Clear();
             (_glowCount, _glowFound) = (0, 0);
         }
         // 1 in the glow lights' high corner's w where the split's rays take the carried emitters'

@@ -6,6 +6,18 @@ under `.github/assets/readings` as WebP files named by their day, each on the da
 the notes written beside them as Markdown files named the same way. A line under Done names the item
 of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
+## 2026-12-31
+
+![](.github/assets/readings/2026-12-31-item-406-sunset.webp)
+Bistro's corner at 17:30, 18:00, 18:01 and 18:30 with the metering camera given an exposure by the
+hour and with one exposure at every hour, and the largest step of the picture's mean from a frame to
+the next as the sun is led over dusk, on the development GPU.
+
+Done that day
+
+- Item 404 at `db5fa7f3`. A lamp's reach follows what can be seen of it.
+- Item 406 at `a86c1b58`. A white flash as the sun sets in the Bistro example.
+
 ## 2026-12-30
 
 ![](.github/assets/readings/2026-12-30-item-400-leaves-finer-cut.webp)

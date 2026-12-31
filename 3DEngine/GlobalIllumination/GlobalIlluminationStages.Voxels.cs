@@ -48,13 +48,13 @@ internal sealed unsafe partial class GlobalIlluminationStages
         public uint Top, Beside, Axis, Up, Across, BrickPagesAt, RecordPagesAt, Unused;
     }
 
-    // What loads the fill's kernel and the light's, asked the first time a frame lights the
-    // voxels, so a program whose light is not taken from them loads and makes neither.
-    private Func<(byte[]? Fill, byte[]? Light)>? _voxelKernels;
+    // What loads the fill's kernel and the light's kernels, asked the first time a frame lights
+    // the voxels, so a program whose light is not taken from them loads and makes neither.
+    private Func<(byte[]? Fill, IReadOnlyList<byte[]?> Light)>? _voxelKernels;
 
-    // What loads the light's kernel that reads the copies, asked the first time a mesh moves,
+    // What loads the light's kernels that read the copies, asked the first time a mesh moves,
     // what makes its pipelines, and what has that stop before the next.
-    private Func<byte[]?>? _copiesKernel;
+    private Func<IReadOnlyList<byte[]?>>? _copiesKernels;
     private Task<ComputeStage[]>? _copiesMade;
     private CancellationTokenSource? _copiesLeft;
 
@@ -69,20 +69,29 @@ internal sealed unsafe partial class GlobalIlluminationStages
             if (_voxelKernels is { } load)
             {
                 _voxelKernels = null;
-                if (load() is ({ Length: > 0 } fill, { Length: > 0 } light)) MakeVoxels(fill, light);
+                var (fill, light) = load();
+                if (fill is { Length: > 0 } && light.All(kernel => kernel is { Length: > 0 })) MakeVoxels(fill, light!);
             }
             return _giStages[VoxelFillStage].Pipeline.Handle != 0;
         }
     }
 
-    // Makes a pipeline for each pass of the two kernels together on workers, the frame waiting
-    // for them, a pass told by the constant the kernel is made with.
-    private void MakeVoxels(byte[] fill, byte[] light)
+    // The light's kernel that holds a pass, by its place in Renderer.VoxelLightKernels.
+    private static int KernelOf(int pass) => (VoxelLightPass)pass switch
+    {
+        VoxelLightPass.Cast or VoxelLightPass.Shade => 1,
+        VoxelLightPass.Pixels => 2,
+        _ => 0,
+    };
+
+    // Makes a pipeline for each pass of the fill and of the light together on workers, the frame
+    // waiting for them, a pass told by the constant its kernel is made with.
+    private void MakeVoxels(byte[] fill, IReadOnlyList<byte[]> light)
     {
         var made = new ComputeStage[VoxelFillPasses + VoxelLightPasses];
         Parallel.For(0, made.Length, i => made[i] = i < VoxelFillPasses
             ? device.MakeComputeStage(fill, VoxelFillTypes, (uint)sizeof(BoxStep), pass: (uint)i)
-            : device.MakeComputeStage(light, VoxelLightTypes, 0, pass: (uint)(i - VoxelFillPasses)));
+            : device.MakeComputeStage(light[KernelOf(i - VoxelFillPasses)], VoxelLightTypes, 0, pass: (uint)(i - VoxelFillPasses)));
         made.CopyTo(_giStages, VoxelFillStage);
     }
 
@@ -95,9 +104,9 @@ internal sealed unsafe partial class GlobalIlluminationStages
     {
         get
         {
-            if (_copiesKernel is { } load)
+            if (_copiesKernels is { } load)
             {
-                _copiesKernel = null;
+                _copiesKernels = null;
                 _copiesLeft = new CancellationTokenSource();
                 var left = _copiesLeft.Token;
                 _copiesMade = Task.Factory.StartNew(() => MakeCopies(load, left), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
@@ -117,16 +126,17 @@ internal sealed unsafe partial class GlobalIlluminationStages
     // Makes the pipelines that read the copies and the two that lay them into their grids on
     // threads of their own, half as many as the processors, so the frames drawn meanwhile keep
     // the rest and the pool's threads.
-    private ComputeStage[] MakeCopies(Func<byte[]?> load, CancellationToken left)
+    private ComputeStage[] MakeCopies(Func<IReadOnlyList<byte[]?>> load, CancellationToken left)
     {
         var made = new ComputeStage[CopiesStood + 1];
-        if (load() is not { Length: > 0 } light) return made;
+        var light = load();
+        if (light.Any(kernel => kernel is not { Length: > 0 })) return made;
         var started = System.Diagnostics.Stopwatch.GetTimestamp();
         var passes = new System.Collections.Concurrent.ConcurrentQueue<int>([.. CopiesRead.Select(pass => VoxelLightPasses + (int)pass), GridsEmptied, CopiesStood]);
         void Make()
         {
             while (!left.IsCancellationRequested && passes.TryDequeue(out var pass))
-                made[pass] = device.MakeComputeStage(light, VoxelLightTypes, 0, pass: (uint)(pass - VoxelLightPasses));
+                made[pass] = device.MakeComputeStage(light[KernelOf(pass - VoxelLightPasses)]!, VoxelLightTypes, 0, pass: (uint)(pass - VoxelLightPasses));
         }
         try
         {
@@ -151,7 +161,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
             Task.WaitAny(making);
             if (making.IsCompletedSuccessfully) Destroy(making.Result.Where(stage => stage.Pipeline.Handle != 0));
         }
-        (_copiesKernel, _copiesMade, _copiesLeft) = (null, null, null);
+        (_copiesKernels, _copiesMade, _copiesLeft) = (null, null, null);
     }
 
     /// <summary>
@@ -248,24 +258,20 @@ internal sealed unsafe partial class GlobalIlluminationStages
             | VkAccessFlags2.IndirectCommandRead);
 
     /// <summary>What the passes over a view read of the frame beside the view.</summary>
-    internal readonly record struct VoxelLit(GpuGiLights Lights, GpuSceneField Field, IImageView Environment, ISampler EnvironmentSampler, GpuRayScene? Rays);
+    internal readonly record struct VoxelLit(GpuGiLights Lights, IImageView Environment, ISampler EnvironmentSampler);
 
     /// <summary>
     /// Records a frame of the light in <paramref name="store"/> as <paramref name="numbers"/> and
     /// <paramref name="steps"/> have it (<see cref="VoxelLightFrames"/>), the last of them writing
-    /// the light each point of <paramref name="view"/> takes, its share of the sky and its
-    /// normal. Where <paramref name="glowing"/> says, the shares of the glow lights' light let
-    /// through to each point follow, as the split cascades' frame finds them. The copies of
-    /// <paramref name="movers"/> are laid into their grids before the light. What the passes write
-    /// is left ready for the model pass to read.
+    /// the light each point of <paramref name="view"/> takes, the lamps' own with it, its share
+    /// of the sky and its normal. The copies of <paramref name="movers"/> are laid into their
+    /// grids before the light. What the passes write is left ready for the model pass to read.
     /// </summary>
     /// <returns>What the recording holds, to free once no frame in flight reads it.</returns>
     public IDisposable RecordVoxelLight(ICommandBuffer commandBuffer, GpuVoxelStore store, GpuVoxelLight light, in VoxelLit lit, SplitView view,
-        ReadOnlySpan<float> numbers, IReadOnlyList<VoxelLightStep> steps, bool glowing, VoxelMovers? movers = null)
+        ReadOnlySpan<float> numbers, IReadOnlyList<VoxelLightStep> steps, VoxelMovers? movers = null)
     {
-        var meshes = lit.Rays is not null && SplitTracesRays;
-        var shares = (meshes ? RaySplitStage : SplitStage) + GlowSharesKernel;
-        var run = new ProbeRun(this, device, commandBuffer, glowing ? [(VoxelLightStage, 1), (shares, 1)] : [(VoxelLightStage, 1)]);
+        var run = new ProbeRun(this, device, commandBuffer, [(VoxelLightStage, 1)]);
         var cmd = run.Commands;
         var api = device.Api;
         var readers = VkPipelineStageFlags2.VertexShader | VkPipelineStageFlags2.FragmentShader | VkPipelineStageFlags2.ComputeShader;
@@ -302,17 +308,6 @@ internal sealed unsafe partial class GlobalIlluminationStages
             api.vkCmdDispatch(cmd, (uint)step.GroupsX, (uint)step.GroupsY, 1);
             AfterVoxels(cmd);
             MarkGlobalIllumination(commandBuffer, VoxelLightMarks[(int)step.Pass]);
-        }
-        if (glowing)
-        {
-            var glow = SplitSet(run, shares, meshes, lit.Lights, view.Surface, null, lit.Field, view.Depth, view.DepthSampler, view.Normals, lit.Environment,
-                lit.EnvironmentSampler, lit.Rays, view.Surface, light);
-            var (pipeline, layout, _) = GiStages[shares];
-            api.vkCmdBindPipeline(cmd, VkPipelineBindPoint.Compute, pipeline);
-            api.vkCmdBindDescriptorSets(cmd, VkPipelineBindPoint.Compute, layout, 0, 1, &glow, 0, null);
-            var push = new SplitPush();
-            SplitPass(cmd, layout, ref push, 14, 0, PointsOf(view.Surface));
-            MarkGlobalIllumination(commandBuffer, "gi_split_glow");
         }
         TurnGathered(cmd, view.Surface, written: false);
         return run;

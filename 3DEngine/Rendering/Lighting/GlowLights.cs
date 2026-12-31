@@ -250,6 +250,15 @@ internal static class GlowLights
         /// <see cref="Middle"/> takes a place against the origin the lights were gathered against.
         /// </summary>
         public Vector3 Key { get; init; } = Middle;
+
+        /// <summary>
+        /// What of its box is seen from a point far from it as a mean over the ways to it, a
+        /// quarter of the surface that emits.
+        /// </summary>
+        public float MeanFace => FacesSurface(new Vector3(X.Length(), Y.Length(), Z.Length()), Faces == 0 ? All : Faces) * Share;
+
+        /// <summary>How far its box's corners lie from its middle.</summary>
+        public float Radius => MathF.Sqrt(X.LengthSquared() + Y.LengthSquared() + Z.LengthSquared());
     }
 
     /// <summary>
@@ -279,9 +288,11 @@ internal static class GlowLights
     /// ray meets takes it as far as it reaches at any exposure, so the light that is kept between
     /// frames does not change with the exposure.
     /// </param>
+    /// <param name="ranked">Filled with every light in the order they are ranked, or null.</param>
     public static int Write(Span<byte> bytes, IReadOnlyList<(SceneFieldPlan.Instance Instance, bool Skinned)> drawn, Vector3 eye, float firstCell,
         Func<ModelVertex[], SceneFieldPlan.Box> boxOf, Func<ModelVertex[], float> shareOf, GlowPlaces? places = null,
-        Func<ModelVertex[], IReadOnlyList<Part>>? partsOf = null, RenderOrigin origin = default, float? exposure = null)
+        Func<ModelVertex[], IReadOnlyList<Part>>? partsOf = null, RenderOrigin origin = default, float? exposure = null,
+        List<Light>? ranked = null)
     {
         var lights = Gather(drawn, firstCell, boxOf, shareOf, partsOf, origin);
         // The lights ranked by what each sends about the eye, its luminance times the surface it
@@ -289,11 +300,12 @@ internal static class GlowLights
         // down the street is lit before a faint emitter beside the eye.
         float Sent(Light light)
         {
-            var surface = FacesSurface(new Vector3(light.X.Length(), light.Y.Length(), light.Z.Length()), light.Faces == 0 ? All : light.Faces) * light.Share;
             var luminance = 0.2126f * light.Glow.X + 0.7152f * light.Glow.Y + 0.0722f * light.Glow.Z;
-            return luminance * surface / MathF.Max(Vector3.DistanceSquared(light.Key, eye), firstCell * firstCell);
+            return luminance * light.MeanFace / MathF.Max(Vector3.DistanceSquared(light.Key, eye), firstCell * firstCell);
         }
         lights.Sort((a, b) => Sent(b).CompareTo(Sent(a)));
+        ranked?.Clear();
+        ranked?.AddRange(lights);
         var floats = MemoryMarshal.Cast<byte, float>(bytes);
         var count = Math.Min(lights.Count, Most);
         Span<int> placeOf = stackalloc int[Most];
@@ -334,13 +346,12 @@ internal static class GlowLights
     // own box lights no surface that can be seen, so its second is 0.
     private static (float Whole, float Seen) Reach(in Light light, float firstCell, float? exposure)
     {
-        var size = new Vector3(light.X.Length(), light.Y.Length(), light.Z.Length());
-        var surface = 4 * FacesSurface(size, light.Faces == 0 ? All : light.Faces) * light.Share;
+        var surface = 4 * light.MeanFace;
         var reach = MathF.Max(MathF.Sqrt(surface / (4 * Faint)), MeasuredAt * firstCell / MathF.Sqrt(Faint));
         if (exposure is not { } shown) return (reach, reach);
         var brightest = MathF.Max(light.Glow.X, MathF.Max(light.Glow.Y, light.Glow.Z)) * shown;
         var seen = MathF.Min(reach, MathF.Sqrt(brightest * surface / (4 * MathF.PI * Unseen)));
-        return (reach, seen <= size.Length() ? 0 : seen);
+        return (reach, seen <= light.Radius ? 0 : seen);
     }
 
     /// <summary>

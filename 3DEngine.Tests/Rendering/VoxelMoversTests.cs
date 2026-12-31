@@ -68,7 +68,7 @@ public sealed class VoxelMoversTests
         for (int frame = 0; frame < 8; frame++)
         {
             movers.Copies.Tell(changes);
-            if (changes.Next(Corners, null, new Vector3?[VoxelLightShape.Lamps]) is { } turn && boxes.Count == 0) boxes = [.. turn.Boxes];
+            if (changes.Next(Corners, null, []) is { } turn && boxes.Count == 0) boxes = [.. turn.Boxes];
         }
         return boxes;
     }

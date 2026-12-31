@@ -158,16 +158,18 @@ internal sealed unsafe partial class GlobalIlluminationStages(GraphicsDevice dev
     /// through the field, each built with its names of <see cref="Renderer.SweepKernels"/>, and is
     /// asked the first time a frame sweeps the light. <paramref name="voxels"/> loads
     /// <c>gi_voxel_fill.slang</c>, which fills the voxel store, and <c>gi_voxel_light.slang</c>,
-    /// which works out the light in it, and is asked the first time a frame takes its light from
-    /// the voxels. <paramref name="moving"/> loads the light's build with <c>MOVING_COPIES</c>,
-    /// which reads what moves, and is asked on another thread the first time a mesh moves.
+    /// which works out the light in it, its kernels each built with its names of <see
+    /// cref="Renderer.VoxelLightKernels"/>, and is asked the first time a frame takes its light
+    /// from the voxels. <paramref name="moving"/> loads the light's kernels each built with
+    /// <c>MOVING_COPIES</c> too, which read what moves, and is asked on another thread the first
+    /// time a mesh moves.
     /// </summary>
     public void InitializeGlobalIllumination(byte[]? glowFaces = null, IReadOnlyList<byte[]?>? split = null, IReadOnlyList<byte[]?>? raySplit = null,
-        Func<IReadOnlyList<byte[]?>>? sweep = null, Func<(byte[]? Fill, byte[]? Light)>? voxels = null, Func<byte[]?>? moving = null)
+        Func<IReadOnlyList<byte[]?>>? sweep = null, Func<(byte[]? Fill, IReadOnlyList<byte[]?> Light)>? voxels = null, Func<IReadOnlyList<byte[]?>>? moving = null)
     {
         if (!device.IsInitialized || CanBounceLight) return;
         _giSpirv = [glowFaces ?? [], .. Kernels(split), .. Kernels(raySplit)];
-        (_sweepKernels, _voxelKernels, _copiesKernel) = (sweep, voxels, moving);
+        (_sweepKernels, _voxelKernels, _copiesKernels) = (sweep, voxels, moving);
     }
 
     // A build's kernels as given, one not given left empty.

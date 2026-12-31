@@ -21,9 +21,8 @@ internal sealed partial class GlobalIlluminationRenderer
     // reference alone.
     private void RecordRays(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, SceneFieldPlan? plan)
     {
-        // Where the light is taken from the voxels, only the pixels' rays to the glow lights meet
-        // them.
-        if (TracesMeshes(renderWorld, device) && (_glowMarched > 0 || !LightsVoxels(renderWorld, device))
+        // Where the light is taken from the voxels no ray meets them.
+        if (TracesMeshes(renderWorld, device) && !LightsVoxels(renderWorld, device)
             && renderWorld.TryGet<SceneFieldRenderer>() is { } fields)
         {
             // Made with its top level left for the record below to build in the frame's commands.

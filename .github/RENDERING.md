@@ -1592,8 +1592,8 @@ beside it before it steps (`VoxelBoxes`). Cells of light on the surfaces the eye
 through that store and keep what they find, and each point of the window's depth takes the light of
 the cells about it (`gi_voxel_light.slang`, `GpuVoxelLight`, the module's `rc_voxel_light.slang`).
 The point is read by the way of its own face, which the image of the view's normals holds in its
-alpha (`facecode.slang`). While the method is on the split holds no store, and of its passes only
-the one that finds the glow lights' shares runs.
+alpha (`facecode.slang`). While the method is on the split holds no store and none of its passes
+runs, and no ray is traced through the window's meshes.
 
 A point the store holds no cell of light for takes the light of the points near it that face its
 way, and none where there are none (`windowGatheredAbout`). The light from beyond the probes never
@@ -1607,22 +1607,40 @@ with it. Once a mesh has come to rest and the boxes are filled with it, its copy
 bends, as a skinned one does, is in neither, so the rays pass through it. While anything moves every
 pass of the light has work in each frame, so the light takes longer than in a still world.
 
-The passes that send rays, take the pose of a cell or ask what shows at a pixel have a second
-pipeline, which reads the copies and is made from a build of the shader of its own
-(`MOVING_COPIES`). Those are made when a mesh first moves, on threads of their own, so no frame
-waits for them and a still world never makes them (`GlobalIlluminationStages.ReadsCopies`). Until
-they stand the light is the still world's and the rays pass through what moves. With an empty driver
-cache what moves joins the light some 6 seconds after the first mesh moved, and with a filled one
-after a few frames.
+Each pass of the light is a pipeline of its own, made from the whole of the kernel it stands in, and
+the driver takes time and memory by the size of that kernel. So the light has three kernels
+(`VoxelLightKernels`), one with the two passes that trace a cell's rays (`CELL_RAYS`), one with the
+pixels' pass (`CELL_PIXELS`) and one with all the others. The passes that send rays, take the pose
+of a cell or ask what shows at a pixel have a second pipeline, which reads the copies and is made
+from the same kernels built once more (`MOVING_COPIES`). Those are made when a mesh first moves, on
+threads of their own, so no frame waits for them and a still world never makes them
+(`GlobalIlluminationStages.ReadsCopies`). Until they stand the light is the still world's and the
+rays pass through what moves. With an empty driver cache what moves joins the light some 6 seconds
+after the first mesh moved, and with a filled one after a few frames.
 
-The sun, the sky and four point lamps light the store, and the spot lights and the glow lights do
-not. The fog, the probes and the render targets take the light from beyond the probes, as the window
-does while the store is first filled and after a jump of the eye.
+The sun, the sky and up to 256 lamps light the store. A lamp is a point light or a glow light, and
+each keeps its place in the module's table from one frame to the next (`VoxelLamps`), since another
+lamp at a place counts as one that moved and the light about it is found again. A cell keeps the
+names of the lamps that give it the most and how much of each it sees, and draws some of the others
+by their share. A pixel takes the glow lights with their shadows from the cells about it, so it
+sends no ray to them and the model pass sums none of them. The edge of such a shadow is as wide as a
+cell, and what is thinner than a cell or both small and moving casts none. A cell that comes new has
+its lamps' light after some hundred frames. A point light's own light stays the model pass's, with
+its shadow map, and the cells give what the lit surfaces send on. The spot lights do not light the
+store.
 
-Two things of its picture stand open. Along the edges of bars and reveals some points find no cell
-of light of their own width, and take the light of one four times as wide or of the points about
-them. And rough metal reflects the light from all around alone, as it does with the split, so bars
-and lamp housings are darker than in the reference.
+The fog, the probes and the render targets take the light from beyond the probes and march to the
+glow lights through the scene's field, as the window does while the store is first filled and after
+a jump of the eye.
+
+Five things of its picture stand open. By night the light of many lamps lies in blotches of their
+colors on walls and floors, faint while the eye rests and far stronger for some frames after a walk.
+Dark dashes run along ledges, by day and by night, and a dark smudge can stand under one. Along the
+edges of bars and reveals some points find no cell of light of their own width, and take the light
+of one four times as wide or of the points about them. Rough metal reflects the light from all
+around alone, as it does with the split, so bars and lamp housings are darker than in the reference.
+And while a mesh turns among many lamps, squares far from it can be many times too bright for a few
+frames.
 
 **Reading it.**
 

@@ -68,7 +68,7 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
     /// <summary>
     /// The floats of a frame's numbers, as <c>gi_voxel_light.slang</c> lays them out.
     /// </summary>
-    public const int Floats = 180;
+    public const int Floats = LampsAt + VoxelLightShape.LampBytes / 4;
 
     /// <summary>
     /// The shape of the light, the module's defaults but for the cells of the points seen where
@@ -81,7 +81,7 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
 
     // Where the numbers lie, in floats.
     private const int StoreAt = 28, EyeAt = 32, CornerAt = 36, RightAt = 40, DownAt = 44, AheadAt = 48, SizeAt = 52, ShapeAt = 56, AsksAt = 60, WidthsAt = 64,
-        TurnAt = 68, BoxesAt = 72, LampsAt = 136, SunAt = 168, CopiesAt = 176;
+        TurnAt = 68, BoxesAt = 72, SunAt = 136, CopiesAt = 144, DrawnAt = 148, LampsAt = 156;
 
     // Where the frame's lights lie among the floats of theirs (gi.slang), the sun's way and its
     // color, the sky's color with whether an environment map colors it, their count and the first
@@ -92,16 +92,12 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
     // gives their width for (VoxelLightSettings.CellPixels), so a larger window takes no more.
     private const float PixelsHigh = 720;
 
-    // How far a lamp moves in a frame and is still taken as the one that stood there.
-    private const float SameLamp = 2;
-
     // The part of its size a light changes by before every surface is asked for its light again.
     private const float Told = 0.01f;
 
     private readonly VoxelLightChanges _changes = new(store);
     private readonly List<VoxelLightStep> _steps = [];
-    private readonly Vector3?[] _lamps = new Vector3?[VoxelLightShape.Lamps];
-    private readonly Vector3[] _sent = new Vector3[VoxelLightShape.Lamps];
+    private readonly VoxelLamps _lamps = new();
     private readonly float[] _now = new float[ToldFloats], _told = new float[ToldFloats];
     private object? _toldSky;
     private bool _changed = true;
@@ -114,7 +110,7 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
     public IReadOnlyList<VoxelLightStep> Steps => _steps;
 
     /// <summary>The lamps it holds light of, by the place each is kept at.</summary>
-    public IReadOnlyList<Vector3?> Lamps => _lamps;
+    public IReadOnlyList<VoxelLamp?> Lamps => _lamps.Held;
 
     /// <summary>Names a box in which the store changed for the next frame.</summary>
     public void Change(SceneFieldPlan.Box box)
@@ -124,42 +120,27 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
     }
 
     /// <summary>
-    /// Takes the lamps the light is kept of, the point lights that send the most about the eye,
-    /// each in the place it had the frame before.
+    /// Takes the frame's lamps, the point lights, whose light the model pass gives the pixels
+    /// itself, and the small emitters, those that send the most about the eye first.
     /// </summary>
     /// <param name="given">The frame's lights in the world's own numbers.</param>
-    /// <param name="eye">The eye in the world.</param>
-    public void TakeLamps(ReadOnlySpan<float> given, Vector3 eye)
+    /// <param name="glows">The small emitters in the order of what they send about the eye.</param>
+    private void TakeLamps(ReadOnlySpan<float> given, IReadOnlyList<GlowLights.Light> glows)
     {
-        var found = new List<(float Much, Vector3 At, Vector3 Sent)>();
+        _lamps.Clear();
         for (int i = 0; i < Math.Min((int)given[GivenCount], MostGiven); i++)
         {
             var lamp = given.Slice(GivenLamps + LampFloats * i, LampFloats);
             // A spot light sends its light in a cone, which the light kept of a lamp knows
-            // nothing of.
-            if ((LightKind)(int)lamp[3] != LightKind.Point) continue;
-            var (at, sent) = (new Vector3(lamp[0], lamp[1], lamp[2]), new Vector3(lamp[8], lamp[9], lamp[10]));
-            var much = Math.Max(sent.X, Math.Max(sent.Y, sent.Z)) / Math.Max(1, Vector3.DistanceSquared(at, eye));
-            if (much > 0) found.Add((much, at, sent));
+            // nothing of. A lamp's light is held over pi there, and the engine's is not.
+            if ((LightKind)(int)lamp[3] == LightKind.Point)
+                _lamps.Add(new Vector3(lamp[0], lamp[1], lamp[2]), new Vector3(lamp[8], lamp[9], lamp[10]) * MathF.PI, 0, drawn: true);
         }
-        List<(float Much, Vector3 At, Vector3 Sent)> taken = [.. found.OrderByDescending(lamp => lamp.Much).Take(_lamps.Length)];
-        for (int l = 0; l < _lamps.Length; l++)
-        {
-            var kept = -1;
-            if (_lamps[l] is { } was)
-                for (int i = 0; i < taken.Count; i++)
-                    if (Vector3.Distance(taken[i].At, was) is var far && far <= SameLamp && (kept < 0 || far < Vector3.Distance(taken[kept].At, was))) kept = i;
-            _lamps[l] = kept < 0 ? null : taken[kept].At;
-            if (kept < 0) continue;
-            _sent[l] = taken[kept].Sent;
-            taken.RemoveAt(kept);
-        }
-        for (int l = 0; l < _lamps.Length && taken.Count > 0; l++)
-            if (_lamps[l] is null)
-            {
-                (_lamps[l], _sent[l]) = (taken[0].At, taken[0].Sent);
-                taken.RemoveAt(0);
-            }
+        // Seen from all around an emitter shows its mean face, and the cells its box reaches into
+        // hold its own faces.
+        foreach (var glow in glows)
+            _lamps.Add(glow.Key, glow.Glow * glow.MeanFace, glow.Radius + store.Finest, drawn: false);
+        _lamps.Keep();
     }
 
     /// <summary>
@@ -168,16 +149,17 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
     /// <param name="to">The numbers, <see cref="Floats"/> of them.</param>
     /// <param name="corners">The corner of each level's box in the world.</param>
     /// <param name="given">The frame's lights in the world's own numbers.</param>
+    /// <param name="glows">The small emitters in the order of what they send about the eye.</param>
     /// <param name="fromEye">Clip space back to the way from the eye.</param>
     /// <param name="eye">The eye in the world.</param>
     /// <param name="size">The depth's texels.</param>
     /// <param name="sky">The environment map the light from all around is read from.</param>
     /// <param name="movers">What moves in the store, where anything did.</param>
-    public void Write(Span<float> to, IReadOnlyList<Vector3> corners, ReadOnlySpan<float> given, Matrix4x4 fromEye, Vector3 eye, Extent2D size, object? sky,
-        VoxelMovers? movers = null)
+    public void Write(Span<float> to, IReadOnlyList<Vector3> corners, ReadOnlySpan<float> given, IReadOnlyList<GlowLights.Light> glows, Matrix4x4 fromEye,
+        Vector3 eye, Extent2D size, object? sky, VoxelMovers? movers = null)
     {
         to.Clear();
-        TakeLamps(given, eye);
+        TakeLamps(given, glows);
         var uints = MemoryMarshal.Cast<float, uint>(to);
         for (int l = 0; l < corners.Count; l++) Put(to, 4 * l, corners[l], store.CellOf(l));
 
@@ -200,19 +182,15 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
         var way = new Vector3(given[GivenSun], given[GivenSun + 1], given[GivenSun + 2]);
         Put(to, SunAt, way, sunned ? 1 : 0);
         Put(to, SunAt + 4, new Vector3(given[GivenSunColor], given[GivenSunColor + 1], given[GivenSunColor + 2]), 0);
-        // A lamp's light is held over pi there, and the engine's is not.
-        for (int l = 0; l < _lamps.Length; l++)
-        {
-            if (_lamps[l] is not { } place) continue;
-            Put(to, LampsAt + 4 * l, place, 1);
-            Put(to, LampsAt + 4 * (_lamps.Length + l), _sent[l] * MathF.PI, 0);
-        }
 
         movers?.Copies.Tell(_changes);
-        var turn = _changes.Next(corners, sunned ? way : null, _lamps);
+        var turn = _changes.Next(corners, sunned ? way : null, _lamps.Held);
+        _changes.WriteLamps(MemoryMarshal.AsBytes(to[LampsAt..]));
+        _lamps.Drawn.CopyTo(uints[DrawnAt..]);
         if (turn is { } moves)
         {
-            (uints[TurnAt], uints[TurnAt + 1], uints[TurnAt + 2], uints[TurnAt + 3]) = ((uint)moves.Part, (uint)moves.Boxes.Count, moves.Lights, moves.Back);
+            var lights = (moves.Sun ? 1u : 0) | (moves.SunBack ? 2u : 0) | (moves.Lamps ? 4u : 0);
+            (uints[TurnAt], uints[TurnAt + 1], uints[TurnAt + 2]) = ((uint)moves.Part, (uint)moves.Boxes.Count, lights);
             for (int b = 0; b < moves.Boxes.Count; b++)
             {
                 Put(to, BoxesAt + 8 * b, moves.Boxes[b].Low, moves.Boxes[b].Margin);
@@ -220,6 +198,7 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
                 uints[BoxesAt + 8 * b + 7] = moves.Boxes[b].Copy;
             }
         }
+        uints[TurnAt + 3] = (uint)_changes.LampCount;
         (uints[StoreAt], uints[StoreAt + 1], uints[StoreAt + 2], uints[StoreAt + 3]) =
             ((uint)store.Levels, (uint)store.Side, (uint)store.LevelRegions, turn is { Opens: true } ? 1u : 0u);
         (uints[SizeAt], uints[SizeAt + 1], uints[SizeAt + 2], uints[SizeAt + 3]) = (size.Width, size.Height, _frame++, Anew(to, given, sky) ? 1u : 0u);
@@ -239,7 +218,12 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
     {
         numbers.Slice(SunAt, 8).CopyTo(_now);
         given.Slice(GivenSky, 4).CopyTo(_now.AsSpan(8));
-        numbers.Slice(LampsAt, 8 * _lamps.Length).CopyTo(_now.AsSpan(12));
+        for (int l = 0; l < VoxelLightShape.Lamps; l++)
+        {
+            var lamp = _lamps.Held[l] ?? new VoxelLamp(default, default);
+            Put(_now, 12 + 8 * l, lamp.Place, 0);
+            Put(_now, 16 + 8 * l, lamp.Light, 0);
+        }
         var anew = _changed || !ReferenceEquals(sky, _toldSky);
         for (int i = 0; i < _now.Length && !anew; i++) anew = MathF.Abs(_now[i] - _told[i]) > Told * MathF.Max(MathF.Abs(_now[i]), MathF.Abs(_told[i]));
         if (anew) _now.CopyTo(_told, 0);

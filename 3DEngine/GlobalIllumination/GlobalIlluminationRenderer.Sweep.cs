@@ -135,7 +135,7 @@ internal sealed partial class GlobalIlluminationRenderer
         if (TakeTurn(renderContext, renderWorld, device, scene) && reads)
         {
             _sweptRan = (_frame, scene);
-            if (WindowGather(renderContext, renderWorld, device, swept: true) is { } window)
+            if (WindowGather(renderContext, renderWorld, device, split: false) is { } window)
                 _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordSweptView(renderContext.CommandBuffer, _sweep!, scene, window, "gi_sweep_read")));
             return;
         }

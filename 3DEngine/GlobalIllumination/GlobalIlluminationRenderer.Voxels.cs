@@ -62,8 +62,7 @@ internal sealed partial class GlobalIlluminationRenderer
 
     // Records the frame's fill of the voxel store and its light over the window's points, which
     // take the light from beyond the probes alone until every level is filled.
-    private void RunVoxels(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, GpuSceneField field, IImageView environment,
-        ISampler environmentSampler)
+    private void RunVoxels(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, IImageView environment, ISampler environmentSampler)
     {
         if (renderWorld.TryGet<WindowView>() is not { } window || renderWorld.TryGet<SceneFieldRenderer>() is not { Plan: { } plan } fields
             || !FillVoxels(renderContext, renderWorld, device, fields, plan, window.Eye))
@@ -72,13 +71,15 @@ internal sealed partial class GlobalIlluminationRenderer
             _surface = null;
             return;
         }
-        if (WindowGather(renderContext, renderWorld, device, swept: false) is not { } view) return;
+        if (WindowGather(renderContext, renderWorld, device, split: false) is not { } view) return;
         _voxelMovers?.Stand(window.Eye, _voxelBoxes!.Corners);
         Span<float> numbers = stackalloc float[VoxelLightFrames.Floats];
-        _voxelFrames!.Write(numbers, _voxelBoxes!.Corners, _voxelLit, MemoryMarshal.Read<Matrix4x4>(view.View.AsSpan(160)), window.Eye,
+        _voxelFrames!.Write(numbers, _voxelBoxes!.Corners, _voxelLit, _glowRanked, MemoryMarshal.Read<Matrix4x4>(view.View.AsSpan(160)), window.Eye,
             new Extent2D(view.Surface.Width, view.Surface.Height), renderWorld.TryGet<ModelRenderer>()?.EnvironmentSource, _voxelMovers);
         _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordVoxelLight(renderContext.CommandBuffer, _voxels!, _voxelLight!,
-            new GlobalIlluminationStages.VoxelLit(_lights!, field, environment, environmentSampler, _rays), view, numbers, _voxelFrames.Steps, _glowMarched > 0, _voxelMovers)));
+            new GlobalIlluminationStages.VoxelLit(_lights!, environment, environmentSampler), view, numbers, _voxelFrames.Steps, _voxelMovers)));
+        // The cells gave the pixels the small emitters' light with the bounced.
+        _glowInGather = true;
     }
 
     // Records what the frame fills of the voxel store, its buffers made once the field holds the
