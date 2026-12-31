@@ -117,11 +117,15 @@ public static class ScenesBistro
         // f/16 while the sun is up, two stops over a sunny day's, under which the sunlit stone
         // reads near white and the light the street gives back shows in its shade, and a street at
         // night's ISO 3200, 1/15 s and f/1.4 once it has set, under which the 2 lux the lamps give
-        // the paving read an eighth to a fifth of white.
+        // the paving read an eighth to a fifth of white. While it meters it stands at ISO 800,
+        // 1/50 s and f/2 at every hour, about midway between those two, so the meter alone follows
+        // the light and the picture takes no step as the sun rises or sets.
         var hour = 13.7f;
-        static void HoldCamera(float at)
+        var metered = true;
+        void HoldCamera()
         {
-            if (at is >= 6 and <= 18) SetCameraExposure(200, 1 / 50f, 16);
+            if (metered) SetCameraExposure(800, 1 / 50f, 2);
+            else if (hour is >= 6 and <= 18) SetCameraExposure(200, 1 / 50f, 16);
             else SetCameraExposure(3200, 1 / 15f, 1.4f);
         }
         // The air the scene the views are matched against is drawn through, its planet, molecules,
@@ -139,7 +143,6 @@ public static class ScenesBistro
         });
         SetSkyTime(hour);
         SetShadowDistance(80);
-        HoldCamera(hour);
         SetTonemapLookup("resources/agx_powerful.ktx2");
         SetLiftGammaGain(0, 0.225f, 0);
         SetBloom(0.189f, 0.0907f);
@@ -156,7 +159,6 @@ public static class ScenesBistro
 
         var view = 0;
         var camera = Views[view].Camera;
-        var metered = true;
         _askedMetered = true;
         while (!WindowShouldClose())
         {
@@ -184,11 +186,12 @@ public static class ScenesBistro
             {
                 (hour, _askedHour) = (at, null);
                 SetSkyTime(hour);
-                HoldCamera(hour);
+                HoldCamera();
             }
             if (_askedMetered is { } meter)
             {
                 (metered, _askedMetered) = (meter, null);
+                HoldCamera();
                 SetAutoExposure(metered);
                 SetAutoExposureEv100(-1, 14);
                 SetAutoExposureSpeeds(3, 1);

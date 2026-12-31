@@ -34,6 +34,7 @@ internal sealed class LightExtract : IExtractSystem
         else renderWorld.Remove<VolumetricFogSettings>();
         if (world.TryGetResource<FrameEffects>(out var effects)) renderWorld.Set(effects);
         else renderWorld.Remove<FrameEffects>();
+        if (renderWorld.TryGet<BloomRenderer>() is { } exposed) exposed.FrameSeconds = world.TryGetResource<Time>(out var frame) ? (float)frame.DeltaSeconds : 0;
         if (world.TryGetResource<SceneFieldSettings>(out var field))
         {
             // The room the frame has and what the field costs of it, which raise its triangle budget.

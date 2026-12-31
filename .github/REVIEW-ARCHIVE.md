@@ -16060,6 +16060,52 @@ at `36cae0c2`.
 
 ## Replies archived
 
+304. **No flash as the sun sets in the Bistro example (item 406).** While its camera meters it
+stands at ISO 800, 1/50 s and f/2 at every hour, and the meter alone follows the light. Held with M
+it takes the hour's exposure. The exposure that follows the scene moves by the frame's time, so
+under `--frame-time` it reads no clock.
+
+**The sun led over dusk, from half past five to half past six.** Thirty steps of two minutes, ten
+frames each, at the corner. The largest step of the picture's mean from a frame to the next, of 255.
+
+| the camera | split | voxels |
+|---|---|---|
+| an exposure by the hour | 204.8 | 199.8 |
+| one at every hour | 5.9 | 7.4 |
+
+Before the sunset the picture is brighter too. Its mean at half past five is 120 for 97 with the
+split and 119 for 99 with the voxels. The hour from six to seven led in one frame steps by 40.6 for
+197.3, since that much light of the sky is gone in that frame.
+
+**Why a camera without an exposure does not do.** The meter counts all that lies under a 4,096th as
+a 4,096th. A night seen with the day's exposure lies under it nearly whole, so the meter reads it as
+brighter than it is and leaves the picture at 23 of 255, where it is 113. The same floor darkens the
+night a little at every exposure above the night's own. By day it takes a black pixel for a darker
+one the lower the exposure is, which brightens the picture by about a quarter of a step a stop.
+
+**The exposure chosen.** The mean distance from the picture with the hour's exposure, of 255, with
+the split at the corner. Two readings with the hour's stand 0.21 apart by day and 0.04 by night.
+
+| the exposure | by day | by night |
+|---|---|---|
+| EV 4.6 | 2.0 | 3.9 |
+| EV 6.6 | 1.5 | 9.2 |
+| EV 8.6 | 1.0 | 30.5 |
+
+ISO 800, 1/50 s and f/2 are EV 4.64. The day is about 2 of 255 brighter and the night about 4
+darker. The strip beside the captions shows four hours before and after.
+
+**The other clocks.** I read every other one in the engine, the atmosphere and the radiance
+cascades. None of them moves what a frame draws.
+
+**The rows.** A new row follows the exposure from a bright scene into a dark one twice at a set
+sixtieth and finds the same exposure in every frame. The row on the frames' pace takes 120 and 30
+frames a second as set times and reads no clock, so its two lines leave the list of rows that read
+one. With the stopwatch back both rows fail, and with the exposure held in half floats the row on
+the pace fails. The rows of the exposure, the bloom, the glow lights, the listings and the frame's
+allocations read 102 passed and one skipped on the GPU, and the exposure's class 20 passed on the
+CPU's device in 58 s. The whole suite was not run again after `db5fa7f3`.
+
 303. **The lamps let go where they cannot be seen (item 404).** Each lamp has two reaches. What a
 ray meets takes it to where its light falls to a 300th. A pixel and the points about it take it no
 further than to where its light on a white surface falls to a 1,024th of white on the screen, and

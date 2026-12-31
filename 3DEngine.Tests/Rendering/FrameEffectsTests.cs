@@ -32,9 +32,9 @@ public sealed class FrameEffectsTests : IDisposable
         _folder.Dispose();
     }
 
-    private static void Open(int samples = 4)
+    private static void Open(int samples = 4, double frameSeconds = 0)
     {
-        var config = Config.Default.WithWindow("effects test", 160, 120) with { Headless = true, Offscreen = true, Samples = samples };
+        var config = Config.Default.WithWindow("effects test", 160, 120) with { Headless = true, Offscreen = true, Samples = samples, FrameSeconds = frameSeconds };
         UseApp(new App(config).AddPlugin(new DefaultPlugins()));
     }
 
@@ -105,33 +105,57 @@ public sealed class FrameEffectsTests : IDisposable
     public void The_Exposure_That_Follows_The_Scene_Comes_To_Rest_At_One_Point_Whatever_The_Frames_Pace()
     {
         // A night's dark scene, its log2 luminance near -10, where a half float's steps are a 128th,
-        // followed from a bright one at a speed of 3 for three seconds of the clock, which takes it
-        // all but a ten-thousandth of its way, unpaced and at 30 frames a second.
+        // followed from a bright one at a speed of 3 for three seconds, which takes it all but a
+        // ten-thousandth of its way, at 120 frames a second and at 30.
         // Held in a half float, a frame's step under half of one would round back, so the faster
         // run's smaller steps would come to rest further short of the scene than the slower run's.
-        byte Settled(int pause)
+        byte Settled(int perSecond)
         {
-            Open();
+            Open(frameSeconds: 1.0 / perSecond);
             SetAutoExposure(true, min: 1f / 4096, max: 4096);
             SetAutoExposureSpeeds(3, 3);
             Capture(Cube(Color.White, Color.Gray));
             var dark = Cube(new Color(4, 4, 4), new Color(2, 2, 2));
-            var clock = System.Diagnostics.Stopwatch.StartNew();
-            while (clock.Elapsed.TotalSeconds < 3)
+            for (int frame = 0; frame < 3 * perSecond; frame++)
             {
                 BeginDrawing();
                 dark();
                 EndDrawing();
-                if (pause > 0) Thread.Sleep(pause);
             }
             var settled = GetImageColor(Capture(dark), 80, 60).R;
             CloseWindow();
             UseApp(null);
             return settled;
         }
-        var unpaced = Settled(0);
-        var paced = Settled(33);
-        ((int)unpaced).Should().BeCloseTo(paced, 1, "the exposure comes to rest at the same point unpaced and at 30 frames a second");
+        ((int)Settled(120)).Should().BeCloseTo(Settled(30), 1, "the exposure comes to rest at the same point at either pace");
+    }
+
+    [NeedsVulkanFact]
+    public void The_Exposure_That_Follows_The_Scene_Is_The_Same_In_Every_Run_Of_A_Set_Frame_Time()
+    {
+        // Followed from a bright scene into a dark one, each frame counting a sixtieth of a second
+        // whatever the machine takes over it.
+        float[] Followed()
+        {
+            Open(frameSeconds: 1 / 60.0);
+            SetAutoExposure(true, min: 1f / 4096, max: 4096, speed: 3);
+            var (bright, dark) = (Cube(new Color(200, 200, 200), Color.White), Cube(new Color(40, 40, 40), new Color(10, 10, 10)));
+            var world = GetApp().World.Resource<Engine.Renderer>().RenderWorld;
+            var most = new float[40];
+            for (int frame = 0; frame < most.Length; frame++)
+            {
+                BeginDrawing();
+                (frame < 5 ? bright : dark)();
+                EndDrawing();
+                most[frame] = world.TryGet<BloomRenderer>()!.MostExposure(world.TryGet<FrameEffects>());
+            }
+            CloseWindow();
+            UseApp(null);
+            return most;
+        }
+        var followed = Followed();
+        followed[^1].Should().BeGreaterThan(1.5f * followed[8], "the exposure is on its way to the dark scene");
+        Followed().Should().Equal(followed);
     }
 
     [NeedsVulkanFact]

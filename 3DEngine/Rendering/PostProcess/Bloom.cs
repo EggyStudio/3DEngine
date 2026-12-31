@@ -168,7 +168,14 @@ internal sealed partial class BloomRenderer : IDisposable
     private RenderTarget[]? _adapted;
     private int _adaptedLast;
     private long _adaptedFrame = -2;
-    private readonly System.Diagnostics.Stopwatch _sinceAdapted = new();
+
+    /// <summary>
+    /// The seconds the frame took as the program counts them, by which the exposure that follows
+    /// the scene moves, so in a run whose frames each count a set time it is the same in every
+    /// run.
+    /// </summary>
+    internal float FrameSeconds { get; set; }
+
     // The set each adapted texel is written through, reading the measured frame and the other texel.
     private IDescriptorSet[]? _adaptSets;
     // The composite's and FXAA's pipelines by the pass they draw in, the window's or the 8-bit

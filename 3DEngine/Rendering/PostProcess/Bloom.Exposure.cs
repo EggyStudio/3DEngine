@@ -56,12 +56,10 @@ internal sealed partial class BloomRenderer
         if (_sized is not { Measure: { } measured } sized || !_copied || _measure is null || _measured is null || _adapted is null
             || _adaptSets is null) return;
         // All the way on the first frame and after frames without it, so a scene does not fade in
-        // from the last one seen, and otherwise by the share the time since the last frame gives.
-        var seconds = (float)_sinceAdapted.Elapsed.TotalSeconds;
-        _sinceAdapted.Restart();
+        // from the last one seen, and otherwise by the share the frame's time gives.
         var following = _adaptedFrame == _frame - 1;
-        var share = following ? 1 - MathF.Exp(-Math.Min(seconds, 0.25f) * effects.AutoExposureSpeed) : 1;
-        var darkening = following ? 1 - MathF.Exp(-Math.Min(seconds, 0.25f) * effects.AutoExposureDarkeningSpeed) : 1;
+        var share = following ? 1 - MathF.Exp(-Math.Min(FrameSeconds, 0.25f) * effects.AutoExposureSpeed) : 1;
+        var darkening = following ? 1 - MathF.Exp(-Math.Min(FrameSeconds, 0.25f) * effects.AutoExposureDarkeningSpeed) : 1;
         // The luminance each bound of the exposure brings to the key, as log2.
         var low = MathF.Log2(effects.AutoExposureKey / Math.Max(effects.AutoExposureMax, 1e-3f));
         var high = MathF.Log2(effects.AutoExposureKey / Math.Max(effects.AutoExposureMin, 1e-3f));
