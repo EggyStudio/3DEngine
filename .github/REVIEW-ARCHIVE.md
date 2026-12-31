@@ -16174,6 +16174,35 @@ at `36cae0c2`.
 
 ## Replies archived
 
+310. **The swept light's row lets a step of rounding by (item 402).** No race makes the row fail. A
+barrier stands after each dispatch and one thread writes each cell. In a scratch kernel a sum over
+the raw bits of the lamps and of the field's numbers, and the field as the kernel samples it at each
+cell, are equal in every reading. What differs is the shadow march to one lamp, in 360 cells of the
+first cascade and 298 of the second, by the last bit of a float in the middle cell.
+
+Slang marks no operation to keep its rounding, so a driver may round a product and the sum it goes
+into once or twice. This one goes from one form to the other and back within a run, for some twenty
+frames at a time. Of 3,000 whole passes read one after another 89 differ from the first of their
+run. With the kernel built with `-fp-mode precise` of slangc none of 3,000 does. That it is the
+driver that changes the form is drawn from these figures and not seen in the driver itself.
+
+My first reading laid it to the stamping of a mesh that moved a short time ago, which is wrong. Of
+the 89 readings 81 came with nothing stamped.
+
+The row lets a cell lie one step of the packed light apart in each color, in fewer than one in ten
+thousand of its values, where the failures seen had 19 to 30 of 3.1 million. A case must also move
+some cell by more than a step. The engine's code is unchanged, and `-fp-mode precise` is not taken,
+since it changes the light and its cost was not read.
+
+The row passes in 13 runs of 13 on the GPU, three of them with its whole class, and in both of its
+runs on lavapipe. With the lamps' reach 3 in 100 short in the kernel it fails with 9,928 values
+further apart. With the kernel's own test for the cells that came in with the eye's step taken out
+it passes, so it does not hold that test. The lists name the lamps about the part of the window that
+came in, and their reach there covers the cells, which I take from the code and did not read apart.
+
+Other rows that hold two passes of the GPU equal to the bit can fail the same way. I changed none,
+since none has.
+
 309. **The screen's occlusion darkens the bounced light alone (item 409).** With the voxels the
 pixels' pass lays the occlusion over the light the cells bounce and adds the lamps' light as it is,
 and the model pass lays it over the gathered light no second time. Of the item's three forms this

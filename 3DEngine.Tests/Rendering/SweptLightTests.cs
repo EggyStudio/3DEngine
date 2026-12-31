@@ -186,10 +186,16 @@ public sealed partial class SweptLightTests(ITestOutputHelper output) : IDisposa
             Renderer.ForgetLamps();
             Frames(Turns);
             var whole = LampSums(Draw);
-            var other = Enumerable.Range(0, whole.Length).Where(i => listed[i] != whole[i]).ToList();
-            listed.AsSpan().SequenceEqual(whole).Should().BeTrue("{0} is worked at each cell whose light it changes, {1} differing, the first {2}", name,
-                other.Count, string.Join(", ", other.Take(8).Select(i => $"{i} with {listed[i]} for {whole[i]}")));
-            whole.AsSpan().SequenceEqual(before).Should().BeFalse("{0} changes the lamps' light", name);
+            // A driver is free to round a product and the sum it goes into once or twice, and may
+            // change which while it runs, so two passes over the same lamps and the same field lie
+            // a step of the packed light apart in a few cells. A cell the lists left out lies
+            // further.
+            var near = Enumerable.Range(0, whole.Length).Where(i => listed[i] != whole[i]).ToList();
+            var far = near.Where(i => !WithinAStep(listed[i], whole[i])).ToList();
+            far.Count.Should().Be(0, "{0} is worked at each cell whose light it changes, the first that differ {1}", name,
+                string.Join(", ", far.Take(8).Select(i => $"{i} with {listed[i]} for {whole[i]}")));
+            near.Count.Should().BeLessThan(whole.Length / 10_000, "{0} leaves no more than a few cells a step apart", name);
+            Enumerable.Range(0, whole.Length).Any(i => whole[i] != before[i] && !WithinAStep(whole[i], before[i])).Should().BeTrue("{0} changes the lamps' light", name);
             before = whole;
         }
         Case("a lamp moved", 1, _ => at[0] += new Vector3(0.4f, 0.2f, 0));
@@ -254,6 +260,15 @@ public sealed partial class SweptLightTests(ITestOutputHelper output) : IDisposa
     // Where a cell of the finest cascade counted from the world's origin is kept, wrapped at the
     // cascade's side.
     private static int KeptAt(int x, int y, int z) => ((z & Size - 1) * Size + (y & Size - 1)) * Size + (x & Size - 1);
+
+    // Whether two packed lights lie no more than a step apart in each of their colors, a step of
+    // the one with the greater exponent.
+    private static bool WithinAStep(uint one, uint other)
+    {
+        var greater = Math.Max(one >> 27, other >> 27);
+        double Steps(uint packed, int color) => Math.ScaleB(packed >> 9 * color & 511, (int)(packed >> 27) - (int)greater);
+        return Enumerable.Range(0, 3).All(color => Math.Abs(Steps(one, color) - Steps(other, color)) <= 1);
+    }
 
     // The most of a light's three colors, each nine bits over a shared exponent as the module packs
     // light.
