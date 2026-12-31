@@ -1,13 +1,15 @@
 # Review
 
-Reviewed up to `2443d7a6`, pushed on 2026-12-30, its run green on every job. Since `af93c988` it
-holds the first binding of item 365, the window's bounced light from the still world kept as voxels
-behind `gi.voxels`, the split the default, with reply 298. Its readings and the sheet are in. Next
-is the module's `eb1c30e` with the light on what moves, then item 404, the lamps let go where they
-cannot be seen, then item 403, the reflection of the gathered light. The glow lights go into the
-cells of the voxels' light by the module's item 124, whose form is weighed first, and item 401's sum
-by tiles waits for it. Items 374, 395, 396, 402 and the cascades' other items wait. The heads before
-it stand in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `47f9f82c`, pushed on 2026-12-31, its run green on every job. Since `2443d7a6` the
+light in the voxels takes a pixel's own face, `8ceff877` with reply 299, meshes that move shade it
+and send light back into it, `666e099e` with reply 300, the pipelines for them are made beside the
+frames once a mesh moves, `8c10f818` with reply 301 and Verdict 173, and every point of the window
+reads a cell of its own, `47f9f82c` with reply 302. The split is still the default. Next is item
+404, the lamps let go where they cannot be seen, with item 406, then item 405, the voxels' light
+that steps in a still dark room, then item 402 while the module's item 124 ends. The module's commit
+with a pixel's lamps in the cells of the light comes before everything else once it is green, then
+item 403, the reflection of the gathered light. Items 374, 395, 396, 401 and the cascades' other
+items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -649,116 +651,43 @@ changes.
     it. After the cost, the first fault of the look to mend is the split's hard edge of light at the
     door, seen from (12, 3.3, 0.6) looking to (20.74, -1.39, -0.63) at 72 degrees with the lamps on.
 
-365. **The scene as voxels, bound and seen.** Written on 2026-12-25 from Decision 135. The module's
-    item 91 tries a store that keeps the filled cells alone and stays fixed in the world, in the
-    place of the distance field for what the rays read. Nothing is built here before the module
-    sends its scratch kernels. Then a scratch tree binds them, with the drawn triangles filling the
-    store as they fill the field, and reads it beside today's field and beside the device's
-    triangles.
+365. **The scene as voxels, bound and seen.** Written on 2026-12-25 from Decision 135 and by
+    Decision 136 the first of the work. Its wording and its readings until 2026-12-31 stand in
+    REVIEW-ARCHIVE.md under Items closed, parked or shortened, and replies 284 to 302 under Replies
+    archived.
 
-    Two scenes: Sponza at its three views, and a large outdoor one with hills, buildings, thin
-    fences and a sun that moves. For each, at `Medium` and at `High`: the pass times, the longest
-    frame while the store fills, the memory, a moving door and a carried lamp, and the light near
-    the eye, at 30 m and at 100 m against the traced reference. The lamps' shadows at the pixels and
-    at the hits read the field at every quality, so they are timed on the store as well.
+    What stands, behind `gi.voxels` and for the window alone. The module's store holds the filled
+    cells out to 1 km and its light is kept in them, with no pass of the split beside it but the
+    glow lights' shares. Bistro's corner by day takes 28 to 31 ms for the split's 62, Sponza at rest
+    6.4 for 19.4, and without the glow lights Bistro takes 6.4. The light with its fill takes 0.56
+    ms of that at rest, 1.44 where the eye turns, 1.77 with a cube that turns, 2.23 with forty and
+    1.87 with a box as large as a car. At rest it wakes 7 times in 4,000 frames at the slowest view,
+    20 to 24 frames of 0.32 ms more. The module's `f47d55d7` mends a cause of it, so the asks are
+    counted again at both views with the commit that carries it.
 
-    The distance field has other readers: the particles' collisions, the ambient occlusion, the glow
-    lights' marches and `field.show`. Each is listed with what it needs of a distance and how it
-    would read the store, before anything of the field is taken out. Item 355's cubes draw the
-    store's cells once it is bound.
+    What is left, in this order. The glow lights in the cells of the light, by the module's item
+    124. It takes `VoxelLamp` and `WriteLamps` for four lamps, `voxelCopyAbout` in the place of
+    `standsAbout`, and either gives a lamp's size or leaves a lamp's small mesh out of the fill.
+    `Renew` is timed at the corner with all its lamps and a thing that moves in each turn, and what
+    the whole corner takes is held against the frame without lamps, within 1 ms. Then the lamps'
+    light on the bounces is held against the trace by night, where the middle pixel read 0.50 of it.
 
-    By Decision 136 of 2026-12-28 this comes right after item 384's pointer, with a reach of about 1
-    km. Cells of 1/16 m near the eye double in width with distance, to about 2 m at the far edge.
-    What stands still is filled once as it comes in, and a frame fills what moves alone. The first
-    figure is the time of a million rays by their length. The store is read without the device's
-    rays, and at `Low` as a weak machine would run it, with a shorter reach and wider cells. Its
-    cells are drawn by a debug view, and a picture of that goes with the first figures. Then the
-    module's item 111 keeps the bounced light in the voxels, and a sheet of Sponza's three views
-    shows it beside the split.
+    Then spot lights and the bounce gain. A skinned mesh, which casts no shade in this light yet.
+    Faint blotches of a few hundredths on the faces of what moves, read against the split on the
+    same faces and the module's to mend if the split is smoother. Then fog, probes and render
+    targets, after which the distance field stands still where nothing asks for it, whose update
+    makes the slowest frames of Sponza's walk, 12 to 13 ms.
 
-    The module's kernels were timed on 2026-12-29, its walk settled in the second form of that day.
-    In milliseconds a million rays, all by turns in one run, the walk takes 3.00 in Sponza in the
-    frame's order where the field's march takes 2.72 and the device's own rays 0.62, and 2.95, 3.27
-    and 0.83 with the rays sorted by length. In the wide scene it takes 5.02 and 4.11. Its hits lie
-    0.0004 off the triangles at the middle ray and 0.022 at nine tenths, the field's 0.030 and 0.31.
+    Before it is the default, no frame makes a list anew. The lists of the lamps, of the boxes' next
+    step and of what moves are kept, and a row draws frames with something that moves and holds that
+    they allocate nothing. The lists a new level asks for are made aside from the frame's thread,
+    where they took 37 to 135 ms at worst. After a jump the nearest level that is filled is read at
+    once, where the split stands today for 20 to 26 frames.
 
-    What it is held against, at 1920 by 1080 with the lamps on and nothing resting: the split's
-    passes take 17 to 23 ms at `High` and 35 to 55 at `Low`, of them the trace and the seeds 3 to 5
-    and 13 to 23 and the merge 6 to 8 and 13 to 18. A frame sends 200,000 to 360,000 whole rays, and
-    the merge marches 10 to 18 million times for sight. The module's item 111 sends 16,384 to
-    32,768. The reads of its kept ends cost more: 2.85 million of 16 bytes take 0.36 ms drawn evenly
-    over 2 MB and 0.08 within 1,000 entries.
-
-    Reply 284 says what the engine can hand the fill. The still triangles are on the device, 48
-    bytes each with the free edge in them, so a still mesh adds nothing. A walk of 4 units a second
-    brings in 138,575 triangles a second in Sponza, 414,682 in the largest slab, and 168,077 to
-    257,694 along a street. Runs of 1,024 with a box each nearly halve what a slab reads. Moving
-    triangles are planned for at 120,000 a frame. A skinned mesh asks for a second way to read a
-    triangle, from the posed vertices, after the fill's first form stands.
-
-    The fill's times stand in reply 286, all of Sponza in 184 ms and the slab over its bar, and in
-    reply 287 the fill as the eye walks: 0.10 ms a frame in Sponza and 0.36 in Bistro, 1.27 and 8.5
-    at the longest, no hole and no stale cell, the regions under a finer level's box left out but
-    for a rim. What moves is not filled each frame but once in its own space, which the module
-    writes down after its light. The split and the field go on taking a leaf's whole card as solid,
-    which keeps 79% of a tree's light from it by reply 290. The voxels read the cut as one number a
-    copy, the part of its picture that stands. Close up the rays that leave the tree are then within
-    a tenth of the triangles' with the cut read, where solid cards keep nine in ten of them, and at
-    the wider levels too many leave, which is left so. The walk is 1 to 4% slower with it at both
-    scenes, so the module takes the form over with its fill.
-
-    The store holds a color for each cell, by reply 289 the mean of its material's picture times the
-    material's color, which is right within a tenth for all but 2.0 to 6.4% of the cells. For the
-    light the engine folds a material's roughness and metal into it, so the voxels and the split
-    bounce the same. A cap of 250,000 pieces a frame, the nearest level first, brings Bistro's
-    longest frame from 8.0 to 4.9 ms at a mean of 0.39 and leaves no hole. A batch costs 0.8 ms
-    before its pieces, so the module tries one batch over several levels.
-
-    The light was bound in the scratch tree on 2026-12-29 for the window alone, and since 2026-12-30
-    with no pass of the split beside it but the glow lights' shares, by reply 293. Sponza's whole
-    frame takes 6.5 ms of the GPU at rest and 6.8 on the walk for the split's 19.6 and 19.8, and
-    Bistro's 33 to 37 and 43 to 49 for 60 and 95. Without glow lights Bistro's takes 6.4 and 7.9.
-    The fill and the light take 0.4 and 1.6 in Sponza, 0.35 and 2.1 in Bistro. The darker four
-    fifths of the picture read 0.998 and 1.002 of the traced reference with the first face's
-    reflection, the split's 0.905 and 0.895, and both floors seen flat lie nearer it than the
-    split's, so a smooth floor gets no ray of its own.
-
-    What is open. The frame hands the triangles' own faces, at no cost that can be read, and a
-    pillar's dots fall from 1,156 to 150. With them the sky's share, taken for the face, answers for
-    another way than the reflection on some leaves, which mirror a sky they should not see, and a
-    few dark slivers stay on narrow sides of ledges. Both are the module's after its speed. The
-    slowest frames of Sponza's walk, 12 to 13 ms, are the distance field's update, whose readers
-    reply 293 lists with what each needs. After a jump the split stands for 20 to 26 frames, until
-    every level is filled, where the nearest level that is filled could be read at once.
-
-    The first binding is in at `2443d7a6`, reply 298, for the window and still scenes behind
-    `gi.voxels`. At the corner by day the frame takes 28.0 to 30.9 ms for the split's 62.7, by night
-    30.2 for 63.7, the light's own passes 1.0 of it. The darker four fifths read 0.932 to 0.946 of
-    the trace by day for the split's 0.907, and the whole frame reads 7% too dark by night. The
-    lamps' shares go from 13.5 to 10.8 ms by themselves a minute or two after a start, with equal
-    inputs, which is left so.
-
-    Read on that commit over three starts, voxels against split. The corner takes 30.4 ms for 62.0
-    by day and 27.5 for 60.1 by night, the slowest place 29.5 for 58.7 and 27.1 for 57.7, the walk
-    by day 26.0 for 69.3 in the mean, Sponza at rest 6.35 for 19.4 and on its walk 6.0 for 19.1.
-    Without the glow lights Bistro takes 6.3 to 6.75. A sun turned by 0.9 degrees takes the light's
-    passes from 0.43 to 1.4 ms for 16 to 20 frames, which is accepted for now. At rest they take
-    0.44, and Bistro wakes for 38 frames every 245 to 290. Both are the module's to explain. The
-    first frame of a turn takes 2.6 ms more in the environment's pass, which becomes an item when a
-    sun that moves is next timed.
-
-    By night the middle pixel holds 0.50 of the trace's light, the split's 0.60, which the whole
-    frame's 7% hides. Of the trace's light 0.71 comes straight from the lamps and is matte, 0.20 is
-    the first face's reflection, which no surface has here, and 0.09 is bounced, which the voxels do
-    not take from the glow lights yet. The matte part reads 0.83 of the trace's. Bistro carries 130
-    lamps and 64 are lit, so the trace is drawn once with those 64 alone to say how much that is.
-
-    What is left, in this order. The light on what moves, with the module's `eb1c30e`. The glow
-    lights in the cells of the light, by the module's item 124, since without them Bistro's frame at
-    rest is 6.4 ms for 33 to 37. More than four point lamps, spot lights and the bounce gain. Then
-    fog, probes and render targets, after which the field stands still where nothing asks for it.
-    The lists are made aside from the frame's thread, where they took 37 to 135 ms at worst, and
-    none is made anew in each frame before the voxels are the default.
+    What stays the module's after its speed. The sky's share on some leaves answers another way than
+    the reflection, and a few dark slivers stay on narrow sides of ledges. The lamps' shares go from
+    13.5 to 10.8 ms by themselves a minute or two after a start, with equal inputs, which is left
+    so.
 
 367. **The light the whole picture is short of.** Written on 2026-12-25 from reply 256. Over the
     whole of Sponza with the lamps on, the split's picture holds less light than the traced one:
@@ -867,10 +796,15 @@ changes.
 
 402. **A row of the swept light that fails now and then.** Written on 2026-12-30 from reply 296. The
     row of `SweptLightTests` on the lamps' light worked again where it changed found 29 cells other
-    than the whole pass at item 376 and 24 at items 400 and 401, each time once and in a full suite.
-    Alone it passed 30 of 30. The sweep is off by default and paused, so this waits until it is
-    taken up. A failed run keeps its output and which cells differ. If it turns a run red the job is
-    run again and the item comes first after the one at work.
+    than the whole pass at item 376, 24 at items 400 and 401 and 29 with reply 302, each time once
+    and in a full suite on the GPU. Alone it passed 36 of 36. With item 404 it names the first cells
+    that differ.
+
+    After the third sighting it comes after item 405, for as long as the module's item 124 is not
+    there to bind. The first thing to read is what an earlier row leaves on the device, a buffer's
+    old content or a frame's number, by the rows that ran before it in the suites that failed. The
+    sweep is paused and off by default, so if a day's readings do not find the cause, the row keeps
+    its message and the item waits. If it turns a run red, the job is run again.
 
 403. **The first face's reflection of the gathered light.** Written on 2026-12-30 from reply 297 for
     black metals and widened the same day to every surface. Iron bars, lamp posts and housings stand
@@ -899,9 +833,52 @@ changes.
     is equal to the bit or its difference is named, and when a sun led over dusk gives no jump
     between two frames that all lamps do not give. The share is chosen from two or three read.
 
+    Read on 2026-12-31 with the cut at 1/1024 of white, since 1/300 fails by night on a fifth of the
+    pixels and 1/3072 is no nearer. The corner by day takes 4.5 to 4.7 ms with no lamps, 5.0 with
+    one that lights no pixel, 5.5 with 64 of them, 8.0 to 8.5 with 64 cut and 29.8 with all at whole
+    reach. So 21 of 25 ms go and the bar of 1 ms is missed. What is left are the points that do
+    stand near a lamp, and they go with the module's item 124, by which a pixel reads its lamps from
+    the cells with no ray and no loop. Item 401's try, no ray where the lamps give under a
+    thousandth of the point's light, comes back only if the corner then still takes over 1 ms more
+    than without lamps.
+
+    A reach that follows the exposure in the rays as well makes the split flicker in a metered dark
+    room. In a still view 653 to 2,127 of 8,040 blocks of 8 by 8 pixels step by more than 2 of 255 a
+    frame, for none with all lamps, since each drift of the exposure is told as 64 lamps that
+    changed. So a lamp has two reaches. The hits keep the whole one, the pixel's own light and its
+    shares take the cut, and nothing that follows the exposure is told to a store of light as a
+    change, which gives up 2.8 ms of the split's gain by day.
+
+    It holds besides when in the still room no more blocks step than with all lamps, when from the
+    tenth frame in that room on no block is darker by more than 2 of 255 than with all lamps, the
+    exposure moved by the frame's time in both, and by day with the voxels when it differs no more
+    than two readings with all lamps do.
+
+405. **The voxels' light steps in a still dark room.** Written on 2026-12-31 from item 404's
+    reading. A metered camera stands still for 200 frames in a closed room with one lamp. With the
+    voxels 247 to 297 of 8,040 blocks step by more than 2 of 255 from a frame to the next, with the
+    split none. It is counted again first with the exposure moved by the frame's time, item 406,
+    since an uneven clock steps the whole picture. If the steps stay, then whether the light is
+    awake there and what told it so, a turn, a change, a lamp or the exposure. A light at rest
+    writes nothing, so else the steps come from the lamps' shares or the pixel's mix. Then where the
+    blocks lie and how large the steps are before the exposure. The cause says whether it is mended
+    here or in the module.
+
+    It comes right after item 404. It holds when no more blocks step than with the split, or when
+    what is left is the light still coming to rest and it is said for how many frames.
+
+406. **A white flash as the sun sets in the Bistro example.** Written on 2026-12-31. The example
+    gives the camera another exposure in the frame the sun sets, also while the camera meters for
+    itself, and the whole picture jumps by about 200 of 255. A camera that meters is given none. The
+    exposure that follows the scene also moves by a stopwatch of its own where `--frame-time` sets
+    the frame's time, though that switch promises a run that reads no clock. It moves by the frame's
+    time, as does whatever else a drawn frame moves by a clock. One small commit after item 404. It
+    holds when a sun led over dusk gives no such step and when two runs at a set frame time have the
+    same exposure in every frame.
+
 ## Verdicts
 
-Verdicts up to 166 and Verdicts 168 to 172 are settled and stand in REVIEW-ARCHIVE.md under Verdicts
+Verdicts up to 166 and Verdicts 168 to 173 are settled and stand in REVIEW-ARCHIVE.md under Verdicts
 settled.
 
 167. **Run 52108007656 of `1bb7dc5e`, red on linux (order) alone.** No test failed. The suite passed
@@ -1138,4 +1115,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 302 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 303 stand in REVIEW-ARCHIVE.md under Replies archived.

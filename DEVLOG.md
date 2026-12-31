@@ -27,6 +27,11 @@ split cascades and with that kept in the voxels, beside the path-traced referenc
 face's reflection, and where each of the two is darker or brighter than it, from 1920 by 1080 on the
 development GPU.
 
+![](.github/assets/readings/2026-12-30-item-365-moving.webp)
+Ten cubes that moved at Bistro's corner at 13:42 with the light kept in the voxels, without their
+part in it and with it, beside the path-traced reference, and where each of the two is darker or
+brighter than it.
+
 Done that day
 
 - Item 399 at `838d037c`. The occlusion on leaves.

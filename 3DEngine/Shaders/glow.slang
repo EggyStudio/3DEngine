@@ -271,10 +271,12 @@ public float glowLightEntry(GlowLight light, float3 from, float3 way)
 
 // How much of a glow light's light reaches a surface at p facing n by its reach, fading to none at
 // it, or 0 where it lies past its reach or behind the surface.
-public float glowLightFade(GlowLight light, float3 p, float3 n)
+public float glowLightFade(GlowLight light, float3 p, float3 n) { return glowLightFade(light, p, n, light.middleAndReach.w); }
+
+// The same by a reach of the caller's, as a pixel takes a light no further than it can be seen.
+public float glowLightFade(GlowLight light, float3 p, float3 n, float reach)
 {
     float3 toward = light.middleAndReach.xyz - p;
-    float reach = light.middleAndReach.w;
     float distance2 = dot(toward, toward);
     if (distance2 >= reach * reach || dot(toward, n) <= -light.halfX.w - light.halfY.w - light.halfZ.w)
         return 0.0;

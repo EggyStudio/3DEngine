@@ -186,8 +186,9 @@ public sealed partial class SweptLightTests(ITestOutputHelper output) : IDisposa
             Renderer.ForgetLamps();
             Frames(Turns);
             var whole = LampSums(Draw);
-            listed.AsSpan().SequenceEqual(whole).Should().BeTrue("{0} is worked at each cell whose light it changes, {1} differing", name,
-                listed.Zip(whole).Count(pair => pair.First != pair.Second));
+            var other = Enumerable.Range(0, whole.Length).Where(i => listed[i] != whole[i]).ToList();
+            listed.AsSpan().SequenceEqual(whole).Should().BeTrue("{0} is worked at each cell whose light it changes, {1} differing, the first {2}", name,
+                other.Count, string.Join(", ", other.Take(8).Select(i => $"{i} with {listed[i]} for {whole[i]}")));
             whole.AsSpan().SequenceEqual(before).Should().BeFalse("{0} changes the lamps' light", name);
             before = whole;
         }

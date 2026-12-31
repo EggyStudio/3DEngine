@@ -153,6 +153,29 @@ public sealed class FrameEffectsTests : IDisposable
     }
 
     [NeedsVulkanFact]
+    public void The_Most_The_Exposure_Can_Be_Is_Twice_What_It_Was_A_Few_Frames_Ago()
+    {
+        Open();
+        var bright = Cube(new Color(200, 200, 200), Color.White);
+        SetAutoExposure(true, min: 0.05f, max: 20, speed: 10000);
+        Capture(bright);
+        var world = GetApp().World.Resource<Engine.Renderer>().RenderWorld;
+        float Most() => world.TryGet<BloomRenderer>()!.MostExposure(world.TryGet<FrameEffects>());
+        Most().Should().Be(20, "nothing is read of the first frame yet");
+
+        for (int frame = 0; frame < 8; frame++) Capture(bright);
+        static float Light(int value) => MathF.Pow((value / 255f + 0.055f) / 1.055f, 2.4f);
+        var shown = Light(GetImageColor(Capture(bright), 80, 60).R) / Light(200);
+        Most().Should().BeApproximately(2 * shown, 0.05f * shown, "the scene is still and the exposure has come to rest");
+
+        for (int frame = 0; frame < 8; frame++) Capture(Cube(new Color(4, 4, 4), new Color(2, 2, 2)));
+        Most().Should().Be(20, "a dark scene's exposure is held under the most that was set");
+        SetAutoExposure(false);
+        Capture(bright);
+        Most().Should().Be(1, "an exposure that is set is the one shown");
+    }
+
+    [NeedsVulkanFact]
     public void Center_Weighted_Metering_Reads_The_Middle_And_Its_Compensation_Moves_It_By_Stops()
     {
         Open();

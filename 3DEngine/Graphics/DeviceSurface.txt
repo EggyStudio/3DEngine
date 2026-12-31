@@ -127,6 +127,7 @@ sealed class Engine.GraphicsDevice : IDisposable, IGraphicsDevice
   internal ulong? FreeDeviceMemory()
   internal void CheckComputeLimits(IEnumerable<DescriptorType> textures, string what)
   internal void CheckStageLimits(IEnumerable<DescriptorSetLayoutBinding> bindings, string what)
+  internal void CopyTexels(ICommandBuffer commandBuffer, IImageView view, IBuffer buffer, int offset)
   internal void DestroyAddressedBuffer(AddressedBuffer buffer)
   internal void DestroyDescriptorPool(VkDescriptorPool pool)
   internal void DestroyWindowSurface(GraphicsDevice.WindowSurface surface)

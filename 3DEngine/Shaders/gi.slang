@@ -63,6 +63,9 @@ public struct GiLights
     // the first uint.
     public uint4 glowKept[GlowKeptVectors];
     public GlowLight glows[MostGlowLights];
+    // How far each of them reaches as the eye can see it, four a vector, which is as far as a pixel
+    // takes it, 0 for one no pixel takes. A ray's hit takes each as far as it reaches.
+    public float4 glowSeen[MostGlowLights / 4];
 };
 
 // How much of the sun and of a glow light a point at p facing n takes, a ray's hit or a point the
@@ -329,7 +332,7 @@ public float3 glowLightsShare<V : IVolume, Shadows : IHitShadows>(V field, Scene
 {
     float3 unhidden;
     float3 lit = glowLightsFrom<V, false, Shadows>(field, info, lights, p, n, 4, true, float3(0.0), shadows, unhidden);
-    return luminance(unhidden) > 1e-9 ? lit / max(unhidden, 1e-9) : float3(-1.0);
+    return luminance(unhidden) > 1e-9 ? lit / max(unhidden, 1e-9) : float3(-2.0);
 }
 
 // The light the glow lights send a surface at p facing n with nothing between, irradiance, each in
@@ -344,7 +347,7 @@ public float3 glowLightsUnhidden(SceneFieldInfo info, GiLights lights, float3 p,
     [loop]
     for (int i = 0; i < count; i++)
     {
-        float faded = glowLightFade(lights.glows[i], p, n);
+        float faded = glowLightFade(lights.glows[i], p, n, lights.glowSeen[i >> 2][i & 3]);
         if (faded > 0.0)
             unhidden += glowLightIrradiance(lights.glows[i], p, n, margin) * faded;
     }
@@ -407,7 +410,7 @@ float3 glowLightsFrom<V : IVolume, let Hit : bool, Shadows : IHitShadows>(V fiel
     for (int i = 0; i < count; i++)
     {
         GlowLight light = lights.glows[i];
-        float faded = glowLightFade(light, p, n);
+        float faded = glowLightFade(light, p, n, Hit ? light.middleAndReach.w : lights.glowSeen[i >> 2][i & 3]);
         if (faded <= 0.0 || (dot(way, way) > 0.0 && glowLightPassed(light, p, way, 2.0 * margin)))
             continue;
         float3 arrived;

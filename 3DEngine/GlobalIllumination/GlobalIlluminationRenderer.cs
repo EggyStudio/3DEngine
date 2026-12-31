@@ -316,7 +316,8 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
             && renderWorld.TryGet<SceneFieldRenderer>() is { Plan: { } plan, Eye: { } eye } field)
         {
             _glowFound = GlowLights.Write(bytes.AsSpan(GlowLights.Offset, GlowLights.Size), field.Drawn, eye, plan.CellSize, field.BoundsOf, field.ShareOf,
-                _glowPlaces, field.GlowPartsOf, renderWorld.TryGet<RenderOrigin>());
+                _glowPlaces, field.GlowPartsOf, renderWorld.TryGet<RenderOrigin>(),
+                renderWorld.TryGet<BloomRenderer>()?.MostExposure(renderWorld.TryGet<FrameEffects>()) ?? 1);
             _glowCount = (int)MemoryMarshal.Cast<byte, float>(bytes.AsSpan(GlowLights.Offset, 4))[0];
         }
         else

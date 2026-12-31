@@ -12,6 +12,41 @@ internal sealed partial class BloomRenderer
     internal IImageView? AdaptedBefore(FrameEffects? effects) =>
         effects is { AutoExposure: true } && _adapted is { } adapted && _adaptedFrame == _frame - 1 ? adapted[_adaptedLast].ColorView : null;
 
+    // Each frame in flight's copy of the adapted texel, and the frame it was made in, 0 for none.
+    private IBuffer? _adaptedRead;
+    private readonly long[] _adaptedReadAt = new long[GraphicsDevice.MaxFramesInFlight];
+
+    // The luminance the exposure had adapted to a few frames ago, or null before one was read.
+    private float? _adaptedLuminance;
+
+    /// <summary>
+    /// What the scene's light is multiplied by on its way to the screen at most, over the few
+    /// frames that pass until the exposure that follows the scene is read. That is twice what was
+    /// read last and no more than <paramref name="effects"/> allows, and as much as they allow
+    /// where nothing was read.
+    /// </summary>
+    internal float MostExposure(FrameEffects? effects)
+    {
+        if (effects is null) return 1;
+        if (!effects.AutoExposure) return effects.Exposure;
+        var most = Math.Max(effects.AutoExposureMax, 1e-3f);
+        if (_adaptedFrame >= _frame - 1 && _adaptedLuminance is { } adapted) most = Math.Min(most, 2 * effects.AutoExposureKey / adapted);
+        return effects.Exposure * most;
+    }
+
+    // Takes the luminance read from the copy that the last frame of this one's slot made, which
+    // has finished, and copies the frame's own over it.
+    private void ReadAdapted(RenderContext renderContext)
+    {
+        if (renderContext.Device is not GraphicsDevice device) return;
+        _adaptedRead ??= device.CreateBuffer(new BufferDesc((ulong)(16 * _adaptedReadAt.Length), BufferUsage.TransferDst, CpuAccessMode.Read));
+        ref var at = ref _adaptedReadAt[device.FrameInFlight];
+        _adaptedLuminance = at > 0 && _frame - at <= _adaptedReadAt.Length
+            ? MathF.Pow(2, MemoryMarshal.Read<float>(device.Read(_adaptedRead)[(16 * device.FrameInFlight)..])) : null;
+        device.CopyTexels(renderContext.CommandBuffer, _adapted![_adaptedLast].ColorView, _adaptedRead, 16 * device.FrameInFlight);
+        at = _frame;
+    }
+
     /// <summary>
     /// Measures the HDR frame and moves the exposure that follows it toward what it measured, at
     /// the pace and within the bounds <paramref name="effects"/> sets.
@@ -42,6 +77,7 @@ internal sealed partial class BloomRenderer
         Pass(renderContext, _adapted[next], LoadOp.Clear, _adapt!, _adaptSets[next], push with { Mode = adapting });
         _adaptedLast = next;
         _adaptedFrame = _frame;
+        ReadAdapted(renderContext);
     }
 
     // The measured frame and the two adapted texels, made once whatever the window's size, and

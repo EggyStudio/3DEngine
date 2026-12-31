@@ -167,6 +167,13 @@ mesh drawn in the same place for eight frames is built in from its triangles, an
 held as boxes painted its color and giving its light, so a red figure reflects red light and a
 sliding block of lava lights the wall it passes as one held still does.
 
+A pixel takes a lamp less far where the picture cannot show it, to where the lamp's light on a white
+surface, times the exposure, falls to a 1,024th of white, and takes none of one whose light falls
+under that within its own box. So lamps that burn by day cost little, and each comes back as the sun
+goes down or the exposure rises in a dark room. An exposure that follows the scene is read a few
+frames late, and twice as much is allowed for. The light that bounces takes every lamp at its whole
+reach.
+
 A frame's builds splat 32,768 triangles at most unless `triangleBudget` says otherwise, a mesh
 counting its triangles by the share of its bounds within the cells built, an eighth of them at
 least, the meshes within a cascade nearest the eye first, a mesh at least. A build of more goes on

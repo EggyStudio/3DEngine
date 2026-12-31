@@ -430,9 +430,10 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
     // The glow lights' light straight to the surface, worked out at the pixel in closed form and
     // weighed by the share the gather found let through at the depth's points around it
     // (glowGathered), or where none of them lies on the pixel's surface, as at an edge and on a
-    // thin part, at the points within a cell of the field of it (glowGatheredNear). Where no
-    // point stands so near, and on a surface the depth does not hold, the pixel marches to each
-    // light it keeps once instead (glowLights). The build for a frame with no glow lights leaves
+    // thin part, at the points within a cell of the field of it (glowGatheredNear). A pixel whose
+    // points the lights send none takes none and asks no light. Where no point stands so near, and
+    // on a surface the depth does not hold, the pixel marches to each light it keeps once instead
+    // (glowLights). The build for a frame with no glow lights leaves
     // it out (Glowing in lights). A helper lane marches to none (helperLane), since a wave runs
     // until its longest march ends, so a helper's marches cost its drawn lanes, and nothing after
     // the sum takes a derivative of it. The swept light holds the glow lights' with it, so a
@@ -443,13 +444,13 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
         if (!offDepth)
         {
             share = glowGathered(input, screenPlace(input));
-            if (share.w <= 0.0)
+            if (share.w == 0.0)
                 share = glowGatheredNear(input, screenPlace(input), max(fieldCell(bouncedField, input.place), 1e-6));
         }
         float3 glowLit = float3(0.0);
         if (share.w > 0.0)
             glowLit = share.rgb * glowLightsUnhiddenPlaced(input.place, n);
-        else if (!helperLane())
+        else if (share.w == 0.0 && !helperLane())
             glowLit = glowLightsPlaced(input.place, n, false);
         light.diffuse += termTaken(only, 2u) * diffuseColor * glowLit;
     }

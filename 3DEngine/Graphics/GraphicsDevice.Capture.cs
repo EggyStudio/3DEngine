@@ -69,6 +69,28 @@ internal sealed unsafe partial class GraphicsDevice
             VkPipelineStageFlags2.Transfer, VkAccessFlags2.TransferRead, VkPipelineStageFlags2.None, VkAccessFlags2.None));
     }
 
+    /// <summary>
+    /// Records the copy of an image that is sampled, its first level whole, into a buffer the
+    /// program can read, from <paramref name="offset"/> on. It is there once the frame has
+    /// finished.
+    /// </summary>
+    internal void CopyTexels(ICommandBuffer commandBuffer, IImageView view, IBuffer buffer, int offset)
+    {
+        var (cmd, image) = (((VulkanCommandBuffer)commandBuffer).Handle, (VulkanImage)view.Image);
+        Barrier(cmd, image, 0, 1, VkImageLayout.ShaderReadOnlyOptimal, VkImageLayout.TransferSrcOptimal,
+            VkAccessFlags2.ColorAttachmentWrite, VkAccessFlags2.TransferRead, VkPipelineStageFlags2.ColorAttachmentOutput, VkPipelineStageFlags2.Transfer);
+        VkBufferImageCopy region = new()
+        {
+            bufferOffset = (ulong)offset,
+            imageSubresource = new VkImageSubresourceLayers(VkImageAspectFlags.Color, 0, 0, 1),
+            imageExtent = new VkExtent3D(image.Description.Extent.Width, image.Description.Extent.Height, 1),
+        };
+        _deviceApi.vkCmdCopyImageToBuffer(cmd, image.Image, VkImageLayout.TransferSrcOptimal, ((VulkanBuffer)buffer).Buffer, 1, &region);
+        Barrier(cmd, image, 0, 1, VkImageLayout.TransferSrcOptimal, VkImageLayout.ShaderReadOnlyOptimal,
+            VkAccessFlags2.TransferRead, VkAccessFlags2.ShaderRead, VkPipelineStageFlags2.Transfer, VkPipelineStageFlags2.FragmentShader);
+        MemoryBarrier(cmd, VkPipelineStageFlags2.Transfer, VkAccessFlags2.TransferWrite, VkPipelineStageFlags2.Host, VkAccessFlags2.HostRead);
+    }
+
     // The window's frames, copied as each is presented from the first time a program asks for the
     // screen, so a call between frames reads the last one. Not kept before that, since every frame
     // would pay for a copy few programs read.

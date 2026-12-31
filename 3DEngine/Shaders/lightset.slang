@@ -202,8 +202,9 @@ public Texture2D surfaceGathered;
 public Texture2D surfaceSkies;
 
 // rgb: the share of the glow lights' light at each of those points that what stands between lets
-// through (glowLightsShare in gi.slang), or -1 where the lights send it none, where the depth holds
-// no surface and where the view takes no gather. a: the point's distance from the eye, as above.
+// through (glowLightsShare in gi.slang), -2 where the lights send it none, or -1 where the depth
+// holds no surface and where the view takes no gather. a: the point's distance from the eye, as
+// above.
 [[vk::binding(44, 1)]]
 public Texture2D surfaceGlowShares;
 

@@ -152,8 +152,8 @@ public float3 windowGatheredNear(float2 place, out float sky)
 
 // The share of the glow lights' light let through to the pixel at place in rgb and 1 in w, the mean
 // of the four texels about the pixel's middle whose points lie on the fragment's plane and face as
-// it does, since those points' rays turn by the texel (GlowPointShadows in meshrays.slang), or 0
-// in w where none of them does or the lights send them none.
+// it does, since those points' rays turn by the texel (GlowPointShadows in meshrays.slang). In w it
+// is -1 where the lights send none to those that do, and 0 where none of them does.
 public float4 glowGathered(ModelVertexOutput input, float2 place)
 {
     uint width, height;
@@ -162,15 +162,20 @@ public float4 glowGathered(ModelVertexOutput input, float2 place)
     float3 acrossOne = worldAcross(input), downOne = worldDown(input), face = faceOf(input, acrossOne, downOne);
     int2 least = int2(floor((floor(place) + 0.5) * scale - 0.5));
     float4 sum = float4(0.0);
+    bool unlit = false;
     for (int i = 0; i < 4; i++)
     {
         int2 there = clamp(least + int2(i & 1, i >> 1), int2(0), int2(int(width), int(height)) - 1);
         float4 share = surfaceGlowShares.Load(int3(there, 0));
-        if (share.x >= 0.0 && gatheredOnPlane(input, share, (float2(there) + 0.5) / scale, place, acrossOne, downOne)
-            && gatheredFacing(surfaceSkies.Load(int3(there, 0)), face))
+        if (share.x == -1.0 || !gatheredOnPlane(input, share, (float2(there) + 0.5) / scale, place, acrossOne, downOne)
+            || !gatheredFacing(surfaceSkies.Load(int3(there, 0)), face))
+            continue;
+        if (share.x >= 0.0)
             sum += float4(share.rgb, 1.0);
+        else
+            unlit = true;
     }
-    return sum.w > 0.0 ? float4(sum.rgb / sum.w, 1.0) : float4(0.0);
+    return sum.w > 0.0 ? float4(sum.rgb / sum.w, 1.0) : float4(0.0, 0.0, 0.0, unlit ? -1.0 : 0.0);
 }
 
 // The way to the eye from the point a texel of the view's depth shows, which stands toTexel

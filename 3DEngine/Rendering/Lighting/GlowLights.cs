@@ -64,7 +64,10 @@ internal static class GlowLights
     public const int Head = 32 + KeptVectors * 16;
 
     /// <summary>The bytes the count, the box and the lights take.</summary>
-    public const int Size = Head + Most * Bytes;
+    public const int Size = Head + Most * Bytes + Most * 4;
+
+    // Where the reaches the eye can see lie, one float a light, after the lights.
+    private const int SeenAt = Head + Most * Bytes;
 
     // The light a surface at the reach takes from one, a 300th of the light it emits, past which
     // the light is let go, over a quarter of the box's surface as the box's mean face seen from
@@ -81,6 +84,11 @@ internal static class GlowLights
     // alone lies a few of its widths from it, short of the floor under a lamp's bulb however
     // bright it burns, and one measured here lies past it.
     private const float MeasuredAt = 4;
+
+    // The share of white that a light's light on a white surface falls to, as the screen shows it,
+    // where the pixels let go of it. It is not seen to go there, and one that grows with the
+    // exposure comes out of nothing.
+    private const float Unseen = 1f / 1024;
 
     /// <summary>
     /// The most cells of the field's first cascade a carried emitter's box is long.
@@ -265,9 +273,15 @@ internal static class GlowLights
     /// middles kept in <paramref name="places"/> for <see cref="Place"/>, those written being in
     /// world numbers.
     /// </param>
+    /// <param name="exposure">
+    /// What the light is multiplied by on its way to the screen, by which the pixels take a light
+    /// no further than it can be seen, or null where they take each as far as it reaches. What a
+    /// ray meets takes it as far as it reaches at any exposure, so the light that is kept between
+    /// frames does not change with the exposure.
+    /// </param>
     public static int Write(Span<byte> bytes, IReadOnlyList<(SceneFieldPlan.Instance Instance, bool Skinned)> drawn, Vector3 eye, float firstCell,
         Func<ModelVertex[], SceneFieldPlan.Box> boxOf, Func<ModelVertex[], float> shareOf, GlowPlaces? places = null,
-        Func<ModelVertex[], IReadOnlyList<Part>>? partsOf = null, RenderOrigin origin = default)
+        Func<ModelVertex[], IReadOnlyList<Part>>? partsOf = null, RenderOrigin origin = default, float? exposure = null)
     {
         var lights = Gather(drawn, firstCell, boxOf, shareOf, partsOf, origin);
         // The lights ranked by what each sends about the eye, its luminance times the surface it
@@ -287,14 +301,15 @@ internal static class GlowLights
         // The box no light reaches past, empty where there is none, so a point outside it, as one
         // of the far land, takes no light without being weighed against each.
         var (low, high) = (new Vector3(float.MaxValue), new Vector3(float.MinValue));
+        floats.Slice(SeenAt / 4, Most).Clear();
         for (int n = 0; n < count; n++)
         {
             if (places is null) placeOf[n] = n;
             var (_, x, y, z, glow, share, faces) = lights[n];
             var middle = lights[n].Key;
             places?.Note(placeOf[n], lights[n].Middle, origin);
-            var surface = 4 * FacesSurface(new Vector3(x.Length(), y.Length(), z.Length()), faces == 0 ? All : faces) * share;
-            var reach = MathF.Max(MathF.Sqrt(surface / (4 * Faint)), MeasuredAt * firstCell / MathF.Sqrt(Faint));
+            var (reach, seen) = Reach(lights[n], firstCell, exposure);
+            floats[SeenAt / 4 + placeOf[n]] = seen;
             var light = floats.Slice(Head / 4 + placeOf[n] * Bytes / 4, Bytes / 4);
             (light[0], light[1], light[2], light[3]) = (middle.X, middle.Y, middle.Z, reach);
             (low, high) = (Vector3.Min(low, middle - new Vector3(reach)), Vector3.Max(high, middle + new Vector3(reach)));
@@ -311,6 +326,21 @@ internal static class GlowLights
         keptBits.Clear();
         if (places is not null) places.Kept.CopyTo(keptBits);
         return lights.Count;
+    }
+
+    // How far a light reaches, and how far of that the eye can see it at the exposure given. The
+    // surface is four times the light's box's mean face, which a surface far from it sees, and a
+    // white surface sends back what reaches it over pi. A light that is seen no further than its
+    // own box lights no surface that can be seen, so its second is 0.
+    private static (float Whole, float Seen) Reach(in Light light, float firstCell, float? exposure)
+    {
+        var size = new Vector3(light.X.Length(), light.Y.Length(), light.Z.Length());
+        var surface = 4 * FacesSurface(size, light.Faces == 0 ? All : light.Faces) * light.Share;
+        var reach = MathF.Max(MathF.Sqrt(surface / (4 * Faint)), MeasuredAt * firstCell / MathF.Sqrt(Faint));
+        if (exposure is not { } shown) return (reach, reach);
+        var brightest = MathF.Max(light.Glow.X, MathF.Max(light.Glow.Y, light.Glow.Z)) * shown;
+        var seen = MathF.Min(reach, MathF.Sqrt(brightest * surface / (4 * MathF.PI * Unseen)));
+        return (reach, seen <= size.Length() ? 0 : seen);
     }
 
     /// <summary>

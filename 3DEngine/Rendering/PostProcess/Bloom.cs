@@ -758,6 +758,7 @@ internal sealed partial class BloomRenderer : IDisposable
         _measured?.Dispose();
         if (_adapted is not null)
             foreach (var target in _adapted) target.Dispose();
+        _adaptedRead?.Dispose();
         foreach (var set in _adaptSets ?? []) set.Dispose();
         _exposureVertex?.Dispose();
         _exposureFragment?.Dispose();

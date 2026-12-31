@@ -1561,6 +1561,18 @@ A ray's hit takes every glow light in its reach by the same form, those under a 
 as one point (`gi.points`). With `gi.march off` the rays take the emitters' own light and no pixel
 is lit straight, which flickers where an emitter is no wider than two of the finest spacings.
 
+A light has two reaches (`GlowLights.Reach`). A ray's hit takes it to where its light falls to a
+300th of what it gives four cells of the field from it. A pixel and the points about it take it no
+further than the eye can see it (`GiLights.glowSeen`), to where its light on a white surface falls
+to a 1,024th of white as the screen shows it, and not at all where that lies within the light's own
+box. The exposure is the one set, or where it follows the scene twice the one the scene had a few
+frames before, read back from the texel it is held in (`BloomRenderer.MostExposure`), and the most
+that was set until one is read. The first reach does not follow the exposure, so no store that keeps
+light between frames is told of a change as the exposure moves. The light fades to 0 at either
+reach, so a lamp grows out of nothing at dusk. A point of the depth that no light reaches says so in
+the shares it writes, and a pixel about it takes no light of theirs and marches to none
+(`glowGathered`).
+
 **The light swept through the field.**
 
 A second method waits beside the split behind the internal `SetSweptLight`, off by default. It
