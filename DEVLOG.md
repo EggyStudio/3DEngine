@@ -13,10 +13,26 @@ Bistro's corner at 17:30, 18:00, 18:01 and 18:30 with the metering camera given 
 hour and with one exposure at every hour, and the largest step of the picture's mean from a frame to
 the next as the sun is led over dusk, on the development GPU.
 
+![](.github/assets/readings/2026-12-31-item-407-night.webp)
+Bistro's corner and its street by night at 22:00 with the split, with the lamps' own light from the
+voxels' cells and traced, where the corner at rest is 0.6 and 0.7 ms over no lamps and holds its bar
+of 1, and `Renew` at 0.54 ms and `Cast` at 2.95 ms with one cube turning do not hold theirs, on the
+development GPU.
+
+![](.github/assets/readings/2026-12-31-item-407-parts.webp)
+A pale door, the cobbles and the paving of that night at full size with the split, with the lamps'
+light from the cells and traced, where the cells leave colored blotches on the door and the cobbles.
+
+![](.github/assets/readings/2026-12-31-item-407-walk.webp)
+A wall and a scooter by night 1, 10 and 53 frames after a walk ends and at rest, with the lamps'
+light from the cells and with the split, where the cells' colored blotches hardly fade by the 53rd
+frame.
+
 Done that day
 
 - Item 404 at `db5fa7f3`. A lamp's reach follows what can be seen of it.
 - Item 406 at `a86c1b58`. A white flash as the sun sets in the Bistro example.
+- Item 407 at `616395a6`. The lamps' own light from the cells.
 
 ## 2026-12-30
 

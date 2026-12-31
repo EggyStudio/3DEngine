@@ -7,6 +7,29 @@ batch.
 
 ## Items done
 
+407. **The lamps' own light from the cells.** Done at `616395a6`, pushed on 2026-12-31, its run
+    green on every job, Linux in order with 3,388 MB at most. The whole frame at the Bistro's corner
+    with 130 lamps takes 6.7 ms at rest by day and by night, for 8.9 and 27.5, and the lamps 0.6 and
+    0.7 of it. `Renew` with a mover, 0.54 ms in one frame of four, and `Cast`, 2.95 ms, missed their
+    bars and are the module's item 123. Written on 2026-12-31. The module's `fe4509c6` gives a pixel
+    the light of up to 256 lamps with its shadows from the cells it reads, `f47d55d7` finds a cell
+    behind one that was let go, and `8cf27b7` lets the bounces take 256 lamps for four. The three
+    are taken together. With the voxels on the frame sets `pixelLamps`, and neither the pixels'
+    march to the lamps nor the pass of their shares runs. The split keeps both.
+
+    Read with it. The time of each pass of the light with one cube that turns, at 512, 1,024 and
+    4,096 rays for what moves, first and by itself, since the module's item 123 waits for it. The
+    corner by day and by night with all lamps against none. `Renew` there with one mover in each of
+    a turn's four frames. The walk at the corner, whether the bounced light of new cells is seen to
+    come later, since a cell has its 64 links after 53 frames for 28. The rays asked for at rest
+    there and at the slowest view, which were 3 in 2,025 frames and 7 in 4,024. A sheet of the
+    corner by day and by night beside the split, for the shadows' edges, as wide as a cell, and for
+    the thin and the small moving things that cast none.
+
+    It holds when the corner takes no more than 1 ms over the frame without lamps by day and by
+    night, when `Renew` stays under 0.2 ms, and when the sheet is ruled on. A render texture takes
+    the lamps as the window's exposure leaves them, which is read before the voxels are the default.
+
 406. **A white flash as the sun sets in the Bistro example.** Done at `a86c1b58`, pushed on
     2026-12-31. The largest step over dusk is 5.9 of 255 for 204.8 with the split and 7.4 for 199.8
     with the voxels. A camera given no exposure leaves the night at 23 of 255, since the meter
@@ -16129,6 +16152,50 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+307. **The pin on the module's `a5686d35`, by which no square flashes beside a mover (item 407).**
+It holds `3b045ecb` before it, by which a link that waits for its ray is asked for in turn. The
+engine's code is unchanged.
+
+**The flashes.** Five recordings of 600 frames with one cube turning among the lamps of Bistro's
+corner by night show none. Three at `fe4509c6` showed eight. Away from the cube at most two blocks
+of 8 by 8 pixels stand over 1.5 of their light at rest in the two recordings made last.
+
+**What stands open in its place.** In two of the five recordings the cube's shadow on the floor goes
+within 20 frames of its first turn. The floor at its foot then holds 1.6 of its light at rest, and
+1.2 to 1.3 after 590 frames. None of the three recordings before the mend shows it. Dark spots
+gather on the cube's faces in all eight, and they are stronger in the five with the mend. By the
+unevenness of the blocks after 400 frames of turning that is 0.038 to 0.056 for 0.033 to 0.036.
+Eight recordings are too few to lay either on the mend. RENDERING.md names both in the place of the
+flashes. Item 410 reads them over six recordings at each of three commits of the module, against the
+trace of the cube standing in the same pose.
+
+**`Cast` with the cube.** In ms over 600 frames, in one run a side.
+
+| | 512 rays | 1,024 | 4,096 | 4,096 by night |
+|---|---|---|---|---|
+| mean at `3b045ecb` | 1.93 | 2.17 | 2.64 | 2.65 |
+| mean at `a5686d35` | 1.74 | 2.01 | 2.57 | 2.59 |
+| longest frame at `a5686d35` | 3.44 | 3.68 | 4.57 | 4.34 |
+| mean of all the light's passes at `a5686d35` | 4.53 | 4.82 | 5.41 | 5.37 |
+| their longest frame at `a5686d35` | 6.40 | 6.29 | 7.52 | 7.18 |
+
+**The corner at rest by night.** The mean of the picture is 0.943 of the trace with either pin, in
+three starts a side. The loss beside lamps near a wall does not show in it. Between two starts of
+one build 5.2 to 7.2% of the pixels lose more than 15%, and between the builds 5.8 to 7.1% do. In
+1.6% of them the loss stands in the first two starts both, and in the third these hold 0.41 of the
+trace for 0.46.
+
+**The memory on the CPU's device.** The row of both methods holds 3,057 MB for 3,067, and the row of
+the cube 2,537 for 2,518.
+
+**The rows.** On the GPU with the device's rays the rows of the voxels, the glow lights, the global
+illumination and the shaders read 298 passed and 26 skipped. Two rows of `PackageContentsTests`
+fail, since they read a package made before this commit. The 26 rows of the norms, the docs and the
+device's surface pass. Of the 74 held rows none goes from failed to passed or back. One figure moves
+by more than 0.001, the floor under a canopy of leaf blocks at High, from 0.0012 to 0.0001 for a
+bound of 0.18 to 0.28. The split's rows without the device's rays were not run, since the commit
+touches the voxels' kernel alone.
 
 306. **The module at `fe4509c6`, where the lamps' own light comes from the cells (item 407).** With
 the voxels on a pixel takes up to 256 lamps with their shadows from the cells it reads. It sends no
@@ -34742,6 +34809,18 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `a86c1b58`, pushed on 2026-12-31, its run green on every job. Since `47f9f82c` a
+pixel takes a glowing lamp no further than the exposure shows its light, while what a ray meets
+takes it at its whole reach (item 404, reply 303), and the Bistro example's metering camera keeps
+one exposure and the exposure that follows the scene moves by the frame's time (item 406, reply
+304). The split is still the default. Next is the module's `fe4509c6`, by which a pixel reads its
+lamps from the cells of the light (item 407, reply 306), its passes built in three parts so that a
+CPU's device holds them. Then item 408, the dark dashes along ledges, then item 409, the occlusion
+over the lamps' own light, then item 402, then item 403, the reflection of the gathered light. The
+module's mend of the bright squares beside a mover is taken as soon as it is green, and so is that
+of item 128, the steps in a still dark room. Items 374, 395, 396, 401 and the cascades' other items
+wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `db5fa7f3`, pushed on 2026-12-31, its run green on every job. Since `47f9f82c` a
 pixel takes a glowing lamp no further than the exposure shows its light, while what a ray meets

@@ -1639,8 +1639,8 @@ Dark dashes run along ledges, by day and by night, and a dark smudge can stand u
 edges of bars and reveals some points find no cell of light of their own width, and take the light
 of one four times as wide or of the points about them. Rough metal reflects the light from all
 around alone, as it does with the split, so bars and lamp housings are darker than in the reference.
-And while a mesh turns among many lamps, squares far from it can be many times too bright for a few
-frames.
+And on a mesh that turns among many lamps dark spots gather on the faces, and its shadow on the
+floor can go while it turns.
 
 **Reading it.**
 

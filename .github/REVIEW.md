@@ -1,16 +1,17 @@
 # Review
 
-Reviewed up to `a86c1b58`, pushed on 2026-12-31, its run green on every job. Since `47f9f82c` a
-pixel takes a glowing lamp no further than the exposure shows its light, while what a ray meets
-takes it at its whole reach (item 404, reply 303), and the Bistro example's metering camera keeps
-one exposure and the exposure that follows the scene moves by the frame's time (item 406, reply
-304). The split is still the default. Next is the module's `fe4509c6`, by which a pixel reads its
-lamps from the cells of the light (item 407, reply 306), its passes built in three parts so that a
-CPU's device holds them. Then item 408, the dark dashes along ledges, then item 409, the occlusion
-over the lamps' own light, then item 402, then item 403, the reflection of the gathered light. The
-module's mend of the bright squares beside a mover is taken as soon as it is green, and so is that
-of item 128, the steps in a still dark room. Items 374, 395, 396, 401 and the cascades' other items
-wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `616395a6`, pushed on 2026-12-31, its run green on every job. Since `a86c1b58` a
+pixel reads the lamps' own light with its shadows from the cells of the light where the voxels are
+on, so no ray goes from a pixel to a lamp, and the light in the voxels is built as three kernels,
+which hold less memory and stand sooner than the one before (item 407, reply 306). The split is
+still the default. Next is the module's `a5686d35`, taken with `3b045ecb` before it, by which no
+square flashes beside a mover, then the light on and under what moves, read over six recordings a
+side (item 410), then item 409, the occlusion over the lamps' own light, then item 402, then item
+403, the reflection of the gathered light. The dark dashes along ledges are read and are the
+module's item 130 (item 408). The module's mends of that and of item 128, the steps in a still dark
+room, are taken as soon as each is green, and so are its asks cut into parts, by which the cast with
+a mover among many lamps is to come under 1 ms. Items 374, 395, 396, 401 and the cascades' other
+items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -822,43 +823,20 @@ changes.
     wall beside them, when it is said how much of the fifth comes back, and when neither a day nor
     Sponza turns brighter than the trace.
 
-407. **The lamps' own light from the cells.** Written on 2026-12-31. The module's `fe4509c6` gives a
-    pixel the light of up to 256 lamps with its shadows from the cells it reads, `f47d55d7` finds a
-    cell behind one that was let go, and `8cf27b7` lets the bounces take 256 lamps for four. The
-    three are taken together. With the voxels on the frame sets `pixelLamps`, and neither the
-    pixels' march to the lamps nor the pass of their shares runs. The split keeps both.
-
-    Read with it. The time of each pass of the light with one cube that turns, at 512, 1,024 and
-    4,096 rays for what moves, first and by itself, since the module's item 123 waits for it. The
-    corner by day and by night with all lamps against none. `Renew` there with one mover in each of
-    a turn's four frames. The walk at the corner, whether the bounced light of new cells is seen to
-    come later, since a cell has its 64 links after 53 frames for 28. The rays asked for at rest
-    there and at the slowest view, which were 3 in 2,025 frames and 7 in 4,024. A sheet of the
-    corner by day and by night beside the split, for the shadows' edges, as wide as a cell, and for
-    the thin and the small moving things that cast none.
-
-    It holds when the corner takes no more than 1 ms over the frame without lamps by day and by
-    night, when `Renew` stays under 0.2 ms, and when the sheet is ruled on. A render texture takes
-    the lamps as the window's exposure leaves them, which is read before the voxels are the default.
-
 408. **Dark dashes along ledges and smudges under them with the voxels.** Written on 2026-12-31 from
-    item 407's sheets. On the far fronts of the Bistro's corner the ledges carry a row of dark
-    dashes, by day and by night, at rest as in motion, where the split and the trace have none.
-    Under the ledge above the third window stands a dark smudge, 0.35 to 0.47 of the split's light
-    in four starts of four at `a86c1b58` and in two of four with the module's `fe4509c6`, 0.90 in
-    the others, and it is there without any lamp. 183 to 277 blocks of 6 by 6 pixels lie under 0.6
-    of the split's light.
+    item 407's sheets and read the same day. On the far fronts of the Bistro's corner the ledges
+    carry a row of dark dashes, by day and by night, at rest as in motion, where the split and the
+    trace have none, and under the ledge above the third window stands a dark smudge.
 
-    First the cause by a reading at one ledge and at the smudge. For two pixels side by side, one
-    dark and one not, the key each reads, the place its cell keeps, that place's distance to the
-    drawn face and whether it lies under or behind it, and the light the cell shows. A cell keeps
-    the place of the pixel that asked for it first, which would let the smudge come and go with the
-    start, and a ledge narrower than a cell and askew to the grid would give a row of cells of which
-    each second stands wrong. The reading says whether it is that. The mend goes to the module if
-    the cells are wrong and stays here if the pixels read the wrong ones.
+    The cells are wrong and the pixels read the right ones, so the mend is the module's item 130. A
+    cell sends its links from the place of the pixel that asked first, and where that place lies in
+    a groove the voxels close, its light falls with the share of its rays met within 0.25 m, from
+    0.81 of the trace in the open to 0.13. The smudge is one such cell. Neither the turn between a
+    facet and its cell nor the normal map has a part in it, by two trials.
 
-    It holds when no ledge of the corner has dashes by day or by night in four starts, and when the
-    blocks under 0.6 of the split's light are no more than the trace has.
+    It holds here when no ledge of the corner has dashes by day or by night in four starts, and when
+    the blocks under 0.6 of the split's light, 183 to 277 of 6 by 6 pixels, are no more than the
+    trace has.
 
 409. **The occlusion darkens the lamps' own light.** Written on 2026-12-31 from item 407's readings.
     With the lamps' light in the cells it lies in the gathered light, which the occlusion darkens.
@@ -875,6 +853,22 @@ changes.
 
     It holds when the blocks' mean distance to the trace is less than with today's form in both
     views, and when no foot of a chair or a post floats that stands on the ground today.
+
+410. **Dark spots on a turning cube and a floor without its shadow.** Written on 2026-12-31 from the
+    recordings of the module's `a5686d35`. By night among 130 lamps the faces of the cube carry soft
+    dark spots, stronger in five recordings with it than in three with `fe4509c6`, and in two of the
+    five the floor at the cube's foot loses its shadow within 20 frames of the first turn and stands
+    at 1.2 to 1.6 of its light at rest for the 600 frames.
+
+    Read over six recordings each of `fe4509c6`, `3b045ecb` and `a5686d35`, since two commits lie
+    between the ends, one that shares the asks' rays anew and one that holds a lamp's most. The
+    measure is the trace of the cube standing in the same pose, not the rest before the first turn
+    alone. Before it moves the cube stands in the store's voxels, and after it in a copy of its own,
+    so its shadow may differ from one to the other with neither at fault. Then for one spot on a
+    face and one square of the floor, which lamps the cell names, how much of each it sees, and how
+    many frames ago it asked.
+
+    It holds when the cause is named and has its item in the repository it belongs to.
 
 ## Verdicts
 
@@ -1115,4 +1109,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 306 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 307 stand in REVIEW-ARCHIVE.md under Replies archived.
