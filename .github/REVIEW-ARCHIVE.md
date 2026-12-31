@@ -16153,6 +16153,41 @@ at `36cae0c2`.
 
 ## Replies archived
 
+308. **A mesh that begins to move stays in the store of voxels until the light can read its copy
+(item 410).** The passes that read copies are made when something first moves. From an empty
+pipeline cache that takes some 10 s, from a full one 28 to 35 ms. In between the mesh stood in
+neither the store nor a copy, and light passed through it for 237 frames of the recording. Other
+changes to the store go in meanwhile.
+
+**The foot.** The floor at the foot of the cube at Bistro's corner by night, over its rest, in one
+recording a side from an empty cache.
+
+| | frame 100 | frame 300 | frame 600 |
+|---|---|---|---|
+| before | 1.45 | 1.36 | 1.30 |
+| after | 0.95 | 0.95 | 0.99 |
+
+Before the mend the shade went in all six recordings from an empty cache and in none of five from a
+full one.
+
+**The picture until the passes stand.** The floor keeps the shade of the pose the cube had before it
+moved. The cube is drawn as it turns through its own still cells, so dark patches lie on its faces,
+and at frame 100 they are larger than without the mend.
+
+**Why the light stayed, and the spots.** Every cell off the cube is marked to ask, and none is left
+out. The cells on the cube wait for 156,000 rays and the asks of all others for 614,000, while some
+2,550 go in a frame. So a face still names the lamps of a pose the cube has left. The lamps' own
+light on the faces, in the pose of rest while the cube turns, is 0.71 of its rest with those rays,
+0.94 with 10,450 and 1.01 with 40,900. This is the module's item 131.
+
+**A correction to reply 307.** It says the spots are stronger in the five recordings with the
+module's mend. Against the trace of the cube in the same pose they are as strong with `fe4509c6`, so
+neither of the two changes brought them.
+
+**Rows.** The row of the cube that moves fails with the mend alone taken out, where the store holds
+one mesh of two. With it the 22 rows of the voxels' store and light pass on the GPU, and that row on
+the CPU's device. The whole suite was not run here.
+
 307. **The pin on the module's `a5686d35`, by which no square flashes beside a mover (item 407).**
 It holds `3b045ecb` before it, by which a link that waits for its ray is asked for in turn. The
 engine's code is unchanged.
@@ -34809,6 +34844,19 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `616395a6`, pushed on 2026-12-31, its run green on every job. Since `a86c1b58` a
+pixel reads the lamps' own light with its shadows from the cells of the light where the voxels are
+on, so no ray goes from a pixel to a lamp, and the light in the voxels is built as three kernels,
+which hold less memory and stand sooner than the one before (item 407, reply 306). The split is
+still the default. Next is the module's `a5686d35`, taken with `3b045ecb` before it, by which no
+square flashes beside a mover, then the light on and under what moves, read over six recordings a
+side (item 410), then item 409, the occlusion over the lamps' own light, then item 402, then item
+403, the reflection of the gathered light. The dark dashes along ledges are read and are the
+module's item 130 (item 408). The module's mends of that and of item 128, the steps in a still dark
+room, are taken as soon as each is green, and so are its asks cut into parts, by which the cast with
+a mover among many lamps is to come under 1 ms. Items 374, 395, 396, 401 and the cascades' other
+items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `a86c1b58`, pushed on 2026-12-31, its run green on every job. Since `47f9f82c` a
 pixel takes a glowing lamp no further than the exposure shows its light, while what a ray meets

@@ -267,8 +267,13 @@ public sealed partial class VoxelLightTests(ITestOutputHelper output) : IDisposa
         // turning to and fro until they stand.
         Draw(1.5f, 1);
         Renderer.VoxelMovers.Should().BeNull("no frame waits for the pipelines that read a copy");
-        int frames = 0;
-        for (; Renderer.VoxelMovers is null && frames < 20_000; frames++) Draw(1.5f, frames % 2);
+        int frames = 0, kept = Renderer.VoxelScene!.Copies.Count;
+        for (; Renderer.VoxelMovers is null && frames < 20_000; frames++)
+        {
+            kept = Math.Min(kept, Renderer.VoxelScene.Copies.Count);
+            Draw(1.5f, frames % 2);
+        }
+        kept.Should().Be(2, "the store keeps the cube until a ray can read its copy");
         output.WriteLine($"read after {frames} frames");
         Renderer.VoxelMovers.Should().NotBeNull("the pipelines stand in the end");
         SetGlobalIllumination(GlobalIllumination.Off);

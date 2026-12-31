@@ -123,6 +123,9 @@ internal sealed unsafe partial class GlobalIlluminationStages
         }
     }
 
+    /// <summary>Whether the pipelines that read the copies of what moves are being made.</summary>
+    internal bool MakesCopies => _copiesMade is not null;
+
     // Makes the pipelines that read the copies and the two that lay them into their grids on
     // threads of their own, half as many as the processors, so the frames drawn meanwhile keep
     // the rest and the pool's threads.

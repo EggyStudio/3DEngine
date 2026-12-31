@@ -222,3 +222,4 @@
 2026-12-31-item-407-walk.webp | A wall and a scooter by night 1, 10 and 53 frames after a walk ends and at rest, with the lamps' light from the cells and with the split, where the cells' colored blotches hardly fade by the 53rd frame.
 2026-12-31-item-407-mend.webp | Bistro's corner by night while a cube turns, at three frames that flashed with the module's fe4509c6 and at the same frames with a5686d35, where no square flashes.
 2026-12-31-item-410-foot.webp | The floor under a cube that turns among the lamps of Bistro's corner by night in two recordings of the module's a5686d35, where the shadow at its foot goes in the first and stays in the second.
+2026-12-31-item-410-store.webp | A cube at Bistro's corner by night in the first run of a build, before and after a mesh that begins to move stays in the store of voxels, where the shade at its foot goes before and stays after.

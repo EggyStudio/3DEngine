@@ -31,6 +31,10 @@ internal sealed partial class GlobalIlluminationRenderer
     // How many still meshes the field held as the scene was last looked through.
     private int _voxelStill;
 
+    // Whether the store keeps what began to move where it stood, since no ray can read its copy
+    // yet.
+    private bool _voxelKeeps;
+
     // The frame's lights in the world's own numbers, the sun's, the sky's and the lamps'.
     private readonly float[] _voxelLit = new float[LitFloats];
 
@@ -47,6 +51,11 @@ internal sealed partial class GlobalIlluminationRenderer
 
     /// <summary>The boxes of the voxel store's levels, or null where there is none.</summary>
     internal VoxelBoxes? VoxelBoxes => _voxelBoxes;
+
+    /// <summary>
+    /// The still meshes the voxel store is filled from, or null where there are none.
+    /// </summary>
+    internal VoxelScene? VoxelScene => _voxelScene;
 
     /// <summary>What moves in the voxel store, or null where nothing did.</summary>
     internal VoxelMovers? VoxelMovers => _voxelMovers;
@@ -122,13 +131,22 @@ internal sealed partial class GlobalIlluminationRenderer
     }
 
     // Takes the still meshes the store is filled from, again where the field built itself again
-    // for a mesh that came, went or changed, and says whether there are any to fill it from.
+    // for a mesh that came, went or changed, and says whether there are any to fill it from. A
+    // mesh that begins to move stays where it stood until the light can read its copy, so no light
+    // passes through it in between.
     private bool TakeVoxelScene(RenderWorld renderWorld, GraphicsDevice device, SceneFieldRenderer fields, SceneFieldPlan plan)
     {
         if (_voxelScene is null && !plan.Whole) return false;
-        if (_voxelScene is not null && _voxelStill == plan.StillCount && !plan.Builds.Any(build => build.Changed is not null)) return true;
-        _voxelStill = plan.StillCount;
+        var stages = GlobalIlluminationStages.Of(device);
+        bool keeps = _voxelScene is not null && _voxelMovers is null && plan.AnyMoves && !stages.ReadsCopies && stages.MakesCopies;
+        if (_voxelScene is not null && _voxelStill == plan.StillCount && _voxelKeeps == keeps && !plan.Builds.Any(build => build.Changed is not null)) return true;
+        (_voxelStill, _voxelKeeps) = (plan.StillCount, keeps);
         List<VoxelScene.Copy> copies = [.. fields.StillMeshes(renderWorld.TryGet<TextureStore>()).Select(CopyOf)];
+        if (keeps)
+        {
+            var moving = fields.MovingMeshes(renderWorld.TryGet<TextureStore>()).Select(mesh => mesh.Mesh).ToHashSet();
+            copies.AddRange(_voxelScene!.Copies.Except(copies).Where(copy => moving.Contains(copy.Mesh)).ToArray());
+        }
         var changed = _voxelScene is null ? [] : VoxelScene.Between(_voxelScene.Copies, copies);
         if (_voxelScene is not null && changed.Count == 0) return true;
         try

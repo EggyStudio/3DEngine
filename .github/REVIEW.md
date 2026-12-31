@@ -1,17 +1,15 @@
 # Review
 
-Reviewed up to `616395a6`, pushed on 2026-12-31, its run green on every job. Since `a86c1b58` a
-pixel reads the lamps' own light with its shadows from the cells of the light where the voxels are
-on, so no ray goes from a pixel to a lamp, and the light in the voxels is built as three kernels,
-which hold less memory and stand sooner than the one before (item 407, reply 306). The split is
-still the default. Next is the module's `a5686d35`, taken with `3b045ecb` before it, by which no
-square flashes beside a mover, then the light on and under what moves, read over six recordings a
-side (item 410), then item 409, the occlusion over the lamps' own light, then item 402, then item
-403, the reflection of the gathered light. The dark dashes along ledges are read and are the
-module's item 130 (item 408). The module's mends of that and of item 128, the steps in a still dark
-room, are taken as soon as each is green, and so are its asks cut into parts, by which the cast with
-a mover among many lamps is to come under 1 ms. Items 374, 395, 396, 401 and the cascades' other
-items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `4a1c32d8`, pushed on 2026-12-31, its run green on every job. Since `616395a6` the
+module stands at `a5686d35`, by which no square flashes beside a mesh that turns among many lamps
+(reply 307). The split is still the default. Next is the mend of item 410, by which a mesh that
+begins to move stays in the store of voxels until the passes that read copies stand, then item 409,
+the occlusion over the lamps' own light, then item 402, then item 403, the reflection of the
+gathered light. The module's `5abba74b`, the light after a jump of the eye, is taken with its asks
+cut into parts, by which the cast with a mover among many lamps is to come under 1 ms. Its items
+131, the asks a mover owes, 130, the dark dashes along ledges, and 128, the steps in a still dark
+room, are taken as soon as each is green. Items 374, 395, 396, 401 and the cascades' other items
+wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -854,21 +852,22 @@ changes.
     It holds when the blocks' mean distance to the trace is less than with today's form in both
     views, and when no foot of a chair or a post floats that stands on the ground today.
 
-410. **Dark spots on a turning cube and a floor without its shadow.** Written on 2026-12-31 from the
-    recordings of the module's `a5686d35`. By night among 130 lamps the faces of the cube carry soft
-    dark spots, stronger in five recordings with it than in three with `fe4509c6`, and in two of the
-    five the floor at the cube's foot loses its shadow within 20 frames of the first turn and stands
-    at 1.2 to 1.6 of its light at rest for the 600 frames.
+410. **Dark spots on a turning cube and a floor without its shadow.** Written on 2026-12-31 and read
+    the same day over three recordings each of the module's `fe4509c6`, `3b045ecb` and `a5686d35`,
+    by night among 130 lamps, against the trace of the cube standing in the same pose. All three
+    have both faults, so neither came with the last two pins. The light is out of date and not
+    wrong, since it is at its rest once the cube has stood.
 
-    Read over six recordings each of `fe4509c6`, `3b045ecb` and `a5686d35`, since two commits lie
-    between the ends, one that shares the asks' rays anew and one that holds a lamp's most. The
-    measure is the trace of the cube standing in the same pose, not the rest before the first turn
-    alone. Before it moves the cube stands in the store's voxels, and after it in a copy of its own,
-    so its shadow may differ from one to the other with neither at fault. Then for one spot on a
-    face and one square of the floor, which lamps the cell names, how much of each it sees, and how
-    many frames ago it asked.
+    The floor loses its shadow in the first run after a build alone. The passes that read copies
+    take 10 s to make from an empty cache of pipelines, and for 237 frames the cube stood neither in
+    the store nor in a copy. A mesh that begins to move so stays in the store until those passes
+    stand, which is the mend here.
 
-    It holds when the cause is named and has its item in the repository it belongs to.
+    That the floor keeps the light for 600 frames, and the spots, have one cause and are the
+    module's item 131. The asks a turning cube owes want 770,000 rays and a frame sends 2,550.
+
+    It holds when a row reads that no frame has the mesh in neither, and when the floor at the
+    cube's foot keeps its shadow in a recording from an empty cache.
 
 ## Verdicts
 
@@ -1109,4 +1108,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 307 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 308 stand in REVIEW-ARCHIVE.md under Replies archived.
