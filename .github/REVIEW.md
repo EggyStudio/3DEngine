@@ -647,6 +647,14 @@ changes.
     out that a still scene allows, which was 4.1 to 5.1 ms at 1920 by 1080 and 15.0 to 20.9 at 3840
     by 2160 before the rays were limited.
 
+    By the direction of 2027-01-01 this item goes on once the light of the voxels is finished and
+    the default, and not before. The split then goes to the lowest cost it can have and stays as a
+    way of lighting a game can choose. First comes a fresh table of every pass in Sponza and at
+    Bistro's corner and street, by day and by night, at rest and walking, at 1920 by 1080 and 3840
+    by 2160. Then come the rest by default, the lamps taken from cells in place of the sum at each
+    pixel, and the module's cuts of its item 58, each read alone. It ends where three cuts in a row
+    each win less than a twentieth of the light passes.
+
     The look's bar is the split of today: no view further from the traced reference, no new leak,
     grain or flicker. The distance is taken against a trace of 16,384 paths, over squares of 8
     pixels, on surfaces the trace holds under 0.05, since the grain of 1,024 paths made up much of
@@ -1078,4 +1086,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 312 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 313 stand in REVIEW-ARCHIVE.md under Replies archived.

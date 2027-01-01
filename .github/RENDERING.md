@@ -1657,13 +1657,14 @@ The fog, the probes and the render targets take the light from beyond the probes
 glow lights through the scene's field, as the window does while the store is first filled and after
 a jump of the eye.
 
-Four things of its picture stand open. By night the light of many lamps lies in blotches of their
+Five things of its picture stand open. By night the light of many lamps lies in blotches of their
 colors on walls and floors, faint while the eye rests and far stronger for some frames after a walk.
 Dark dashes run along ledges, by day and by night, and a dark smudge can stand under one. Along the
 edges of bars and reveals some points find no cell of light of their own width, and take the light
-of one four times as wide or of the points about them. And on a mesh that turns among many lamps a
-face that turns into view holds about half its light for some frames, in dark spots, since its cells
-wait for their turn to ask the lamps again.
+of one four times as wide or of the points about them. A mesh that begins to move is dark in one
+frame, the first its copy stands in, since the cells on a copy come the frame after. And on a mesh
+that turns among many lamps a face that has lately turned into view is darker by up to a tenth for
+some frames, in soft spots.
 
 **Reading it.**
 

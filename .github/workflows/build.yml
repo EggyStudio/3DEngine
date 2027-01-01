@@ -154,15 +154,15 @@ jobs:
 
       # build/test.py runs the suite held to a time and a memory, runs it again in parts where a
       # process is lost, and ends the log with a page of what failed, which is the job's summary and
-      # its annotations. glibc is held to two arenas, since each device lavapipe opens starts threads
-      # that glibc gives arenas of their own, and what is freed in an arena stays the test host's
-      # over the drawing tests. The shuffled job runs the suite with each stage's systems shuffled by
-      # the day's date as a seed, so a system leaning on an order nothing asks for meets a new order
-      # each day, and a failure names the seed that runs it again. A test is held to ten minutes,
-      # twice the script's own limit, as on Windows, since the split cascades drawn on the CPU
-      # lengthen a drawing test's frames, the longest test taking under five minutes on four
-      # processors. E3D_CPU_RAYS has the short tests of the ray scene turn the device's rays on,
-      # which no runner's GPU traces, in the job in order alone, so they are drawn once a push.
+      # its annotations. glibc is held to two arenas, since each device lavapipe opens starts
+      # threads that glibc gives arenas of their own, and what is freed in an arena stays the test
+      # host's over the drawing tests. The shuffled job runs the suite with each stage's systems
+      # shuffled by the day's date as a seed, so a system leaning on an order nothing asks for meets
+      # a new order each day, and a failure names the seed that runs it again. A test is held to ten
+      # minutes, twice the script's own limit, since the split cascades drawn on the CPU lengthen a
+      # drawing test's frames, the longest test taking under five minutes on four processors.
+      # E3D_CPU_RAYS has the short tests of the ray scene turn the device's rays on, which no
+      # runner's GPU traces, in the job in order alone, so they are drawn once a push.
       - run: |
           if [ "${{ matrix.pass }}" = shuffled ]; then
             python3 build/test.py --no-build --timeout-minutes 105 --hang-minutes 10 --shuffle-seed "$(date -u +%Y%m%d)" --shuffled-only
@@ -237,7 +237,7 @@ jobs:
     # on the slowest processor these runners have. The first plays the games after its suite. Each
     # has 160 on a push, room for the build and for a lost part that is run again, and the first 240
     # in the pack run, which plays every game at the step's own 110 after its suite. The suite's
-    # parts are held to 70 each below.
+    # parts are held to 90 each below.
     strategy:
       fail-fast: false
       matrix:
@@ -318,16 +318,17 @@ jobs:
           New-ItemProperty -Path $key -Name DumpCount -PropertyType DWord -Value 20 -Force | Out-Null
           New-Item -ItemType Directory -Force -Path "$env:GITHUB_WORKSPACE\3DEngine.Tests\TestResults\dumps" | Out-Null
 
-      # The suite through build/test.py in its parts from the start, each a process held to 70
+      # The suite through build/test.py in its parts from the start, each a process held to 90
       # minutes where the script's own limit is 40, since a whole run that ran out its limit left
       # most parts with no result, to run again after it, and run in parts it has no whole run to
       # lose. Mesa's Windows builds keep no shader cache, the disk cache built into neither the MSVC
       # nor the MinGW one, whose lavapipe carries none of its names where Linux's does, so no cache
-      # is restored or saved here and every app compiles every shader. A test is held to ten minutes
-      # without a result here where five elsewhere, since the glowstone shut in a room draws its 360
-      # frames, the exposure the device fault it guards needs, in close to five minutes on this
-      # lavapipe, and the limit is there to find a hang. The Rendering part runs in several
-      # processes by its classes, since whole it runs out its 70 minutes on a slow runner, and a
+      # is restored or saved here and every app compiles every shader. A test is held to fifteen
+      # minutes without a result here where five elsewhere, since the glowstone shut in a room draws
+      # its 360 frames, the exposure the device fault it guards needs, in close to five minutes on
+      # this lavapipe, a row that lights a window by each method makes its pipelines for over ten on
+      # a slow runner, and the limit is there to find a hang. The Rendering part runs in several
+      # processes by its classes, since whole it runs out its 90 minutes on a slow runner, and a
       # class's process is taken from its own name, so a class added moves no other and no two slow
       # classes are kept apart. Global illumination's class runs in five processes of its own, its
       # methods dealt between them, and the scene field's, the render origin's, the bounce rooms'
@@ -342,8 +343,10 @@ jobs:
       # are dealt by the times they take on the slowest processor these runners have, up to five
       # times those on the fastest, so that no job waits long for another. There each job's suite
       # runs 44 to 47 minutes, the first's before its games, and the longest part, the render
-      # origin's, 37. The 70 minutes hold each part and not a job's sum, so they end a part that
-      # makes no headway and leave a slow one the time it takes.
+      # origin's, 37. A runner can be half as fast as that. The render origin's part then takes 70
+      # minutes and the third job's suite some 130, which with 12 before it stay within the job's
+      # 160. The 90 minutes hold each part and not a job's sum, so they end a part that makes no
+      # headway and leave a slow one the time it takes.
       - run: |
           first=(--only "Rendering GlobalIlluminationTests 1" --only "Rendering SceneFieldTests" --only Core --only Graphics
             --only "Rendering 5" --only "Rendering 6")
@@ -360,7 +363,7 @@ jobs:
           if [ "${{ matrix.half }}" = 4 ]; then share=("${fourth[@]}"); fi
           python build/test.py --no-build --parts \
             --split Rendering=7+GlobalIlluminationTests/5+SceneFieldTests+RenderOriginTests+BounceRoomsTests+GlowLightsTests "${share[@]}" \
-            --system "Windows, half ${{ matrix.half }}" --timeout-minutes 70 --hang-minutes 10
+            --system "Windows, half ${{ matrix.half }}" --timeout-minutes 90 --hang-minutes 15
         env:
           E3D_REQUIRE_VALIDATION: '1'
           E3D_REQUIRE_VULKAN: '1'

@@ -16211,6 +16211,80 @@ at `36cae0c2`.
 
 ## Replies archived
 
+313. **The pin of RadianceCascades `e718e114`.** The cells on a thing that turns choose their lamps
+in each turn from what the thing sees, so a face that turns into view takes its light much sooner.
+No code of the engine changes with it. The same three recordings of the cube, each over the cube at
+rest in the same pose.
+
+| Share of the light at rest | before | after |
+|---|---|---|
+| Side face, frames 180, 360 and 540 | 0.45 to 0.59 | 0.97 to 0.99 |
+| its darkest square | 0.24 to 0.41 | 0.93 to 0.97 |
+| Side face, frames 135, 315 and 495 | 0.55 to 0.65 | 0.91 to 0.93 |
+| its darkest square | 0.41 to 0.47 | 0.78 to 0.88 |
+| Faces toward the eye | 0.95 to 0.99 | 1.02 to 1.06 |
+| their darkest square | 0.83 to 0.95 | 0.95 to 1.02 |
+| Floor at the foot | 0.90 to 1.10 | 0.97 to 1.12 |
+
+Your bar of 0.95 with no square under 0.8 holds in the first pose, which the face reaches some 50
+frames after it came into view. It does not hold in the second, some eight frames after.
+RENDERING.md says so, and the sheet shows both.
+
+**The flashing squares.** Three frames of the three recordings hold some, where seven did. At frame
+487 of the third the edge of the cube passes the square. At frame 235 of the second it does not, and
+a pale spot some 14 pixels wide at 960 by 540 stands on the face for that frame. Frame 3 of the
+first follows a frame in which the whole cube is dark.
+
+**A mesh that begins to move is dark for one frame.** The cube is drawn there at an eighth of its
+light. The recordings of `a5686d35` and `bfde0d5a` hold the same frame, so the fault is older than
+this pin. A mesh that stood for 1,024 frames (`MobileSettleFrames`) is part of the store again and
+its copy goes. When it moves it gets a new copy, its pixels ask for cells on that copy alone, and
+those come the frame after. No frame is dark after rests of 300 and 900 frames, and one is after
+rests of 1,100, 1,400 and twice 2,000 and at the first motion of a run.
+
+I ask for a mend in the module. Where a pixel on a copy finds no cell of any width,
+`lightVoxelPixel` can take the still cells at its place, by `lightAlone` in the space of what stands
+still. Tried in a scratch tree, this lights the cube after each rest, but for dark patches along one
+edge in that frame. The first motion of a run stays dark, where the cube had turned for 23 frames
+before its copy stood. So it may be better to make the cells of a copy in the frame before its
+pixels ask for them.
+
+**The times** in ms with the cube turning at the corner by night and 16,384 rays, two starts each,
+`Renew` over the frames that run the part.
+
+| | before | after |
+|---|---|---|
+| Light, mean | 4.23, 4.22 | 4.46, 4.49 |
+| Light, 99 in 100 | 4.71, 4.66 | 4.82, 5.01 |
+| Light, longest | 5.93, 5.37 | 6.42, 6.20 |
+| `Renew`, first part | 0.56, 0.56 | 0.62, 0.62 |
+| second part | 0.18, 0.19 | 0.21, 0.21 |
+| third part | 0.22, 0.22 | 0.55, 0.57 |
+| fourth part | 0.21, 0.21 | 0.54, 0.57 |
+| `Cast` | 1.45, 1.45 | 1.43, 1.46 |
+| Light at rest | 1.35, 1.35 | 1.38, 1.40 |
+
+**The jump into the room.** By night the picture is within 2 in 100 after 33 or 34 frames on both
+pins. By day nine jumps each come within 5 in 100 after 13 to 77 frames before and 18 to 82 after,
+and within 2 in 100 after 86 to 90 and 77 to 92. The longest frame of the light is 9.5 to 10.1 ms
+before and 9.4 to 10.4 after.
+
+**The views,** eight starts each by night. The corner reads 0.736 to 0.744 of the trace before and
+0.736 to 0.740 after, the street 0.776 to 0.795 and 0.781 to 0.794, at the same distance. The corner
+by day stays at 1.00. Violet spots stand in 4 of 16 pictures by night on each pin, on the awning and
+along the kerb, so they are more frequent than I had said for the module's item 129.
+
+**Rows and memory.** In the main tree 207 rows on the light, the shaders, the norms and the docs
+pass, and two of `PackageContentsTests` fail, since they read an older package here. The 74 held
+rows stand as they did, 60 failed and 14 passed. The two heavy rows take 3,116 and 2,513 MB on the
+processor, 3,054 and 2,448 before. The kernel of the common passes holds 0.57 of the bytes, under
+the row's 0.6. `Renew` in a build of its own would bring that to 0.46 and give the driver about a
+fifth less to make. It is not in this commit, so say if it should come.
+
+**The Windows job** has the limits of 90 and 15 minutes with the comment over them, and BUILDING.md
+names the 90 too. The third job's parts fit, some 131 minutes and 13 before them in 160. In the run
+of `9c2885b4` that job took 29 minutes.
+
 312. **A surface reflects the light of the scene around it (item 403).** For the part of the mirror
 way that meets the scene, the light gathered at the pixel, the lamps' with it, stands in for the
 light along that way, times the closed form for the surface's color, roughness and metal. A metal
