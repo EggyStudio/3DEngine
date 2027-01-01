@@ -137,15 +137,16 @@ does, and `gi.compare ref.png` gives the light of each wall, floor and block in 
 it, with a picture of the difference and the frame's own light beside it. `light.terms 400 300`
 reads a pixel's linear light by the model pass's terms, each drawn alone in turn, the split
 cascades' indirect light, the glow lights', the reflections, the environment's, the ambient
-lights', the lights' own and what the surface gives off, less what the frame holds there with none
-of them, as a fog's light past the surface, beside their sum and the light drawn with every term, so
-a pixel brighter than its surfaces shows which term carries it. `gi.difference ref.png` draws the
-frame against a reference over the window, red where it is brighter and blue where it is darker,
-and the setting `gi.show none` the window again. The setting `gi.again off` leaves out the light
-past the first bounce from the split cascades' store, so light bounces once, `gi.glow off` the small
-emissive surfaces carried as lights, whose light the rays leave out all the same, so what they give
-can be seen and timed, `gi.specular off` the surfaces' reflection of the indirect light, so the
-diffuse light is read apart from it, `gi.points off` a hit's faint glow lights taken as one point at
+lights', the lights' own, what the surface gives off and what it reflects of the scene around, less
+what the frame holds there with none of them, as a fog's light past the surface, beside their sum
+and the light drawn with every term, so a pixel brighter than its surfaces shows which term carries
+it. `gi.difference ref.png` draws the frame against a reference over the window, red where it is
+brighter and blue where it is darker, and the setting `gi.show none` the window again. The setting
+`gi.again off` leaves out the light past the first bounce from the split cascades' store, so light
+bounces once, `gi.glow off` the small emissive surfaces carried as lights, whose light the rays
+leave out all the same, so what they give can be seen and timed, `gi.specular off` the surfaces'
+reflection of the indirect light, so the diffuse light is read apart from it, `gi.points off` a
+hit's faint glow lights taken as one point at
 their middle, so every light takes its own form, and `on` puts each back. The glow lights light each
 pixel straight and a ray's hit takes them by their faces, and the setting `gi.march off` has the
 split's rays take the carried emitters' own light where they meet them in their place, where the

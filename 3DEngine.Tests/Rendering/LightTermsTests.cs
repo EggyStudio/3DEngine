@@ -44,10 +44,13 @@ public sealed partial class LightTermsTests : IDisposable
     }
 
     // The green of the gathered light the model pass gives a pixel.
-    internal static float Gathered(int x, int y, Action draw)
+    internal static float Gathered(int x, int y, Action draw) => Green(x, y, draw, "indirect light")[0];
+
+    // The green of a pixel's light by each of the terms whose names end so.
+    internal static float[] Green(int x, int y, Action draw, params string[] terms)
     {
-        var line = Line().Matches(Terms(x, y, draw)).Single(m => m.Groups["what"].Value.EndsWith("indirect light"));
-        return float.Parse(line.Groups["g"].Value, CultureInfo.InvariantCulture);
+        var lines = Line().Matches(Terms(x, y, draw));
+        return [.. terms.Select(term => float.Parse(lines.Single(m => m.Groups["what"].Value.EndsWith(term)).Groups["g"].Value, CultureInfo.InvariantCulture))];
     }
 
     [NeedsVulkanFact(SplitAtWindowSize = true)]

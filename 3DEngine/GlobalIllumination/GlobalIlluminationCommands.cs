@@ -37,7 +37,7 @@ internal static class GlobalIlluminationCommands
             lines.Add(settings.PointsOff
                 ? "a split ray's hit takes every glow light by its own form"
                 : "a split ray's hit takes a glow light giving it under a 32nd of the largest before it as one point");
-        lines.Add("a glossy surface reflects the light from all around alone");
+        lines.Add("a glossy surface reflects the light from all around, and the light gathered at it where its mirror way meets the scene");
         if (gi.Rays is { } traced)
             lines.Add($"the split's rays meet the meshes' triangles through the device's rays, {traced.Count} copies of {traced.Meshes.Count} meshes in {traced.Bytes / 1024.0 / 1024.0:0.00} MB");
         else if (quality == GlobalIllumination.High)

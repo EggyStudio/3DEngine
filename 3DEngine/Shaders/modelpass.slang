@@ -323,7 +323,8 @@ public float3 unlit(float3 albedo)
 // indirect light the pixels gather, 2 the glow lights', 3 the reflection of a mirror's
 // plane, 4 and 5 a reflection probe's capture scattered and reflected, 6 and 7 the environment's, 8
 // and 9 the ambient lights', 10 a directional light's share of the ground's light past the store's
-// reach, 11 and 12 each light's own scattered and reflected, 13 what the surface itself gives off.
+// reach, 11 and 12 each light's own scattered and reflected, 13 what the surface itself gives off,
+// 14 the reflection of the scene around, which the gathered light stands in for.
 // A number past those draws none, which reads what lies over the surface, a fog's light among it.
 public float termTaken(uint only, uint k)
 {
@@ -440,6 +441,7 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
     // until its longest march ends, so a helper's marches cost its drawn lanes, and nothing after
     // the sum takes a derivative of it. The swept light holds the glow lights' with it, so a
     // pixel that took it takes none here.
+    float3 glowLit = float3(0.0);
     if (Glowing && lighting.indirect.x > 0.0 && !(bounces && lightSwept()))
     {
         float4 share = float4(0.0);
@@ -449,7 +451,6 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
             if (share.w == 0.0)
                 share = glowGatheredNear(input, screenPlace(input), max(fieldCell(bouncedField, input.place), 1e-6));
         }
-        float3 glowLit = float3(0.0);
         if (share.w > 0.0)
             glowLit = share.rgb * glowLightsUnhiddenPlaced(input.place, n);
         else if (share.w == 0.0 && !helperLane())
@@ -498,6 +499,8 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
         light.specular += termTaken(only, 7u) * reflects * strength * reflected * specularShare * (1.0 - gloss) * lerp(1.0, skyAlong, held);
     }
 
+    // The part of the gathered light the ambient lights' own reflection stands for.
+    float3 ambient = float3(0.0);
     for (int i = 0; i < min(lighting.count, 16); i++)
     {
         Light lamp = lighting.lights[i];
@@ -516,6 +519,7 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
             float reaches = bounces ? lerp(1.0, saturate(luminance(bouncedHere) / max(luminance(arrived), 1e-5)), held) : 1.0;
             light.diffuse += termTaken(only, 8u) * inOpen * occlusion * diffuseColor * (1.0 - held);
             light.specular += termTaken(only, 9u) * reflects * arrived * occlusion * specularShare * (1.0 - gloss) * reaches;
+            ambient += arrived * reaches;
             continue;
         }
 
@@ -547,6 +551,24 @@ public LitLight litLight(float3 albedo, ModelVertexOutput input, float shadow = 
         // What the surface reflects at its face is not there to scatter diffusely.
         light.diffuse += termTaken(only, 11u) * arrived * diffuseColor * (1.0 - fresnel);
         light.specular += termTaken(only, 12u) * arrived * specular;
+    }
+
+    // The scene a surface reflects outside a probe's box, as far as its mirror way meets the
+    // scene and not the sky. No ray goes along that way, so the light gathered at the pixel, the
+    // lamps' with it, stands for the light along it, less the part the ambient lights' reflection
+    // stands for. The gathered light is a mean over every way, and `stands` is how far that mean
+    // holds for the mirror way. A smooth pane reflects one way alone, which a lamp beside it
+    // seldom lies on, and takes little of it. A rough surface reflects a wider mean and takes up
+    // to half, since under an open sky the gathered light holds the sky's, which a mirror way
+    // that meets the scene does not. A metal takes all of it at any roughness, since it scatters
+    // no light and is black without it. Light read along the mirror way itself takes the place of
+    // `along` with `stands` at 1.
+    if (Bouncing && probe < 0)
+    {
+        float3 along = max((darkened ? creases : occlusion) * (max(bouncedHere, 0.0) * held + glowLit) - occlusion * ambient * held, 0.0);
+        float stands = lerp(0.5 * roughness, 1.0, metallic);
+        float meets = lerp(1.0, 1.0 - skyAlong, held);
+        light.specular += termTaken(only, 14u) * reflects * meets * stands * along * specularShare * (1.0 - gloss);
     }
     return light;
 }

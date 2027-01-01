@@ -1511,7 +1511,23 @@ next cascade about it, each by how much of it the point sees, and of the cascade
 none of those (`splitGatherAbove`). A probe the finest pool refuses asks for the one of the next
 cascade over it in its place. A pixel takes the light of the point nearest it that lies on its own
 surface, else of the nearest of the eight texels about it that took any (`windowGathered` in
-`windowgather.slang`). A render target and each face of a reflection probe gather the same store
+`windowgather.slang`).
+
+The model pass weighs the environment's reflection by the share of the sky along the mirror way. For
+the rest of the way the gathered light, the lamps' with it, stands in for the scene the way meets,
+times the closed form of the lobe for the surface's color, roughness and metal (`ambientReflected`).
+The gathered light is a mean over every way, and how far it holds for the mirror way is said by one
+number beside it, so light read along the way itself could take its place. A surface that is no
+metal takes half the share its roughness says. A smooth pane beside a lamp would otherwise shine
+with a light its mirror way does not lie on, and a rough wall in the shade would reflect the sky's
+light, which the gathered light holds and a mirror way that meets the scene does not. A metal takes
+all of it, since it scatters no light and is black without it. Where ambient lights stand for the
+sky, the part of the gathered light their own reflection holds is left out. By day a street reads up
+to two hundredths over the reference with it and its metals up to a fifth, a lamp post more, since
+the light gathered under an open sky is brighter than the walls a mirror way meets there. By night
+the bars before a lit window read about half the reference's light, with the split less.
+
+A render target and each face of a reflection probe gather the same store
 over their own depth, and their points ask for probes and send rays in the window's frame after.
 
 **Changes of the scene.**
@@ -1641,14 +1657,13 @@ The fog, the probes and the render targets take the light from beyond the probes
 glow lights through the scene's field, as the window does while the store is first filled and after
 a jump of the eye.
 
-Five things of its picture stand open. By night the light of many lamps lies in blotches of their
+Four things of its picture stand open. By night the light of many lamps lies in blotches of their
 colors on walls and floors, faint while the eye rests and far stronger for some frames after a walk.
 Dark dashes run along ledges, by day and by night, and a dark smudge can stand under one. Along the
 edges of bars and reveals some points find no cell of light of their own width, and take the light
-of one four times as wide or of the points about them. Rough metal reflects the light from all
-around alone, as it does with the split, so bars and lamp housings are darker than in the reference.
-And on a mesh that turns among many lamps a face that turns into view holds about half its light for
-some frames, in dark spots, since its cells wait for their turn to ask the lamps again.
+of one four times as wide or of the points about them. And on a mesh that turns among many lamps a
+face that turns into view holds about half its light for some frames, in dark spots, since its cells
+wait for their turn to ask the lamps again.
 
 **Reading it.**
 
@@ -1676,8 +1691,8 @@ Each of these stands in the build. The guide's
   the bound set there before it, for a cause not yet read (`SplitHolds.OverTheGrid`).
 - **Light through leaves.** The field and the solid copies hold a surface that lets light through as
   a solid one, so a ray ends there and the ground under it takes none of the light past it.
-- **The mirror way.** The model pass reads the share of the sky along it and none of the light the
-  probes hold, so a mirror in a room shows the sky as far as that share leaves it.
+- **The mirror way.** The model pass reads the share of the sky along it. For the rest of the way the
+  light gathered at the pixel stands in, so a mirror in a room shows no picture of it.
 - **The air.** The fog reads the finest probes alone, since a coarser one's light starts past a wall
   near it, and they stand near surfaces, so air far from any scatters the sun's light alone.
 - **A wall thinner than a cell.** The field holds it about its middle, and where it stands turned

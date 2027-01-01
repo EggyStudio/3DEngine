@@ -490,12 +490,14 @@ before.
 
 ## Reflections and the sky
 
-A glossy surface reflects the light from all around alone, the environment map's, or a reflection
-probe's capture inside its box, where global illumination is on as where it is off, since the model
-pass reads no light the split cascades hold along the mirror way. A mirror in a room sealed from the
-sky reflects the sky so, as far as the occlusion leaves it, and `gi.state` says so. A surface lying
-in a plane the program sets mirrors the scene drawn from the camera mirrored in it instead, as [A
-mirror plane](materials-light-and-shadows.md#a-mirror-plane) says.
+A surface reflects the environment map's light as far as the sky lies open along its mirror way, or
+a reflection probe's capture inside its box. For the part of the way that meets the scene no ray is
+traced. The light gathered at the pixel stands in for what lies there, the lamps' light with it. A
+rough surface takes up to half of it and a metal takes all of it, so iron bars and lamp housings are
+lit by what lights the wall behind them. A smooth pane that is no metal takes little, and `gi.state`
+says what a glossy surface reflects. A surface lying in a plane the program sets mirrors the scene
+drawn from the camera mirrored in it instead, as [A mirror
+plane](materials-light-and-shadows.md#a-mirror-plane) says.
 
 ## Where it falls short
 
@@ -505,10 +507,8 @@ mirror plane](materials-light-and-shadows.md#a-mirror-plane) says.
   the camera its side behind the eye lies nearer by as much.
 - **Moving meshes.** A mesh that moves reflects and gives light as the boxes the field holds it
   as.
-- **Mirrors.** A glossy surface reflects the light from all around alone, so a mirror in a room
-  sealed from the sky shows the sky as far as the occlusion leaves it.
-- **Metal.** A rough metal scatters no light and reflects the light from all around alone, not the
-  lit walls about it, so iron bars and lamp housings are drawn darker than in the reference.
+- **Mirrors.** A glossy surface shows no picture of the room it stands in. A smooth metal gives the
+  mean light at its place in one even color, and a smooth pane stays darker than the room.
 - **Light through.** The split's rays end at leaves, a hedge or a net as at a solid surface, so the
   ground under them takes none of the light they let through.
 - **Leaves painted on cards.** The split's rays and the distance field take the whole of a surface

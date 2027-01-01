@@ -19,6 +19,7 @@ internal static class LightTermsCommands
         "a reflection probe's capture, scattered", "a reflection probe's capture, reflected",
         "the environment, scattered", "the environment, reflected", "the ambient lights, scattered", "the ambient lights, reflected",
         "the ground's light past the store's reach", "the lights, scattered", "the lights, reflected", "what the surface gives off",
+        "the scene around, reflected",
     ];
 
     // The frames each term is drawn before its pixel is read, so the frame read is one drawn with it.

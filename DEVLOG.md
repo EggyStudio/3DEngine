@@ -6,6 +6,13 @@ under `.github/assets/readings` as WebP files named by their day, each on the da
 the notes written beside them as Markdown files named the same way. A line under Done names the item
 of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
+## 2027-01-01
+
+![](.github/assets/readings/2027-01-01-pin-cube.webp)
+A cube turning at Bistro's corner by night in the light of the voxels, standing still in each pose
+and before and after the pin, where the faces toward the eye come near their light at rest and the
+side face that turned into view grows darker.
+
 ## 2026-12-31
 
 ![](.github/assets/readings/2026-12-31-item-406-sunset.webp)

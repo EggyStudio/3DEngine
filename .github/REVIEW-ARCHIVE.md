@@ -16211,6 +16211,99 @@ at `36cae0c2`.
 
 ## Replies archived
 
+312. **A surface reflects the light of the scene around it (item 403).** For the part of the mirror
+way that meets the scene, the light gathered at the pixel, the lamps' with it, stands in for the
+light along that way, times the closed form for the surface's color, roughness and metal. A metal
+takes all of it and any other surface half the share its roughness says. One number beside the mean
+says how far it holds, so light read along the mirror way can take its place.
+
+| Light over the trace, blocks' distance | before | after |
+|---|---|---|
+| Corner by day, split | 0.984, 0.0616 | 0.997, 0.0576 |
+| Corner by day, voxels | 1.003, 0.0637 | 1.017, 0.0637 |
+| Sponza, split | 0.989, 0.0466 | 1.001, 0.0431 |
+| Sponza, voxels | 0.998, 0.0475 | 1.009, 0.0467 |
+| Corner by night, split | 0.936, 0.0701 | 0.943, 0.0635 |
+| Corner by night, voxels | 0.948, 0.0671 | 0.957, 0.0609 |
+| Street by night, split | 0.855, 0.1713 | 0.869, 0.1604 |
+| Street by night, voxels | 0.904, 0.1511 | 0.920, 0.1427 |
+
+Both conditions hold. The corner by day with the voxels holds the first with nothing to spare,
+0.06373 before and 0.06367 after as means of three starts that lie up to 0.0005 apart.
+
+The same by night without the brightest 2 in 100 of the blocks, which are the lamps themselves.
+
+| Light over the trace, blocks' distance | before | after |
+|---|---|---|
+| Corner by night, split | 0.620, 0.393 | 0.689, 0.328 |
+| Corner by night, voxels | 0.739, 0.368 | 0.828, 0.310 |
+| Street by night, split | 0.640, 0.373 | 0.681, 0.339 |
+| Street by night, voxels | 0.786, 0.304 | 0.832, 0.277 |
+
+**Half the share and the full one.** Put together from terms read apart in one start with the
+voxels, as light over the trace.
+
+| Night | without | half | full |
+|---|---|---|---|
+| Corner, whole picture | 0.948 | 0.957 | 0.965 |
+| Corner, less the brightest | 0.733 | 0.820 | 0.898 |
+| Street, whole picture | 0.896 | 0.911 | 0.925 |
+| Street, less the brightest | 0.755 | 0.805 | 0.847 |
+
+The full share was also drawn on real frames at `a5686d35`. By day with the voxels its distance rose
+from 0.064 to 0.068 at the corner and from 0.0475 to 0.0517 in Sponza, which your first condition
+rules out.
+
+**How much of the fifth comes back.** At the corner by night the first face's reflection is 0.21 of
+the trace's light without the brightest blocks. The split gives back 0.34 of that and the voxels
+0.43. In the street it is 0.15, and 0.28 and 0.32 of it come back.
+
+| Metal pixels over the trace | split before | split after | voxels before | voxels after |
+|---|---|---|---|---|
+| Corner by day | 0.77 | 1.13 | 0.84 | 1.20 |
+| Sponza | 0.41 | 0.90 | 0.46 | 0.98 |
+| Corner by night | 0.00 | 0.59 | 0.00 | 0.99 |
+| Street by night | 0.00 | 0.50 | 0.00 | 0.74 |
+| Window bars by day | 0.09 | 0.59 | 0.36 | 0.90 |
+| Window bars by night | 0.00 | 0.38 | 0.00 | 0.61 |
+
+**What the item asked and does not get.** The pixels about the windows were to read within a tenth
+of the trace or as near as the wall beside them. By day with the voxels the bars do, 0.90 beside
+0.88. By day with the split they read 0.59 beside 0.86, and by night 0.38 and 0.61 beside 1.01 and
+1.03. They are lit and not black, and too dark still. The lamp post by day is too bright, 1.19 with
+the split and 1.37 with the voxels. RENDERING.md says both.
+
+**The model pass** in ms, before and after.
+
+| View | split before | split after | voxels before | voxels after |
+|---|---|---|---|---|
+| Corner by day | 3.73 | 3.73 | 2.38 | 2.40 |
+| Sponza | 1.85 | 1.90 | 2.20 | 2.22 |
+| Corner by night | 13.38 | 13.40 | 2.32 | 2.32 |
+| Street by night | 12.97 | 13.12 | 2.61 | 2.62 |
+
+**The lamps' matte light.** The night's trace with the 64 lit lamps alone holds 0.89 of the one with
+all 130 at the corner and 0.93 in the street. Over that trace the voxels' matte light reads 1.05 and
+0.96, and over all lamps 0.93 and 0.89. So what the voxels lack is mostly the lamps that are not
+among the 64, and nothing is done to the sum. The split reads 0.89 and 0.81 over the 64, so it lacks
+more than those lamps.
+
+**The foot of the street's near post.** The light beside it over that around it is 0.82 in the
+trace. The split goes from 0.96 to 0.88 and the voxels from 1.27 to 1.19, so both come nearer and
+the voxels' foot is still too bright. These are of the whole light, where reply 309 read the matte
+light.
+
+**The cut copies with nothing standing** are 24 copies of two looks of Bistro's, the masked dirty
+glass of windows and the labels of bottles. Both textures hold an alpha of 0 at every pixel, which I
+read from their files. So the window and the trace draw nothing there either, and the store is right
+to let the light pass.
+
+**The rows.** The whole suite in the main tree at the pin of `bfde0d5a` with this change passes
+2,746 rows and skips 63, with the rows of `PackageContentsTests` left out, since the local
+package is old. Two rows in `SceneReflectionTests` are new, one for a metal in the shade beside
+a plain surface in its place and one for a smooth pane beside a rough one, and `LightTermsTests`
+reads the new term. The glow rows pass without the device's rays too.
+
 311. **The pin on the module's `bfde0d5a`, by which the light beside a mover costs less.** It holds
 `5abba74b` and `8b998771`. The engine takes the new default of 16,384 rays beside a mover, and its
 code is unchanged but for the bound of one row.
