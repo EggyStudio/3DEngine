@@ -1602,7 +1602,7 @@ stands in for it, so a closed room shows no sky where the store has too few cell
 What moves is not cut into those boxes. A mesh with its look is filled once in a space of its own
 when it is first drawn moving, and each place it is drawn at is a copy, which the rays walk through
 beside the boxes (`VoxelMovers`, the module's `rc_voxel_copies.slang`). The light about a copy that
-moves is found again, by up to 4,096 rays a frame, so a mesh's shade and the light it sends back go
+moves is found again, by up to 16,384 rays a frame, so a mesh's shade and the light it sends back go
 with it. Once a mesh has come to rest and the boxes are filled with it, its copy goes. A mesh that
 bends, as a skinned one does, is in neither, so the rays pass through it. While anything moves every
 pass of the light has work in each frame, so the light takes longer than in a still world.
@@ -1647,8 +1647,8 @@ Dark dashes run along ledges, by day and by night, and a dark smudge can stand u
 edges of bars and reveals some points find no cell of light of their own width, and take the light
 of one four times as wide or of the points about them. Rough metal reflects the light from all
 around alone, as it does with the split, so bars and lamp housings are darker than in the reference.
-And on a mesh that turns among many lamps dark spots gather on the faces, since its cells wait many
-frames for their turn to ask the lamps again.
+And on a mesh that turns among many lamps a face that turns into view holds about half its light for
+some frames, in dark spots, since its cells wait for their turn to ask the lamps again.
 
 **Reading it.**
 

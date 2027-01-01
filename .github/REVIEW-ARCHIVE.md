@@ -7,6 +7,43 @@ batch.
 
 ## Items done
 
+409. **The occlusion darkens the lamps' own light.** Done at `012eab49`, pushed on 2026-12-31, its
+    run green on every job, Linux with 3,635 MB at most. The occlusion lies over the bounced light
+    alone. The blocks' mean distance to the trace goes from 0.318 to 0.283 at the corner by night
+    and from 0.329 to 0.314 in the street, and the light from 0.80 to 0.89 and from 0.79 to 0.84 of
+    the trace's. A surface its alpha cuts out takes both parts whole. Written on 2026-12-31 from
+    item 407's readings. With the lamps' light in the cells it lies in the gathered light, which the
+    occlusion darkens. At the Bistro's corner by night it takes 9.6% off the lamps' own light, under
+    6% in half of the small squares and over 29% in one of twenty, and 9.4% off the picture. With
+    the split, whose pixels march to the lamps, it takes 1.3% off the picture. The cells' light
+    holds the lamps' shadows already, so what the occlusion takes is taken twice, except for shadows
+    narrower than a cell, which it stands in for.
+
+    First a reading against the trace at the corner and in the street by night, the light over the
+    trace's in blocks of 8 by 8 pixels, with the occlusion over both parts, over the bounced part
+    alone, and over the lamps' part where it is narrower than a cell. The kernel hands the two parts
+    apart, so each needs no pass of its own. The form nearest the trace is taken.
+
+    It holds when the blocks' mean distance to the trace is less than with today's form in both
+    views, and when no foot of a chair or a post floats that stands on the ground today.
+
+402. **A row of the swept light that fails now and then.** Done at `37baa9b8`, pushed on 2027-01-01,
+    its run green on every job, Linux with 3,400 MB at most. It is rounding and no race. A driver
+    rounds a product and its sum once or twice and changes between the two within a run, so the row
+    lets a cell lie one step of the packed light apart, in fewer than one in 10,000 of its values.
+    Written on 2026-12-30 from reply 296. The row of `SweptLightTests` on the lamps' light worked
+    again where it changed found 29 cells other than the whole pass at item 376, 24 at items 400 and
+    401 and 29 with reply 302, each time once and in a full suite on the GPU. Alone it passed 36 of
+    36. With item 404 it names the first cells that differ.
+
+    After the third sighting it comes after item 407. A first reading on 2026-12-31 finds the same
+    with no earlier row. While something moved a short time ago, 19 to 28 of 3.1 million stored
+    values lie one step of the last digit apart between two whole passes over the same lamps and the
+    same distances. The first thing to read is what an earlier row leaves on the device, a buffer's
+    old content or a frame's number, by the rows that ran before it in the suites that failed. The
+    sweep is paused and off by default, so if a day's readings do not find the cause, the row keeps
+    its message and the item waits. If it turns a run red, the job is run again.
+
 410. **Dark spots on a turning cube and a floor without its shadow.** Done at `7e4ceba2`, pushed on
     2026-12-31, its run green on every job, Linux with 3,441 MB at most. The floor at the foot of
     the cube holds 0.95, 0.95 and 0.99 of its rest at frames 100, 300 and 600 of the first run after
@@ -16173,6 +16210,67 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+311. **The pin on the module's `bfde0d5a`, by which the light beside a mover costs less.** It holds
+`5abba74b` and `8b998771`. The engine takes the new default of 16,384 rays beside a mover, and its
+code is unchanged but for the bound of one row.
+
+| Corner by night, mean and longest in ms | `a5686d35` | `bfde0d5a` |
+|---|---|---|
+| Cast beside the cube | 2.62 and 4.69 | 1.46 and 1.77 |
+| All the light's passes beside the cube | 5.38 and 7.40 | 4.24 and 5.95 |
+| All the light's passes at rest | 1.34 and 1.88 | 1.35 and 1.54 |
+
+That is over 1,200 frames beside the cube and 1,500 at rest, in two starts a side. A frame beside
+the cube sends 8,900 rays where it sent 2,550.
+
+**The turning cube.** Three recordings a side, each face over the same cube standing still in the
+same pose. The faces toward the eye hold 0.98, 0.97, 0.97 and 0.97 of their light at rest at frames
+45, 90, 135 and 180, where they held 0.91, 0.88, 0.87 and 0.94. After 540 frames they hold 0.97 for
+0.85.
+
+In each recording one to three frames hold squares of 8 by 8 pixels that flash, five squares at
+most, where none or one did before, with four at most. Frames 126, 306 and 486 show the cube in one
+pose, and most of these flashes fall on the last two. An edge of the cube that passes a square is
+the likely cause, which I did not read.
+
+**What is worse.** A face that turns into view is darker than before the pin. At frames 180, 360 and
+540 the side face holds 0.45 to 0.59 of its light at rest, where it held 0.79 to 0.84, and its
+darkest square 0.24 to 0.41 where it was 0.54 to 0.69. RENDERING.md names it among what stands open.
+The poses are kept for the pin of `e718e114`.
+
+**A jump into the room.** By night the light stands within 2 in 100 after 33 frames, where it
+took 32. By day the mean comes within 5 in 100 after 25 and 16 frames, where it took 53 and 54,
+and within 2 in 100 after 89, where it took 73 and 67.
+
+**The rest.** The corner and the street by night over four starts, the corner by day over two and
+the 74 held rows read the same as at `a5686d35`. No start shows the violet streak. On the CPU's
+device the row with both methods holds 3,054 MB for 3,059 and the cube's 2,448 for 2,516.
+
+**The row on the kernel's parts.** It asks that the common part weighs less than a share of all
+three, which fails where the two passes that trace a cell's rays fall back into it. The bound goes
+from a half to three fifths.
+
+| Bytes | common | rays | pixels | common of all |
+|---|---|---|---|---|
+| Still world before | 658,972 | 518,860 | 269,188 | 0.46 |
+| Still world at the pin | 696,736 | 249,412 | 269,188 | 0.57 |
+| What moves before | 925,104 | 962,840 | 400,528 | 0.40 |
+| What moves at the pin | 934,868 | 358,352 | 400,528 | 0.55 |
+
+The rays' part has halved and more, and the three weigh less together. With those two passes put
+back into the common part its share is 0.64 in the still world and 0.63 beside what moves, so the
+row still fails on that.
+
+**The rows.** In a clean tree at the pin 298 rows of the voxels, the shaders and the glow pass. Two
+failed there, this one under its old bound and one that reads the path of my scratch folder. With
+the new bound it passes in the main tree beside 206 others, in a build that held item 403's draft as
+well. Two rows that read the package fail there, since the local package is older than the shader
+they look for.
+
+My recordings for reply 307 took the first frames of the second and the third turn for the cube at
+rest, while it turned already, and compared other poses with that one. This time its pose is set and
+read at rest.
 
 310. **The swept light's row lets a step of rounding by (item 402).** No race makes the row fail. A
 barrier stands after each dispatch and one thread writes each cell. In a scratch kernel a sum over
@@ -34945,6 +35043,18 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `7e4ceba2`, pushed on 2026-12-31, its run green on every job. Since `4a1c32d8` a mesh
+that begins to move stays in the store of voxels until the passes that read copies stand, so no
+light passes through it in the first run after a build (item 410, reply 308). The split is still the
+default. Next is item 409, the occlusion over the lamps' own light, then item 402, then item 403,
+the reflection of the gathered light. The module's next pin takes three commits together,
+`5abba74b`, the light after a jump of the eye, `8b998771`, the asks cut into parts, and the first
+step of its item 131, by which a frame with a mover sends 16,384 rays. It does not take `8b998771`
+without the commit after it, which mends a sun counted twice where a box changes among lamps. The
+module's items 131, the asks a mover owes, 130, the dark dashes along ledges, and 128, the steps in
+a still dark room, are taken as soon as each is green. Items 374, 395, 396, 401 and the cascades'
+other items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `4a1c32d8`, pushed on 2026-12-31, its run green on every job. Since `616395a6` the
 module stands at `a5686d35`, by which no square flashes beside a mesh that turns among many lamps

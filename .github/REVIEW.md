@@ -1,16 +1,17 @@
 # Review
 
-Reviewed up to `7e4ceba2`, pushed on 2026-12-31, its run green on every job. Since `4a1c32d8` a mesh
-that begins to move stays in the store of voxels until the passes that read copies stand, so no
-light passes through it in the first run after a build (item 410, reply 308). The split is still the
-default. Next is item 409, the occlusion over the lamps' own light, then item 402, then item 403,
-the reflection of the gathered light. The module's next pin takes three commits together,
-`5abba74b`, the light after a jump of the eye, `8b998771`, the asks cut into parts, and the first
-step of its item 131, by which a frame with a mover sends 16,384 rays. It does not take `8b998771`
-without the commit after it, which mends a sun counted twice where a box changes among lamps. The
-module's items 131, the asks a mover owes, 130, the dark dashes along ledges, and 128, the steps in
-a still dark room, are taken as soon as each is green. Items 374, 395, 396, 401 and the cascades'
-other items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `37baa9b8`, pushed on 2027-01-01, its run green on every job. Since `7e4ceba2` the
+screen's occlusion darkens the bounced light of the voxels alone and leaves the lamps' own light as
+it is (item 409, reply 309). `37baa9b8` lets a row of the swept light lie a step of rounding apart
+(item 402, reply 310). The split is still the default. Next is the module's pin, `bfde0d5a`, which
+holds `5abba74b`, the light after a jump of the eye, `8b998771`, the asks cut into parts, and the
+first step of its item 131, by which a frame with a mover sends up to 16,384 rays. Then comes item
+403, the reflection of the gathered light, and after it a pin of `e718e11`, the third step of item
+131, by which the cells of a thing that turns choose their lamps without a ray. The time of `Renew`
+is read with that one. The module's items 131, the asks a mover owes, 130, the dark dashes along
+ledges, 129, the colored blotches, and 128, the steps in a still dark room, are taken as soon as
+each is green. Items 374, 395, 396, 401 and the cascades' other items wait. The heads before it
+stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -795,20 +796,6 @@ changes.
     nothing by night. It is not in, since its look over the hours is not read against two starts of
     one form. Item 404 takes its place. Its kernels are kept.
 
-402. **A row of the swept light that fails now and then.** Written on 2026-12-30 from reply 296. The
-    row of `SweptLightTests` on the lamps' light worked again where it changed found 29 cells other
-    than the whole pass at item 376, 24 at items 400 and 401 and 29 with reply 302, each time once
-    and in a full suite on the GPU. Alone it passed 36 of 36. With item 404 it names the first cells
-    that differ.
-
-    After the third sighting it comes after item 407. A first reading on 2026-12-31 finds the same
-    with no earlier row. While something moved a short time ago, 19 to 28 of 3.1 million stored
-    values lie one step of the last digit apart between two whole passes over the same lamps and the
-    same distances. The first thing to read is what an earlier row leaves on the device, a buffer's
-    old content or a frame's number, by the rows that ran before it in the suites that failed. The
-    sweep is paused and off by default, so if a day's readings do not find the cause, the row keeps
-    its message and the item waits. If it turns a run red, the job is run again.
-
 403. **The first face's reflection of the gathered light.** Written on 2026-12-30 from reply 297 for
     black metals and widened the same day to every surface. Iron bars, lamp posts and housings stand
     black at Bistro's corner where the trace shows them lit. By day the darkest pixels about the
@@ -837,21 +824,20 @@ changes.
     the blocks under 0.6 of the split's light, 183 to 277 of 6 by 6 pixels, are no more than the
     trace has.
 
-409. **The occlusion darkens the lamps' own light.** Written on 2026-12-31 from item 407's readings.
-    With the lamps' light in the cells it lies in the gathered light, which the occlusion darkens.
-    At the Bistro's corner by night it takes 9.6% off the lamps' own light, under 6% in half of the
-    small squares and over 29% in one of twenty, and 9.4% off the picture. With the split, whose
-    pixels march to the lamps, it takes 1.3% off the picture. The cells' light holds the lamps'
-    shadows already, so what the occlusion takes is taken twice, except for shadows narrower than a
-    cell, which it stands in for.
+411. **Sharp reflections by a ray whose end is lit from the cells.** Written on 2026-12-31, parked
+    until the direction starts it, and not before the voxels' light is the default and item 403
+    stands. The cells hold the light of all bounces, so a path needs one ray to the next surface and
+    reads its light there. They are too coarse for a mirror, a wet road or a contact, where the ray
+    goes against the triangles by the device's own rays (Decision 115).
 
-    First a reading against the trace at the corner and in the street by night, the light over the
-    trace's in blocks of 8 by 8 pixels, with the occlusion over both parts, over the bounced part
-    alone, and over the lamps' part where it is narrower than a cell. The kernel hands the two parts
-    apart, so each needs no pass of its own. The form nearest the trace is taken.
+    In this order. Rough surfaces read the cells and send no ray, by item 403. Smooth ones send one
+    ray a pixel, for the pixels that shine alone, and keep no history. What lies between takes a few
+    rays a pixel behind a setting of its own. A device without rays keeps the first alone. The cost
+    is read before a default is chosen.
 
-    It holds when the blocks' mean distance to the trace is less than with today's form in both
-    views, and when no foot of a chair or a post floats that stands on the ground today.
+    With it goes a reading of the rays through the store of voxels beside the device's rays against
+    a tree over the objects, by time and by what they meet, near by and far off, since an object
+    held once and placed many times needs no cells of the world.
 
 ## Verdicts
 
@@ -1092,4 +1078,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 310 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 311 stand in REVIEW-ARCHIVE.md under Replies archived.

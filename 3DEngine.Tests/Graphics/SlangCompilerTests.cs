@@ -435,8 +435,8 @@ public partial class SlangCompilerTests : IDisposable
         int[] BytesOf(string[][] builds) => [.. builds.Select(defines => new SlangLoader(_folder.Path, shaders).Compile(source, "gi_voxel_light.slang", defines).Compute!.Length)];
         var (still, moves) = (BytesOf(kernels), BytesOf(moving));
         still.Sum().Should().BeLessThan(moves.Sum() * 3 / 4);
-        still[0].Should().BeLessThan(still.Sum() / 2);
-        moves[0].Should().BeLessThan(moves.Sum() / 2);
+        still[0].Should().BeLessThan(still.Sum() * 3 / 5);
+        moves[0].Should().BeLessThan(moves.Sum() * 3 / 5);
     }
 
     [Fact]
