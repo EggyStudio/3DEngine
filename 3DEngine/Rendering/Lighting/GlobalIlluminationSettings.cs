@@ -49,9 +49,9 @@ internal sealed class GlobalIlluminationSettings
     public bool SweptLight { get; set; }
 
     /// <summary>
-    /// Whether the window's bounced light is taken from the still world kept as voxels in place
-    /// of the split cascades, on a device that makes its kernels, the fog, the probes and the
-    /// render targets then taking the light from beyond the probes alone. No program reaches it.
+    /// Whether the bounced light of the window, the render targets and the probes' faces is taken
+    /// from the world kept as voxels in place of the split cascades, on a device that makes its
+    /// kernels, the fog then taking the light from beyond the probes. No program reaches it.
     /// </summary>
     public bool VoxelLight { get; set; }
 

@@ -154,8 +154,10 @@ internal sealed partial class GlobalIlluminationRenderer : IIlluminationPasses, 
             || !Matrix4x4.Invert(camera, out _)) return;
         var targets = renderWorld.TryGet<TargetIllumination>();
         if (targets is null) renderWorld.Set(targets = new TargetIllumination());
-        var surface = HoldView(renderContext, renderWorld, device, id, depth, size, camera, gather: true);
-        targets.ByTarget[id] = new IlluminationBinding(_lights, field.Field, _glowMarched, surface);
+        var occlusion = renderWorld.TryGet<AmbientOcclusionSettings>() is { On: true }
+            ? renderWorld.TryGet<TargetOcclusion>()!.Images.GetValueOrDefault(id)?.View : null;
+        var surface = HoldView(renderContext, renderWorld, device, id, depth, size, camera, gather: true, occlusion);
+        targets.ByTarget[id] = new IlluminationBinding(_lights, field.Field, _glowInGather ? 0 : _glowMarched, surface);
     }
 
     /// <summary>

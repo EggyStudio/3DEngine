@@ -17,6 +17,10 @@ internal sealed partial class GlobalIlluminationRenderer
     private VoxelBoxes? _voxelBoxes;
     private VoxelLightFrames? _voxelFrames;
 
+    // What the frame of the light ran with, which a view drawn beside the window after it is lit
+    // with, or none where it did not run, and whether the copies of what moves were read.
+    private (long Frame, GlobalIlluminationStages.VoxelLit Lit, GpuSceneField Field, bool Copies)? _voxelRan;
+
     // What moves in the store, from the first frame in which a mesh moves and the light can read
     // it.
     private VoxelMovers? _voxelMovers;
@@ -71,26 +75,56 @@ internal sealed partial class GlobalIlluminationRenderer
     private void NoteVoxels(ReadOnlySpan<byte> lights) => MemoryMarshal.Cast<byte, float>(lights)[..LitFloats].CopyTo(_voxelLit);
 
     // Records the frame's fill of the voxel store and its light over the window's points, which
-    // take the light from beyond the probes alone until every level is filled.
-    private void RunVoxels(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, IImageView environment, ISampler environmentSampler)
+    // take the light from beyond the probes alone until every level is filled. Where the window
+    // has no camera of its own the store lies about the eye of the first view that has one, and
+    // the light runs for the cells the views' points asked for the frame before.
+    private void RunVoxels(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, GpuSceneField field, IImageView environment,
+        ISampler environmentSampler)
     {
-        if (renderWorld.TryGet<WindowView>() is not { } window || renderWorld.TryGet<SceneFieldRenderer>() is not { Plan: { } plan } fields
-            || !FillVoxels(renderContext, renderWorld, device, fields, plan, window.Eye))
+        if (SplitEyeIn(renderWorld) is not { } eye || renderWorld.TryGet<SceneFieldRenderer>() is not { Plan: { } plan } fields
+            || !FillVoxels(renderContext, renderWorld, device, fields, plan, eye))
         {
             if (_surface is not null) _retired.Add((_frame, _surface));
             _surface = null;
             return;
         }
-        if (WindowGather(renderContext, renderWorld, device, split: false) is not { } view) return;
-        _voxelMovers?.Stand(window.Eye, _voxelBoxes!.Corners);
-        var occlusion = renderWorld.TryGet<AmbientOcclusionSettings>() is { On: true } ? renderWorld.TryGet<AmbientOcclusionImage>()?.View : null;
+        _splitHoldsAt = _frame;
+        var window = WindowGather(renderContext, renderWorld, device, split: false);
+        if ((window ?? (_splitViews.Values.FirstOrDefault() is { } held ? Held(held, renderWorld.TryGet<RenderOrigin>()) : null)) is not { } view) return;
+        _voxelMovers?.Stand(eye, _voxelBoxes!.Corners);
+        var occlusion = window is not null && renderWorld.TryGet<AmbientOcclusionSettings>() is { On: true }
+            ? renderWorld.TryGet<AmbientOcclusionImage>()?.View : null;
         Span<float> numbers = stackalloc float[VoxelLightFrames.Floats];
-        _voxelFrames!.Write(numbers, _voxelBoxes!.Corners, _voxelLit, _glowRanked, MemoryMarshal.Read<Matrix4x4>(view.View.AsSpan(160)), window.Eye,
+        _voxelFrames!.Write(numbers, _voxelBoxes!.Corners, _voxelLit, _glowRanked, FromEyeOf(view), eye,
             new Extent2D(view.Surface.Width, view.Surface.Height), renderWorld.TryGet<ModelRenderer>()?.EnvironmentSource, occlusion is not null, _voxelMovers);
-        _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordVoxelLight(renderContext.CommandBuffer, _voxels!, _voxelLight!,
-            new GlobalIlluminationStages.VoxelLit(_lights!, environment, environmentSampler, occlusion), view, numbers, _voxelFrames.Steps, _voxelMovers)));
+        var lit = new GlobalIlluminationStages.VoxelLit(_lights!, environment, environmentSampler, occlusion);
+        _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordVoxelLight(renderContext.CommandBuffer, _voxels!, _voxelLight!, lit, view, numbers,
+            _voxelFrames.Steps, _voxelMovers, seen: window is not null)));
+        _voxelRan = (_frame, lit, field, _voxelMovers is { Read: true });
         // The cells gave the pixels the small emitters' light with the bounced.
         _glowInGather = true;
+    }
+
+    private bool GathersVoxels => _voxelRan?.Frame == _frame && _voxelLight is not null;
+
+    /// <inheritdoc />
+    public bool MakesAsked => GathersVoxels;
+
+    /// <inheritdoc />
+    public (int Views, long Cells) AskedBefore(IGraphicsDevice device) => _voxelLight?.CountedBy((GraphicsDevice)device, _frame) ?? default;
+
+    // A view's way from clip space back to the way from its eye (ViewBytes).
+    private static Matrix4x4 FromEyeOf(GlobalIlluminationStages.SplitView view) => MemoryMarshal.Read<Matrix4x4>(view.View.AsSpan(160));
+
+    // Records the light the points of a view drawn beside the window take from the cells as the
+    // frame's light left them, and where it counts what they asked for.
+    private void LightView(RenderContext renderContext, GraphicsDevice device, GlobalIlluminationStages.SplitView view, Vector3 eye, IImageView? occlusion, bool counts)
+    {
+        var ran = _voxelRan!.Value;
+        Span<float> numbers = stackalloc float[VoxelLightFrames.ViewFloats];
+        VoxelLightFrames.WriteView(numbers, FromEyeOf(view), eye, new Extent2D(view.Surface.Width, view.Surface.Height), occlusion is not null);
+        _retired.Add((_frame, GlobalIlluminationStages.Of(device).RecordVoxelView(renderContext.CommandBuffer, _voxels!, _voxelLight!,
+            ran.Lit with { Occlusion = occlusion }, view, numbers, ran.Copies, counts ? _voxelLight!.CountIn(_frame) : null)));
     }
 
     // Records what the frame fills of the voxel store, its buffers made once the field holds the
@@ -200,6 +234,8 @@ internal sealed partial class GlobalIlluminationRenderer
         RetireVoxel(_voxels);
         RetireVoxel(_voxelMeshes);
         RetireVoxel(_voxelLight);
+        if (_voxelFrames is not null) ForgetViews();
+        _voxelRan = null;
         (_voxels, _voxelMeshes, _voxelLight, _voxelScene, _voxelBoxes, _voxelFrames, _voxelMovers) = (null, null, null, null, null, null, null);
         _voxelChanges.Clear();
     }

@@ -271,10 +271,12 @@ internal sealed unsafe partial class GlobalIlluminationStages
     /// the light each point of <paramref name="view"/> takes, the lamps' own with it, its share
     /// of the sky and its normal. The copies of <paramref name="movers"/> are laid into their
     /// grids before the light. What the passes write is left ready for the model pass to read.
+    /// Where the window draws nothing, <paramref name="view"/> is one that was drawn in the frame
+    /// before and <paramref name="seen"/> is false, and its points are not read again.
     /// </summary>
     /// <returns>What the recording holds, to free once no frame in flight reads it.</returns>
     public IDisposable RecordVoxelLight(ICommandBuffer commandBuffer, GpuVoxelStore store, GpuVoxelLight light, in VoxelLit lit, SplitView view,
-        ReadOnlySpan<float> numbers, IReadOnlyList<VoxelLightStep> steps, VoxelMovers? movers = null)
+        ReadOnlySpan<float> numbers, IReadOnlyList<VoxelLightStep> steps, VoxelMovers? movers = null, bool seen = true)
     {
         var run = new ProbeRun(this, device, commandBuffer, [(VoxelLightStage, 1)]);
         var cmd = run.Commands;
@@ -308,6 +310,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
         var reads = movers is { Read: true };
         foreach (var step in steps)
         {
+            if (step.Pass == VoxelLightPass.Pixels && !seen) continue;
             var stage = VoxelLightStage + (int)step.Pass + (reads && CopiesRead.Contains(step.Pass) ? VoxelLightPasses : 0);
             api.vkCmdBindPipeline(cmd, VkPipelineBindPoint.Compute, GiStages[stage].Pipeline);
             api.vkCmdDispatch(cmd, (uint)step.GroupsX, (uint)step.GroupsY, 1);
@@ -316,6 +319,55 @@ internal sealed unsafe partial class GlobalIlluminationStages
         }
         TurnGathered(cmd, view.Surface, written: false);
         return run;
+    }
+
+    /// <summary>
+    /// Records the light each point of <paramref name="view"/> takes, a view drawn beside the
+    /// window after the frame's light in <paramref name="store"/> (<see
+    /// cref="RecordVoxelLight"/>), by the frame's numbers but for <paramref name="numbers"/>, its
+    /// own (<see cref="VoxelLightFrames.WriteView"/>). The cells its points do not find are made
+    /// in the frame after, and where <paramref name="count"/> gives a buffer and a place in it,
+    /// the asks before it and after it are copied there.
+    /// </summary>
+    /// <returns>What the recording holds, to free once no frame in flight reads it.</returns>
+    public IDisposable RecordVoxelView(ICommandBuffer commandBuffer, GpuVoxelStore store, GpuVoxelLight light, in VoxelLit lit, SplitView view,
+        ReadOnlySpan<float> numbers, bool copies, (IBuffer To, ulong At)? count)
+    {
+        // The view's shadow maps, its depth and its occlusion stand before its light, so the mark
+        // after it holds its pass alone.
+        MarkGlobalIllumination(commandBuffer, "view_depth");
+        var run = new ProbeRun(this, device, commandBuffer, [(VoxelLightStage, 1)]);
+        var cmd = run.Commands;
+        var api = device.Api;
+        var readers = VkPipelineStageFlags2.VertexShader | VkPipelineStageFlags2.FragmentShader | VkPipelineStageFlags2.ComputeShader;
+        device.MemoryBarrier(cmd, readers | VkPipelineStageFlags2.Transfer, VkAccessFlags2.UniformRead | VkAccessFlags2.TransferRead,
+            VkPipelineStageFlags2.Transfer, VkAccessFlags2.TransferWrite);
+        WriteView(cmd, view.Surface, view.View);
+        fixed (float* data = numbers)
+            api.vkCmdUpdateBuffer(cmd, ((VulkanBuffer)light.Numbers).Buffer, 4 * VoxelLightFrames.ViewAt, (ulong)numbers.Length * 4, data);
+        if (count is var (before, first)) CopyAsks(cmd, light, before, first);
+        AfterVoxels(cmd);
+        TurnGathered(cmd, view.Surface, written: true);
+        var set = VoxelLightSet(run, store, light, lit, view);
+        api.vkCmdBindDescriptorSets(cmd, VkPipelineBindPoint.Compute, GiStages[VoxelLightStage].Layout, 0, 1, &set, 0, null);
+        api.vkCmdBindPipeline(cmd, VkPipelineBindPoint.Compute, GiStages[VoxelLightStage + (int)VoxelLightPass.Pixels + (copies ? VoxelLightPasses : 0)].Pipeline);
+        api.vkCmdDispatch(cmd, (view.Surface.Width + 7) / 8, (view.Surface.Height + 7) / 8, 1);
+        AfterVoxels(cmd);
+        if (count is var (after, second))
+        {
+            CopyAsks(cmd, light, after, second + 4);
+            device.MemoryBarrier(cmd, VkPipelineStageFlags2.Transfer, VkAccessFlags2.TransferWrite, VkPipelineStageFlags2.Host, VkAccessFlags2.HostRead);
+        }
+        MarkGlobalIllumination(commandBuffer, "gi_voxel_light_view");
+        TurnGathered(cmd, view.Surface, written: false);
+        return run;
+    }
+
+    // Copies how many asks the lists hold into a buffer at a place.
+    private void CopyAsks(VkCommandBuffer cmd, GpuVoxelLight light, IBuffer to, ulong at)
+    {
+        var asks = new VkBufferCopy { dstOffset = at, size = 4 };
+        device.Api.vkCmdCopyBuffer(cmd, ((VulkanBuffer)light.Lists).Buffer, ((VulkanBuffer)to).Buffer, 1, &asks);
     }
 
     // Writes the frame's copies and the things' rows where one came, in parts of what one command

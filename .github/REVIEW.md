@@ -1,17 +1,17 @@
 # Review
 
-Reviewed up to `333b5a05`, pushed on 2027-01-02, its run green on every job. Since `37baa9b8` the
-engine takes the module's `bfde0d5a`, by which the light beside a thing that moves costs 4.24 ms in
-place of 5.38 (reply 311), and a surface reflects the light gathered at it where its mirrored way
-meets the scene, so black metal is lit (item 403, reply 312). `333b5a05` takes the module's
-`e718e11`, by which a face that turns into view keeps nearly all of its light (reply 313). The split
-is still the default. Next is item 365 with what the voxels lack before they are it, a figure's
-skinned mesh first, then fog, probes and render targets, and spot lights and the bounces' gain once
-the module has its item 134. The pins of the module's items 131, the asks a mover owes, 133, the
-dark frame of a mesh that begins to move, 134, 130, the dark dashes along ledges, 129, the colored
-blotches, 128, the steps in a still dark room, and 132, the light along the mirrored way, come in
-between as each is green. Items 374, 395, 396, 401 and the cascades' other items wait. The heads
-before it stand in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `02490d8c`, pushed on 2027-01-02, its run green on every job. Since `333b5a05` a
+model file's loader keeps the corners of a figure's parts with their own bones, so a part keeps its
+width where the figure bends (reply 314), and a figure that a skeleton bends stands in the voxels'
+light in sixteen parts at most and shades the ground it walks on (reply 315). The split is still the
+default. Next is item 365 with what the voxels lack before they are it, the render targets and the
+probes' faces first, then the fog once the module has its item 135, the light of the air, and spot
+lights and the bounces' gain once it has its item 134. The pins of the module's items 131, the asks
+a mover owes, 133, the dark frame of a mesh that begins to move, 130, the dark dashes along ledges
+and the dark patches on a figure's faces, 134, 135, 129, the colored blotches, 128, the steps in a
+still dark room, and 132, the light along the mirrored way, come in between as each is green. Items
+374, 395, 396, 401 and the cascades' other items wait. The heads before it stand in
+REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -675,19 +675,30 @@ changes.
     20 to 24 frames of 0.32 ms more. The module's `f47d55d7` mends a cause of it, so the asks are
     counted again at both views with the commit that carries it.
 
-    What is left, in this order. The glow lights are in the cells since `616395a6` (item 407). A
-    skinned mesh casts no shade in this light yet. Its joints are merged up their tree into at most
-    16 parts a figure, each filled once at rest and carried where its joint goes, a triangle between
-    two parts filled in both. It holds when the ground about a walking figure reads 0.95 to 1.05 of
-    the same pose as a still mesh with no square under 0.9, its own faces 0.9 to 1.1, and one figure
-    takes at most 0.5 ms over the turning cube. 4 and 16 figures are read.
+    What is left, in this order. The glow lights are in the cells since `616395a6` (item 407), and a
+    figure that a skeleton bends since `de6cb060` (reply 315). One walking figure takes 1.6 ms over
+    the turning cube for an aim of 0.5, sixteen take 3.4. The module's one box about all that moves
+    in a turn and its thread a ray are to bring it down. At the pin of the trail the walk is read
+    again, nine of ten squares of the ground about it 0.85 to 1.15 of the still mesh and none under
+    0.7. The figure's own faces, 0.64 of the trace, go with the module's item 130 and hold 0.9 to
+    1.1 then.
 
-    Then fog, probes and render targets, after which the distance field stands still where nothing
-    asks for it, whose update makes the slowest frames of Sponza's walk, 12 to 13 ms. Spot lights, a
-    point light's range and the bounces' gain come with the module's item 134. A spot light's
-    bounced light holds 0.95 to 1.05 of the trace outside of its cone, and at gains of 0, 1 and 2 a
-    floor under a panel the same of the split's. Faint blotches of a few hundredths on the faces of
-    what moves are read against the split on the same faces.
+    The render targets and the probes' faces come first, the pixels' pass run over each with its own
+    eye and size. A target from the window's eye holds 0.98 to 1.02 of the window by night and by
+    day, and the window with one beside it the same of itself. A probe's faces hold 0.95 to 1.05 of
+    a target in their place. The whole light takes at most 0.3 ms more at rest beside the target's
+    own pixels, which cost no more each than the window's. Without one nothing changes in time or
+    memory. What a target drawn in every 30th frame holds, and one 30 and one 200 units away, stand
+    in RENDERING.md.
+
+    The fog waits for the module's item 135, the light of the air, and takes the light from beyond
+    the probes until then. It asks for the cells in front of the depth alone, and its bars are the
+    item's with at most 0.5 ms more than today. After these the distance field stands still where
+    nothing asks for it, whose update makes the slowest frames of Sponza's walk, 12 to 13 ms. Spot
+    lights, a point light's range and the bounces' gain come with the module's item 134. A spot
+    light's bounced light holds 0.95 to 1.05 of the trace outside of its cone, and at gains of 0, 1
+    and 2 a floor under a panel the same of the split's. Faint blotches of a few hundredths on the
+    faces of what moves are read against the split on the same faces.
 
     Before it is the default, no frame makes a list anew. The lists of the lamps, of the boxes' next
     step and of what moves are kept, and a row draws frames with something that moves and holds that
@@ -837,7 +848,7 @@ changes.
 
 ## Verdicts
 
-Verdicts up to 166 and Verdicts 168 to 174 are settled and stand in REVIEW-ARCHIVE.md under Verdicts
+Verdicts up to 166 and Verdicts 168 to 175 are settled and stand in REVIEW-ARCHIVE.md under Verdicts
 settled.
 
 167. **Run 52108007656 of `1bb7dc5e`, red on linux (order) alone.** No test failed. The suite passed
@@ -849,17 +860,6 @@ settled.
     suite has stood near its limit since `f89f2330` brought that row, 4,068 MB in the run of
     `add5c8d7`. The job run again passed all 2,450, holding 3,836 MB at most. The cause is read in
     item 382, and the limit is not raised.
-
-175. **Run 53234082780 of `8b72e18e`, red on macos (3) alone.**
-    `A_Skinned_Model_Posed_Mid_Clip_Matches_Its_Reference` read 2.2% of the pixels apart for the 2%
-    it allows. The reference shows the arm with the elbow's corner drawn over from the one box to
-    the other, as the loader gave it before, and the frame shows the forearm at its whole width, as
-    the commit means it to. The other devices read the same difference under the bound, and macOS
-    draws the lines of the grid a little apart beside it.
-
-    The picture is drawn anew in the commit after `de6cb060`. A commit that changes what a picture
-    of reference shows draws it anew in the same commit, also where every device passes under the
-    bound.
 
 ## Decisions
 
@@ -1085,4 +1085,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 315 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 316 stand in REVIEW-ARCHIVE.md under Replies archived.

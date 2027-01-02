@@ -12,7 +12,16 @@ internal sealed class GpuVoxelLight : IDisposable
 {
     private static readonly string[] Names = ["cells", "links", "light", "table", "lists"];
 
-    private GpuVoxelLight(IBuffer[] held, IBuffer numbers, IBuffer copies) => (Held, Numbers, Copies) = (held, numbers, copies);
+    // How many asks the lists held before and after each of a frame's views, kept to be read once
+    // the frame is done, and how many views each of the frames in flight counted.
+    private readonly IBuffer[] _down;
+    private readonly (long Frame, int Views)[] _counted;
+
+    private GpuVoxelLight(IBuffer[] held, IBuffer numbers, IBuffer copies, IBuffer[] down)
+    {
+        (Held, Numbers, Copies, _down) = (held, numbers, copies, down);
+        _counted = new (long, int)[down.Length];
+    }
 
     /// <summary>
     /// The light's cells, their links, what they send, the table they are found in and its lists,
@@ -27,6 +36,45 @@ internal sealed class GpuVoxelLight : IDisposable
     public IBuffer Copies { get; }
 
     /// <summary>
+    /// The light's lists, whose first uint is the asks of the frame so far, two for each cell a
+    /// point did not find.
+    /// </summary>
+    public IBuffer Lists => Held[^1];
+
+    /// <summary>
+    /// The most views of a frame whose asks are counted, the faces of a probe.
+    /// </summary>
+    public const int MostCounted = 6;
+
+    /// <summary>
+    /// The buffer the asks before and after a view are copied to in <paramref name="frame"/> and
+    /// where in it, or none where the frame counts as many views as it can already.
+    /// </summary>
+    public (IBuffer To, ulong At)? CountIn(long frame)
+    {
+        ref var counted = ref _counted[frame % _counted.Length];
+        if (counted.Frame != frame) counted = (frame, 0);
+        return counted.Views == MostCounted ? null : (_down[frame % _down.Length], (ulong)(8 * counted.Views++));
+    }
+
+    /// <summary>
+    /// How many views the frame counted whose buffers <paramref name="frame"/> takes, and the
+    /// cells they asked for together, asked before <paramref name="frame"/> counts a view of its
+    /// own.
+    /// </summary>
+    public (int Views, long Cells) CountedBy(GraphicsDevice device, long frame)
+    {
+        var slot = frame % _counted.Length;
+        var (by, views) = _counted[slot];
+        if (views == 0 || by != frame - _counted.Length) return default;
+        var sum = 0L;
+        var asks = MemoryMarshal.Cast<byte, uint>(device.Read(_down[slot]));
+        for (int i = 0; i < views; i++) sum += (asks[2 * i + 1] - asks[2 * i]) / 2;
+        device.Unmap(_down[slot]);
+        return (views, sum);
+    }
+
+    /// <summary>
     /// Whether no frame has worked it out yet, so the first clears what its memory held.
     /// </summary>
     public bool Anew { get; set; } = true;
@@ -39,7 +87,7 @@ internal sealed class GpuVoxelLight : IDisposable
     {
         var held = Names.Select(name =>
         {
-            var made = device.CreateBuffer(new BufferDesc((ulong)shape.Bytes[name], BufferUsage.Storage | BufferUsage.TransferDst));
+            var made = device.CreateBuffer(new BufferDesc((ulong)shape.Bytes[name], BufferUsage.Storage | BufferUsage.TransferDst | BufferUsage.TransferSrc));
             device.Name(made, $"Voxel light's {name}");
             return made;
         }).ToArray();
@@ -47,7 +95,13 @@ internal sealed class GpuVoxelLight : IDisposable
         device.Name(numbers, "Voxel light's numbers");
         var copies = device.CreateBuffer(new BufferDesc(4 * (ulong)VoxelMovers.Shape.Uints, BufferUsage.Storage | BufferUsage.TransferDst));
         device.Name(copies, "Voxel light's copies");
-        return new GpuVoxelLight(held, numbers, copies);
+        var down = new IBuffer[GpuTextures.RetireFrames];
+        for (int i = 0; i < down.Length; i++)
+        {
+            down[i] = device.CreateBuffer(new BufferDesc(8 * MostCounted, BufferUsage.TransferDst, CpuAccessMode.Read));
+            device.Name(down[i], "Voxel light's asks read");
+        }
+        return new GpuVoxelLight(held, numbers, copies, down);
     }
 
     /// <inheritdoc />
@@ -56,6 +110,7 @@ internal sealed class GpuVoxelLight : IDisposable
         Numbers.Dispose();
         Copies.Dispose();
         foreach (var buffer in Held) buffer.Dispose();
+        foreach (var buffer in _down) buffer.Dispose();
     }
 }
 
@@ -82,6 +137,13 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
     // Where the numbers lie, in floats.
     private const int StoreAt = 28, EyeAt = 32, CornerAt = 36, RightAt = 40, DownAt = 44, AheadAt = 48, SizeAt = 52, ShapeAt = 56, AsksAt = 60, WidthsAt = 64,
         TurnAt = 68, BoxesAt = 72, SunAt = 136, CopiesAt = 144, DrawnAt = 148, LampsAt = 156;
+
+    /// <summary>
+    /// Where the numbers of the view whose points are read lie in the frame's, in floats, and how
+    /// many they are, which a view drawn beside the window has of its own (<see
+    /// cref="WriteView"/>).
+    /// </summary>
+    public const int ViewAt = EyeAt, ViewFloats = SizeAt + 2 - EyeAt;
 
     // Where the frame's lights lie among the floats of theirs (gi.slang), the sun's way and its
     // color, the sky's color with whether an environment map colors it, their count and the first
@@ -164,20 +226,7 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
         var uints = MemoryMarshal.Cast<float, uint>(to);
         for (int l = 0; l < corners.Count; l++) Put(to, 4 * l, corners[l], store.CellOf(l));
 
-        Vector3 Way(float x, float y)
-        {
-            var way = Vector4.Transform(new Vector4(x, y, 0.5f, 1), fromEye);
-            return new Vector3(way.X, way.Y, way.Z) / way.W;
-        }
-        var ahead = Vector3.Normalize(Way(0, 0));
-        // The way through a place of the picture to the plane a length of 1 ahead.
-        Vector3 Flat(float x, float y) => Way(x, y) is var way ? way / Vector3.Dot(way, ahead) : default;
-        var corner = Flat(-1, -1);
-        Put(to, EyeAt, eye, (Flat(0, 1) - Flat(0, -1)).Length() / PixelsHigh);
-        Put(to, CornerAt, corner, Settings.Band);
-        Put(to, RightAt, (Flat(1, -1) - corner) / size.Width, Settings.Kept);
-        Put(to, DownAt, (Flat(-1, 1) - corner) / size.Height, Settings.Noises);
-        Put(to, AheadAt, ahead, occluded ? 1 : 0);
+        WriteEye(to.Slice(ViewAt, ViewFloats), fromEye, eye, size, occluded, PixelsHigh);
 
         var sunned = given[GivenSun + 3] > 0.5f;
         var way = new Vector3(given[GivenSun], given[GivenSun + 1], given[GivenSun + 2]);
@@ -202,7 +251,7 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
         uints[TurnAt + 3] = (uint)_changes.LampCount;
         (uints[StoreAt], uints[StoreAt + 1], uints[StoreAt + 2], uints[StoreAt + 3]) =
             ((uint)store.Levels, (uint)store.Side, (uint)store.LevelRegions, turn is { Opens: true } ? 1u : 0u);
-        (uints[SizeAt], uints[SizeAt + 1], uints[SizeAt + 2], uints[SizeAt + 3]) = (size.Width, size.Height, _frame++, Anew(to, given, sky) ? 1u : 0u);
+        (uints[SizeAt + 2], uints[SizeAt + 3]) = (_frame++, Anew(to, given, sky) ? 1u : 0u);
         (uints[ShapeAt], uints[ShapeAt + 1], uints[ShapeAt + 2], uints[ShapeAt + 3]) =
             ((uint)Shape.ViewCells, (uint)Shape.EndCells, (uint)Shape.TableSlots - 1, (uint)Shape.Rays);
         (uints[AsksAt], uints[AsksAt + 1], uints[AsksAt + 2], uints[AsksAt + 3]) = ((uint)Shape.Asks, (uint)Settings.JumpAsks, (uint)Settings.JumpFrames, turn is { Moves: true } ? 1u : 0u);
@@ -212,6 +261,50 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
         (to[WidthsAt], to[WidthsAt + 1]) = (Settings.CellPixels, Settings.EndPixels);
         Shape.Steps(_steps, (int)size.Width, (int)size.Height, turn);
     }
+
+    /// <summary>
+    /// Writes the numbers of a view, its eye, the ways through its depth's texels and their
+    /// count.
+    /// </summary>
+    /// <param name="to">The numbers, <see cref="ViewFloats"/> of them.</param>
+    /// <param name="fromEye">Clip space back to the way from the eye.</param>
+    /// <param name="eye">The eye in the world.</param>
+    /// <param name="size">The depth's texels.</param>
+    /// <param name="occluded">Whether the screen's occlusion darkens the bounced light.</param>
+    /// <param name="high">
+    /// The height of the picture whose pixels the width of the cells is measured by.
+    /// </param>
+    private static void WriteEye(Span<float> to, Matrix4x4 fromEye, Vector3 eye, Extent2D size, bool occluded, float high)
+    {
+        Vector3 Way(float x, float y)
+        {
+            var way = Vector4.Transform(new Vector4(x, y, 0.5f, 1), fromEye);
+            return new Vector3(way.X, way.Y, way.Z) / way.W;
+        }
+        var ahead = Vector3.Normalize(Way(0, 0));
+        // The way through a place of the picture to the plane a length of 1 ahead.
+        Vector3 Flat(float x, float y) => Way(x, y) is var way ? way / Vector3.Dot(way, ahead) : default;
+        var corner = Flat(-1, -1);
+        Put(to, EyeAt - ViewAt, eye, (Flat(0, 1) - Flat(0, -1)).Length() / high);
+        Put(to, CornerAt - ViewAt, corner, Settings.Band);
+        Put(to, RightAt - ViewAt, (Flat(1, -1) - corner) / size.Width, Settings.Kept);
+        Put(to, DownAt - ViewAt, (Flat(-1, 1) - corner) / size.Height, Settings.Noises);
+        Put(to, AheadAt - ViewAt, ahead, occluded ? 1 : 0);
+        var uints = MemoryMarshal.Cast<float, uint>(to);
+        (uints[SizeAt - ViewAt], uints[SizeAt + 1 - ViewAt]) = (size.Width, size.Height);
+    }
+
+    /// <summary>
+    /// Writes the numbers of a view drawn beside the window, whose cells are as wide as the
+    /// window's would be there, or as a texel of its depth where that is wider.
+    /// </summary>
+    /// <param name="to">The numbers, <see cref="ViewFloats"/> of them.</param>
+    /// <param name="fromEye">Clip space back to the way from the eye.</param>
+    /// <param name="eye">The eye in the world.</param>
+    /// <param name="size">The depth's texels.</param>
+    /// <param name="occluded">Whether the screen's occlusion darkens the bounced light.</param>
+    public static void WriteView(Span<float> to, Matrix4x4 fromEye, Vector3 eye, Extent2D size, bool occluded) =>
+        WriteEye(to, fromEye, eye, size, occluded, MathF.Min(PixelsHigh, Settings.CellPixels * size.Height));
 
     // Whether the sun, a lamp, the sky or the store changed since the light was last told, a
     // light by a part of its size.

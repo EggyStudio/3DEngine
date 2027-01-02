@@ -1672,9 +1672,38 @@ other. A surface cut out by its alpha, as a leaf on a card is, takes both whole.
 view's normals marks such a surface by the sign of its alpha. The model pass then lays the occlusion
 over the gathered light no second time (`IIlluminationPasses.OccludesGathered`).
 
-The fog, the probes and the render targets take the light from beyond the probes and march to the
-glow lights through the scene's field, as the window does while the store is first filled and after
-a jump of the eye.
+A render target drawn through a camera of its own and each face of a reflection probe take their
+light from the same cells, each over its own depth as it is drawn (`RecordVoxelView`). The cells
+their points do not find are made in the frame after with the window's. A view's cells are as wide
+as the window's would be there, or as a texel of the view's depth where that is wider. The store
+keeps 98,304 of them. At Bistro's corner the window takes some 30,000, a target of 960 by 540 pixels
+that looks the other way 30,000 more and the faces of a probe 12,000, and the window's own light
+stays the same within 1 in 100. The pass of that target takes 0.28 ms of the development GPU, where
+the window's takes 0.83 for four times the points, and the rest of the light 0.23 as without it. A
+cell that no view reads stays for 128 frames while under three quarters of the store's are taken,
+for 48 under seven eighths and for 4 past that, so a target drawn in every 30th frame finds its own
+again until the store is nearly full. Where the cells run short those farthest from the window's eye
+go first.
+
+The boxes lie about the window's eye, or where the window draws nothing through a camera about the
+eye of the first view that does, so a view that stands far off reads coarser cells. Against the
+window standing in the same place a target 33 units away holds 0.97 of the light by night and 0.96
+by day, eight of ten small squares between 0.86 and 1.08, and one 200 units away 0.66 by night and
+1.13 by day, the squares between 0.41 and 2.15. The circular occluders work out the window's
+occlusion alone, so where a program has chosen them a target's bounced light differs from the
+window's by the occlusion. At the corner by day it holds 0.98 of it in all, and with the horizons in
+both the two are the same.
+
+A probe's face is drawn once, and what its points did not find then would stay dark in it. So the
+depths of its six faces are drawn first, a face a frame, and given to the light in each frame until
+their points find all they ask for, 30 frames at most, and each face is then drawn over a depth of
+its own frame (`ModelRenderer.ShowsFaces`). At Bistro's corner they are given for five frames in the
+first pass of a capture and for three in the second, and the probe is ready after 33 frames, in
+which the light takes 2.4 to 2.7 ms.
+
+The fog and the view mirrored in a plane take the light from beyond the probes, and the glow lights
+light neither. The window takes that light too while the store is first filled and after a jump of
+the eye, and marches to the glow lights through the scene's field then.
 
 Six things of its picture stand open. By night the light of many lamps lies in blotches of their
 colors on walls and floors, faint while the eye rests and far stronger for some frames after a walk.
@@ -2074,7 +2103,7 @@ half the fragment's position. A surface cut by its alpha (`cutByAlpha`), as leav
 takes the gathered light without it, since the gather's rays have met the cards around it already,
 and still darkens what stands beside it. At Bistro's corner at 13:41 a tree of such cards, whose
 light all comes from around it, takes 1.6 times the light with the split cascades that it takes
-under the occlusion. Where the window is lit by the voxel store the gathered light holds the
+under the occlusion. Where a view is lit by the voxel store the gathered light holds the
 occlusion already, over its bounced part alone, and `lit` leaves it out there. In Manor's rooms
 Alchemy's term, which the horizons replaced, took
 0.08 ms of the GPU and 0.16 ms of the CPU. The window's occlusion may be worked out by the circular

@@ -12177,6 +12177,17 @@ Closed as read by reply 229, pushed in `ca261661` on 2026-12-18, a review-only c
 
 ## Verdicts settled
 
+175. **Run 53234082780 of `8b72e18e`, red on macos (3) alone.**
+    `A_Skinned_Model_Posed_Mid_Clip_Matches_Its_Reference` read 2.2% of the pixels apart for the 2%
+    it allows. The reference shows the arm with the elbow's corner drawn over from the one box to
+    the other, as the loader gave it before, and the frame shows the forearm at its whole width, as
+    the commit means it to. The other devices read the same difference under the bound, and macOS
+    draws the lines of the grid a little apart beside it.
+
+    The picture is drawn anew in `02490d8c`, whose run is green. A commit that changes what a
+    picture of reference shows draws it anew in the same commit, also where every device passes
+    under the bound.
+
 174. **Run 53197215617 of `93680dc6`, red on windows (3) alone.** No test failed. The part with the
     light of the voxels was ended at ten minutes without a result, in a row that makes the pipelines
     of both methods in turn and was still making them. The runner was slow: a class whose tests are
@@ -16237,6 +16248,57 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+316. **Render targets and probes' faces in the voxels' light.** Each view drawn beside the window
+takes its light from the cells over its own depth after the frame's light, and the cells its points
+miss are made in the frame after. No kernel of the module or of the engine changes. By night such a
+view held no light of the glow lights before, since the model pass leaves them out for the whole
+frame where the cells give them. The sheet is `2027-01-02-target-light.webp`.
+
+**The window comes first.** Its own light holds 1.00 with a target of 960 by 540 that looks the
+other way, by night and by day, and its small squares 0.99 to 1.01. A target of the window's eye and
+size holds 1.00 of the window's light by night and 0.98 by day. What is missing by day is the
+occlusion, since Bistro's window takes the circular occluders and a target has the horizons alone.
+With the horizons in both each square is the same.
+
+**The cells and the times** at Bistro's corner by night, of the 98,304 the store keeps, in ms.
+
+| | Cells | Light | Beside the pixels' passes |
+|---|---|---|---|
+| The window alone | 30,200 | 1.19 to 1.45 | 0.22 |
+| A target that looks away | 60,700 | 1.34 | 0.23 |
+| The same in every 30th frame | 54,900 | 1.30 | 0.37 |
+| While a probe is captured | 42,300 at most | 2.43, 2.68 | 1.45, 1.63 |
+
+The pass over that target takes 0.28 where the window's takes 0.83 for four times the points. By the
+point that is a third more, which misses my bar by 0.07. At the window's size both take 0.83.
+Without a second view the light takes 1.24 to 1.45 by night against 1.31 to 1.40 before. By day the
+pixels' pass ran at two speeds, 2.5 and 2.8 times the occlusion's time. At the faster one the light
+takes 1.38 against 1.34 to 1.37 before. The slower one gives 1.47 and came up before this change by
+night alone.
+
+**A target in every 30th frame** keeps its cells in between. It holds 0.99 to 1.00 of one drawn in
+each frame, and its squares lie 0.83 to 1.16 about it where a second start of that one lies 0.85 to
+1.12.
+
+**Far from the window.** Against the window standing there, a target 33 units away holds 0.97 by
+night and 0.96 by day, and one 200 units away 0.66 and 1.13. RENDERING.md has the squares.
+
+**After a turn** the target is within 2 in 100 of its rest after 64 frames by night, in step with
+the window. By day the window is 1.3 in 100 off after 64 frames and 2.4 after 96, the target 2.2 and
+1.9. Both stand at 0.94 of their rest from the 12th to the 48th frame by day and rise to 1.01 by the
+64th, which lies in the module.
+
+**A probe** draws the depths of its six faces first and asks with all of them until no cell is
+missing, 30 frames at most. That takes five frames in its first pass and three in its second, and it
+is ready after 33. Its faces hold 0.99 to 1.02 of a render texture's light there.
+
+**For your other items.** Depth first in a target's pass takes its node from 1.80 to 0.73 ms by
+night and from 1.90 to 0.85 by day, which goes to item 401. The fog's node stands after the window's
+depth and occlusion, so it can read the depth of its own frame at half the size. The view mirrored
+in a plane still takes the light from beyond the probes and none of the glow lights', and no item
+holds that yet. The whole suite passes on the GPU, and the three new rows pass on lavapipe with
+2,028 MB at most.
 
 315. **Figures in the voxels' light.** A mesh that a skeleton bends stands in the light, cut into at
 most sixteen parts that go with one bone each (`VoxelFigures`). A part is filled once at rest and
@@ -32190,6 +32252,22 @@ The review's working copy is carried as it stands, with the ruling on pairs of c
 
 ## Items closed, parked or shortened
 
+365, its next steps as they stood until 2027-01-02.
+
+    What is left, in this order. The glow lights are in the cells since `616395a6` (item 407). A
+    skinned mesh casts no shade in this light yet. Its joints are merged up their tree into at most
+    16 parts a figure, each filled once at rest and carried where its joint goes, a triangle between
+    two parts filled in both. It holds when the ground about a walking figure reads 0.95 to 1.05 of
+    the same pose as a still mesh with no square under 0.9, its own faces 0.9 to 1.1, and one figure
+    takes at most 0.5 ms over the turning cube. 4 and 16 figures are read.
+
+    Then fog, probes and render targets, after which the distance field stands still where nothing
+    asks for it, whose update makes the slowest frames of Sponza's walk, 12 to 13 ms. Spot lights, a
+    point light's range and the bounces' gain come with the module's item 134. A spot light's
+    bounced light holds 0.95 to 1.05 of the trace outside of its cone, and at gains of 0, 1 and 2 a
+    floor under a panel the same of the split's. Faint blotches of a few hundredths on the faces of
+    what moves are read against the split on the same faces.
+
 What was left of item 365 until 2027-01-02:
 
     What is left, in this order. The glow lights in the cells of the light, by the module's item
@@ -35331,6 +35409,19 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `333b5a05`, pushed on 2027-01-02, its run green on every job. Since `37baa9b8` the
+engine takes the module's `bfde0d5a`, by which the light beside a thing that moves costs 4.24 ms in
+place of 5.38 (reply 311), and a surface reflects the light gathered at it where its mirrored way
+meets the scene, so black metal is lit (item 403, reply 312). `333b5a05` takes the module's
+`e718e11`, by which a face that turns into view keeps nearly all of its light (reply 313). The split
+is still the default. Next is item 365 with what the voxels lack before they are it, a figure's
+skinned mesh first, then fog, probes and render targets, and spot lights and the bounces' gain once
+the module has its item 134. The pins of the module's items 131, the asks a mover owes, 133, the
+dark frame of a mesh that begins to move, 134, 130, the dark dashes along ledges, 129, the colored
+blotches, 128, the steps in a still dark room, and 132, the light along the mirrored way, come in
+between as each is green. Items 374, 395, 396, 401 and the cascades' other items wait. The heads
+before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `37baa9b8`, pushed on 2027-01-01, its run green on every job. Since `7e4ceba2` the
 screen's occlusion darkens the bounced light of the voxels alone and leaves the lamps' own light as

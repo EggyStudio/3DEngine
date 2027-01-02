@@ -59,6 +59,20 @@ internal interface IIlluminationPasses
     bool GathersViews { get; }
 
     /// <summary>
+    /// Whether the light a view's points do not find is made for them in the frames after, as the
+    /// voxel store makes its cells, so a view drawn once is shown ahead until its points find all
+    /// they ask for (<see cref="AskedBefore"/>).
+    /// </summary>
+    bool MakesAsked { get; }
+
+    /// <summary>
+    /// How many faces of a probe were shown in the last frame the device is sure to have drawn,
+    /// and how many cells of light their points asked for then that were not there. Asked before
+    /// the frame shows a face of its own.
+    /// </summary>
+    (int Views, long Cells) AskedBefore(IGraphicsDevice device);
+
+    /// <summary>
     /// The split cascades' store as the window's frame of them left it this frame, which the fog
     /// lights its air from, or none where that frame did not run (<see cref="GathersViews"/>).
     /// </summary>
@@ -77,9 +91,10 @@ internal interface IIlluminationPasses
     /// probes and trace their rays in the window's frame after, and where
     /// <paramref name="gather"/> asks gathers its pixels from their store, which the model pass
     /// reads from <see cref="TargetIllumination"/> by <paramref name="lights"/>, the key the view
-    /// takes its lights by. Nothing is kept where the window's frame of them did not run
-    /// (<see cref="GathersViews"/>). The swept light asks a view for nothing ahead, and holds a
-    /// texel for each of its depth's.
+    /// takes its lights by. Nothing is kept where the window's frame of them did not run (<see
+    /// cref="GathersViews"/>). The swept light asks a view for nothing ahead, and holds a texel
+    /// for each of its depth's, as the voxels' light does, whose cells its points ask for in
+    /// every frame it is given.
     /// </summary>
     void GatherView(RenderContext renderContext, RenderWorld renderWorld, int id, int lights, WindowDepth depth, Extent2D size, Matrix4x4 camera, bool gather);
 }

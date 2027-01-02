@@ -129,10 +129,10 @@ internal sealed class LightingUboPrepare : IPrepareSystem
         // reflection, and a probe's second pass carries on the light of its first.
         var capture = ubo;
         capture.Output.X = 1;
-        // A probe's faces take the indirect light as the window does, each face the split's gather
-        // of its own depth (ModelRenderer.CaptureProbes), none while the store waits for the field.
-        // The view mirrored in a plane takes this buffer with no gather of its own, and so the
-        // light from beyond the probes alone.
+        // A probe's faces take the indirect light as the window does, each face the gather of its
+        // own depth (ModelRenderer.CaptureProbes), none while the split's store waits for the
+        // field. The view mirrored in a plane takes this buffer with no gather of its own, and so
+        // the light from beyond the probes alone.
         capture.Indirect = Indirect(new Extent2D(ModelRenderer.ProbeFaceSize, ModelRenderer.ProbeFaceSize));
         capture.Split = windowUbo.Split;
         if (swept || windowUbo.Split.X > 0) capture.Switches.X = 128;
