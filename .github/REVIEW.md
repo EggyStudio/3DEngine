@@ -850,6 +850,17 @@ settled.
     `add5c8d7`. The job run again passed all 2,450, holding 3,836 MB at most. The cause is read in
     item 382, and the limit is not raised.
 
+175. **Run 53234082780 of `8b72e18e`, red on macos (3) alone.**
+    `A_Skinned_Model_Posed_Mid_Clip_Matches_Its_Reference` read 2.2% of the pixels apart for the 2%
+    it allows. The reference shows the arm with the elbow's corner drawn over from the one box to
+    the other, as the loader gave it before, and the frame shows the forearm at its whole width, as
+    the commit means it to. The other devices read the same difference under the bound, and macOS
+    draws the lines of the grid a little apart beside it.
+
+    The picture is drawn anew in the commit after `de6cb060`. A commit that changes what a picture
+    of reference shows draws it anew in the same commit, also where every device passes under the
+    bound.
+
 ## Decisions
 
 Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones follow.
