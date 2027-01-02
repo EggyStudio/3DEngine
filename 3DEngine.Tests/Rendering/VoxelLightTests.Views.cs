@@ -50,12 +50,10 @@ public sealed partial class VoxelLightTests
     }
 
     // A room of walls half a unit thick, open to the sky at the end toward +z, with a floor or
-    // without one, its walls and its ceiling as much farther out as told. Where they lie between
-    // two rows of cells, as they do at 0, the last bit of a point's place says which row it reads,
-    // and the two rows hold the light of other rays.
-    private static void OpenRoom(Model block, bool floor = true, float wider = 0)
+    // without one. Its walls, its floor and its ceiling lie between two rows of cells.
+    private static void OpenRoom(Model block, bool floor = true)
     {
-        var (side, top, back) = (3 + wider, 3 + wider, -4 - wider);
+        var (side, top, back) = (3, 3, -4);
         if (floor) Block(block, new(-side, -0.5f, back), new(side, 0, 4));
         Block(block, new(-side, top, back), new(side, top + 0.5f, 4));
         Block(block, new(-side - 0.5f, -0.5f, back), new(-side, top + 0.5f, 4));
@@ -134,13 +132,13 @@ public sealed partial class VoxelLightTests
             BeginTextureMode(texture);
             ClearBackground(Color.Black);
             BeginMode3D(under);
-            OpenRoom(block, floor: false, wider: 0.03f);
+            OpenRoom(block, floor: false);
             EndMode3D();
             EndTextureMode();
             ClearBackground(Color.Black);
             BeginMode3D(camera);
-            OpenRoom(block, floor: false, wider: 0.03f);
-            DrawModelEx(polished, new(0, -0.25f, 0), Vector3.UnitY, 0, new(6.06f, 0.5f, 8.06f), Color.White);
+            OpenRoom(block, floor: false);
+            DrawModelEx(polished, new(0, -0.25f, 0), Vector3.UnitY, 0, new(6, 0.5f, 8), Color.White);
             EndMode3D();
             if (path is not null) TakeScreenshot(path);
             EndDrawing();

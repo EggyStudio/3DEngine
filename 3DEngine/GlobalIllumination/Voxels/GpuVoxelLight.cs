@@ -136,7 +136,7 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
 
     // Where the numbers lie, in floats.
     private const int StoreAt = 28, EyeAt = 32, CornerAt = 36, RightAt = 40, DownAt = 44, AheadAt = 48, SizeAt = 52, ShapeAt = 56, AsksAt = 60, WidthsAt = 64,
-        TurnAt = 68, BoxesAt = 72, SunAt = 136, CopiesAt = 144, DrawnAt = 148, LampsAt = 156;
+        TurnAt = 68, BoxesAt = 72, AboutAt = 136, SunAt = 144, CopiesAt = 152, DrawnAt = 156, LampsAt = 164;
 
     /// <summary>
     /// Where the numbers of the view whose points are read lie in the frame's, in floats, and how
@@ -241,12 +241,8 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
         {
             var lights = (moves.Sun ? 1u : 0) | (moves.SunBack ? 2u : 0) | (moves.Lamps ? 4u : 0);
             (uints[TurnAt], uints[TurnAt + 1], uints[TurnAt + 2]) = ((uint)moves.Part, (uint)moves.Boxes.Count, lights);
-            for (int b = 0; b < moves.Boxes.Count; b++)
-            {
-                Put(to, BoxesAt + 8 * b, moves.Boxes[b].Low, moves.Boxes[b].Margin);
-                Put(to, BoxesAt + 8 * b + 4, moves.Boxes[b].High, 0);
-                uints[BoxesAt + 8 * b + 7] = moves.Boxes[b].Copy;
-            }
+            for (int b = 0; b < moves.Boxes.Count; b++) PutBox(to, BoxesAt + 8 * b, moves.Boxes[b]);
+            PutBox(to, AboutAt, moves.About);
         }
         uints[TurnAt + 3] = (uint)_changes.LampCount;
         (uints[StoreAt], uints[StoreAt + 1], uints[StoreAt + 2], uints[StoreAt + 3]) =
@@ -259,7 +255,7 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
         (uints[CopiesAt], uints[CopiesAt + 1], uints[CopiesAt + 2], uints[CopiesAt + 3]) =
             ((uint)copies.Copies, (uint)copies.Things, (uint)copies.Entries, (uint)Settings.MovingRays);
         (to[WidthsAt], to[WidthsAt + 1]) = (Settings.CellPixels, Settings.EndPixels);
-        Shape.Steps(_steps, (int)size.Width, (int)size.Height, turn);
+        Shape.Steps(_steps, (int)size.Width, (int)size.Height, turn, movers is { Copies.Swaps: true });
     }
 
     /// <summary>
@@ -326,6 +322,14 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
         if (anew) _now.CopyTo(_told, 0);
         (_toldSky, _changed) = (sky, false);
         return anew;
+    }
+
+    // A box as the shader reads it, its margin beside its low corner and the copy it is about
+    // beside its high one.
+    private static void PutBox(Span<float> to, int at, in VoxelLightBox box)
+    {
+        Put(to, at, box.Low, box.Margin);
+        Put(to, at + 4, box.High, BitConverter.UInt32BitsToSingle(box.Copy));
     }
 
     private static void Put(Span<float> to, int at, Vector3 value, float w) => (to[at], to[at + 1], to[at + 2], to[at + 3]) = (value.X, value.Y, value.Z, w);

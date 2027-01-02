@@ -1,16 +1,16 @@
 # Review
 
-Reviewed up to `0b4c377b`, pushed on 2027-01-02, its run green on every job. Since `775ca692` the
-horizons of the occlusion reach as far as the radius that is set, 0.5 by default (reply 318). The
-split is still the default. Next is item 414, the first motion of a run, then the pin of the
-module's `0e6bf28c`, which goes from `6475428` there in one commit, then item 415, the dark dots of
-the sun's contact shadow, then item 365 with the lists no frame makes anew, then the depth a target
-draws first, then the fog once the module has its item 135, the light of the air, and spot lights
-and the bounces' gain once it has its item 134. The pins of the module's items 130, the dark dashes
-along ledges and the dark patches on a figure's faces, 134, 135, 140, the lamps of a block of cells,
-129, the colored blotches, 128, the steps in a still dark room, and 132, the light along the
-mirrored way, come in between as each is green. Items 374, 395, 396, 401 and the cascades' other
-items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `a1aa1061`, pushed on 2027-01-02, its run green on every job. Since `0b4c377b` the
+pipelines that read what moves in the voxels are made once the store is shown, so a mesh is read
+from its first step on (reply 319). The split is still the default. Next is the pin of the module's
+`0e6bf28c`, which goes from `6475428` there in one commit, then item 415, the dark dots of the sun's
+contact shadow, then item 365 with the lists no frame makes anew, then the depth a target draws
+first, then the fog once the module has its item 135, the light of the air, and spot lights and the
+bounces' gain once it has its item 134. The pins of the module's items 130, the dark dashes along
+ledges and the dark patches on a figure's faces, 134, 135, 140, the lamps of a block of cells, 129,
+the colored blotches, 128, the steps in a still dark room, and 132, the light along the mirrored
+way, come in between as each is green. Items 374, 395, 396, 401 and the cascades' other items wait.
+The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -858,21 +858,6 @@ changes.
     picture is not drawn anew before. Where another commit takes it over its bound of 2% until then,
     the bound is looked at.
 
-414. **The first motion of a run is seen turned and lit as it stood.** Written on 2027-01-02 from a
-    reading of the module's item 133. From the second frame to the 23rd of the first motion of a run
-    the picture shows a mesh turned while the store holds it where it stood, since the pipelines of
-    the copies are only built then. Its light falls to 0.86 and some blocks lower. They are asked
-    for when the voxels' light is set up and built beside the frames. It holds when the first motion
-    reads as the second, a start takes no longer and the suite takes no more memory where the voxels
-    are off.
-
-    The pipelines are asked for in the first frame that shows the store, and on a device that is the
-    processor itself when a mesh first moves, as before. With an empty driver cache the light comes
-    after 12.78 s for 12.60 and with a filled one after 0.61 for 0.60, and a cube that moves at once
-    is read after 24 frames for 473. The frames beside the making take up to 338 ms with half of the
-    threads, and no more than the 173 of a start's longest is the bound. Three threads are taken
-    where they hold it, and one where they do not.
-
 415. **Four dark dots on the white pillar.** Written on 2027-01-02 from a reading beside item 413.
     In `scene_field_lit` four pixels along the pillar's right edge, at 192 to 194 across and 42, 68,
     92 and 118 down, are 28 to 33 of 255 darker than beside them. They go with the sun's contact
@@ -1121,4 +1106,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 319 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 320 stand in REVIEW-ARCHIVE.md under Replies archived.

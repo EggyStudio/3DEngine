@@ -1619,10 +1619,12 @@ stands in for it, so a closed room shows no sky where the store has too few cell
 What moves is not cut into those boxes. A mesh with its look is filled once in a space of its own
 when it is first drawn moving, and each place it is drawn at is a copy, which the rays walk through
 beside the boxes (`VoxelMovers`, the module's `rc_voxel_copies.slang`). The light about a copy that
-moves is found again, by up to 16,384 rays a frame, so a mesh's shade and the light it sends back go
-with it. Once a mesh has come to rest and the boxes are filled with it, its copy goes. While
-anything moves every pass of the light has work in each frame, so the light takes longer than in a
-still world.
+moves is found again, by up to 32,768 rays a frame, so a mesh's shade and the light it sends back go
+with it. Once a mesh has come to rest and the boxes are filled with it, its copy goes. The cells of
+the light on a copy are not those of the store, so in the frame in which one comes or goes the
+pixels ask for theirs before all other passes, and they are made and lit in that frame
+(`VoxelCopies.Swaps`). While anything moves every pass of the light has work in each frame, so the
+light takes longer than in a still world.
 
 A figure that a skeleton bends is cut into parts that go with one bone each, and each part is such a
 thing (`VoxelFigures`). The bones are merged up the skeleton into sixteen parts at most, the one
@@ -1635,26 +1637,30 @@ the one or the other takes it and not where the skin blends the two. A shape tha
 it rests. So does cloth, or any other mesh whose vertices a program moves itself, until it is
 uploaded again.
 
-By night at Bistro's corner the light takes 6.0 ms on the development GPU while one such figure
-walks, 7.1 with four and 7.7 with sixteen, where it takes 4.4 with a cube that turns and 1.3 to 1.4
+By night at Bistro's corner the light takes 4.9 ms on the development GPU while one such figure
+walks, 5.6 with four and 6.3 with sixteen, where it takes 3.9 with a cube that turns and 1.2 to 1.3
 with nothing that moves. Most of what a figure adds goes to its rays and to `gi_voxel_light_renew`,
 which tests the cells and their links against the boxes of the parts. The shaded ground about a
 figure at rest in a pose holds the light it holds beside a still mesh in that pose, within 3 in 100.
-While the figure walks the light comes behind. That ground then reads 1 to 16 in 100 brighter, and
-dark spots stand where the figure was some frames before.
+While the figure walks the light comes behind. That ground then holds 0.98 to 1.07 of its light at
+three steps of the walk, and up to 96 of some 2,100 small squares of the ground about the figure
+hold less than 0.7. Most of those lie where its shade stood 20 to 60 steps before, and there the
+lamps' own light is short and the bounced light hardly. Within its shade some squares are too bright
+for the same reason.
 
 Each pass of the light is a pipeline of its own, made from the whole of the kernel it stands in, and
-the driver takes time and memory by the size of that kernel. So the light has three kernels
+the driver takes time and memory by the size of that kernel. So the light has four kernels
 (`VoxelLightKernels`), one with the two passes that trace a cell's rays (`CELL_RAYS`), one with the
-pixels' pass (`CELL_PIXELS`) and one with all the others. The passes that send rays, take the pose
-of a cell or ask what shows at a pixel have a second pipeline, which reads the copies and is made
-from the same kernels built once more (`MOVING_COPIES`). Those are asked for once the store is shown
-and made on up to three threads of their own, so no frame waits for them and a mesh that moves once
-they stand is read from its first step on (`GlobalIlluminationStages.ReadsCopies`). A device that is
-the processor itself makes them when a mesh first moves, since the cores that make them draw the
-frames too. Until they stand a mesh that begins to move stays in the store where it stood, and the
-rays pass through one that moved from the start. With an empty driver cache that takes some 9
-seconds and with a filled one a few frames.
+three that choose a cell's lamps (`CELL_LAMPS`), one with the pixels' pass (`CELL_PIXELS`) and one
+with all the others. The passes that send rays, keep the pose of a copy, take that of a cell or ask
+what shows at a pixel have a second pipeline, which reads the copies and is made from the same
+kernels built once more (`MOVING_COPIES`). Those are asked for once the store is shown and made on
+up to three threads of their own, so no frame waits for them and a mesh that moves once they stand
+is read from its first step on (`GlobalIlluminationStages.ReadsCopies`). A device that is the
+processor itself makes them when a mesh first moves, since the cores that make them draw the frames
+too. Until they stand a mesh that begins to move stays in the store where it stood, and the rays
+pass through one that moved from the start. With an empty driver cache that takes some 9 seconds and
+with a filled one a few frames.
 
 The sun, the sky and up to 256 lamps light the store. A lamp is a point light or a glow light, and
 each keeps its place in the module's table from one frame to the next (`VoxelLamps`), since another
@@ -1721,16 +1727,15 @@ The fog takes the light from beyond the probes, and the glow lights do not light
 takes that light too while the store is first filled and after a jump of the eye, and marches to the
 glow lights through the scene's field then.
 
-Six things of its picture stand open. By night the light of many lamps lies in blotches of their
+Five things of its picture stand open. By night the light of many lamps lies in blotches of their
 colors on walls and floors, faint while the eye rests and far stronger for some frames after a walk.
 Dark dashes run along ledges, by day and by night, and a dark smudge can stand under one. Along the
 edges of bars and reveals some points find no cell of light of their own width, and take the light
-of one four times as wide or of the points about them. A mesh that begins to move is dark in one
-frame, the first its copy stands in, since the cells on a copy come the frame after. And on a mesh
-that turns among many lamps a face that has lately turned into view is darker by up to a tenth for
-some frames, in soft spots. The faces of a mesh of a figure's size are too dark, with dark patches on
-open ones. A robot of 43 joints at Bistro's corner by night holds 0.64 of the traced light on its own
-faces and 0.60 as a still mesh in the pose, and the ground about its lower half 0.78 and 0.77.
+of one four times as wide or of the points about them. And on a mesh that turns among many lamps a
+face that has lately turned into view is darker by up to a tenth for some frames, in soft spots. The
+faces of a mesh of a figure's size are too dark, with dark patches on open ones. A robot of 43
+joints at Bistro's corner by night holds 0.64 of the traced light on its own faces and 0.60 as a
+still mesh in the pose, and the ground about its lower half 0.78 and 0.77.
 
 **Reading it.**
 

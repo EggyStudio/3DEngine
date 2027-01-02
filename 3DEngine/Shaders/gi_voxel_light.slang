@@ -4,8 +4,9 @@
 // reflects sees, where the split cascades' gather writes them. Each pipeline is made for one pass
 // by a constant, and a frame binds one set for all. A device takes time and memory for each
 // pipeline by the size of the kernel it is made from, so the passes that trace a cell's rays,
-// Cast and Shade, stand in the build with CELL_RAYS alone and the pixels' in the one with
-// CELL_PIXELS, and the build without a name holds all the others.
+// Cast and Shade, stand in the build with CELL_RAYS alone, those that choose the lamps of a cell,
+// Renew, Choose and Take, in the one with CELL_LAMPS and the pixels' in the one with CELL_PIXELS,
+// and the build without a name holds all the others.
 import gi;
 import facecode;
 import rc_voxel_light;
@@ -25,7 +26,7 @@ static const bool CopiesStand = true;
 #else
 static const bool CopiesStand = false;
 #endif
-static const uint GridsEmptied = 20u, CopiesStood = 21u;
+static const uint GridsEmptied = 23u, CopiesStood = 24u;
 
 // The most levels a store has here.
 static const uint MostLevels = 7u;
@@ -65,6 +66,8 @@ struct VoxelLightNumbers
     // xyz: a box's low corner and its high one. w: the low one's margin and in the bits of the
     // high one's the copy whose places it holds (VoxelLightBox).
     float4 boxes[2u * VoxelLightBoxes];
+    // The box about all of them, laid as each is.
+    float4 about[2];
     // xyz: the way to the sun. w: 1 where there is one.
     float4 sunWay;
     float4 sunLight;
@@ -279,13 +282,17 @@ struct PixelsLamps : IVoxelLamps
 
 struct Boxes : IVoxelLightBoxes
 {
-    VoxelLightBox boxAt(uint index)
+    VoxelLightBox boxAt(uint index) { return boxOf(numbers.boxes[2u * index], numbers.boxes[2u * index + 1u]); }
+
+    VoxelLightBox about() { return boxOf(numbers.about[0], numbers.about[1]); }
+
+    VoxelLightBox boxOf(float4 low, float4 high)
     {
         VoxelLightBox box;
-        box.low = numbers.boxes[2u * index].xyz;
-        box.high = numbers.boxes[2u * index + 1u].xyz;
-        box.margin = numbers.boxes[2u * index].w;
-        box.copy = CopiesStand ? asuint(numbers.boxes[2u * index + 1u].w) : 0u;
+        box.low = low.xyz;
+        box.high = high.xyz;
+        box.margin = low.w;
+        box.copy = CopiesStand ? asuint(high.w) : 0u;
         return box;
     }
 };
@@ -462,9 +469,10 @@ void computeMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID, uint3
     Store store;
     Rays rays = { store };
     Places places = { store };
+    // A thread's place in a picture read in groups of 8 by 8.
+    uint2 at = 8u * group.xy + uint2(local.x & 7u, local.x >> 3);
 #ifdef CELL_PIXELS
     // The pixels' pass by itself, since a barrier stands where every thread of a group comes by.
-    uint2 at = 8u * group.xy + uint2(local.x & 7u, local.x >> 3);
     clearVoxelLooks(GroupClaims(), GroupNotes(), local.x);
     GroupMemoryBarrierWithGroupSync();
     noteVoxelPixel(frame, places, WindowPicture(), GroupClaims(), GroupNotes(), local.x, at);
@@ -478,40 +486,45 @@ void computeMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID, uint3
     switch (lightPass)
     {
 #ifdef CELL_RAYS
-    case 8: castVoxelLinks(shape, frame, places, rays, Lamps(), shares(cells), shares(links), shares(light), shares(lists), i); break;
-    case 9: shadeVoxelEnds(shape, frame, places, rays, Lamps(), shares(cells), shares(links), shares(light), shares(lists), i); break;
+    case 9: castVoxelLinks(shape, frame, places, rays, Lamps(), shares(cells), shares(links), shares(light), shares(lists), i); break;
+    case 11: shadeVoxelEnds(shape, frame, places, rays, Lamps(), shares(cells), shares(links), shares(light), shares(lists), i); break;
+#elif defined(CELL_LAMPS)
+    case 8: chooseVoxelLamps(shape, frame, places, Lamps(), shares(cells), shares(links), shares(light), shares(lists), i); break;
+    case 10: takeVoxelAsks(shape, frame, places, Lamps(), shares(cells), shares(links), shares(light), shares(lists), i); break;
+    case 4:
+        renewVoxelLights(shape, frame, turnOf(), places, Lamps(), Boxes(), shares(cells), shares(links), shares(light), shares(lists), i);
+        break;
 #else
 #ifdef MOVING_COPIES
     case GridsEmptied: emptyVoxelGrids(copyShapeOf(), shares(moverGrids), i); break;
     case CopiesStood: standVoxelCopies(copyShapeOf(), shares(moverGrids), i); break;
+    // A copy comes or goes in a frame that reads the copies, so the still build needs no such pass.
+    case 22: askVoxelPixel(shape, frame, places, WindowPicture(), shares(cells), shares(table), shares(lists), at); break;
 #else
     // The passes that read no copy, which the still build alone holds.
-    case 0:
-        if (i == 0u)
-            turnVoxelLight(shape, frame, shares(lists));
-        break;
     case 5: wantVoxelLinks(shape, frame, shares(cells), shares(links), shares(lists), i); break;
     case 6:
         if (i == 0u)
             cutVoxelLinks(shape, shares(lists));
         break;
     case 7: sendVoxelLinks(shape, frame, shares(cells), shares(links), shares(lists), i); break;
-    case 10: listVoxelEnds(shape, frame, shares(cells), shares(light), shares(lists), i); break;
-    case 13: listVoxelViews(shape, frame, shares(cells), shares(lists), i); break;
-    case 15: pickVoxelViews(shape, frame, shares(cells), shares(light), shares(lists), i); break;
+    case 12: listVoxelEnds(shape, frame, shares(cells), shares(light), shares(lists), i); break;
+    case 15: listVoxelViews(shape, frame, shares(cells), shares(lists), i); break;
+    case 17: pickVoxelViews(shape, frame, shares(cells), shares(light), shares(lists), i); break;
 #endif
+    case 0:
+        if (i == 0u)
+            turnVoxelLight(shape, frame, turnOf(), places, Boxes(), shares(lists));
+        break;
     case 1: claimVoxelLights(shape, places, rays, shares(cells), shares(table), shares(lists), i); break;
     case 2: makeVoxelLights(shape, frame, places, rays, shares(cells), shares(light), shares(table), shares(lists), i); break;
     case 3: tieVoxelLights(shape, frame, places, shares(cells), shares(links), shares(table), shares(lists), i); break;
-    case 4:
-        renewVoxelLights(shape, frame, turnOf(), places, Lamps(), Boxes(), shares(cells), shares(links), shares(light), shares(lists), i);
-        break;
-    case 11: lightVoxelEnds(shape, frame, places, Lamps(), Sky(), shares(cells), shares(links), shares(light), shares(lists), false, i); break;
-    case 12: lightVoxelEnds(shape, frame, places, Lamps(), Sky(), shares(cells), shares(links), shares(light), shares(lists), true, i); break;
-    case 14: gatherVoxelViews(shape, frame, places, Sky(), shares(cells), shares(links), shares(light), shares(lists), i); break;
-    case 16: mixVoxelViews(shape, frame, places, rays, shares(cells), shares(light), shares(table), shares(lists), false, i); break;
-    case 17: mixVoxelViews(shape, frame, places, rays, shares(cells), shares(light), shares(table), shares(lists), true, i); break;
-    case 19: sweepVoxelLights(shape, frame, places, shares(cells), shares(links), shares(table), shares(lists), i); break;
+    case 13: lightVoxelEnds(shape, frame, places, Lamps(), Sky(), shares(cells), shares(links), shares(light), shares(lists), false, i); break;
+    case 14: lightVoxelEnds(shape, frame, places, Lamps(), Sky(), shares(cells), shares(links), shares(light), shares(lists), true, i); break;
+    case 16: gatherVoxelViews(shape, frame, places, Sky(), shares(cells), shares(links), shares(light), shares(lists), i); break;
+    case 18: mixVoxelViews(shape, frame, places, rays, shares(cells), shares(light), shares(table), shares(lists), false, i); break;
+    case 19: mixVoxelViews(shape, frame, places, rays, shares(cells), shares(light), shares(table), shares(lists), true, i); break;
+    case 21: sweepVoxelLights(shape, frame, places, shares(cells), shares(links), shares(table), shares(lists), i); break;
 #endif
     }
 #endif

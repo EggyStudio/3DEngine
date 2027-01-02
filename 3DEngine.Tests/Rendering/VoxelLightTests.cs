@@ -274,10 +274,25 @@ public sealed partial class VoxelLightTests(ITestOutputHelper output) : IDisposa
         int frames = 0;
         for (; early && !Stages.ReadsCopies && frames < 20_000; frames++) Draw(1.5f);
         output.WriteLine($"made {frames} frames later");
-        Draw(1.5f, 1);
+        float turned = 1;
+        Draw(1.5f, turned);
         if (early) Renderer.VoxelMovers.Should().NotBeNull("the first frame it moves in reads its copy");
-        for (; Renderer.VoxelMovers is null && frames < 20_000; frames++) Draw(1.5f, frames % 2);
+        for (; Renderer.VoxelMovers is null && frames < 20_000; frames++) Draw(1.5f, turned = frames % 2);
         Renderer.VoxelMovers.Should().NotBeNull("the pipelines stand in the end");
+        // The store lets go of the cube and its copy stands for it, whose cells of the light are
+        // others. All but a few are made and lit in the frame that reads them first.
+        var held = Rows();
+        for (int frame = 0, past = 0; past < 4 && frame < 200; frame++, past += Renderer.VoxelMovers.Copies.Standing)
+        {
+            Draw(1.5f, turned);
+            var light = Rows();
+            var lit = held.SelectMany(row => row).Zip(light.SelectMany(row => row)).Where(pair => pair.First > 0.05f).ToArray();
+            int dark = lit.Count(pair => pair.Second < 0.5f * pair.First);
+            output.WriteLine($"{dark} of {lit.Length} points dark in frame {frame}, {Renderer.VoxelMovers.Copies.Standing} standing");
+            dark.Should().BeLessThan(lit.Length / 30, "no frame shows the cube without its light");
+            held = light;
+        }
+        Renderer.VoxelMovers.Copies.Standing.Should().Be(1, "the copy stands");
         SetGlobalIllumination(GlobalIllumination.Off);
         Rest(-1.5f, 40);
         Renderer.Voxels.Should().BeNull("the store goes with the light, so it is filled anew where the cube stands");

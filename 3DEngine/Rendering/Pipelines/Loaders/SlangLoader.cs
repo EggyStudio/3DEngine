@@ -100,7 +100,7 @@ internal sealed partial class SlangLoader : IAssetLoader<ShaderProgram>
     /// A build's names are given in this order, since the cache keys a build by them as given.
     /// </remarks>
     internal static readonly string[] Variants = ["RAY_QUERY", "SEEN_HITS", "SEED_HITS", "GLOW_SHARES", "NO_GLOW_LIGHTS", "NO_BOUNCE", "NO_LIGHT_THROUGH", "EIGHT_OCCLUDERS",
-        "SWEEP_WALLS", "SWEEP_STOPS", "SWEEP_LAMPS", "SWEEP_SEND", "SWEEP_WAVE", "SWEEP_READ", "SWEEP_FILL", "MOVING_COPIES", "CELL_RAYS", "CELL_PIXELS"];
+        "SWEEP_WALLS", "SWEEP_STOPS", "SWEEP_LAMPS", "SWEEP_SEND", "SWEEP_WAVE", "SWEEP_READ", "SWEEP_FILL", "MOVING_COPIES", "CELL_RAYS", "CELL_PIXELS", "CELL_LAMPS"];
 
     /// <summary>
     /// The <see cref="Variants"/> built alone and never with another, since each leaves out all
@@ -114,7 +114,7 @@ internal sealed partial class SlangLoader : IAssetLoader<ShaderProgram>
     /// The <see cref="Variants"/> of which a build holds one at most, each the kernel of a part of
     /// its shader's passes the others leave out.
     /// </summary>
-    internal static readonly string[] Apart = ["SEEN_HITS", "SEED_HITS", "GLOW_SHARES", "CELL_RAYS", "CELL_PIXELS"];
+    internal static readonly string[] Apart = ["SEEN_HITS", "SEED_HITS", "GLOW_SHARES", "CELL_RAYS", "CELL_PIXELS", "CELL_LAMPS"];
 
     /// <summary>
     /// The <see cref="Apart"/> whose kernels trace rays and light what they meet, beside one of

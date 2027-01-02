@@ -7,6 +7,24 @@ batch.
 
 ## Items done
 
+414. **The first motion of a run is seen turned and lit as it stood.** Done at `a1aa1061`, pushed on
+    2027-01-02, its run green on every job. Three threads at most make the pipelines, in 7.7 to 9.7
+    s with an empty cache, and the longest frame of a start is 212 ms for 234. A still world holds
+    some 30 MB more, and 120 with an empty cache (reply 319). Written on 2027-01-02 from a reading
+    of the module's item 133. From the second frame to the 23rd of the first motion of a run the
+    picture shows a mesh turned while the store holds it where it stood, since the pipelines of the
+    copies are only built then. Its light falls to 0.86 and some blocks lower. They are asked for
+    when the voxels' light is set up and built beside the frames. It holds when the first motion
+    reads as the second, a start takes no longer and the suite takes no more memory where the voxels
+    are off.
+
+    The pipelines are asked for in the first frame that shows the store, and on a device that is the
+    processor itself when a mesh first moves, as before. With an empty driver cache the light comes
+    after 12.78 s for 12.60 and with a filled one after 0.61 for 0.60, and a cube that moves at once
+    is read after 24 frames for 473. The frames beside the making take up to 338 ms with half of the
+    threads, and no more than the 173 of a start's longest is the bound. Three threads are taken
+    where they hold it, and one where they do not.
+
 412. **The horizons of the occlusion reach half of the radius that is set.** Done at `0b4c377b`,
     pushed on 2027-01-02, its run green on every job. The share is measured from the eye, the
     default radius is 0.5 for 1, and a surface spreads the light under it as far as its material
@@ -16292,6 +16310,78 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+320. **The module at `0e6bf28c`.** It takes the trail, a thread for each ray, the wide cell's
+number, the place in the wall, the walls on a border of two rows and the form a1. On this side the
+passes that keep or take the pose of a copy read the copies, the three that choose a cell's lamps
+stand in a kernel of their own (`CELL_LAMPS`), and the pass `Ask` runs first in the frames in which
+a copy comes or goes. Before is `6475428` where nothing else is said.
+
+| The light by night, ms | Before | After |
+|---|---|---|
+| Nothing moves | 1.24 | 1.31 |
+| A cube that turns | 5.04 and 5.07 | 3.90 and 3.85 |
+| One figure | 4.67 | 4.89 |
+| Four figures | 5.49 | 5.61 |
+| Sixteen figures | 6.21 and 6.19 | 6.40 and 6.15 |
+
+**`Shade` with sixteen** takes 0.84 and 0.64 ms, and it took 0.63 and 0.84 before. So it goes by the
+run and not by the kernel, and no groups were counted. **Renew's slow frames** come in one short
+group in a run. With sixteen figures they are 256 to 268 of one start and none of the other, with
+one figure 321 to 336, and 934 to 945 before. So it is not the scene, and it is left.
+
+**`Ask`** takes 0.048 and 0.047 ms in the 23 frames of a swap. In every frame with something that
+moves it takes 0.049 beside the cube and 0.052 and 0.050 as the eye walks, and the cube's whole
+light is then 3.90 and 4.01 ms for 3.95 and 3.86. That is not under 0.05, so it stays with the
+frames of a swap.
+
+**The rows.** The cube's row holds each frame against the one before it while its copy comes.
+Without `Ask` 93 of 1,173 points find no cell of light in that frame on the development GPU and 126
+of 1,206 on the CPU's device, the whole top of the cube. With it none does on the GPU. On the CPU's
+device it was none in two runs and 20 in a third, which I did not follow, so the row allows 1 in 30.
+The mirror's row reads a room on the grid, and its 0.03 is out.
+
+**Over the trace by night,** four starts a side, with `e718e114` before. The corner goes from 0.827
+to 0.844 and its distance from 0.308 to 0.310, the street stays at 0.845 with 0.278 and 0.282, and
+Bistro's closed room goes from 1.001 to 1.024 with 0.243 and 0.242. One start of the street had 320
+violet pixels where the others have some 150 to 185.
+
+| The robot's walk by night | `e718e114` | `40364fb` | `0e6bf28c` |
+|---|---|---|---|
+| Step 280, squares in 0.85 to 1.15 and under 0.7 | 0.803, 95 | 0.931, 14 | 0.967, 0 |
+| Step 420 | 0.830, 3 | 0.842, 31 | 0.908, 14 |
+| Step 560 | 0.780, 85 | 0.765, 142 | 0.847, 61 |
+
+Nine of ten hold at two of the three steps, and none under 0.7 at one of them. **Where the dark
+squares lie.** Another start has 96 at step 560. 74 lie where the figure's shade stood 20 to 60
+steps before, 17 in its shade and 5 elsewhere. The picture was drawn with the lamps' own light alone
+and with the bounced light alone. Where the shade stood 40 steps before, the lamps give 0.57 for
+0.78 and the bounced light 0.070 for 0.086, so the lamps' own light comes back late. In the figure's
+shade 87 squares are over 1.15, with 0.41 for 0.32 from the lamps. The sheet is
+`2027-01-02-pin-walking-robot.webp`.
+
+| The whole frame at 1920 by 1080, ms | Split | Voxels |
+|---|---|---|
+| Bistro's corner by day, at rest | 41.0 | 6.6 |
+| The same as the eye walks | 53.8 | 8.3 |
+| Bistro's corner by night, at rest | 64.1 | 6.6 |
+| The same as the eye walks | 72.7 | 8.1 |
+| Sponza at rest | 19.7 | 6.7 |
+| The same as the eye walks | 19.7 | 6.6 |
+
+They are the means of two starts. As the eye walks 1 in 100 frames with the voxels takes over 12.2,
+12.5 and 11.5 ms. By day at rest the pixels' pass takes 1.22 and 1.23 ms, so its slower speed did
+not come again.
+
+**Memory.** A still world holds 905 MB with the pipelines that read the copies and 876 without them,
+and 2,159 and 2,035 after a start with an empty cache. On the CPU's device the suite's heaviest row
+takes 3,090 MB for 3,119 and the cube's 2,548 for 2,511.
+
+**The suite** has 2,763 passed, 63 skipped and none failed. The cube's row got its last form after
+it and passed with the other rows of the voxels on both kinds of device. **The held rows** are 52
+that fail and 22 that pass of 74, where 60 failed at the pin of `e718e114`. The eight are views 1, 2
+and 4 of the rooms. The module changes no kernel of the split since then, so they came with a commit
+of this side, by my guess the occlusion's unit of item 412. Their holds still stand.
 
 319. **What moves first is read from its first step on, item 414.** The pipelines that read the
 copies are asked for in the first frame that shows the store and not in the first in which a mesh
@@ -35650,6 +35740,18 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `0b4c377b`, pushed on 2027-01-02, its run green on every job. Since `775ca692` the
+horizons of the occlusion reach as far as the radius that is set, 0.5 by default (reply 318). The
+split is still the default. Next is item 414, the first motion of a run, then the pin of the
+module's `0e6bf28c`, which goes from `6475428` there in one commit, then item 415, the dark dots of
+the sun's contact shadow, then item 365 with the lists no frame makes anew, then the depth a target
+draws first, then the fog once the module has its item 135, the light of the air, and spot lights
+and the bounces' gain once it has its item 134. The pins of the module's items 130, the dark dashes
+along ledges and the dark patches on a figure's faces, 134, 135, 140, the lamps of a block of cells,
+129, the colored blotches, 128, the steps in a still dark room, and 132, the light along the
+mirrored way, come in between as each is green. Items 374, 395, 396, 401 and the cascades' other
+items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `775ca692`, pushed on 2027-01-02, its run green on every job. Since `52a385be` the
 view mirrored in a plane takes its bounced light and its occlusion from the voxels, and the

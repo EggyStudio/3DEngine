@@ -12,14 +12,16 @@ internal sealed unsafe partial class GlobalIlluminationStages
     // step a level's box, and the light's after them, its passes where nothing moves, those that
     // read the copies of what moves, and the two that lay the copies into their grids.
     private const int VoxelFillStage = SweepStage + SweepKernelCount, StepRead = 19, StepWritten = 20, VoxelFillPasses = 21,
-        VoxelLightStage = VoxelFillStage + VoxelFillPasses, VoxelLightPasses = 20, GridsEmptied = 40, CopiesStood = 41,
+        VoxelLightStage = VoxelFillStage + VoxelFillPasses, VoxelLightPasses = 23, GridsEmptied = 46, CopiesStood = 47,
         StageCount = VoxelLightStage + CopiesStood + 1;
 
-    // The light's passes that send rays, take the pose of a cell or ask what shows at a pixel.
-    // Each has a second pipeline that reads the copies of what moves, and the others read none.
-    private static readonly VoxelLightPass[] CopiesRead = [VoxelLightPass.Claim, VoxelLightPass.Make, VoxelLightPass.Tie, VoxelLightPass.Renew,
-        VoxelLightPass.Cast, VoxelLightPass.Shade, VoxelLightPass.LightEnds, VoxelLightPass.LightEndsAgain, VoxelLightPass.Gather, VoxelLightPass.MixWide,
-        VoxelLightPass.MixFine, VoxelLightPass.Pixels, VoxelLightPass.Sweep];
+    // The light's passes that send rays, keep the pose of a copy, take that of a cell or ask what
+    // shows at a pixel. Each has a second pipeline that reads the copies of what moves, and the
+    // others read none.
+    private static readonly VoxelLightPass[] CopiesRead = [VoxelLightPass.Turn, VoxelLightPass.Claim, VoxelLightPass.Make, VoxelLightPass.Tie,
+        VoxelLightPass.Renew, VoxelLightPass.Choose, VoxelLightPass.Cast, VoxelLightPass.Take, VoxelLightPass.Shade, VoxelLightPass.LightEnds,
+        VoxelLightPass.LightEndsAgain, VoxelLightPass.Gather, VoxelLightPass.MixWide, VoxelLightPass.MixFine, VoxelLightPass.Pixels, VoxelLightPass.Sweep,
+        VoxelLightPass.Ask];
 
     // The buffers gi_voxel_fill.slang binds in their order by the module's names, the scene's
     // corners and copies given apart, and the cells bound again by rows of four uints.
@@ -83,6 +85,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
     {
         VoxelLightPass.Cast or VoxelLightPass.Shade => 1,
         VoxelLightPass.Pixels => 2,
+        VoxelLightPass.Renew or VoxelLightPass.Choose or VoxelLightPass.Take => 3,
         _ => 0,
     };
 
@@ -324,7 +327,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
         var reads = movers is { Read: true };
         foreach (var step in steps)
         {
-            if (step.Pass == VoxelLightPass.Pixels && !seen) continue;
+            if (!seen && step.Pass is VoxelLightPass.Pixels or VoxelLightPass.Ask) continue;
             var stage = VoxelLightStage + (int)step.Pass + (reads && CopiesRead.Contains(step.Pass) ? VoxelLightPasses : 0);
             api.vkCmdBindPipeline(cmd, VkPipelineBindPoint.Compute, GiStages[stage].Pipeline);
             api.vkCmdDispatch(cmd, (uint)step.GroupsX, (uint)step.GroupsY, 1);
