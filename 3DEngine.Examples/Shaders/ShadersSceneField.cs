@@ -15,7 +15,7 @@ public static class ShadersSceneField
         // and the walls, behind them too, where the camera does not see. F turns the field off.
         CreateDirectionalLight(Vector3.Normalize(new Vector3(-0.55f, -0.6f, -0.35f)), new Color(255, 238, 215), 2.2f, castsShadows: true);
         SetAmbientLight(new Color(150, 170, 205), 0.6f);
-        SetAmbientOcclusion(1, 1.5f);
+        SetAmbientOcclusion(1, 0.75f);
         SetSceneField(4);
         var field = true;
 

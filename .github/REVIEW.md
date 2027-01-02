@@ -1,18 +1,19 @@
 # Review
 
-Reviewed up to `52a385be`, pushed on 2027-01-02, its run green on every job with two of them run
-again (Verdict 176). Since `02490d8c` a render target and a probe's faces take their bounced light
-from the voxels' cells with an eye and a size of their own (reply 316). The split is still the
-default. Next is item 365 with what the voxels lack before they are it, the planar mirror's view
-first, then the lists no frame makes anew and the depth a target draws first, then the fog once the
-module has its item 135, the light of the air, and spot lights and the bounces' gain once it has its
-item 134. The module's `40364fb`, the trail of a thing that goes, is pinned after the mirror in a
-commit of its own, and the pins of its items 131, a thread a ray, 136, a wide cell's number given to
-another, 133, the dark frame of a mesh that begins to move, 130, the dark dashes along ledges and
-the dark patches on a figure's faces, 134, 135, 129, the colored blotches, 128, the steps in a still
-dark room, and 132, the light along the mirrored way, come in between as each is green. Items 374,
-395, 396, 401 and the cascades' other items wait. The heads before it stand in REVIEW-ARCHIVE.md
-under Head records.
+Reviewed up to `775ca692`, pushed on 2027-01-02, its run green on every job. Since `52a385be` the
+view mirrored in a plane takes its bounced light and its occlusion from the voxels, and the
+occlusion of every view puts a point back at the middle of its texel (reply 317). The split is still
+the default. Next is item 412, the horizons that reach half of their radius, then item 413, the
+bright dots at a wall's foot, then the pin of the module's `40364fb` and what follows it up to its
+item 139, without which a cube that turns costs more than before, in one commit, then item 414, the
+first motion of a run, then item 365 with the lists no frame makes anew, then the depth a target
+draws first, then the fog once the module has its item 135, the light of the air, and spot lights
+and the bounces' gain once it has its item 134. The pins of the module's items 136, a wide cell's
+number given to another, 137, a wall on the border of two rows of cells, 133, the dark frame of a
+mesh that begins to move, 130, the dark dashes along ledges and the dark patches on a figure's
+faces, 134, 135, 129, the colored blotches, 128, the steps in a still dark room, and 132, the light
+along the mirrored way, come in between as each is green. Items 374, 395, 396, 401 and the cascades'
+other items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -687,9 +688,10 @@ changes.
     The render targets and the probes' faces are done at `52a385be`. A target beside the window
     leaves the window's light at 1.00 of itself and takes 0.28 ms at 960 by 540 points. One drawn in
     every 30th frame holds 0.99 to 1.00, one 33 units away 0.97 by night and 0.96 by day, and one
-    200 units away 0.66 and 1.13. The planar mirror's view comes next. It holds 0.95 to 1.05 of a
-    target at the mirrored eye by night and by day, and the window beside it 0.98 to 1.02 of itself,
-    and it costs no more a point than a target does.
+    200 units away 0.66 and 1.13. The planar mirror's view is done at `775ca692`. It holds 0.999 of
+    a target at the mirrored eye by night and 0.996 by day, and the window beside it 1.000 of
+    itself. Its light takes 0.20 ms at 480 by 270 points, as the target's does, and its depth and
+    occlusion 0.36 ms.
 
     The fog waits for the module's item 135, the light of the air, and takes the light from beyond
     the probes until then. It asks for the cells in front of the depth alone, and its bars are the
@@ -846,9 +848,51 @@ changes.
     a tree over the objects, by time and by what they meet, near by and far off, since an object
     held once and placed many times needs no cells of the world.
 
+412. **The horizons of the occlusion reach half of the radius that is set.** Written on 2027-01-02
+    from a reading beside reply 317. `AmbientOcclusionRenderer.HeightPerUnit` measures how high the
+    picture is a unit from the eye from the middle of the near plane and not from the eye, and half
+    of a depth with a far plane lies at about twice the near distance. So it gives 0.433 for 0.866
+    at 60 degrees, and the horizons reach half as far in every view that takes them, a render
+    target's and the mirrored one among them.
+
+    The eye is the one the frame noted, as the mirrored view has it. A row holds the share at two
+    angles and two near planes. Then the window, a target and the mirrored view at Bistro's corner
+    by day and by night, and Sponza once, are read against the trace with the whole radius and with
+    half of it. The default is the nearer of the two. Where that is the half, the default's number
+    says so and no picture changes. Where it is the whole, a sheet and the pictures of reference go
+    with it. It comes before the pin of the module's `40364fb`, in a commit of its own.
+
+413. **Two faults in the picture of the sunlit room.** Written on 2027-01-02 from a reading beside
+    reply 317. `lit_room` differs from its picture of reference in 1.7% of its pixels for a bound of
+    2%. Against the trace the picture of today is the nearer one, 3.65 of 255 in the mean for 4.59,
+    and its larger patches of sun are the trace's. Two things in it are wrong, so it is not drawn
+    anew before both are mended.
+
+    Six pixels at the foot of the back wall are far too bright, where the trace has none. Each is
+    half floor and half wall. Since `8513f710` the floor's point is the middle of the samples its
+    triangle covers, and those go on behind the wall, so the point lies in the thick of the wall,
+    where the sun comes through a strip some 0.04 wide by the margin of the lookup. One trial takes
+    the point at the samples that are left after the depth test, which are the ones seen, since the
+    depth is drawn first. A device that cannot give them keeps the point of today. It holds when the
+    six take no more than 1.2 times their seen neighbors, when no picture of reference moves but for
+    edges that come nearer the trace, and when it costs 0.05 ms at most. If not, it is dropped.
+
+    The floor mirrors too much of the sky for a closed room, 13.8 for 8.5 in the trace and 8.7
+    before `aaec8fb1`, where the grid and its probes went. That goes with item 403, by which a
+    surface reads the light along its mirrored way from the cells. Where another commit takes the
+    picture over its bound before, the bound is looked at and the picture is not drawn anew.
+
+414. **The first motion of a run is seen turned and lit as it stood.** Written on 2027-01-02 from a
+    reading of the module's item 133. From the second frame to the 23rd of the first motion of a run
+    the picture shows a mesh turned while the store holds it where it stood, since the pipelines of
+    the copies are only built then. Its light falls to 0.86 and some blocks lower. They are asked
+    for when the voxels' light is set up and built beside the frames. It holds when the first motion
+    reads as the second, a start takes no longer and the suite takes no more memory where the voxels
+    are off.
+
 ## Verdicts
 
-Verdicts up to 166 and Verdicts 168 to 175 are settled and stand in REVIEW-ARCHIVE.md under Verdicts
+Verdicts up to 166 and Verdicts 168 to 176 are settled and stand in REVIEW-ARCHIVE.md under Verdicts
 settled.
 
 167. **Run 52108007656 of `1bb7dc5e`, red on linux (order) alone.** No test failed. The suite passed
@@ -860,28 +904,6 @@ settled.
     suite has stood near its limit since `f89f2330` brought that row, 4,068 MB in the run of
     `add5c8d7`. The job run again passed all 2,450, holding 3,836 MB at most. The cause is read in
     item 382, and the limit is not raised.
-
-176. **Run 53251761612 of `52a385be`, red on linux (order) and macos (2).** On Linux
-    `A_Probe_s_Faces_Wait_For_The_Cells_Their_Points_Ask_For` finds the first pass of a probe's
-    capture 1.146 of the second on face 0, for a bound of 0.9 to 1.1. The other faces have 1.023,
-    1.105, 1.113, 1.072 and 1.078, so all six are over 1 and three are past the bound. The same row
-    passes in the shuffled job on the same device, and on the others. No point was without a cell.
-    So the faces wait until the cells are there and not until their light has come to rest, and the
-    light of a cell in its first frames lies over its rest by an amount that differs from run to
-    run.
-
-    Both jobs run again passed every test. The row was then read ten times a device. On the one with
-    rays it passed ten times and on the software device seven. The first pass held 0.875 to 1.10 of
-    the second, on either side of 1, so a cell's first frames are uneven and not too bright, and the
-    second held 0.98 to 1.03 of the target in its place in all 17 runs that came to it. The second
-    is what the picture shows, so the row holds it, and the first by what was read. That goes with
-    the mirror's commit, which closes this verdict.
-
-    On macOS no test failed.
-    `A_Room_At_Rest_Whose_Lamp_Changed_Comes_To_The_Light_Of_One_Started_With_It` was ended at the 5
-    minutes a test is given there, where it took 4:23 to 4:34 in the three runs before, on a runner
-    about a tenth slower. Linux gives a test 10 minutes and Windows 15, and macOS is to give 10 as
-    well.
 
 ## Decisions
 
@@ -1107,4 +1129,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 317 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 318 stand in REVIEW-ARCHIVE.md under Replies archived.

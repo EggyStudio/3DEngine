@@ -10,7 +10,7 @@ internal sealed class AmbientOcclusionSettings
     public float Intensity { get; set; }
 
     /// <summary>How far from a surface, in world units, the surfaces that close it off are looked for.</summary>
-    public float Radius { get; set; } = 1;
+    public float Radius { get; set; } = 0.5f;
 
     /// <summary>Whether it is worked out this frame.</summary>
     public bool On => Intensity > 0 && Radius > 0;
@@ -380,7 +380,7 @@ internal sealed class AmbientOcclusionRenderer : IDisposable
         if (settings is not { On: true } && sun is null) return;
         Occlude(renderContext, sized, inverse, eye, size, settings, sun, bounces, renderWorld.TryGet<RenderOrigin>(),
             (camera, renderWorld.TryGet<ModelDrawList>()?.EyeOf(camera)),
-            heightPerUnit: window is { } measured && Matrix4x4.Invert(measured, out var back) ? HeightPerUnit(back) : null);
+            heightPerUnit: window is { } measured && Matrix4x4.Invert(measured, out var back) ? HeightPerUnit(back, Vector3.Zero) : null);
         targets.Images[id] = new AmbientOcclusionImage(sized.Occlusion.ColorView, _sampler!);
     }
 
@@ -414,7 +414,7 @@ internal sealed class AmbientOcclusionRenderer : IDisposable
             InverseViewProjection = placedInverse,
             EyeAndRadius = new Vector4(origin.Against(eye), on ? settings!.Radius : 1),
             TexelAndStrength = new Vector4(1f / sized.Extent.Width, 1f / sized.Extent.Height, on ? settings!.Intensity : 0,
-                heightPerUnit ?? HeightPerUnit(placedInverse)),
+                heightPerUnit ?? HeightPerUnit(placedInverse, origin.Against(eye))),
             Mode = new Vector4(0, (float)size.Width / Math.Max(1, size.Height), on ? (bounces ? 2 : 1) + (circled is null ? 0 : 2) : 0, _frame % 4096),
             SunAndReach = sun is var (toward, reach) ? new Vector4(toward, reach) : Vector4.Zero,
         };
@@ -449,15 +449,17 @@ internal sealed class AmbientOcclusionRenderer : IDisposable
     /// <paramref name="inverse"/>, the camera's inverse view-projection, from the middle of the
     /// picture and the middle of its top edge at the same depth, half a height apart.
     /// </summary>
-    internal static float HeightPerUnit(Matrix4x4 inverse)
+    /// <param name="inverse">Takes clip space to places.</param>
+    /// <param name="eye">
+    /// The camera's eye among those places, from which the distance is taken.
+    /// </param>
+    internal static float HeightPerUnit(Matrix4x4 inverse, Vector3 eye)
     {
         Vector3 At(float x, float y)
         {
             var p = Vector4.Transform(new Vector4(x, y, 0.5f, 1), inverse);
             return new Vector3(p.X, p.Y, p.Z) / p.W;
         }
-        var near = Vector4.Transform(new Vector4(0, 0, 0, 1), inverse);
-        var eye = new Vector3(near.X, near.Y, near.Z) / near.W;
         var middle = At(0, 0);
         var halfHeight = Vector3.Distance(At(0, 1), middle);
         return halfHeight > 1e-6f ? Vector3.Distance(middle, eye) / (2 * halfHeight) : 1;

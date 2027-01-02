@@ -12177,6 +12177,33 @@ Closed as read by reply 229, pushed in `ca261661` on 2026-12-18, a review-only c
 
 ## Verdicts settled
 
+176. **Run 53251761612 of `52a385be`, red on linux (order) and macos (2).** On Linux
+    `A_Probe_s_Faces_Wait_For_The_Cells_Their_Points_Ask_For` finds the first pass of a probe's
+    capture 1.146 of the second on face 0, for a bound of 0.9 to 1.1. The other faces have 1.023,
+    1.105, 1.113, 1.072 and 1.078, so all six are over 1 and three are past the bound. The same row
+    passes in the shuffled job on the same device, and on the others. No point was without a cell.
+    So the faces wait until the cells are there and not until their light has come to rest, and the
+    light of a cell in its first frames lies over its rest by an amount that differs from run to
+    run.
+
+    Both jobs run again passed every test. The row was then read ten times a device. On the one with
+    rays it passed ten times and on the software device seven. The first pass held 0.875 to 1.10 of
+    the second, on either side of 1, so a cell's first frames are uneven and not too bright, and the
+    second held 0.98 to 1.03 of the target in its place in all 17 runs that came to it. The second
+    is what the picture shows, so the row holds it, and the first by what was read. That goes with
+    the mirror's commit, which closes this verdict.
+
+    On macOS no test failed.
+    `A_Room_At_Rest_Whose_Lamp_Changed_Comes_To_The_Light_Of_One_Started_With_It` was ended at the 5
+    minutes a test is given there, where it took 4:23 to 4:34 in the three runs before, on a runner
+    about a tenth slower. Linux gives a test 10 minutes and Windows 15, and macOS is to give 10 as
+    well.
+
+    Settled with `775ca692`, whose run 53267327268 is green on every job. The row holds the second
+    pass at 0.95 to 1.05 of the target and the first at 0.8 to 1.2 of the second. It was read 20
+    times a device, where the second held 0.977 to 1.033 and the first 0.88 to 1.11. macOS gives a
+    test 10 minutes.
+
 175. **Run 53234082780 of `8b72e18e`, red on macos (3) alone.**
     `A_Skinned_Model_Posed_Mid_Clip_Matches_Its_Reference` read 2.2% of the pixels apart for the 2%
     it allows. The reference shows the arm with the elbow's corner drawn over from the one box to
@@ -16248,6 +16275,61 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+318. **The horizons reach as far as the radius that is set, item 412.** The share of the picture's
+height a unit spans is measured from the eye the frame noted, as the mirrored view has it, and a row
+holds it at 45 and 90 degrees with near planes of 0.05 and 0.5. With the share of before the row
+fails four times of four, at half of each value.
+
+**The radius.** The mean distance from the trace over squares of four pixels at 1920 by 1080, every
+view by its horizons. The first column is the form of before, which reaches half of 0.5 and fades
+over all of it.
+
+| | Before, 0.5 | Mended, 0.5 | Mended, 0.25 |
+|---|---|---|---|
+| Corner by day, split | 0.0708 | 0.0706 | 0.0681 |
+| Corner by day, voxels | 0.0738 | 0.0739 | 0.0734 |
+| Corner by night, split | 0.3327 | 0.3319 | 0.3292 |
+| Corner by night, voxels | 0.3247 | 0.3245 | 0.3240 |
+| Target, day | 0.1698 | 0.1698 | 0.1696 |
+| Target, night | 0.4438 | 0.4434 | 0.4418 |
+| Mirrored view, day | 0.0905 | 0.0911 | 0.0913 |
+| Mirrored view, night | 0.1280 | 0.1282 | 0.1283 |
+| Sponza, split | 0.0482 | 0.0479 | 0.0479 |
+| Sponza, voxels | 0.0522 | 0.0521 | 0.0524 |
+
+So the default radius is 0.5 in place of 1. The guide's numbers, `shaders_scene_field`, FeatureTest
+and the scene field's picture of reference take half of theirs with it, and the mirrored view takes
+the window's.
+
+**The circular occluders** have the same reach for the same number. No program, test or game takes
+them with the default radius. `scenes_bistro` and `scenes_sponza` set 0.5, and the tests that draw
+with them set 1. All of those stand as they were.
+
+**The pictures of reference.** Two are drawn anew. `ambient_occlusion.png` has 9.3 in 100 of its
+pixels past 2 of 255 and 27 at most, `scene_field_lit.png` 8.1 in 100 and 18 at most. None of the
+others passes 1 in 1,000, with `summit.png` the nearest at 0.1. The two rows that read the floor
+beside a cube take a radius of 1, as far as the cube is wide, since at 0.5 they end at their bound
+and not past it.
+
+**The corner by day with the split.** Where the whole radius darkens it the most, 3 in 100 of its
+squares hold 0.815 of the trace's light with the half and 0.907 with no occlusion at all. So the
+occlusion makes one half of what is missing there and the light the other.
+
+**The light under a surface** takes its width from the same number and spread half as far as the
+material says. The materials keep their lengths. The picture of `shaders_subsurface` is drawn anew
+and a sheet shows it before, after and apart. Wax gets a softer and redder edge, skin a slightly
+wider one, and neither looks wrong. That example alone draws such a material. FeatureTest and the
+other games have none, so no figure looks waxen.
+
+**Item 413.** The dots come with 8513f710 as I wrote. The place, the shadow and the bounced light of
+one of the six points are read next.
+
+**Tests.** On the development GPU 64 of the rows that draw the occlusion, the light under a surface
+and the pictures of reference pass with 2 skipped, and on lavapipe 62 pass with 4 skipped. The
+guide's page builds on the package but for its second block, which this commit leaves alone. That
+block reads the material's `Name`, which the older package on this machine lacks. The whole suite on
+the GPU without the package's own rows passes, 2,762 with 63 skipped and none failed.
 
 317. **The view mirrored in a plane in the voxels' light, with both mends of verdict 176.** The
 mirrored view takes its light from the cells as a render target does, over a depth and an occlusion
@@ -32316,6 +32398,15 @@ The review's working copy is carried as it stands, with the ruling on pairs of c
 
 ## Items closed, parked or shortened
 
+Item 365's words on the planar mirror until its commit:
+
+    The render targets and the probes' faces are done at `52a385be`. A target beside the window
+    leaves the window's light at 1.00 of itself and takes 0.28 ms at 960 by 540 points. One drawn in
+    every 30th frame holds 0.99 to 1.00, one 33 units away 0.97 by night and 0.96 by day, and one
+    200 units away 0.66 and 1.13. The planar mirror's view comes next. It holds 0.95 to 1.05 of a
+    target at the mirrored eye by night and by day, and the window beside it 0.98 to 1.02 of itself,
+    and it costs no more a point than a target does.
+
 Item 365's words on render targets and probes' faces until 2027-01-02:
 
     The render targets and the probes' faces come first, the pixels' pass run over each with its own
@@ -35483,6 +35574,20 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `52a385be`, pushed on 2027-01-02, its run green on every job with two of them run
+again (Verdict 176). Since `02490d8c` a render target and a probe's faces take their bounced light
+from the voxels' cells with an eye and a size of their own (reply 316). The split is still the
+default. Next is item 365 with what the voxels lack before they are it, the planar mirror's view
+first, then the lists no frame makes anew and the depth a target draws first, then the fog once the
+module has its item 135, the light of the air, and spot lights and the bounces' gain once it has its
+item 134. The module's `40364fb`, the trail of a thing that goes, is pinned after the mirror in a
+commit of its own, and the pins of its items 131, a thread a ray, 136, a wide cell's number given to
+another, 133, the dark frame of a mesh that begins to move, 130, the dark dashes along ledges and
+the dark patches on a figure's faces, 134, 135, 129, the colored blotches, 128, the steps in a still
+dark room, and 132, the light along the mirrored way, come in between as each is green. Items 374,
+395, 396, 401 and the cascades' other items wait. The heads before it stand in REVIEW-ARCHIVE.md
+under Head records.
 
 Reviewed up to `02490d8c`, pushed on 2027-01-02, its run green on every job. Since `333b5a05` a
 model file's loader keeps the corners of a figure's parts with their own bones, so a part keeps its

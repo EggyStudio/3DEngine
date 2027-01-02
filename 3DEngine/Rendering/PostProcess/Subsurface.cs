@@ -110,10 +110,11 @@ internal sealed class SubsurfaceRenderer : IDisposable
 
         // The camera from its eye against the frame's origin, which takes the depth's points to
         // places with no float of the world's size in them, and the eye there.
+        var eye = renderWorld.TryGet<RenderOrigin>().Against(view.Eye);
         var push = new Push
         {
             InverseViewProjection = inverse,
-            EyeAndHeight = new Vector4(renderWorld.TryGet<RenderOrigin>().Against(view.Eye), AmbientOcclusionRenderer.HeightPerUnit(inverse)),
+            EyeAndHeight = new Vector4(eye, AmbientOcclusionRenderer.HeightPerUnit(inverse, eye)),
             TexelAndWay = new Vector4(1f / marked.Extent.Width, 1f / marked.Extent.Height, 1, 0),
             Mode = new Vector4(0, quality == SubsurfaceQuality.High ? 17 : 9, 0, 0),
         };

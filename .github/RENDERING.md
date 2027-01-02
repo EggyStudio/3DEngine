@@ -2105,12 +2105,13 @@ stepped four times a side out to the radius held to three tenths of the picture,
 together nearer the texel, and a surface fading out of a horizon from 0.385 of the radius to the
 radius, as XeGTAO has it. A point met along a slice is put back from the middle of the texel its
 depth was taken at, since a mirrored view's depth changes so fast across the picture that a place
-half a texel away would lie off the surface. The slices turn by interleaved gradient noise and the frame's number, and
-a pass into one of two half-float histories keeps 0.9 of what each texel's point held the frame
-before, found through the frame before's view-projection where the depth along the view there is
-within 5% of the point's. Two passes then blur it across and down, nine taps each, weighed by how
-near each tap's distance from the eye is to the pixel's. Where light does not bounce the field's
-occlusion is read too, and where it does it is left out, since the cascades hold what it closes off,
+half a texel away would lie off the surface. The slices turn by interleaved gradient noise and the
+frame's number, and a pass into one of two half-float histories keeps 0.9 of what each texel's point
+held the frame before, found through the frame before's view-projection where the depth along the
+view there is within 5% of the point's. Two passes then blur it across and down, nine taps each,
+weighed by how near each tap's distance from the eye is to the pixel's. Where light does not bounce
+the field's occlusion is read too, and where it does it is left out, since the cascades hold what it
+closes off,
 and in Sponza's door view it took each surface's light 11 to 41% under what the horizons alone leave
 and the pattern of nine surfaces of ten further from the reference's (`build/region-pattern.py`).
 The lights' set binds the result at binding 9 for the window's view, and the window's lighting
@@ -2144,19 +2145,30 @@ illumination at `Low`. A probe's faces are drawn
 without it.
 
 Against the path-traced reference with the first face's specular share, `shaders_cornell_box` at
-`High` with `SetAmbientOcclusion(1, 0.5)` reads its red wall's light within six pixels of its edges
-at 0.930 of its light 24 pixels in or more, as the reference does, where 0.967 without it, its green
-wall's at 0.819 where 0.843 and the reference's 0.816, and its back wall's at 1.079 where 1.117 and
-the reference's 1.084, its floor's at 0.866 as before and as the reference's, each wall's light 1 to
-5% lower, and with a radius of 1 the red wall's reads 0.892, past the reference's. In
-`scenes_sponza`'s door view at 15:00, whose surfaces read 21 to 69% under the reference without it,
-the spread of the frame's light over the reference's, each smoothed within its surface and its level
-divided out, narrows on nine of its ten largest surfaces by 0.4 to 11%, block 1's underside from
-0.498 to 0.444, and each surface's level falls 4 to 15% (`build/region-pattern.py` on what
-`gi.compare` writes). `scenes_sponza` turns it on at that radius, four of its field's cells. At 1920
-by 1080 at `High` it takes `ambient_occlusion` 0.220 ms of the GPU in the door view and 0.235 in the
-nave's, where the sun's contact shadows alone take 0.154 and 0.170 and Alchemy's term with the
-field's occlusion took 0.275 and 0.314, three runs of each within 0.002 (`./e3d command profile`).
+`High` with horizons reaching 0.25 of a unit reads its red wall's light within six pixels of its
+edges at 0.930 of its light 24 pixels in or more, as the reference does, where 0.967 without it, its
+green wall's at 0.819 where 0.843 and the reference's 0.816, and its back wall's at 1.079 where
+1.117 and the reference's 1.084, its floor's at 0.866 as before and as the reference's, each wall's
+light 1 to 5% lower, and with horizons reaching 0.5 the red wall's reads 0.892, past the
+reference's. In `scenes_sponza`'s door view at 15:00, whose surfaces read 21 to 69% under the
+reference without it, the spread of the frame's light over the reference's, each smoothed within its
+surface and its level divided out, narrows on nine of its ten largest surfaces by 0.4 to 11%, block
+1's underside from 0.498 to 0.444, and each surface's level falls 4 to 15%
+(`build/region-pattern.py` on what `gi.compare` writes). `scenes_sponza` turns it on at a radius of
+0.5, four of its field's cells. At 1920 by 1080 at `High` it takes `ambient_occlusion` 0.220 ms of
+the GPU in the door view and 0.235 in the nave's, where the sun's contact shadows alone take 0.154
+and 0.170 and Alchemy's term with the field's occlusion took 0.275 and 0.314, three runs of each
+within 0.002 (`./e3d command profile`).
+
+How high the picture is a unit from the eye is measured from the eye the frame noted
+(`AmbientOcclusionRenderer.HeightPerUnit`), so the horizons reach as far as the radius says at any
+angle and any near plane, and the light under a surface spreads as far as its material says. Against
+the trace at Bistro's corner, over squares of four pixels at 1920 by 1080, the window by its
+horizons stands off the trace's light by 0.068 of it by day with a radius of 0.25 and by 0.071 with
+0.5 where the split cascades light it, and by 0.073 and 0.074 where the voxels do. By night it
+stands off by 0.329 and 0.332 and by 0.324 and 0.325. A render target, the mirrored view and
+Sponza's nave stand off alike with both, to 0.002. So the radius that suits is about half the size
+of what stands close together, and it is half a unit unless set.
 
 A material's `SubsurfaceRadius` scatters its diffuse light under its surface over the window's
 frame, as Jimenez's separable screen-space scattering does (`SubsurfaceRenderer`). The material's

@@ -27,6 +27,11 @@ A render texture beside the window at Bistro's corner that looks the other way, 
 in the light of the voxels, before and after it takes its light from their cells and in a path
 traced picture of the same view.
 
+![](.github/assets/readings/2027-01-02-mirror-light.webp)
+The corner of the Bistro's street with a polished floor laid over it that mirrors the view in a
+plane, by night and by day in the light of the voxels, before and after the mirrored view takes its
+light from their cells and path traced.
+
 ## 2027-01-01
 
 ![](.github/assets/readings/2027-01-01-pin-cube.webp)

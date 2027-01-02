@@ -98,7 +98,7 @@ public sealed class AmbientOcclusionTests(ITestOutputHelper output) : IDisposabl
         var floor = LoadModelFromMesh(GenMeshPlane(20, 20, 1, 1));
         var cube = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         var without = Capture(floor, cube);
-        SetAmbientOcclusion(1);
+        SetAmbientOcclusion(1, 1);   // as far as the cube is wide
         var with = Capture(floor, cube);
 
         foreach (var (name, place) in new[] { ("beside the cube", Beside), ("in the corner", Corner), ("far", Far) })
@@ -152,7 +152,7 @@ public sealed class AmbientOcclusionTests(ITestOutputHelper output) : IDisposabl
         var cube = LoadModelFromMesh(GenMeshCube(1, 1, 1));
         var texture = LoadRenderTexture(GetScreenWidth(), GetScreenHeight());
         var without = Capture(floor, cube, into: texture);
-        SetAmbientOcclusion(1);
+        SetAmbientOcclusion(1, 1);   // as far as the cube is wide
         var window = Capture(floor, cube);
         var drawn = Capture(floor, cube, into: texture);
 
@@ -249,5 +249,23 @@ public sealed class AmbientOcclusionTests(ITestOutputHelper output) : IDisposabl
         renderer.RenderWorld.TryGet<AmbientOcclusionImage>().Should().BeNull();
         UnloadModel(floor);
         UnloadModel(cube);
+    }
+
+    [Theory]
+    [InlineData(45, 0.05f)]
+    [InlineData(45, 0.5f)]
+    [InlineData(90, 0.05f)]
+    [InlineData(90, 0.5f)]
+    public void A_Unit_Spans_The_Share_Of_The_Pictures_Height_The_Cameras_Angle_Gives_At_Any_Near_Plane(float degrees, float near)
+    {
+        // Half the picture's height stands a unit away across the tangent of half the angle, so
+        // the radius of the occlusion and that of the light under a surface reach as far as they
+        // are set.
+        var angle = degrees * MathF.PI / 180;
+        var camera = Matrix4x4.CreateLookAt(_camera.Position, _camera.Target, Vector3.UnitY)
+            * Matrix4x4.CreatePerspectiveFieldOfView(angle, 1.6f, near, 1000);
+        Matrix4x4.Invert(camera, out var inverse).Should().BeTrue();
+        var given = 1 / (2 * MathF.Tan(angle / 2));
+        AmbientOcclusionRenderer.HeightPerUnit(inverse, _camera.Position).Should().BeApproximately(given, 0.005f * given);
     }
 }

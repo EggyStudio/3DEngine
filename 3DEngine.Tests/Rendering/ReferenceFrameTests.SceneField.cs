@@ -43,7 +43,7 @@ public sealed partial class ReferenceFrameTests
     public void A_Scene_Lit_Through_Its_Distance_Field_Matches_Its_Reference()
     {
         Open(256, 160);
-        SetAmbientOcclusion(1, 1.2f);
+        SetAmbientOcclusion(1, 0.6f);
         DrawFieldScene((ground, wall, pillar, crate) =>
         {
             var frame = Capture(() => DrawCorner(ground, wall, pillar, crate), settle: SceneFieldPlan.SettleFrames + 6);

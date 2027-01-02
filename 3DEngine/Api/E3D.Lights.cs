@@ -208,10 +208,10 @@ public static partial class E3D
     /// that global illumination gathers, and not a light's own, which reaches a corner as well as a
     /// wall. An intensity of 1 darkens by the share of the light from all around the surfaces the
     /// window shows close off, weighed by the cosine, and more raises that share to its power. A
-    /// radius about the size of the things that stand close together suits a scene without global
-    /// illumination, a unit for a room's furniture and a few for buildings, and with it a few of
-    /// the field's cells, since the cascades hold what lies farther, 0.5 in a room of cells 0.15
-    /// across.
+    /// radius about half the size of the things that stand close together suits a scene without
+    /// global illumination, half a unit for a room's furniture and one or two for buildings, and
+    /// with it one or two of the field's cells, since the cascades hold what lies farther, 0.25 in
+    /// a room of cells 0.15 across.
     /// </para>
     /// <para>
     /// It is worked out for the window's view each frame, from the depth of its models drawn at
@@ -223,7 +223,7 @@ public static partial class E3D
     /// drawn without it.
     /// </para>
     /// </remarks>
-    public static void SetAmbientOcclusion(float intensity, float radius = 1)
+    public static void SetAmbientOcclusion(float intensity, float radius = 0.5f)
     {
         var occlusion = World.GetOrInsertResource(static () => new AmbientOcclusionSettings());
         occlusion.Intensity = Math.Max(0, intensity);

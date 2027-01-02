@@ -32,11 +32,11 @@ sealed class Panel
     public Panel(LightHandle sun, string? crashed)
     {
         _crashed = crashed;
-        SetAmbientOcclusion(1, 1);
+        SetAmbientOcclusion(1);
         Engine =
         [
             new Toggle("shadows", "The sun casts shadows", true, on => SetLightCastsShadows(sun, on)),
-            new Toggle("occlusion", "Ambient occlusion", true, on => SetAmbientOcclusion(on ? 1 : 0, 1)),
+            new Toggle("occlusion", "Ambient occlusion", true, on => SetAmbientOcclusion(on ? 1 : 0)),
             new Toggle("fxaa", "FXAA", IsFxaaEnabled(), SetFxaa),
             new Toggle("cap", "The frame rate held to 60", true, on => SetTargetFPS(on ? 60 : 0)),
         ];

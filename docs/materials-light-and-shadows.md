@@ -557,28 +557,28 @@ the floor around it, so nothing seems to sit on anything. `SetAmbientOcclusion` 
 where the surfaces near a point close it off, and leaves the light of lights alone:
 
 ```csharp
-SetAmbientOcclusion(1);           // or SetAmbientOcclusion(1, radius: 3) for a street of houses
+SetAmbientOcclusion(1);           // or SetAmbientOcclusion(1, radius: 1.5f) for a street of houses
 ```
 
-The radius is how far, in world units, the surfaces that close a point off are looked for, about the
-size of what stands close together, and with global illumination on a few of the field's cells,
-since the cascades darken what lies farther, 0.5 in a room of cells 0.15 across. An intensity of 1
-darkens by the share of the light from all around those surfaces close off, and more darkens
-further. It is worked out for the window from a depth of its models drawn at half size each frame,
-by the horizons along two slices a pixel turned each frame, each pixel keeping most of what it held
-the frame before, 0.07 ms of a desktop GPU at 1920 by 1080 in Sponza past the sun's contact shadows
-the same pass traces, so a model that casts no shadow darkens nothing around it. A point is closed
-off about the normal the model pass shades it with, its vertices' normal bent by its material's
-normal map, drawn beside the depth. A point of a see-through mesh takes the normal of the solid
-surface it lies on, or that of its own face's plane where none lies close enough behind it, and a
-point of a mesh drawn through a program's shader, of points or of positions alone takes the normal
-worked out from the depth around it. A material cut by its alpha (`MaterialAlphaMode.Mask`), as
-leaves painted on cards are, takes the light global illumination gathers without this darkening,
-since the gather's rays have met the cards around it already, and darkens what stands beside it as
-any surface does. A render texture that draws models through a camera, as each half of a split
-screen, works out its own the same way before it is drawn, and the two halves of
-`games/Sumo` at 640 by 720 take about 0.1 ms more of the GPU with it on, as `./e3d command profile`
-gives `targets`. `games/Manor` turns it on for its rooms.
+The radius is how far, in world units, the surfaces that close a point off are looked for, half a
+unit by default. About half the size of what stands close together suits it, and with global
+illumination on one or two of the field's cells, since the cascades darken what lies farther, 0.25
+in a room of cells 0.15 across. An intensity of 1 darkens by the share of the light from all around
+those surfaces close off, and more darkens further. It is worked out for the window from a depth of
+its models drawn at half size each frame, by the horizons along two slices a pixel turned each
+frame, each pixel keeping most of what it held the frame before, 0.07 ms of a desktop GPU at 1920 by
+1080 in Sponza past the sun's contact shadows the same pass traces, so a model that casts no shadow
+darkens nothing around it. A point is closed off about the normal the model pass shades it with, its
+vertices' normal bent by its material's normal map, drawn beside the depth. A point of a see-through
+mesh takes the normal of the solid surface it lies on, or that of its own face's plane where none
+lies close enough behind it, and a point of a mesh drawn through a program's shader, of points or of
+positions alone takes the normal worked out from the depth around it. A material cut by its alpha
+(`MaterialAlphaMode.Mask`), as leaves painted on cards are, takes the light global illumination
+gathers without this darkening, since the gather's rays have met the cards around it already, and
+darkens what stands beside it as any surface does. A render texture that draws models through a
+camera, as each half of a split screen, works out its own the same way before it is drawn, and the
+two halves of `games/Sumo` at 640 by 720 take about 0.1 ms more of the GPU with it on, as `./e3d
+command profile` gives `targets`. `games/Manor` turns it on for its rooms.
 
 `SetAmbientOcclusionMethod` works the window's occlusion out another way, a trial beside the
 horizons, which stay the default: rays over each pixel's hemisphere traced against the points of the

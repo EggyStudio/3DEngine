@@ -840,7 +840,7 @@ static class Engine.E3D
   static void SaveScene(string fileName, IEnumerable<Entity>? entities = null)
   static void SeekMusicStream(Music music, float position)
   static void SetAmbientLight(Color color, float intensity)
-  static void SetAmbientOcclusion(float intensity, float radius = 1f)
+  static void SetAmbientOcclusion(float intensity, float radius = 0.5f)
   static void SetAmbientOcclusionMethod(AmbientOcclusionMethod method, int samples = 16)
   static void SetAudioReverb(float size, float decay)
   static void SetAudioStreamBufferSizeDefault(int size)
