@@ -32,6 +32,15 @@ The corner of the Bistro's street with a polished floor laid over it that mirror
 plane, by night and by day in the light of the voxels, before and after the mirrored view takes its
 light from their cells and path traced.
 
+![](.github/assets/readings/2027-01-02-light-under-the-surface.webp)
+Balls of wax, skin and marble lit from the side with a leaf and a slab of wax behind them, before
+and after the light under a surface spreads as far as the material says, with the difference and the
+edges of the wax and the skin magnified.
+
+Done that day
+
+- Item 412 at `0b4c377b`. The horizons of the occlusion reach half of the radius that is set.
+
 ## 2027-01-01
 
 ![](.github/assets/readings/2027-01-01-pin-cube.webp)

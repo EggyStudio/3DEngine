@@ -7,6 +7,23 @@ batch.
 
 ## Items done
 
+412. **The horizons of the occlusion reach half of the radius that is set.** Done at `0b4c377b`,
+    pushed on 2027-01-02, its run green on every job. The share is measured from the eye, the
+    default radius is 0.5 for 1, and a surface spreads the light under it as far as its material
+    says (reply 318). Written on 2027-01-02 from a reading beside reply 317.
+    `AmbientOcclusionRenderer.HeightPerUnit` measures how high the picture is a unit from the eye
+    from the middle of the near plane and not from the eye, and half of a depth with a far plane
+    lies at about twice the near distance. So it gives 0.433 for 0.866 at 60 degrees, and the
+    horizons reach half as far in every view that takes them, a render target's and the mirrored one
+    among them.
+
+    The eye is the one the frame noted, as the mirrored view has it. A row holds the share at two
+    angles and two near planes. Then the window, a target and the mirrored view at Bistro's corner
+    by day and by night, and Sponza once, are read against the trace with the whole radius and with
+    half of it. The default is the nearer of the two. Where that is the half, the default's number
+    says so and no picture changes. Where it is the whole, a sheet and the pictures of reference go
+    with it. It comes before the pin of the module's `40364fb`, in a commit of its own.
+
 403. **The first face's reflection of the gathered light.** Done at `9c2885b4`, pushed on
     2027-01-01, its run green on every job. A metal takes all of the light gathered at the pixel for
     the part of its mirrored way that meets the scene, and any other surface half the share its
@@ -16276,6 +16293,43 @@ at `36cae0c2`.
 
 ## Replies archived
 
+319. **What moves first is read from its first step on, item 414.** The pipelines that read the
+copies are asked for in the first frame that shows the store and not in the first in which a mesh
+moves. A device that is the processor itself makes them when a mesh first moves, by one line in
+`ExpectCopies`. The row of the cube that turns has to find it in the light in its first moved frame.
+It fails without the change. A second row has a cube move before they stand, and it stays in the
+store where it stood.
+
+**An empty driver cache.** Eight starts each, in turn. The frames are those after the light is
+shown.
+
+| | Today | Half the cores | Three threads | One thread |
+|---|---|---|---|---|
+| Light shown after | 13.20 s | 13.33 s | 13.34 s | 13.30 s |
+| Longest frame, mean of the starts | 162 ms | 185 ms | 172 ms | 164 ms |
+| Longest frame of all | 234 ms | 217 ms | 212 ms | 213 ms |
+| The making takes | | 5.4 to 6.9 s | 7.7 to 9.7 s | not read |
+
+So three threads are taken, and never more than half of the cores. The slow frames are the eighth,
+the eleventh and the twelfth in all four, so they are the engine's own, and the build of today
+passes 173 ms in six of its eight starts. Later on a few frames of 31 to 103 ms come with each count
+of threads. The starts of today end after 300 frames, so those have nothing to stand beside.
+
+The time of the making comes from six starts more. With three threads the longest frame there was
+267 ms in one of them, the eleventh, which is over the 234 of today. In the eight starts beside
+today's build it did not come, so I take it as spread. No frame past the twelfth took over 30 ms in
+those six.
+
+**A filled cache** shows the light after 0.61 s for 0.60. In the row a cube that moves at once is
+read after 183 frames with three threads, where it took 473 before and 24 to 46 with half of the
+cores.
+
+**The CI** runs the early way. The macOS runner draws on a device that is no CPU and ran the cube's
+row in the run of `775ca692`.
+
+**The suite** has 2,763 passed, 63 skipped and none failed. On the CPU's device with an empty cache
+the heaviest row takes 3,119 MB where it took 3,081, and 3,053 in another run of the same code.
+
 318. **The horizons reach as far as the radius that is set, item 412.** The share of the picture's
 height a unit spans is measured from the eye the frame noted, as the mirrored view has it, and a row
 holds it at 45 and 90 degrees with near planes of 0.05 and 0.5. With the share of before the row
@@ -32398,6 +32452,28 @@ The review's working copy is carried as it stands, with the ruling on pairs of c
 
 ## Items closed, parked or shortened
 
+Item 413's words until 2027-01-02, before its trial:
+
+    413. **Two faults in the picture of the sunlit room.** Written on 2027-01-02 from a reading beside
+    reply 317. `lit_room` differs from its picture of reference in 1.7% of its pixels for a bound of
+    2%. Against the trace the picture of today is the nearer one, 3.65 of 255 in the mean for 4.59,
+    and its larger patches of sun are the trace's. Two things in it are wrong, so it is not drawn
+    anew before both are mended.
+
+    Six pixels at the foot of the back wall are far too bright, where the trace has none. Each is
+    half floor and half wall. Since `8513f710` the floor's point is the middle of the samples its
+    triangle covers, and those go on behind the wall, so the point lies in the thick of the wall,
+    where the sun comes through a strip some 0.04 wide by the margin of the lookup. One trial takes
+    the point at the samples that are left after the depth test, which are the ones seen, since the
+    depth is drawn first. A device that cannot give them keeps the point of today. It holds when the
+    six take no more than 1.2 times their seen neighbors, when no picture of reference moves but for
+    edges that come nearer the trace, and when it costs 0.05 ms at most. If not, it is dropped.
+
+    The floor mirrors too much of the sky for a closed room, 13.8 for 8.5 in the trace and 8.7
+    before `aaec8fb1`, where the grid and its probes went. That goes with item 403, by which a
+    surface reads the light along its mirrored way from the cells. Where another commit takes the
+    picture over its bound before, the bound is looked at and the picture is not drawn anew.
+
 Item 365's words on the planar mirror until its commit:
 
     The render targets and the probes' faces are done at `52a385be`. A target beside the window
@@ -35574,6 +35650,21 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `775ca692`, pushed on 2027-01-02, its run green on every job. Since `52a385be` the
+view mirrored in a plane takes its bounced light and its occlusion from the voxels, and the
+occlusion of every view puts a point back at the middle of its texel (reply 317). The split is still
+the default. Next is item 412, the horizons that reach half of their radius, then item 413, the
+bright dots at a wall's foot, then the pin of the module's `40364fb` and what follows it up to its
+item 139, without which a cube that turns costs more than before, in one commit, then item 414, the
+first motion of a run, then item 365 with the lists no frame makes anew, then the depth a target
+draws first, then the fog once the module has its item 135, the light of the air, and spot lights
+and the bounces' gain once it has its item 134. The pins of the module's items 136, a wide cell's
+number given to another, 137, a wall on the border of two rows of cells, 133, the dark frame of a
+mesh that begins to move, 130, the dark dashes along ledges and the dark patches on a figure's
+faces, 134, 135, 129, the colored blotches, 128, the steps in a still dark room, and 132, the light
+along the mirrored way, come in between as each is green. Items 374, 395, 396, 401 and the cascades'
+other items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `52a385be`, pushed on 2027-01-02, its run green on every job with two of them run
 again (Verdict 176). Since `02490d8c` a render target and a probe's faces take their bounced light

@@ -44,6 +44,10 @@ public sealed partial class VoxelLightTests(ITestOutputHelper output) : IDisposa
 
     private static GlobalIlluminationRenderer Renderer => GetApp().World.Resource<Engine.Renderer>().RenderWorld.TryGet<GlobalIlluminationRenderer>()!;
 
+    private static GraphicsDevice Graphics => (GraphicsDevice)GetApp().World.Resource<Engine.Renderer>().Context.Graphics!;
+
+    private static GlobalIlluminationStages Stages => GlobalIlluminationStages.Of(Graphics);
+
     private static void Frame(Vector3 eye, Vector3 at, Action draw)
     {
         BeginDrawing();
@@ -263,18 +267,16 @@ public sealed partial class VoxelLightTests(ITestOutputHelper output) : IDisposa
         Rest(1.5f, 150);
         Renderer.VoxelMovers.Should().BeNull("nothing moved yet");
         var stood = Rows();
-        // The first frame it moves in starts to make the pipelines that read it, and it is drawn
-        // turning to and fro until they stand.
+        // The pipelines that read a copy are made beside the frames in which nothing moves, and on
+        // a device that is the processor itself from the first frame the cube moves in.
+        bool early = Stages.MakesCopies;
+        early.Should().Be(Graphics.AdapterInfo.DeviceType != GraphicsDeviceType.Cpu);
+        int frames = 0;
+        for (; early && !Stages.ReadsCopies && frames < 20_000; frames++) Draw(1.5f);
+        output.WriteLine($"made {frames} frames later");
         Draw(1.5f, 1);
-        Renderer.VoxelMovers.Should().BeNull("no frame waits for the pipelines that read a copy");
-        int frames = 0, kept = Renderer.VoxelScene!.Copies.Count;
-        for (; Renderer.VoxelMovers is null && frames < 20_000; frames++)
-        {
-            kept = Math.Min(kept, Renderer.VoxelScene.Copies.Count);
-            Draw(1.5f, frames % 2);
-        }
-        kept.Should().Be(2, "the store keeps the cube until a ray can read its copy");
-        output.WriteLine($"read after {frames} frames");
+        if (early) Renderer.VoxelMovers.Should().NotBeNull("the first frame it moves in reads its copy");
+        for (; Renderer.VoxelMovers is null && frames < 20_000; frames++) Draw(1.5f, frames % 2);
         Renderer.VoxelMovers.Should().NotBeNull("the pipelines stand in the end");
         SetGlobalIllumination(GlobalIllumination.Off);
         Rest(-1.5f, 40);
@@ -297,6 +299,28 @@ public sealed partial class VoxelLightTests(ITestOutputHelper output) : IDisposa
         Rest(1.5f, 1100);
         Renderer.VoxelMovers.Copies.Standing.Should().Be(0, "it is one of the still meshes again");
         Apart(Rows(), stood).Should().BeLessThan(0.01f);
+    }
+
+    [NeedsVulkanFact]
+    public void A_Cube_That_Moves_Before_Its_Copy_Can_Be_Read_Stays_In_The_Store()
+    {
+        var block = Open(voxels: true, sky: 1);
+        void Draw(float turn) => Frame(new(0, 2.5f, 6), new(0, 0, 0), () =>
+        {
+            Block(block, new(-20, -1, -20), new(20, 0, 20));
+            DrawModelEx(block, new(1.5f, 1.1f, 0), Vector3.UnitY, turn, new(2, 2, 2), new Color(200, 200, 200));
+        });
+        UntilShown(() => Draw(0));
+        Renderer.VoxelMovers.Should().BeNull("nothing moved yet");
+        int frames = 0, kept = Renderer.VoxelScene!.Copies.Count;
+        for (; Renderer.VoxelMovers is null && frames < 20_000; frames++)
+        {
+            kept = Math.Min(kept, Renderer.VoxelScene.Copies.Count);
+            Draw(1 + frames % 2);
+        }
+        output.WriteLine($"read after {frames} frames");
+        kept.Should().Be(2, "the store keeps the cube until a ray can read its copy");
+        Renderer.VoxelMovers.Should().NotBeNull("the pipelines stand in the end");
     }
 
     // The mean of how far two pictures' points are apart where both show a surface.

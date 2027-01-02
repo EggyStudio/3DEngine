@@ -155,7 +155,10 @@ internal sealed partial class GlobalIlluminationRenderer
     // frame's batch fills the one or the other.
     private bool FillMovers(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, SceneFieldRenderer fields, SceneFieldPlan plan)
     {
-        if (!_voxelBoxes!.Shown || _voxelMovers is null && !((plan.AnyMoves || fields.AnyPosed) && GlobalIlluminationStages.Of(device).ReadsCopies)) return false;
+        if (!_voxelBoxes!.Shown) return false;
+        // Asked for once the light is shown, so they take nothing from the frames before it.
+        GlobalIlluminationStages.Of(device).ExpectCopies();
+        if (_voxelMovers is null && !((plan.AnyMoves || fields.AnyPosed) && GlobalIlluminationStages.Of(device).ReadsCopies)) return false;
         _voxelMovers ??= new VoxelMovers(GpuVoxelStore.Form);
         var textures = renderWorld.TryGet<TextureStore>();
         _voxelFigures.Take(fields.PosedMeshes(textures).Select(MemberOf), _frame);

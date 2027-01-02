@@ -54,8 +54,8 @@ internal sealed unsafe partial class GlobalIlluminationStages
     // the voxels, so a program whose light is not taken from them loads and makes neither.
     private Func<(byte[]? Fill, IReadOnlyList<byte[]?> Light)>? _voxelKernels;
 
-    // What loads the light's kernels that read the copies, asked the first time a mesh moves,
-    // what makes its pipelines, and what has that stop before the next.
+    // What loads the light's kernels that read the copies, asked once the store is shown or a
+    // mesh moves, what makes their pipelines, and what has that stop before the next.
     private Func<IReadOnlyList<byte[]?>>? _copiesKernels;
     private Task<ComputeStage[]>? _copiesMade;
     private CancellationTokenSource? _copiesLeft;
@@ -97,23 +97,37 @@ internal sealed unsafe partial class GlobalIlluminationStages
         made.CopyTo(_giStages, VoxelFillStage);
     }
 
+    // Starts a thread of its own that makes the pipelines that read the copies of what moves,
+    // the first time it is asked.
+    private void AskCopies()
+    {
+        if (_copiesKernels is not { } load) return;
+        _copiesKernels = null;
+        _copiesLeft = new CancellationTokenSource();
+        var left = _copiesLeft.Token;
+        _copiesMade = Task.Factory.StartNew(() => MakeCopies(load, left), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+    }
+
     /// <summary>
-    /// Whether the light can read the copies of what moves. The first time it is asked a thread
-    /// of its own starts to make the pipelines that do, and it says no until they stand, so no
-    /// frame waits for them and a world in which nothing moves makes none.
+    /// Has the pipelines that read the copies made before a mesh moves. Where the device is the
+    /// processor itself they wait for one that does, since the cores that make them draw the
+    /// frames too and the program's own memory holds them.
+    /// </summary>
+    internal void ExpectCopies()
+    {
+        if (device.AdapterInfo.DeviceType != GraphicsDeviceType.Cpu) AskCopies();
+    }
+
+    /// <summary>
+    /// Whether the light can read the copies of what moves. The pipelines that do are made beside
+    /// the frames, from <see cref="ExpectCopies"/> or from the first time this is asked, and it
+    /// says no until they stand, so no frame waits for them.
     /// </summary>
     internal bool ReadsCopies
     {
         get
         {
-            if (_copiesKernels is { } load)
-            {
-                _copiesKernels = null;
-                _copiesLeft = new CancellationTokenSource();
-                var left = _copiesLeft.Token;
-                _copiesMade = Task.Factory.StartNew(() => MakeCopies(load, left), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
-                return false;
-            }
+            AskCopies();
             if (_copiesMade is { IsCompleted: true } done)
             {
                 if (done.IsCompletedSuccessfully)
@@ -129,8 +143,8 @@ internal sealed unsafe partial class GlobalIlluminationStages
     internal bool MakesCopies => _copiesMade is not null;
 
     // Makes the pipelines that read the copies and the two that lay them into their grids on
-    // threads of their own, half as many as the processors, so the frames drawn meanwhile keep
-    // the rest and the pool's threads.
+    // threads of their own, three at most and no more than half as many as the processors, so the
+    // frames drawn meanwhile keep the rest and the pool's threads.
     private ComputeStage[] MakeCopies(Func<IReadOnlyList<byte[]?>> load, CancellationToken left)
     {
         var made = new ComputeStage[CopiesStood + 1];
@@ -145,7 +159,7 @@ internal sealed unsafe partial class GlobalIlluminationStages
         }
         try
         {
-            Task.WaitAll([.. Enumerable.Range(0, Math.Max(1, Environment.ProcessorCount / 2)).Select(_ =>
+            Task.WaitAll([.. Enumerable.Range(0, Math.Clamp(Environment.ProcessorCount / 2, 1, 3)).Select(_ =>
                 Task.Factory.StartNew(Make, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default))]);
         }
         catch

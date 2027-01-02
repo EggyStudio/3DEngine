@@ -1,19 +1,16 @@
 # Review
 
-Reviewed up to `775ca692`, pushed on 2027-01-02, its run green on every job. Since `52a385be` the
-view mirrored in a plane takes its bounced light and its occlusion from the voxels, and the
-occlusion of every view puts a point back at the middle of its texel (reply 317). The split is still
-the default. Next is item 412, the horizons that reach half of their radius, then item 413, the
-bright dots at a wall's foot, then the pin of the module's `40364fb` and what follows it up to its
-item 139, without which a cube that turns costs more than before, in one commit, then item 414, the
-first motion of a run, then item 365 with the lists no frame makes anew, then the depth a target
+Reviewed up to `0b4c377b`, pushed on 2027-01-02, its run green on every job. Since `775ca692` the
+horizons of the occlusion reach as far as the radius that is set, 0.5 by default (reply 318). The
+split is still the default. Next is item 414, the first motion of a run, then the pin of the
+module's `0e6bf28c`, which goes from `6475428` there in one commit, then item 415, the dark dots of
+the sun's contact shadow, then item 365 with the lists no frame makes anew, then the depth a target
 draws first, then the fog once the module has its item 135, the light of the air, and spot lights
-and the bounces' gain once it has its item 134. The pins of the module's items 136, a wide cell's
-number given to another, 137, a wall on the border of two rows of cells, 133, the dark frame of a
-mesh that begins to move, 130, the dark dashes along ledges and the dark patches on a figure's
-faces, 134, 135, 129, the colored blotches, 128, the steps in a still dark room, and 132, the light
-along the mirrored way, come in between as each is green. Items 374, 395, 396, 401 and the cascades'
-other items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
+and the bounces' gain once it has its item 134. The pins of the module's items 130, the dark dashes
+along ledges and the dark patches on a figure's faces, 134, 135, 140, the lamps of a block of cells,
+129, the colored blotches, 128, the steps in a still dark room, and 132, the light along the
+mirrored way, come in between as each is green. Items 374, 395, 396, 401 and the cascades' other
+items wait. The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -848,39 +845,18 @@ changes.
     a tree over the objects, by time and by what they meet, near by and far off, since an object
     held once and placed many times needs no cells of the world.
 
-412. **The horizons of the occlusion reach half of the radius that is set.** Written on 2027-01-02
-    from a reading beside reply 317. `AmbientOcclusionRenderer.HeightPerUnit` measures how high the
-    picture is a unit from the eye from the middle of the near plane and not from the eye, and half
-    of a depth with a far plane lies at about twice the near distance. So it gives 0.433 for 0.866
-    at 60 degrees, and the horizons reach half as far in every view that takes them, a render
-    target's and the mirrored one among them.
+413. **Two faults in the picture of the sunlit room.** Written on 2027-01-02, its full wording in
+    REVIEW-ARCHIVE.md. Six pixels at the foot of `lit_room`'s back wall are far too bright, where a
+    pixel is half floor and half wall and the floor's point lies in the thick of the wall. Taken at
+    the samples that are seen, the six fall from 80 to 99 of 255 to 5 to 17, and the 127 pixels that
+    change come from 13.4 to 3.4 of a picture drawn four times as large. It costs 0.25 ms a frame at
+    Bistro's corner by day for a bound of 0.05, so it is not taken, and the six stay until a way is
+    found that costs less.
 
-    The eye is the one the frame noted, as the mirrored view has it. A row holds the share at two
-    angles and two near planes. Then the window, a target and the mirrored view at Bistro's corner
-    by day and by night, and Sponza once, are read against the trace with the whole radius and with
-    half of it. The default is the nearer of the two. Where that is the half, the default's number
-    says so and no picture changes. Where it is the whole, a sheet and the pictures of reference go
-    with it. It comes before the pin of the module's `40364fb`, in a commit of its own.
-
-413. **Two faults in the picture of the sunlit room.** Written on 2027-01-02 from a reading beside
-    reply 317. `lit_room` differs from its picture of reference in 1.7% of its pixels for a bound of
-    2%. Against the trace the picture of today is the nearer one, 3.65 of 255 in the mean for 4.59,
-    and its larger patches of sun are the trace's. Two things in it are wrong, so it is not drawn
-    anew before both are mended.
-
-    Six pixels at the foot of the back wall are far too bright, where the trace has none. Each is
-    half floor and half wall. Since `8513f710` the floor's point is the middle of the samples its
-    triangle covers, and those go on behind the wall, so the point lies in the thick of the wall,
-    where the sun comes through a strip some 0.04 wide by the margin of the lookup. One trial takes
-    the point at the samples that are left after the depth test, which are the ones seen, since the
-    depth is drawn first. A device that cannot give them keeps the point of today. It holds when the
-    six take no more than 1.2 times their seen neighbors, when no picture of reference moves but for
-    edges that come nearer the trace, and when it costs 0.05 ms at most. If not, it is dropped.
-
-    The floor mirrors too much of the sky for a closed room, 13.8 for 8.5 in the trace and 8.7
-    before `aaec8fb1`, where the grid and its probes went. That goes with item 403, by which a
-    surface reads the light along its mirrored way from the cells. Where another commit takes the
-    picture over its bound before, the bound is looked at and the picture is not drawn anew.
+    The floor mirrors too much of the sky for a closed room, 13.8 for 8.5 in the trace. That goes
+    with item 403, by which a surface reads the light along its mirrored way from the cells. The
+    picture is not drawn anew before. Where another commit takes it over its bound of 2% until then,
+    the bound is looked at.
 
 414. **The first motion of a run is seen turned and lit as it stood.** Written on 2027-01-02 from a
     reading of the module's item 133. From the second frame to the 23rd of the first motion of a run
@@ -889,6 +865,22 @@ changes.
     for when the voxels' light is set up and built beside the frames. It holds when the first motion
     reads as the second, a start takes no longer and the suite takes no more memory where the voxels
     are off.
+
+    The pipelines are asked for in the first frame that shows the store, and on a device that is the
+    processor itself when a mesh first moves, as before. With an empty driver cache the light comes
+    after 12.78 s for 12.60 and with a filled one after 0.61 for 0.60, and a cube that moves at once
+    is read after 24 frames for 473. The frames beside the making take up to 338 ms with half of the
+    threads, and no more than the 173 of a start's longest is the bound. Three threads are taken
+    where they hold it, and one where they do not.
+
+415. **Four dark dots on the white pillar.** Written on 2027-01-02 from a reading beside item 413.
+    In `scene_field_lit` four pixels along the pillar's right edge, at 192 to 194 across and 42, 68,
+    92 and 118 down, are 28 to 33 of 255 darker than beside them. They go with the sun's contact
+    shadow off and stay with the occlusion off. The cause is read first, whether the march starts
+    from a point that lies behind the face its pixel shows, as in item 413, or meets the depth of
+    the pixel beside it. It holds when the four take 0.9 of their seen neighbors at least, when no
+    contact shadow under a thing that stands on the floor gets shorter by more than a pixel, and
+    when it costs 0.05 ms at most. The picture goes with the mend where it moves.
 
 ## Verdicts
 
@@ -1129,4 +1121,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 318 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 319 stand in REVIEW-ARCHIVE.md under Replies archived.

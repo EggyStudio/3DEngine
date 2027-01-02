@@ -1648,12 +1648,13 @@ the driver takes time and memory by the size of that kernel. So the light has th
 (`VoxelLightKernels`), one with the two passes that trace a cell's rays (`CELL_RAYS`), one with the
 pixels' pass (`CELL_PIXELS`) and one with all the others. The passes that send rays, take the pose
 of a cell or ask what shows at a pixel have a second pipeline, which reads the copies and is made
-from the same kernels built once more (`MOVING_COPIES`). Those are made when a mesh first moves, on
-threads of their own, so no frame waits for them and a still world never makes them
-(`GlobalIlluminationStages.ReadsCopies`). Until they stand a mesh that begins to move stays in the
-store where it stood, and the rays pass through one that moved from the start. With an empty driver
-cache what moves joins the light some 10 seconds after the first mesh moved, and with a filled one
-after a few frames.
+from the same kernels built once more (`MOVING_COPIES`). Those are asked for once the store is shown
+and made on up to three threads of their own, so no frame waits for them and a mesh that moves once
+they stand is read from its first step on (`GlobalIlluminationStages.ReadsCopies`). A device that is
+the processor itself makes them when a mesh first moves, since the cores that make them draw the
+frames too. Until they stand a mesh that begins to move stays in the store where it stood, and the
+rays pass through one that moved from the start. With an empty driver cache that takes some 9
+seconds and with a filled one a few frames.
 
 The sun, the sky and up to 256 lamps light the store. A lamp is a point light or a glow light, and
 each keeps its place in the module's table from one frame to the next (`VoxelLamps`), since another
