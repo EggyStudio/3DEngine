@@ -1608,9 +1608,10 @@ each cell holding the faces that pass through it (`gi_voxel_fill.slang`, `VoxelS
 beside it before it steps (`VoxelBoxes`). Cells of light on the surfaces the eye sees send rays
 through that store and keep what they find, and each point of the window's depth takes the light of
 the cells about it (`gi_voxel_light.slang`, `GpuVoxelLight`, the module's `rc_voxel_light.slang`).
-The point is read by the way of its own face, which the image of the view's normals holds in its
-alpha (`facecode.slang`). While the method is on the split holds no store and none of its passes
-runs, and no ray is traced through the window's meshes.
+The rays of a cell leave from four places of its side, so a cell that stands in a groove of a front
+is not lit by what the groove alone sees. The point is read by the way of its own face, which the
+image of the view's normals holds in its alpha (`facecode.slang`). While the method is on the split
+holds no store and none of its passes runs, and no ray is traced through the window's meshes.
 
 A point the store holds no cell of light for takes the light of the points near it that face its
 way, and none where there are none (`windowGatheredAbout`). The light from beyond the probes never
@@ -1732,10 +1733,12 @@ colors on walls and floors, faint while the eye rests and far stronger for some 
 Dark dashes run along ledges, by day and by night, and a dark smudge can stand under one. Along the
 edges of bars and reveals some points find no cell of light of their own width, and take the light
 of one four times as wide or of the points about them. And on a mesh that turns among many lamps a
-face that has lately turned into view is darker by up to a tenth for some frames, in soft spots. The
-faces of a mesh of a figure's size are too dark, with dark patches on open ones. A robot of 43
-joints at Bistro's corner by night holds 0.64 of the traced light on its own faces and 0.60 as a
-still mesh in the pose, and the ground about its lower half 0.78 and 0.77.
+face that has lately turned into view is darker by up to a tenth for some frames, in soft spots. A
+mesh whose material shows both its sides shades itself on its curved parts, since a ray that leaves
+a face there is stopped by the face beside it. A robot of 43 joints with such a material at Bistro's
+corner by night holds 0.66 of the traced light on its own faces, with dark patches on open ones, and
+0.62 as a still mesh in the pose. With a material of one side the still mesh holds 0.79. The ground
+about the robot's lower half holds 0.78, and 0.77 about the still mesh.
 
 **Reading it.**
 
@@ -1759,7 +1762,7 @@ Each of these stands in the build. The guide's
   them off 1.045, 0.872 and 0.998. The lantern by the door gives 0.81 of that view's traced light,
   and its panes hold about a hundredth of theirs, for a cause not yet read, where the view around it
   holds 0.99.
-- **The bounce rooms.** Of the rows of `BounceRoomsTests` 13 are skipped, since the split reads over
+- **The bounce rooms.** Of the rows of `BounceRoomsTests` 10 are skipped, since the split reads over
   the bound set there before it, for a cause not yet read (`SplitHolds.OverTheGrid`).
 - **Light through leaves.** The field and the solid copies hold a surface that lets light through as
   a solid one, so a ray ends there and the ground under it takes none of the light past it.

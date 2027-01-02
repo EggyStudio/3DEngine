@@ -1,16 +1,17 @@
 # Review
 
-Reviewed up to `a1aa1061`, pushed on 2027-01-02, its run green on every job. Since `0b4c377b` the
-pipelines that read what moves in the voxels are made once the store is shown, so a mesh is read
-from its first step on (reply 319). The split is still the default. Next is the pin of the module's
-`0e6bf28c`, which goes from `6475428` there in one commit, then item 415, the dark dots of the sun's
-contact shadow, then item 365 with the lists no frame makes anew, then the depth a target draws
-first, then the fog once the module has its item 135, the light of the air, and spot lights and the
-bounces' gain once it has its item 134. The pins of the module's items 130, the dark dashes along
-ledges and the dark patches on a figure's faces, 134, 135, 140, the lamps of a block of cells, 129,
-the colored blotches, 128, the steps in a still dark room, and 132, the light along the mirrored
-way, come in between as each is green. Items 374, 395, 396, 401 and the cascades' other items wait.
-The heads before it stand in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `3227d55a`, pushed on 2027-01-02, its run green on every job. Since `a1aa1061` the
+module stands at `0e6bf28c`, so the light about what moves comes back sooner and a mesh that begins
+to move is lit in the first frame its copy stands in (reply 320). The split is still the default.
+Next is the pin of the module's `caa517aa`, its item 130, whose links leave from a cell's places in
+sight, then that of `144f0905`, its item 134, with spot lights, a point light's range and the
+bounces' gain from the scene, then item 415, the dark dots of the sun's contact shadow, then item
+365 with the lists no frame makes anew, then the depth a target draws first, then the fog once the
+module has its item 135, the light of the air. The pins of the module's items 142, a lamp that comes
+out from under a cover, 140, the lamps of a block of cells, 129, the colored blotches, 128, the
+steps in a still dark room, and 132, the light along the mirrored way, come in between as each is
+green. Items 374, 395, 396, 401 and the cascades' other items wait. The heads before it stand in
+REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -1106,4 +1107,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 320 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 321 stand in REVIEW-ARCHIVE.md under Replies archived.

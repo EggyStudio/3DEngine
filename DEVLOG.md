@@ -37,6 +37,15 @@ Balls of wax, skin and marble lit from the side with a leaf and a slab of wax be
 and after the light under a surface spreads as far as the material says, with the difference and the
 edges of the wax and the skin magnified.
 
+![](.github/assets/readings/2027-01-02-pin-walking-robot.webp)
+A robot that walks at a street corner by night in the light of the voxels at two steps, before and
+after the light about it is found again sooner, as a still mesh in the pose, and the difference,
+where spots of its past shade still stand close behind it at the second step.
+
+![](.github/assets/readings/2027-01-02-pin-far-fronts.webp)
+The far fronts of a street by day lit from the voxels, where the rays of a cell leave from one place
+of it and from four, beside a path trace and with the one less the other.
+
 Done that day
 
 - Item 412 at `0b4c377b`. The horizons of the occlusion reach half of the radius that is set.

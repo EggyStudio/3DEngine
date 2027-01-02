@@ -16311,6 +16311,57 @@ at `36cae0c2`.
 
 ## Replies archived
 
+321. **The module at `caa517aa`.** The rays of a cell leave from four places of its side. The host
+changes nothing, and by my search no kernel of this side reads a link's length. Before is `0e6bf28c`
+where nothing else is said, and the sheet is `2027-01-02-pin-far-fronts.webp`.
+
+**The far fronts by day,** three starts a side. The arches and ledges go from 0.934, 0.935 and 0.937
+of the trace to 1.009, 0.997 and 0.995, and the whole view from 1.016 to 1.020. Of 1,000 pixels 143
+were under 0.6 of the trace and 134 are. **The dashes along the ledges stand.** Of 1,000 pairs of
+pixels there 117 had a step over 1.5 that the trace does not have, and 115 have one.
+
+| ms, two starts | Cast before | Cast after | Whole light before | Whole light after |
+|---|---|---|---|---|
+| Sponza at rest | 0.005 | 0.005 | 0.713, 0.713 | 0.717, 0.709 |
+| Sponza as the eye walks | 0.177, 0.175 | 0.221, 0.214 | 1.436, 1.393 | 1.488, 1.466 |
+| The corner by day, walking | 0.216, 0.216 | 0.259, 0.253 | 2.981, 2.989 | 3.095, 3.075 |
+| The corner by night, at rest | | | 1.394, 1.367 | 1.363, 1.378 |
+| The corner by night, walking | 0.218, 0.217 | 0.256, 0.257 | 2.938, 2.938 | 3.033, 2.988 |
+| A cube that turns | 0.304, 0.314 | 0.324, 0.316 | 4.042, 3.998 | 3.925, 3.923 |
+| Sixteen figures | 0.473, 0.473 | 0.488, 0.565 | 6.351, 6.113 | 6.197, 6.292 |
+
+As the eye walks the cast costs 0.04 ms more, for the 0.1 allowed.
+
+**The robot's faces stand too, and miss the bar.** Still in the store they hold 0.638 and 0.624
+before and 0.642 and 0.595 after, as copies 0.652 and 0.708 before and 0.664 and 0.657 after. Of its
+536 squares 391 and 409 were under 0.8, and 388 and 433 are. In any two starts 349 to 394 of them
+are the same ones, so the patches stay in place.
+
+| The still robot by night, over its own trace | Its faces | The ground about it |
+|---|---|---|
+| Scale 0.4, as it stands | 0.61 | 0.78 |
+| Scale 0.8 | 0.83 | 0.90 |
+| Scale 1.2 | 0.63 | 0.79 |
+| One side shown | 0.79 | 0.79 |
+| Roughness 1 | 0.66 | 0.77 |
+| The normals of its own faces | 0.62 | 0.78 |
+| All three of these | 0.84 | 0.79 |
+
+**The cause is the material that shows both sides,** and thin limbs are not. The walk lets a ray
+that leaves a face pass the back of a plane within two cells only where the plane is met from one
+side, so a curved shell with two sides stops the rays of the cell beside it. Of the robot's light
+the lamps' own part holds 0.51 of the trace and the bounced part 0.60. `RENDERING.md` names it. The
+two forms of the pass are being read in a scratch tree, and what is missing from 0.84 to 1 has no
+cause yet.
+
+**The held rows.** The holds of views 1, 2 and 4 of the rooms are lifted. They are seven rows and
+not eight, since my table named one of them twice. They passed at the last pin and in this suite.
+Ten rows over the grid's bound and four others stay held.
+
+**The suite** has 2,770 passed, 56 skipped and none failed. On the CPU's device its heaviest row
+takes 3,092 MB and the cube's 2,583. The cube's row found no point without light on the development
+GPU or on the CPU's device.
+
 320. **The module at `0e6bf28c`.** It takes the trail, a thread for each ray, the wide cell's
 number, the place in the wall, the walls on a border of two rows and the form a1. On this side the
 passes that keep or take the pose of a copy read the copies, the three that choose a cell's lamps
@@ -35740,6 +35791,18 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `a1aa1061`, pushed on 2027-01-02, its run green on every job. Since `0b4c377b` the
+pipelines that read what moves in the voxels are made once the store is shown, so a mesh is read
+from its first step on (reply 319). The split is still the default. Next is the pin of the module's
+`0e6bf28c`, which goes from `6475428` there in one commit, then item 415, the dark dots of the sun's
+contact shadow, then item 365 with the lists no frame makes anew, then the depth a target draws
+first, then the fog once the module has its item 135, the light of the air, and spot lights and the
+bounces' gain once it has its item 134. The pins of the module's items 130, the dark dashes along
+ledges and the dark patches on a figure's faces, 134, 135, 140, the lamps of a block of cells, 129,
+the colored blotches, 128, the steps in a still dark room, and 132, the light along the mirrored
+way, come in between as each is green. Items 374, 395, 396, 401 and the cascades' other items wait.
+The heads before it stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `0b4c377b`, pushed on 2027-01-02, its run green on every job. Since `775ca692` the
 horizons of the occlusion reach as far as the radius that is set, 0.5 by default (reply 318). The
