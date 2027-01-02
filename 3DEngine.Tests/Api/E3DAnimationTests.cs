@@ -31,6 +31,35 @@ public sealed class E3DAnimationTests : IDisposable
     }
 
     [Fact]
+    public void The_Arm_Keeps_The_Box_About_Each_Bone_Where_It_Bends()
+    {
+        var model = LoadModel(Arm);
+        var rest = Positions(model);
+        rest.Should().HaveCount(48, "two boxes touch at the elbow, and the corners of each are its own");
+        UpdateModelAnimationAt(model, LoadModelAnimations(Arm).Single(), 0.5f);
+        var bent = Positions(model);
+        rest.Where((at, v) => Vector3.Distance(at, bent[v]) > 0.01f).Should().HaveCount(24, "the forearm goes with the elbow");
+        _app.World.Resource<MeshStore>().TryGetData(model.Meshes[0].Id, out _, out var indices).Should().BeTrue();
+        for (int i = 0; i < indices.Length; i += 3)
+            for (int k = 0; k < 3; k++)
+            {
+                var (a, b) = (indices[i + k], indices[i + (k + 1) % 3]);
+                Vector3.Distance(bent[a], bent[b]).Should().BeApproximately(Vector3.Distance(rest[a], rest[b]), 1e-4f, "each box turns as it is");
+            }
+    }
+
+    // What a vertex shares with others is kept in common, as far as the same bones hold them.
+    [Theory]
+    [InlineData("3DEngine.Examples/resources/arm.gltf", 48)]
+    [InlineData("games/Summit/resources/hero.gltf", 168)]
+    [InlineData("games/Tumble/resources/robot.glb", 7068)]
+    public void A_Figure_Has_No_More_Vertices_Than_Its_Corners_Need(string file, int most)
+    {
+        var model = LoadModel(Path.Combine(CheatsheetTests.RepoRoot(), file));
+        model.Meshes.Sum(mesh => mesh.VertexCount).Should().BeLessThanOrEqualTo(most);
+    }
+
+    [Fact]
     public void A_Clip_Plays_On_A_Bone_And_Those_Below_It_Over_Another()
     {
         // Summit's hero, six bones under its hips, whose jump raises both arms and whose run swings them.

@@ -6,12 +6,28 @@ under `.github/assets/readings` as WebP files named by their day, each on the da
 the notes written beside them as Markdown files named the same way. A line under Done names the item
 of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
+## 2027-01-02
+
+![](.github/assets/readings/2027-01-02-pin-side-face.webp)
+A cube turning at Bistro's corner by night in the light of the voxels, standing still in each pose
+and before and after the pin, where the side face that turned into view holds nearly its light at
+rest in place of dark spots.
+
 ## 2027-01-01
 
 ![](.github/assets/readings/2027-01-01-pin-cube.webp)
 A cube turning at Bistro's corner by night in the light of the voxels, standing still in each pose
 and before and after the pin, where the faces toward the eye come near their light at rest and the
 side face that turned into view grows darker.
+
+![](.github/assets/readings/2027-01-01-item-403-reflection.webp)
+Bistro by day and by night and Sponza, path traced and with the split and the voxels, before and
+after the gathered light stands in for the scene a surface reflects, where the black bars and posts
+take light, still too dark by night and a little too bright by day.
+
+Done that day
+
+- Item 403 at `9c2885b4`. The first face's reflection of the gathered light.
 
 ## 2026-12-31
 

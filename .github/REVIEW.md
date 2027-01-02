@@ -1,17 +1,17 @@
 # Review
 
-Reviewed up to `37baa9b8`, pushed on 2027-01-01, its run green on every job. Since `7e4ceba2` the
-screen's occlusion darkens the bounced light of the voxels alone and leaves the lamps' own light as
-it is (item 409, reply 309). `37baa9b8` lets a row of the swept light lie a step of rounding apart
-(item 402, reply 310). The split is still the default. Next is the module's pin, `bfde0d5a`, which
-holds `5abba74b`, the light after a jump of the eye, `8b998771`, the asks cut into parts, and the
-first step of its item 131, by which a frame with a mover sends up to 16,384 rays. Then comes item
-403, the reflection of the gathered light, and after it a pin of `e718e11`, the third step of item
-131, by which the cells of a thing that turns choose their lamps without a ray. The time of `Renew`
-is read with that one. The module's items 131, the asks a mover owes, 130, the dark dashes along
-ledges, 129, the colored blotches, and 128, the steps in a still dark room, are taken as soon as
-each is green. Items 374, 395, 396, 401 and the cascades' other items wait. The heads before it
-stand in REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `333b5a05`, pushed on 2027-01-02, its run green on every job. Since `37baa9b8` the
+engine takes the module's `bfde0d5a`, by which the light beside a thing that moves costs 4.24 ms in
+place of 5.38 (reply 311), and a surface reflects the light gathered at it where its mirrored way
+meets the scene, so black metal is lit (item 403, reply 312). `333b5a05` takes the module's
+`e718e11`, by which a face that turns into view keeps nearly all of its light (reply 313). The split
+is still the default. Next is item 365 with what the voxels lack before they are it, a figure's
+skinned mesh first, then fog, probes and render targets, and spot lights and the bounces' gain once
+the module has its item 134. The pins of the module's items 131, the asks a mover owes, 133, the
+dark frame of a mesh that begins to move, 134, 130, the dark dashes along ledges, 129, the colored
+blotches, 128, the steps in a still dark room, and 132, the light along the mirrored way, come in
+between as each is green. Items 374, 395, 396, 401 and the cascades' other items wait. The heads
+before it stand in REVIEW-ARCHIVE.md under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -675,18 +675,19 @@ changes.
     20 to 24 frames of 0.32 ms more. The module's `f47d55d7` mends a cause of it, so the asks are
     counted again at both views with the commit that carries it.
 
-    What is left, in this order. The glow lights in the cells of the light, by the module's item
-    124. It takes `VoxelLamp` and `WriteLamps` for four lamps, `voxelCopyAbout` in the place of
-    `standsAbout`, and either gives a lamp's size or leaves a lamp's small mesh out of the fill.
-    `Renew` is timed at the corner with all its lamps and a thing that moves in each turn, and what
-    the whole corner takes is held against the frame without lamps, within 1 ms. Then the lamps'
-    light on the bounces is held against the trace by night, where the middle pixel read 0.50 of it.
+    What is left, in this order. The glow lights are in the cells since `616395a6` (item 407). A
+    skinned mesh casts no shade in this light yet. Its joints are merged up their tree into at most
+    16 parts a figure, each filled once at rest and carried where its joint goes, a triangle between
+    two parts filled in both. It holds when the ground about a walking figure reads 0.95 to 1.05 of
+    the same pose as a still mesh with no square under 0.9, its own faces 0.9 to 1.1, and one figure
+    takes at most 0.5 ms over the turning cube. 4 and 16 figures are read.
 
-    Then spot lights and the bounce gain. A skinned mesh, which casts no shade in this light yet.
-    Faint blotches of a few hundredths on the faces of what moves, read against the split on the
-    same faces and the module's to mend if the split is smoother. Then fog, probes and render
-    targets, after which the distance field stands still where nothing asks for it, whose update
-    makes the slowest frames of Sponza's walk, 12 to 13 ms.
+    Then fog, probes and render targets, after which the distance field stands still where nothing
+    asks for it, whose update makes the slowest frames of Sponza's walk, 12 to 13 ms. Spot lights, a
+    point light's range and the bounces' gain come with the module's item 134. A spot light's
+    bounced light holds 0.95 to 1.05 of the trace outside of its cone, and at gains of 0, 1 and 2 a
+    floor under a panel the same of the split's. Faint blotches of a few hundredths on the faces of
+    what moves are read against the split on the same faces.
 
     Before it is the default, no frame makes a list anew. The lists of the lamps, of the boxes' next
     step and of what moves are kept, and a row draws frames with something that moves and holds that
@@ -804,19 +805,6 @@ changes.
     nothing by night. It is not in, since its look over the hours is not read against two starts of
     one form. Item 404 takes its place. Its kernels are kept.
 
-403. **The first face's reflection of the gathered light.** Written on 2026-12-30 from reply 297 for
-    black metals and widened the same day to every surface. Iron bars, lamp posts and housings stand
-    black at Bistro's corner where the trace shows them lit. By day the darkest pixels about the
-    barred windows have over the wall beside them 0.03 of its light with the split, 0.16 with the
-    voxels' light and 0.34 in the trace. By night a fifth of the trace's light at the corner is the
-    first face's reflection of the lamps, which no surface has here. The stand-in for both is the
-    pixel's gathered light with the lamps' matte light, over pi, times the environment's closed form
-    for its color, roughness and metal. Two small cut copies of Bistro's read nothing standing and
-    pass all light, and their cause is read with it. It comes after item 404. It holds when the
-    pixels about the windows read within a tenth of the trace by day and by night, or as near as the
-    wall beside them, when it is said how much of the fifth comes back, and when neither a day nor
-    Sponza turns brighter than the trace.
-
 408. **Dark dashes along ledges and smudges under them with the voxels.** Written on 2026-12-31 from
     item 407's sheets and read the same day. On the far fronts of the Bistro's corner the ledges
     carry a row of dark dashes, by day and by night, at rest as in motion, where the split and the
@@ -849,7 +837,7 @@ changes.
 
 ## Verdicts
 
-Verdicts up to 166 and Verdicts 168 to 173 are settled and stand in REVIEW-ARCHIVE.md under Verdicts
+Verdicts up to 166 and Verdicts 168 to 174 are settled and stand in REVIEW-ARCHIVE.md under Verdicts
 settled.
 
 167. **Run 52108007656 of `1bb7dc5e`, red on linux (order) alone.** No test failed. The suite passed
@@ -1086,4 +1074,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 313 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 314 stand in REVIEW-ARCHIVE.md under Replies archived.

@@ -99,6 +99,13 @@ internal sealed partial class AssimpModelReader : ISceneReader
         try
         {
             aScene = importer.ImportFile(path, Steps);
+            // Whether a file has bones is known once it is read, and one that has is read again
+            // with its vertices apart.
+            if (aScene is not null && aScene.Meshes.Any(mesh => mesh.HasBones))
+            {
+                aScene = importer.ImportFile(path, Steps & ~(A.PostProcessSteps.JoinIdenticalVertices | A.PostProcessSteps.ImproveCacheLocality));
+                foreach (var mesh in aScene?.Meshes ?? []) JoinVertices(mesh);
+            }
         }
         catch (A.AssimpException)
         {

@@ -7,6 +7,26 @@ batch.
 
 ## Items done
 
+403. **The first face's reflection of the gathered light.** Done at `9c2885b4`, pushed on
+    2027-01-01, its run green on every job. A metal takes all of the light gathered at the pixel for
+    the part of its mirrored way that meets the scene, and any other surface half the share its
+    roughness says. Metal at the corner by night goes from nothing to 0.59 of the trace with the
+    split and 0.99 with the voxels, in the street to 0.50 and 0.74, and in Sponza from 0.41 and 0.46
+    to 0.90 and 0.98. By day no view lies further from the trace. The model pass takes the same time
+    within 0.15 ms. The bars before a lit window hold 0.38 and 0.61 by night, and the lamp post by
+    day 1.19 and 1.37, which is left to the light along the mirrored way, the module's item 132.
+    Written on 2026-12-30 from reply 297 for black metals and widened the same day to every surface.
+    Iron bars, lamp posts and housings stand black at Bistro's corner where the trace shows them
+    lit. By day the darkest pixels about the barred windows have over the wall beside them 0.03 of
+    its light with the split, 0.16 with the voxels' light and 0.34 in the trace. By night a fifth of
+    the trace's light at the corner is the first face's reflection of the lamps, which no surface
+    has here. The stand-in for both is the pixel's gathered light with the lamps' matte light, over
+    pi, times the environment's closed form for its color, roughness and metal. Two small cut copies
+    of Bistro's read nothing standing and pass all light, and their cause is read with it. It comes
+    after item 404. It holds when the pixels about the windows read within a tenth of the trace by
+    day and by night, or as near as the wall beside them, when it is said how much of the fifth
+    comes back, and when neither a day nor Sponza turns brighter than the trace.
+
 409. **The occlusion darkens the lamps' own light.** Done at `012eab49`, pushed on 2026-12-31, its
     run green on every job, Linux with 3,635 MB at most. The occlusion lies over the bounced light
     alone. The blocks' mean distance to the trace goes from 0.318 to 0.283 at the corner by night
@@ -12157,6 +12177,13 @@ Closed as read by reply 229, pushed in `ca261661` on 2026-12-18, a review-only c
 
 ## Verdicts settled
 
+174. **Run 53197215617 of `93680dc6`, red on windows (3) alone.** No test failed. The part with the
+    light of the voxels was ended at ten minutes without a result, in a row that makes the pipelines
+    of both methods in turn and was still making them. The runner was slow: a class whose tests are
+    all skipped took 16 s for the 3 and 4 of two runs before, and the render origin's part 69 m 43 s
+    of its 70 for 12 and 36. The run of `9c2885b4` with the same code is green, that job in 29
+    minutes. Since `333b5a05` the Windows parts are held to 90 minutes and a test there to 15.
+
 173. **Run 52851632707 of `666e099e`, red on linux (order), linux (shuffled) and windows (3).** No
     test failed. The three were ended at their memory limit of 4,096 MB in `VoxelLightTests` on the
     CPU's device, at 4,136, 4,215 and 4,392 MB where `8ceff877` held 3,867, 4,082 and 2,507. The
@@ -16210,6 +16237,35 @@ at `36cae0c2`.
     318's pin moves to the module's 10c530a next.
 
 ## Replies archived
+
+314. **The corners of a figure's parts.** In a model file with bones the corners of two parts that
+touch were joined into one on loading, and it went with the bone of the first. Assimp's step that
+joins vertices does not compare their bones. A file with bones is read a second time without that
+step, and `AssimpModelReader.Joining.cs` joins its vertices by place, normal, tangents, UVs, colors,
+morph targets, bones and weights, with Assimp's own tolerance for the values. A bone of no weight
+does not count, since Assimp names some at the first vertex of a mesh. A file without bones loads as
+it did.
+
+Eight corners of the forearm in `arm.gltf` went with the shoulder, so the bent forearm narrowed to
+the elbow in every picture of it. All 48 corners go with their own bone, and every edge of both
+boxes keeps its length where the arm bends.
+
+| | Vertices before | after | Load before | after |
+|---|---|---|---|---|
+| `arm.gltf` | 40 | 48 | 0.25 ms | 0.44 ms |
+| `hero.gltf` | 168 | 168 | 1.5 ms | 2.0 ms |
+| `robot.glb` | 7,068 | 7,068 | 11.7 ms | 22.3 ms |
+
+Each load is the middle one of 60, before and after in turn in one process. The robot is the largest
+figure in the repository. Its file is read twice because Assimp runs its steps only while it reads.
+
+`E3DAnimationTests` has two new rows, one for the edges of the bent arm and one for the three
+counts. The first fails with the joining as it was, and the second holds the counts. In a copy of
+the tree with this change alone, 720 rows on models, meshes, scenes, norms and docs pass and 3 are
+skipped. Two norm rows fail there on files of the modules, and both pass in the main tree. The sheet
+`2027-01-02-arm-corners.webp` shows a row of arms at five poses before and after. A notch stands
+open at the outer side of the bent elbow, since the two boxes of the file are rigid and share no
+corner.
 
 313. **The pin of RadianceCascades `e718e114`.** The cells on a thing that turns choose their lamps
 in each turn from what the thing sees, so a face that turns into view takes its light much sooner.
@@ -32084,6 +32140,21 @@ The review's working copy is carried as it stands, with the ruling on pairs of c
 
 ## Items closed, parked or shortened
 
+What was left of item 365 until 2027-01-02:
+
+    What is left, in this order. The glow lights in the cells of the light, by the module's item
+    124. It takes `VoxelLamp` and `WriteLamps` for four lamps, `voxelCopyAbout` in the place of
+    `standsAbout`, and either gives a lamp's size or leaves a lamp's small mesh out of the fill.
+    `Renew` is timed at the corner with all its lamps and a thing that moves in each turn, and what
+    the whole corner takes is held against the frame without lamps, within 1 ms. Then the lamps'
+    light on the bounces is held against the trace by night, where the middle pixel read 0.50 of it.
+
+    Then spot lights and the bounce gain. A skinned mesh, which casts no shade in this light yet.
+    Faint blotches of a few hundredths on the faces of what moves, read against the split on the
+    same faces and the module's to mend if the split is smoother. Then fog, probes and render
+    targets, after which the distance field stands still where nothing asks for it, whose update
+    makes the slowest frames of Sponza's walk, 12 to 13 ms.
+
 Item 365 as it stood until 2026-12-31, still open and shortened in REVIEW.md:
 
 365. **The scene as voxels, bound and seen.** Written on 2026-12-25 from Decision 135. The module's
@@ -35210,6 +35281,19 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `37baa9b8`, pushed on 2027-01-01, its run green on every job. Since `7e4ceba2` the
+screen's occlusion darkens the bounced light of the voxels alone and leaves the lamps' own light as
+it is (item 409, reply 309). `37baa9b8` lets a row of the swept light lie a step of rounding apart
+(item 402, reply 310). The split is still the default. Next is the module's pin, `bfde0d5a`, which
+holds `5abba74b`, the light after a jump of the eye, `8b998771`, the asks cut into parts, and the
+first step of its item 131, by which a frame with a mover sends up to 16,384 rays. Then comes item
+403, the reflection of the gathered light, and after it a pin of `e718e11`, the third step of item
+131, by which the cells of a thing that turns choose their lamps without a ray. The time of `Renew`
+is read with that one. The module's items 131, the asks a mover owes, 130, the dark dashes along
+ledges, 129, the colored blotches, and 128, the steps in a still dark room, are taken as soon as
+each is green. Items 374, 395, 396, 401 and the cascades' other items wait. The heads before it
+stand in REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `7e4ceba2`, pushed on 2026-12-31, its run green on every job. Since `4a1c32d8` a mesh
 that begins to move stays in the store of voxels until the passes that read copies stand, so no
