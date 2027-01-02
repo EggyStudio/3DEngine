@@ -1619,9 +1619,28 @@ What moves is not cut into those boxes. A mesh with its look is filled once in a
 when it is first drawn moving, and each place it is drawn at is a copy, which the rays walk through
 beside the boxes (`VoxelMovers`, the module's `rc_voxel_copies.slang`). The light about a copy that
 moves is found again, by up to 16,384 rays a frame, so a mesh's shade and the light it sends back go
-with it. Once a mesh has come to rest and the boxes are filled with it, its copy goes. A mesh that
-bends, as a skinned one does, is in neither, so the rays pass through it. While anything moves every
-pass of the light has work in each frame, so the light takes longer than in a still world.
+with it. Once a mesh has come to rest and the boxes are filled with it, its copy goes. While
+anything moves every pass of the light has work in each frame, so the light takes longer than in a
+still world.
+
+A figure that a skeleton bends is cut into parts that go with one bone each, and each part is such a
+thing (`VoxelFigures`). The bones are merged up the skeleton into sixteen parts at most, the one
+that holds the least area first, so the fingers go with the hand. A triangle whose corners go with
+two parts is in the one that most of them go with. In both it would stand twice at rest, and the
+light of a cell on the one would end inside of the other. The meshes of one model drawn at one place
+are one figure, and figures of one model share the parts, so a crowd fills them once and a walk
+fills nothing. The parts are filled as they rest, so a surface between two bones stands where
+the one or the other takes it and not where the skin blends the two. A shape that morphs stands as
+it rests. So does cloth, or any other mesh whose vertices a program moves itself, until it is
+uploaded again.
+
+By night at Bistro's corner the light takes 6.0 ms on the development GPU while one such figure
+walks, 7.1 with four and 7.7 with sixteen, where it takes 4.4 with a cube that turns and 1.3 to 1.4
+with nothing that moves. Most of what a figure adds goes to its rays and to `gi_voxel_light_renew`,
+which tests the cells and their links against the boxes of the parts. The shaded ground about a
+figure at rest in a pose holds the light it holds beside a still mesh in that pose, within 3 in 100.
+While the figure walks the light comes behind. That ground then reads 1 to 16 in 100 brighter, and
+dark spots stand where the figure was some frames before.
 
 Each pass of the light is a pipeline of its own, made from the whole of the kernel it stands in, and
 the driver takes time and memory by the size of that kernel. So the light has three kernels
@@ -1657,14 +1676,16 @@ The fog, the probes and the render targets take the light from beyond the probes
 glow lights through the scene's field, as the window does while the store is first filled and after
 a jump of the eye.
 
-Five things of its picture stand open. By night the light of many lamps lies in blotches of their
+Six things of its picture stand open. By night the light of many lamps lies in blotches of their
 colors on walls and floors, faint while the eye rests and far stronger for some frames after a walk.
 Dark dashes run along ledges, by day and by night, and a dark smudge can stand under one. Along the
 edges of bars and reveals some points find no cell of light of their own width, and take the light
 of one four times as wide or of the points about them. A mesh that begins to move is dark in one
 frame, the first its copy stands in, since the cells on a copy come the frame after. And on a mesh
 that turns among many lamps a face that has lately turned into view is darker by up to a tenth for
-some frames, in soft spots.
+some frames, in soft spots. The faces of a mesh of a figure's size are too dark, with dark patches on
+open ones. A robot of 43 joints at Bistro's corner by night holds 0.64 of the traced light on its own
+faces and 0.60 as a still mesh in the pose, and the ground about its lower half 0.78 and 0.77.
 
 **Reading it.**
 

@@ -148,6 +148,7 @@ public static partial class E3D
         var meshes = new List<ModelMesh>();
         var meshMaterial = new List<int>();
         var bones = SceneBones.Bones(scene);
+        int[] parents = [.. bones.Select(bone => bone.Parent)];
         var boneIndex = bones.Select((b, i) => (b.Name, i)).ToDictionary(x => x.Name, x => x.i, StringComparer.Ordinal);
         var skins = new List<SkinnedMesh>();
         var morphed = new List<(int Mesh, SceneMeshPayload Payload, Matrix4x4 World, string Node)>();
@@ -178,7 +179,7 @@ public static partial class E3D
                 else if (component is SceneSkinPayload s) skin = s;
                 else if (component is SceneSkeletonPayload skeleton && skin is not null && meshes.Count > 0)
                 {
-                    skins.Add(Skin(meshes.Count - 1, meshes[^1], skin, skeleton, world, boneIndex));
+                    skins.Add(Skin(meshes.Count - 1, meshes[^1], skin, skeleton, world, boneIndex, parents));
                     skin = null;
                 }
             }
@@ -261,7 +262,7 @@ public static partial class E3D
             if (at >= 0) skins[at] = skin;
             else skins.Add(skin);
             Meshes.SetSkin(meshes[index].Id, new MeshStore.Skin(skin.Joints, skin.Weights, Math.Max(1, skin.BoneOfJoint.Length),
-                PackMorphs(skin), skin.MorphNames.Length));
+                PackMorphs(skin), skin.MorphNames.Length, Meshes.SkinOf(meshes[index].Id)?.Binding ?? StillBinding(skin)));
         }
 
         if (meshes.Count == 0)
@@ -289,6 +290,9 @@ public static partial class E3D
         if (skins.Any(s => s.MorphWeights.Any(w => w != 0))) Pose(model, bindPose);
         return model;
     }
+
+    // How the one joint that never moves holds a mesh no skeleton does.
+    private static MeshStore.Binding StillBinding(SkinnedMesh skin) => new(skin.Rest, skin.Joints, skin.Weights, [0], [Matrix4x4.Identity], [-1]);
 
     // A skin of one still joint holding every vertex, for a mesh with morph targets and no skeleton.
     private static SkinnedMesh MorphOnly(int index, ModelMesh mesh)
@@ -343,7 +347,7 @@ public static partial class E3D
     // The file's inverse bind matrices take the mesh's own space, which baking moved the vertices
     // out of by the node's transform, so that is undone first.
     private static SkinnedMesh Skin(int index, ModelMesh mesh, SceneSkinPayload skin, SceneSkeletonPayload skeleton, Matrix4x4 meshWorld,
-        Dictionary<string, int> boneIndex)
+        Dictionary<string, int> boneIndex, int[] parents)
     {
         Meshes.TryGetData(mesh.Id, out var rest, out _);
         if (!Matrix4x4.Invert(meshWorld, out var toMesh)) toMesh = Matrix4x4.Identity;
@@ -356,7 +360,8 @@ public static partial class E3D
             fromRest[j] = toMesh * skeleton.InverseBindMatrices[j];
         }
         // The GPU poses it when there is one, and the CPU otherwise.
-        Meshes.SetSkin(mesh.Id, new MeshStore.Skin(skin.JointIndices, skin.JointWeights, boneOfJoint.Length));
+        Meshes.SetSkin(mesh.Id, new MeshStore.Skin(skin.JointIndices, skin.JointWeights, boneOfJoint.Length,
+            Binding: new MeshStore.Binding(rest, skin.JointIndices, skin.JointWeights, boneOfJoint, fromRest, parents)));
         return new SkinnedMesh(index, rest, skin.JointIndices, skin.JointWeights, boneOfJoint, fromRest);
     }
 
@@ -407,7 +412,7 @@ public static partial class E3D
             var mesh = model.Meshes[skin.Mesh];
             if (!Meshes.TryGetData(mesh.Id, out _, out var indices)) continue;
             var id = Meshes.Add((ModelVertex[])skin.Rest.Clone(), indices, Meshes.StreamsOf(mesh.Id));
-            Meshes.SetSkin(id, new MeshStore.Skin(skin.Joints, skin.Weights, skin.BoneOfJoint.Length));
+            Meshes.SetSkin(id, new MeshStore.Skin(skin.Joints, skin.Weights, skin.BoneOfJoint.Length, Binding: Meshes.SkinOf(mesh.Id)?.Binding));
             meshes[skin.Mesh] = mesh with { Id = id };
         }
         return new Model

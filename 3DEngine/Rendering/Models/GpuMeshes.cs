@@ -123,6 +123,15 @@ internal sealed class GpuMeshes : IDisposable
     /// <summary>The skinned meshes posed for this frame, with their joints' matrices, which the skinning node records.</summary>
     internal List<(int Id, System.Numerics.Matrix4x4[] Joints, float[]? Weights)> Poses { get; } = [];
 
+    // Each skinned mesh's joints as it was last posed, which the GPU holds it in until the next.
+    private readonly Dictionary<int, System.Numerics.Matrix4x4[]> _joints = [];
+
+    /// <summary>
+    /// The joints mesh <paramref name="id"/> was last posed by, or <c>null</c> where it stands as
+    /// it rests.
+    /// </summary>
+    internal System.Numerics.Matrix4x4[]? JointsOf(int id) => _joints.GetValueOrDefault(id);
+
     /// <summary>The buffers of mesh <paramref name="id"/>, or <c>null</c> when it is not loaded.</summary>
     public Entry? Get(int id) => _entries.GetValueOrDefault(id);
 
@@ -134,9 +143,13 @@ internal sealed class GpuMeshes : IDisposable
         {
             Poses.Clear();
             store.TakePoses(Poses);
+            foreach (var (id, joints, _) in Poses) _joints[id] = joints;
             var (uploads, removals) = store.Take();
             foreach (var id in removals)
+            {
+                _joints.Remove(id);
                 if (_entries.Remove(id, out var gone)) Retire(gone, vertices: true);
+            }
 
             // A mesh over shader buffers draws them as they are, its positions in place of the
             // indices it has none of, which no draw binds.

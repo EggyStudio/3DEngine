@@ -13,7 +13,7 @@ namespace Engine;
 /// indices stay here while it is loaded, as raylib keeps a mesh's arrays beside its buffers, so a
 /// mesh can be read back and drawn as wires.
 /// </remarks>
-internal sealed class MeshStore
+internal sealed partial class MeshStore
 {
     /// <summary>
     /// A mesh waiting to be uploaded, or what of it is written in place, its vertices where
@@ -42,9 +42,9 @@ internal sealed class MeshStore
     /// <summary>
     /// A skinned mesh's four joints and four weights a vertex, how many joints its skeleton has, and
     /// its morph targets, how far each moves each vertex's position and normal at full weight, two
-    /// float4 a vertex, target after target.
+    /// float4 a vertex, target after target, and how its model's skeleton holds it.
     /// </summary>
-    public sealed record Skin(ushort[] Joints, float[] Weights, int JointCount, System.Numerics.Vector4[]? Morphs = null, int MorphCount = 0);
+    public sealed record Skin(ushort[] Joints, float[] Weights, int JointCount, System.Numerics.Vector4[]? Morphs = null, int MorphCount = 0, Binding? Binding = null);
 
     /// <summary>
     /// A mesh over shader buffers, its positions twelve bytes a vertex, its stream of the program's

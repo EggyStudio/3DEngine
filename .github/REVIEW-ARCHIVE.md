@@ -16238,6 +16238,56 @@ at `36cae0c2`.
 
 ## Replies archived
 
+315. **Figures in the voxels' light.** A mesh that a skeleton bends stands in the light, cut into at
+most sixteen parts that go with one bone each (`VoxelFigures`). A part is filled once at rest and
+its copy goes with the bone. Figures of one model share the fills, and no voxel is filled while they
+walk. A triangle is in one part alone. `GpuMeshes` keeps the joints a mesh was last posed with,
+since a pose is given for one frame.
+
+The shaded ground about the robot at Bistro's corner, over the same pose as a still mesh, in three
+poses each.
+
+| | Night | Day |
+|---|---|---|
+| No robot there | 1.12, 1.23, 1.16 | 1.11, 1.13, 1.17 |
+| The robot at rest in the pose | 1.00, 1.02, 1.01 | 1.00, 1.03, 1.01 |
+| The robot walking | 1.01, 1.16, 1.08 | 1.06, 1.07, 1.12 |
+
+Your bar of 0.95 to 1.05 holds at rest. In the walk the light comes behind, and dark spots stand on
+the ground where the robot was, which the sheet shows. I read the walk again at the pin of the
+trail.
+
+**Its own faces.** At rest they read 1.06, 1.20 and 1.46 of the still mesh by night and 1.39, 1.36
+and 1.31 by day. The still mesh at another start reads 0.98, 0.96 and 0.96 by night and 1.07 by day,
+so they miss the yardstick. The one trace, in the second pose by night, gives 0.64 of the traced
+light for the parts, 0.60 for the still mesh and 1.08 for the robot before this commit. The parts
+are a little nearer to the trace than the still mesh, and both are too dark. RENDERING.md says so,
+and the scene with its trace is kept for item 130 of the module.
+
+**The times** of the light in ms by night, two starts.
+
+| | Light | `Renew` | `Cast` |
+|---|---|---|---|
+| Nothing moves | 1.32, 1.44 | | |
+| A cube turns | 4.35, 4.39 | 0.43, 0.43 | 1.42, 1.43 |
+| One figure walks | 5.95, 5.95 | 1.35, 1.35 | 1.83, 1.84 |
+| Four | 7.08, 7.07 | 1.58, 1.59 | 2.31, 2.31 |
+| Sixteen | 7.75, 7.73 | 1.58, 1.58 | 2.67, 2.66 |
+
+One figure is 1.6 over the cube for the 0.5 it has to come to. Against this form the one box about
+all parts takes 0.3 to 0.6 off, and not the 0.6 to 0.7 I sent, since the form I compared it with had
+the triangles of two parts in both.
+
+Parts thinner than two of the finest cells stay parts. At the robot's size none is that thin. At
+half the size 12 parts are left of 16, and the light takes as long and reads alike, so the rule is
+left out.
+
+RENDERING.md says what stays open, a shape that morphs, cloth and other vertices a program moves,
+and the skin between two bones. The whole suite passes on the development GPU, 2,754 rows with 63
+skipped, all but `PackageContentsTests`, which read an older package here. The new row on the bent
+arm takes 2,557 MB and 173 seconds on the processor as the device. The sheet is
+`2027-01-02-figure-walking.webp`.
+
 314. **The corners of a figure's parts.** In a model file with bones the corners of two parts that
 touch were joined into one on loading, and it went with the bone of the first. Assimp's step that
 joins vertices does not compare their bones. A file with bones is read a second time without that

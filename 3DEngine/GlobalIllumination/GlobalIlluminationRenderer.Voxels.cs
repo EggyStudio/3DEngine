@@ -20,6 +20,7 @@ internal sealed partial class GlobalIlluminationRenderer
     // What moves in the store, from the first frame in which a mesh moves and the light can read
     // it.
     private VoxelMovers? _voxelMovers;
+    private readonly VoxelFigures _voxelFigures = new();
 
     // The color a surface sends light back in by its color, its roughness and its metal.
     private readonly Dictionary<(Vector3, float, float), Vector3> _sentColors = [];
@@ -120,9 +121,11 @@ internal sealed partial class GlobalIlluminationRenderer
     // frame's batch fills the one or the other.
     private bool FillMovers(RenderContext renderContext, RenderWorld renderWorld, GraphicsDevice device, SceneFieldRenderer fields, SceneFieldPlan plan)
     {
-        if (!_voxelBoxes!.Shown || _voxelMovers is null && !(plan.AnyMoves && GlobalIlluminationStages.Of(device).ReadsCopies)) return false;
+        if (!_voxelBoxes!.Shown || _voxelMovers is null && !((plan.AnyMoves || fields.AnyPosed) && GlobalIlluminationStages.Of(device).ReadsCopies)) return false;
         _voxelMovers ??= new VoxelMovers(GpuVoxelStore.Form);
-        _voxelMovers.Take(fields.MovingMeshes(renderWorld.TryGet<TextureStore>()).Select(CopyOf), _voxelBoxes.Changes, _frame);
+        var textures = renderWorld.TryGet<TextureStore>();
+        _voxelFigures.Take(fields.PosedMeshes(textures).Select(MemberOf), _frame);
+        _voxelMovers.Take(fields.MovingMeshes(textures).Select(CopyOf), _voxelFigures.Now, _voxelBoxes.Changes, _frame);
         if (_voxelMovers.LostAnew() is > 0 and var lost) Logger.Warn($"The voxel store has no room for all of {lost} meshes that move, and its rays pass through what is missing.");
         if (_voxelMovers.Next() is not var (work, scene)) return false;
         var meshes = GpuVoxelMeshes.Create(device, scene, fields, null);
@@ -182,6 +185,13 @@ internal sealed partial class GlobalIlluminationRenderer
         var look = (mesh.Color, mesh.Roughness, mesh.Metallic);
         if (!_sentColors.TryGetValue(look, out var sent)) _sentColors[look] = sent = VoxelScene.SentColor(mesh.Color, mesh.Roughness, mesh.Metallic);
         return new VoxelScene.Copy(mesh.Mesh, mesh.Vertices, mesh.Indices, mesh.World, sent, mesh.Stands, mesh.Both);
+    }
+
+    // A mesh of a figure in the color its parts are told by.
+    private VoxelFigures.Member MemberOf((SceneFieldRenderer.StillMesh Mesh, MeshStore.Binding Binding, Matrix4x4[]? Joints) posed)
+    {
+        var copy = CopyOf(posed.Mesh);
+        return new VoxelFigures.Member(copy with { Color = VoxelMovers.Steady(copy.Color) }, posed.Binding, posed.Joints);
     }
 
     // Lets the voxel store and its light go once no frame in flight reads them.

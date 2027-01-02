@@ -21,12 +21,36 @@ internal sealed partial class SceneFieldRenderer
     internal IEnumerable<StillMesh> MovingMeshes(TextureStore? textures) =>
         _plan is { AnyMoves: true } plan ? Meshes(textures, plan.Moves) : [];
 
+    /// <summary>Whether a mesh drawn this frame is posed by joints.</summary>
+    internal bool AnyPosed
+    {
+        get
+        {
+            foreach (var (_, skinned) in _drawn)
+                if (skinned) return true;
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// The meshes drawn this frame that a skeleton holds, as they rest, each with how it does and
+    /// its joints as they were last posed, or null before they are.
+    /// </summary>
+    internal IEnumerable<(StillMesh Mesh, MeshStore.Binding Binding, Matrix4x4[]? Joints)> PosedMeshes(TextureStore? textures)
+    {
+        foreach (var (instance, skinned) in _drawn)
+            if (skinned && _store?.SkinOf(instance.Mesh)?.Binding is { } binding && _indices.TryGetValue(instance.Vertices, out var indices) && indices.Length >= 3)
+                yield return (MeshOf(instance, indices, textures), binding, _posed?.JointsOf(instance.Mesh));
+    }
+
+    private StillMesh MeshOf(SceneFieldPlan.Instance instance, uint[] indices, TextureStore? textures) =>
+        new(instance.Mesh, instance.Vertices, indices, instance.World, instance.Color, instance.Roughness, instance.Metallic, CoverOf(instance, textures), instance.DoubleSided);
+
     private IEnumerable<StillMesh> Meshes(TextureStore? textures, Func<int, bool> taken)
     {
         for (int place = 0; place < _drawn.Count; place++)
             if (_drawn[place] is (var instance, false) && taken(place) && _indices.TryGetValue(instance.Vertices, out var indices) && indices.Length >= 3)
-                yield return new StillMesh(instance.Mesh, instance.Vertices, indices, instance.World, instance.Color, instance.Roughness, instance.Metallic,
-                    CoverOf(instance, textures), instance.DoubleSided);
+                yield return MeshOf(instance, indices, textures);
     }
 
     /// <summary>

@@ -163,7 +163,8 @@ internal sealed class VoxelScene
     private readonly Group[] _groups;
     private readonly Run[] _runs;
 
-    private readonly Dictionary<ModelVertex[], int> _firstOf = new(ReferenceEqualityComparer.Instance);
+    // A mesh's first triangle by its arrays, since the parts of a figure share their vertices.
+    private readonly Dictionary<(ModelVertex[], uint[]), int> _firstOf = [];
 
     /// <summary>
     /// Takes the still meshes, their corners in the order <paramref name="before"/> has them
@@ -173,7 +174,7 @@ internal sealed class VoxelScene
     {
         _copies = [.. copies];
         _firsts = new int[_copies.Length];
-        if (before is not null && _copies.All(copy => before._firstOf.ContainsKey(copy.Vertices)))
+        if (before is not null && _copies.All(copy => before._firstOf.ContainsKey((copy.Vertices, copy.Indices))))
         {
             KeepsMeshes = true;
             (Meshes, Triangles, _firstOf) = (before.Meshes, before.Triangles, before._firstOf);
@@ -183,9 +184,9 @@ internal sealed class VoxelScene
         for (int c = 0; c < _copies.Length; c++)
         {
             ref readonly var copy = ref _copies[c];
-            if (!_firstOf.TryGetValue(copy.Vertices, out var first))
+            if (!_firstOf.TryGetValue((copy.Vertices, copy.Indices), out var first))
             {
-                _firstOf[copy.Vertices] = first = Triangles;
+                _firstOf[(copy.Vertices, copy.Indices)] = first = Triangles;
                 Triangles += copy.Triangles;
                 Meshes.Add(copy);
             }

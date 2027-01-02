@@ -115,10 +115,11 @@ internal sealed partial class SceneFieldRenderer : IDisposable
     /// </summary>
     internal Action<List<(SceneFieldPlan.Instance, bool)>, float, float>? HoldLights { get; set; }
 
-    // Each skinned mesh's joints as it was last posed, which a frame that does not pose it again
-    // keeps, each joint's box around the vertices at rest it holds most, and the parts a mesh that
-    // does not bend is cut into, each kept for its vertices.
-    private readonly Dictionary<int, Matrix4x4[]> _joints = [];
+    // The meshes' buffers, which know how each skinned one was last posed.
+    private GpuMeshes? _posed;
+
+    // Each joint's box around the vertices at rest it holds most, and the parts a mesh that does
+    // not bend is cut into, each kept for its vertices.
     private readonly Dictionary<ModelVertex[], SceneFieldPlan.Box?[]> _limbs = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<ModelVertex[], SceneFieldPlan.Part[]?> _parts = new(ReferenceEqualityComparer.Instance);
 
@@ -483,9 +484,7 @@ internal sealed partial class SceneFieldRenderer : IDisposable
         // The counted meshes unloaded since, and their readbacks, let go.
         if (_countedStates.Count > 0) ForgetCounted(id => store.CountedOf(id) is null);
         var textures = renderWorld.TryGet<TextureStore>();
-        // The joints of the skinned meshes posed this frame, kept for the frames after.
-        foreach (var (id, joints, _) in renderWorld.TryGet<GpuMeshes>()?.Poses ?? []) _joints[id] = joints;
-        if (_joints.Count > 4096) _joints.Clear();
+        _posed = renderWorld.TryGet<GpuMeshes>();
         // A surface's color, its material's times its texture's average where it has one.
         Vector3 Textured(Vector3 color, int texture) => texture != 0 && textures?.AverageColor(texture) is { } average ? color * average : color;
         // Its emission, its material's times its emissive map's average where it has one, so glass
@@ -671,7 +670,7 @@ internal sealed partial class SceneFieldRenderer : IDisposable
             _limbs[vertices] = boxes = [.. Enumerable.Range(0, skin.JointCount)
                 .Select(j => min[j].X <= max[j].X ? new SceneFieldPlan.Box(min[j], max[j]) : (SceneFieldPlan.Box?)null)];
         }
-        var joints = _joints.GetValueOrDefault(mesh);
+        var joints = _posed?.JointsOf(mesh);
         var parts = new List<SceneFieldPlan.Part>(boxes.Length);
         for (int j = 0; j < boxes.Length; j++)
             if (boxes[j] is { } rest) parts.Add(new SceneFieldPlan.Part(rest, joints is not null && j < joints.Length ? joints[j] : Matrix4x4.Identity));
@@ -723,7 +722,6 @@ internal sealed partial class SceneFieldRenderer : IDisposable
         _pooled.Clear();
         _indices.Clear();
         _bounds.Clear();
-        _joints.Clear();
         _limbs.Clear();
         _parts.Clear();
         _glowParts.Clear();

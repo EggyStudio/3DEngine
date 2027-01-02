@@ -104,19 +104,19 @@ internal sealed partial class SceneFieldRenderer
         return Math.Max(Math.Max(1024, needed), (int)Math.Min(wanted, (long)(bytes / 2 / 48)));
     }
 
-    // Each mesh's open edges as OpenEdges finds them, a bit a corner, kept for its vertices rather
+    // Each mesh's open edges as OpenEdges finds them, a bit a corner, kept for its arrays rather
     // than found again each time the pool takes the mesh in.
-    private readonly Dictionary<ModelVertex[], uint[]> _openEdges = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<(ModelVertex[], uint[]), uint[]> _openEdges = [];
 
     private uint[] OpenEdgesOf(ModelVertex[] vertices, uint[] indices)
     {
-        if (_openEdges.TryGetValue(vertices, out var kept)) return kept;
+        if (_openEdges.TryGetValue((vertices, indices), out var kept)) return kept;
         if (_openEdges.Count > 8192) _openEdges.Clear();
         var open = OpenEdges(vertices, indices);
         var bits = new uint[(open.Length + 31) / 32];
         for (int i = 0; i < open.Length; i++)
             if (open[i]) bits[i >> 5] |= 1u << (i & 31);
-        return _openEdges[vertices] = bits;
+        return _openEdges[(vertices, indices)] = bits;
     }
 
     /// <summary>
