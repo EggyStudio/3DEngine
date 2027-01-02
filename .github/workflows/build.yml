@@ -527,7 +527,8 @@ jobs:
       # second, and the second every part but those, the bounce rooms' and the Rendering part's
       # first among them, so a part added later runs there. By the times the parts and the classes
       # last took here, the first job's suite runs about 21 minutes before its games' 11, the
-      # second's 29 and the third's 43, and the longest part, the Rendering part's second, 17.
+      # second's 29 and the third's 43, and the longest part, the Rendering part's second, 17. A
+      # test is given 10 minutes, as on Linux, since the longest take over 4 here.
       - run: |
           first=(--only "Rendering GlobalIlluminationTests 1" --only "Rendering RenderOriginTests" --only "Rendering SceneFieldTests")
           third=(--only "Rendering GlobalIlluminationTests 2" --only Graphics --only "Rendering WorldMoveTests" --only "Rendering 2")
@@ -540,7 +541,7 @@ jobs:
           if [ "${{ matrix.half }}" = 3 ]; then share=("${third[@]}"); fi
           python3 build/test.py --no-build --parts \
             --split Rendering=2+GlobalIlluminationTests/2+RenderOriginTests+SceneFieldTests+BounceRoomsTests+WorldMoveTests "${share[@]}" \
-            --system "macOS, half ${{ matrix.half }}"
+            --system "macOS, half ${{ matrix.half }}" --hang-minutes 10
         env:
           E3D_REQUIRE_VALIDATION: '1'
           E3D_REQUIRE_VULKAN: '1'

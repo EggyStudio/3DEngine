@@ -16249,6 +16249,70 @@ at `36cae0c2`.
 
 ## Replies archived
 
+317. **The view mirrored in a plane in the voxels' light, with both mends of verdict 176.** The
+mirrored view takes its light from the cells as a render target does, over a depth and an occlusion
+of its own at half of its size each way. Neither the module nor its kernels change. Before, its
+light came from beyond the probes, so by night a polished floor was black but for the lamps in it,
+and by day it was three times as bright as the wall it mirrors. The sheet
+`2027-01-02-mirror-light.webp` shows both beside the trace. The sentences on the clear stand in
+`window-and-frame.md` and beside `SetHighlightKnee`.
+
+**What the 0.88 was.** The mirrored eye and the target ask for the same widths of cells to the last
+bit, and with the occlusion off the two are 1.000 by night and by day. So neither the bounce of the
+sun nor the sky makes the difference. The occlusion does. `ao.slang` read a depth at the nearest
+texel and put it back in the world at the place it had asked at. In a common view both lie on one
+surface. In the mirrored view the near plane lies along the mirror and the depth changes fast across
+the picture, so half a texel put a point on the facade off its wall, and it closed off its own
+neighbors. Each point is put back from the middle of its texel in every view.
+
+| At Bistro's corner | Night | Day | Bar |
+|---|---|---|---|
+| Mirrored view over a target at the mirrored eye | 0.999 | 0.996 | 0.95 to 1.05 |
+| 98 of 100 of its squares | 0.98 to 1.03 | 0.97 to 1.02 | |
+| Window beside it over itself without the plane | 1.000 | 1.000 | 0.98 to 1.02 |
+| Its light at 480 by 270 points, two runs, ms | 0.202, 0.198 | 0.199, 0.200 | the target's |
+| The target's at as many points, ms | 0.210, 0.196 | 0.217, 0.197 | |
+| Floor over the wall it mirrors, before | 0.00 | 3.08 | |
+| The same in this commit | 0.96 | 0.98 | |
+| The same in the trace | 0.77 | 0.85 | |
+
+By the point the two cost the same, in one run a little more and in the other a little less. The
+depth and the occlusion of the mirrored view take 0.36 ms more, and the pass that draws it 0.07 to
+0.13 ms less than before.
+
+**The horizons of the window.** The mend of `ao.slang` reaches every view that takes the horizons.
+At the corner with the horizons in the window its light is 0.997 by night and 1.005 by day of what
+it was, within what two starts of one build differ by, and the pass takes 0.31 and 0.28 ms for 0.30
+and 0.27. I drew every picture of reference at the parent and at this commit on the development GPU.
+Three differ, `ambient_occlusion` and `scene_field_lit` by 2 and 1 of 255 at most and `summit` in 7
+of 10,000 pixels, so I drew none anew. If verdict 175 is to hold for a step of 2 as well, they go
+with the next commit. Beside this, `lit_room` drawn at the parent differs from the committed picture
+in 1.7% of its pixels for a bound of 2%.
+
+**A wall on the border of two rows of cells, for the module to judge.** My row for the mirror first
+failed with 991 of 1,278 points within 5% of the target, in patches as large as cells. The walls of
+its room lay on the border of two rows of cells, and `columnOf` floors the place across the face, so
+its last bit says which row a point reads. Both rows are made, and each holds the light of its own
+rays. With the room 0.03 wider 98 of 100 points are within 1 in 1,000. In a game built on a grid
+most walls lie so. One view may then read such a wall from both rows in patches and keep twice the
+cells for it, which I have not read. A place taken a part of a cell along the way of the face before
+it is floored would always give one row.
+
+**The probe's faces.** I read the row 20 times on each device, and no point was without a cell in
+any run. The second pass holds 0.977 to 1.033 of a render texture in its place on the device with
+rays and 0.985 to 1.021 on the software device, where three runs of the old row stopped before it
+was read. The first pass over the second is 0.92 to 1.11 and 0.88 to 1.10, and your run had 1.146.
+In some runs all six faces lie over 1 and in others none. So your first case holds. The first pass
+lies on both sides of 1 and by another share in each run, and the second holds. The row holds the
+second against the target at 0.95 to 1.05 before all else, and the first against the second at 0.8
+to 1.2, with the reason beside it.
+
+**macOS** gives a test 10 minutes.
+
+The whole suite passes on the development GPU with 2,758 passed, 63 skipped and none failed, without
+the rows of `PackageContentsTests`, which read a package. On a software device with 4 cores the new
+row takes 92 s and 1,956 MB.
+
 316. **Render targets and probes' faces in the voxels' light.** Each view drawn beside the window
 takes its light from the cells over its own depth after the frame's light, and the cells its points
 miss are made in the frame after. No kernel of the module or of the engine changes. By night such a
@@ -32252,6 +32316,16 @@ The review's working copy is carried as it stands, with the ruling on pairs of c
 
 ## Items closed, parked or shortened
 
+Item 365's words on render targets and probes' faces until 2027-01-02:
+
+    The render targets and the probes' faces come first, the pixels' pass run over each with its own
+    eye and size. A target from the window's eye holds 0.98 to 1.02 of the window by night and by
+    day, and the window with one beside it the same of itself. A probe's faces hold 0.95 to 1.05 of
+    a target in their place. The whole light takes at most 0.3 ms more at rest beside the target's
+    own pixels, which cost no more each than the window's. Without one nothing changes in time or
+    memory. What a target drawn in every 30th frame holds, and one 30 and one 200 units away, stand
+    in RENDERING.md.
+
 365, its next steps as they stood until 2027-01-02.
 
     What is left, in this order. The glow lights are in the cells since `616395a6` (item 407). A
@@ -35409,6 +35483,19 @@ scattering and what follows it, and item 7 for a wait.
     the split layout stays.
 
 ## Head records
+
+Reviewed up to `02490d8c`, pushed on 2027-01-02, its run green on every job. Since `333b5a05` a
+model file's loader keeps the corners of a figure's parts with their own bones, so a part keeps its
+width where the figure bends (reply 314), and a figure that a skeleton bends stands in the voxels'
+light in sixteen parts at most and shades the ground it walks on (reply 315). The split is still the
+default. Next is item 365 with what the voxels lack before they are it, the render targets and the
+probes' faces first, then the fog once the module has its item 135, the light of the air, and spot
+lights and the bounces' gain once it has its item 134. The pins of the module's items 131, the asks
+a mover owes, 133, the dark frame of a mesh that begins to move, 130, the dark dashes along ledges
+and the dark patches on a figure's faces, 134, 135, 129, the colored blotches, 128, the steps in a
+still dark room, and 132, the light along the mirrored way, come in between as each is green. Items
+374, 395, 396, 401 and the cascades' other items wait. The heads before it stand in
+REVIEW-ARCHIVE.md under Head records.
 
 Reviewed up to `333b5a05`, pushed on 2027-01-02, its run green on every job. Since `37baa9b8` the
 engine takes the module's `bfde0d5a`, by which the light beside a thing that moves costs 4.24 ms in

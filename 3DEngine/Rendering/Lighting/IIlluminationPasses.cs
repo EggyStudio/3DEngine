@@ -46,7 +46,8 @@ internal interface IIlluminationPasses
     bool OccludesGathered(RenderWorld renderWorld, IGraphicsDevice device);
 
     /// <summary>
-    /// Gathers the pixels of render target <paramref name="id"/> ahead of its pass from the split
+    /// Gathers the pixels of render target <paramref name="id"/>, or of the view mirrored in a
+    /// program's plane by the key it takes its lights by, ahead of its pass from the split
     /// cascades' store or the swept light where the window's frame of them ran
     /// (<see cref="GatherView"/>).
     /// </summary>

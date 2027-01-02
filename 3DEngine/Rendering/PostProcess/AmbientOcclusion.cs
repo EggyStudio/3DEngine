@@ -128,7 +128,9 @@ internal sealed class TargetOcclusion
 /// <para>
 /// A render target that draws meshes through a camera of its own has images of its own, worked out
 /// the same way from its depth ahead of its pass (<see cref="DrawTarget"/>), and let go the frame
-/// after one it is not drawn in. A reflection probe's faces are drawn without it.
+/// after one it is not drawn in. So has the window's view mirrored in a program's plane where the
+/// voxel store lights it (<see cref="DrawMirrored"/>). A reflection probe's faces are drawn
+/// without it.
 /// </para>
 /// </remarks>
 internal sealed class AmbientOcclusionRenderer : IDisposable
@@ -332,7 +334,30 @@ internal sealed class AmbientOcclusionRenderer : IDisposable
     /// shadows from it ahead of its pass, setting both in
     /// <see cref="TargetOcclusion"/> for its model pass and its gather.
     /// </summary>
-    public void DrawTarget(RenderContext renderContext, RenderWorld renderWorld, int id, Extent2D size, Matrix4x4 camera)
+    public void DrawTarget(RenderContext renderContext, RenderWorld renderWorld, int id, Extent2D size, Matrix4x4 camera) =>
+        DrawView(renderContext, renderWorld, id, size, camera, null);
+
+    /// <summary>
+    /// Draws the depth of the window's meshes through <paramref name="camera"/>, the window's
+    /// mirrored in a plane, and works out the occlusion and the sun's contact shadows of that
+    /// view of <paramref name="size"/>, both set in <see cref="TargetOcclusion"/> by
+    /// <paramref name="id"/>.
+    /// </summary>
+    /// <param name="renderContext">The frame's commands and device.</param>
+    /// <param name="renderWorld">The frame's world.</param>
+    /// <param name="id">The key the view is kept by, apart from every render target's id.</param>
+    /// <param name="size">The view's pixels.</param>
+    /// <param name="camera">The mirrored camera, its near plane laid along the plane.</param>
+    /// <param name="window">
+    /// The window's camera with its eye at nothing, whose picture is as high a unit away as the
+    /// mirrored one's, which the mirrored camera's own depth does not give.
+    /// </param>
+    public void DrawMirrored(RenderContext renderContext, RenderWorld renderWorld, int id, Extent2D size, Matrix4x4 camera, Matrix4x4 window) =>
+        DrawView(renderContext, renderWorld, id, size, camera, window);
+
+    // Draws a view's depth and works out its occlusion, a render target's of its own meshes, or
+    // where the camera of a window is given the window's own through another camera.
+    private void DrawView(RenderContext renderContext, RenderWorld renderWorld, int id, Extent2D size, Matrix4x4 camera, Matrix4x4? window)
     {
         var settings = renderWorld.TryGet<AmbientOcclusionSettings>();
         var sun = ContactShadows(renderWorld);
@@ -343,28 +368,32 @@ internal sealed class AmbientOcclusionRenderer : IDisposable
             return;
 
         var extent = new Extent2D(Math.Max(1, size.Width / 2), Math.Max(1, size.Height / 2));
-        var sized = Ensure(device, extent, field.Field, _targets.TryGetValue(id, out var made) ? made.Sized : null, $"render texture {id}");
+        var sized = Ensure(device, extent, field.Field, _targets.TryGetValue(id, out var made) ? made.Sized : null,
+            window is null ? $"render texture {id}" : "the mirrored view");
         _targets[id] = (sized, _frame);
-        models.DrawDepth(renderContext, renderWorld, sized.Depth, id);
-        models.DrawSurfaceNormals(renderContext, renderWorld, sized.Normals, sized.Depth.DepthView, id);
+        var (meshes, through) = window is null ? (id, (Matrix4x4?)null) : (0, camera);
+        models.DrawDepth(renderContext, renderWorld, sized.Depth, meshes, viewProjection: through, faced: window is not null);
+        models.DrawSurfaceNormals(renderContext, renderWorld, sized.Normals, sized.Depth.DepthView, meshes, viewProjection: through);
         var targets = renderWorld.TryGet<TargetOcclusion>();
         if (targets is null) renderWorld.Set(targets = new TargetOcclusion());
         targets.Depths[id] = new WindowDepth(sized.Depth.DepthView, sized.Depth.Sampler, extent, sized.Normals.ColorView);
         if (settings is not { On: true } && sun is null) return;
         Occlude(renderContext, sized, inverse, eye, size, settings, sun, bounces, renderWorld.TryGet<RenderOrigin>(),
-            (camera, renderWorld.TryGet<ModelDrawList>()?.EyeOf(camera)));
+            (camera, renderWorld.TryGet<ModelDrawList>()?.EyeOf(camera)),
+            heightPerUnit: window is { } measured && Matrix4x4.Invert(measured, out var back) ? HeightPerUnit(back) : null);
         targets.Images[id] = new AmbientOcclusionImage(sized.Occlusion.ColorView, _sampler!);
     }
 
     // The occlusion of a view of size, through the inverse of its camera from its eye, worked out
-    // into its images from the depth drawn into them, blended with its history, and blurred across
-    // and down. Where light bounces, the cascades hold what the field's occlusion would close off.
-    // The passes take the depth's points against the frame's origin, as the field's corners are
-    // handed, and the history its way from clip space to the frame before's from the camera (view)
-    // and the frame before's eyes (RenderOrigin.Reprojection).
+    // into its images from the depth drawn into them, blended with its history, and blurred
+    // across and down. Where light bounces, the cascades hold what the field's occlusion would
+    // close off. The passes take the depth's points against the frame's origin, as the field's
+    // corners are handed, and the history its way from clip space to the frame before's from the
+    // camera (view) and the frame before's eyes (RenderOrigin.Reprojection). The picture's height
+    // a unit away is the camera's own unless it is given.
     private void Occlude(RenderContext renderContext, Sized sized, Matrix4x4 inverse, Vector3 eye, Extent2D size,
         AmbientOcclusionSettings? settings, (Vector3 TowardSun, float Reach)? sun, bool bounces, RenderOrigin origin,
-        (Matrix4x4 ViewProjection, ViewEye? Eye) view, bool circular = false)
+        (Matrix4x4 ViewProjection, ViewEye? Eye) view, bool circular = false, float? heightPerUnit = null)
     {
         var on = settings is { On: true };
         // The circular occluders' result for the window, recorded ahead of the first pass, which
@@ -384,7 +413,8 @@ internal sealed class AmbientOcclusionRenderer : IDisposable
         {
             InverseViewProjection = placedInverse,
             EyeAndRadius = new Vector4(origin.Against(eye), on ? settings!.Radius : 1),
-            TexelAndStrength = new Vector4(1f / sized.Extent.Width, 1f / sized.Extent.Height, on ? settings!.Intensity : 0, HeightPerUnit(placedInverse)),
+            TexelAndStrength = new Vector4(1f / sized.Extent.Width, 1f / sized.Extent.Height, on ? settings!.Intensity : 0,
+                heightPerUnit ?? HeightPerUnit(placedInverse)),
             Mode = new Vector4(0, (float)size.Width / Math.Max(1, size.Height), on ? (bounces ? 2 : 1) + (circled is null ? 0 : 2) : 0, _frame % 4096),
             SunAndReach = sun is var (toward, reach) ? new Vector4(toward, reach) : Vector4.Zero,
         };

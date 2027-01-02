@@ -14,10 +14,10 @@ internal sealed partial class ModelRenderer
 
     // A view's lighting buffer and shadow. A render target with a camera of its own has a buffer
     // and a shadow of its own, and a probe's faces and the view mirrored in a plane the window's at
-    // the exposure a probe's faces are captured at.
+    // the exposure a probe's faces are captured at, each in a buffer of its own.
     private static (UniformBufferBinding Binding, FrameShadow? Shadow) LightsOf(RenderWorld renderWorld, FrameLightingBinding frame, int target) =>
-        target is ProbeCaptureLights or MirrorLights && renderWorld.TryGet<BoundProbes>()?.CaptureBinding is { } capture
-            ? (capture, renderWorld.TryGet<FrameShadow>())
+        target is ProbeCaptureLights or MirrorLights && renderWorld.TryGet<BoundProbes>() is { CaptureBinding: { } capture } bound
+            ? (target == MirrorLights ? bound.MirrorBinding ?? capture : capture, renderWorld.TryGet<FrameShadow>())
             : target != 0 && renderWorld.TryGet<TargetShadows>() is { } targets && targets.ByTarget.TryGetValue(target, out var own)
             ? (own.Binding, own.Shadow)
             : (frame.Binding, renderWorld.TryGet<FrameShadow>());
@@ -87,8 +87,9 @@ internal sealed partial class ModelRenderer
         gfx.UpdateDescriptorSet(set, null, shadow?.Fill is not null && _fillMap is { } fill
             ? Lit(fill.DepthView, fill.Sampler, ShadowFillBinding)
             : Lit(white, whiteSampler, ShadowFillBinding));
-        // The view's occlusion, the window's or a render target's own where it draws meshes through
-        // a camera, which its buffer says to read, and white for a probe's faces.
+        // The view's occlusion, the window's, a render target's own where it draws meshes through
+        // a camera or the mirrored view's where it has one, which its buffer says to read, and
+        // white for a probe's faces.
         gfx.UpdateDescriptorSet(set, null, (target == 0 ? renderWorld.TryGet<AmbientOcclusionImage>()
                 : renderWorld.TryGet<TargetOcclusion>()?.Images.GetValueOrDefault(target)) is { } occlusion
             ? Lit(occlusion.View, occlusion.Sampler, AmbientOcclusionBinding)
@@ -100,8 +101,9 @@ internal sealed partial class ModelRenderer
             : Lit(white, whiteSampler, MirrorBinding));
         // And the indirect light, the window's, and a render target's where it draws meshes
         // through a camera with the gather of its own depth from the store that lights the
-        // window, as a probe's face does, all of this frame's. Any other view takes no gather and
-        // reads the light from beyond the probes alone, as the view mirrored in a plane does.
+        // window, as a probe's face does and the view mirrored in a plane where the voxel store
+        // lights it, all of this frame's. Any other view takes no gather and reads the light from
+        // beyond the probes alone.
         if (gfx is GraphicsDevice bouncing)
             BindBounced(bouncing, set, renderWorld.TryGet<IlluminationBinding>() is { } bounced
                 ? target == 0 ? bounced
@@ -370,8 +372,8 @@ internal sealed partial class ModelRenderer
     // The key a probe's faces take their lights by, apart from every render target's id.
     internal const int ProbeCaptureLights = int.MinValue;
 
-    // The key the view mirrored in a program's plane takes its lights by (MirrorRenderer), the
-    // probe's faces' buffer with no gather of its own.
+    // The key the view mirrored in a program's plane takes its lights by (MirrorRenderer), and is
+    // kept by where the voxel store gathers its points.
     internal const int MirrorLights = int.MinValue + 1;
 
     // The ids a probe's faces are kept by where the split's store gathers them, a face each, apart

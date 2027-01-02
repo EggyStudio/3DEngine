@@ -102,6 +102,15 @@ float3 worldAt(float2 uv, float d)
     return world.xyz / world.w;
 }
 
+// The middle of the depth's texel that holds a place of the picture, where its depth was taken. A
+// point put back from that place lies on the surface even where the camera's depth changes fast
+// across the picture, as it does over a near plane laid along a mirror.
+float2 middleOf(float2 uv)
+{
+    float2 texel = push.texelAndStrength.xy;
+    return (floor(uv / texel) + 0.5) * texel;
+}
+
 // A threshold from 0 to 1 for each pixel, spread evenly over a small neighborhood (interleaved
 // gradient noise), which turns each pixel's spiral so the blur averages twelve different ones
 // rather than showing one twelve times.
@@ -249,18 +258,19 @@ float2 occlude(float2 uv, float2 pixel)
         {
             float share = (float(step) + offset) / float(Steps);
             float2 at = way * max(share * share, least);
-            float aheadDepth = depthAt(uv + at);
+            float2 aheadAt = middleOf(uv + at), behindAt = middleOf(uv - at);
+            float aheadDepth = depthAt(aheadAt);
             if (aheadDepth < 1.0)
             {
-                float3 toward = worldAt(uv + at, aheadDepth) - p;
+                float3 toward = worldAt(aheadAt, aheadDepth) - p;
                 float far = length(toward);
                 float rise = dot(toward, v) / max(far, 1e-6);
                 highest = max(highest, lerp(cos(normalAngle + 0.5 * Pi), rise, saturate((radius - far) / fade)));
             }
-            float behindDepth = depthAt(uv - at);
+            float behindDepth = depthAt(behindAt);
             if (behindDepth < 1.0)
             {
-                float3 toward = worldAt(uv - at, behindDepth) - p;
+                float3 toward = worldAt(behindAt, behindDepth) - p;
                 float far = length(toward);
                 float rise = dot(toward, v) / max(far, 1e-6);
                 lowest = max(lowest, lerp(cos(normalAngle - 0.5 * Pi), rise, saturate((radius - far) / fade)));

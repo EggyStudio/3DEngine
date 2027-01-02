@@ -22,6 +22,11 @@ A robot of 43 joints walking at a street corner by night and by day in the light
 before and after it is cut into parts that go with its bones, and as a still mesh in the pose, where
 its feet darken the ground about as the still mesh does and dark spots trail behind the walk.
 
+![](.github/assets/readings/2027-01-02-target-light.webp)
+A render texture beside the window at Bistro's corner that looks the other way, by night and by day
+in the light of the voxels, before and after it takes its light from their cells and in a path
+traced picture of the same view.
+
 ## 2027-01-01
 
 ![](.github/assets/readings/2027-01-01-pin-cube.webp)

@@ -115,7 +115,7 @@ internal sealed class LightingUboPrepare : IPrepareSystem
         if (MirrorRenderer.Shows(renderWorld)
             && renderWorld.TryGet<ReflectionPlane>() is { } mirrorPlane && renderWorld.TryGet<SwapchainTarget>() is { } swapchain)
         {
-            var half = (Width: Math.Max(1u, swapchain.Extent.Width / 2), Height: Math.Max(1u, swapchain.Extent.Height / 2));
+            var half = MirrorRenderer.SizeFor(swapchain.Extent);
             windowUbo.MirrorPlane = new System.Numerics.Vector4(mirrorPlane.Normal, mirrorPlane.Height);
             windowUbo.Mirror = new System.Numerics.Vector4(1, ImageDesc.FullMipChain(half.Width, half.Height) - 1, MirrorRenderer.Reach, 0);
             windowUbo.MirrorScreen = new System.Numerics.Vector4(1f / swapchain.Extent.Width, 1f / swapchain.Extent.Height, 0, 0);
@@ -131,15 +131,25 @@ internal sealed class LightingUboPrepare : IPrepareSystem
         capture.Output.X = 1;
         // A probe's faces take the indirect light as the window does, each face the gather of its
         // own depth (ModelRenderer.CaptureProbes), none while the split's store waits for the
-        // field. The view mirrored in a plane takes this buffer with no gather of its own, and so
-        // the light from beyond the probes alone.
+        // field.
         capture.Indirect = Indirect(new Extent2D(ModelRenderer.ProbeFaceSize, ModelRenderer.ProbeFaceSize));
         capture.Split = windowUbo.Split;
         if (swept || windowUbo.Split.X > 0) capture.Switches.X = 128;
         if (renderWorld.TryGet<BoundProbes>() is { } boundForCapture)
             for (int i = 0; i < boundForCapture.Slots.Count; i++)
                 if (boundForCapture.Slots[i].Captured != boundForCapture.Slots[i].Wanted) capture.Probes[i].CenterAndIntensity.W = 0;
-        renderWorld.TryGet<BoundProbes>()!.CaptureBinding = Upload(allocator, in capture, origin);
+        var bound = renderWorld.TryGet<BoundProbes>()!;
+        bound.MirrorBinding = bound.CaptureBinding = Upload(allocator, in capture, origin);
+        // The view mirrored in a plane takes the same lights, and where the voxel store lights
+        // the window the light gathered at its own pixels and its own occlusion (MirrorRenderer).
+        // Else it has no gather and takes the light from beyond the probes alone.
+        if (MirrorRenderer.Draws(renderWorld) && renderWorld.TryGet<SwapchainTarget>() is { } whole
+            && renderWorld.TryGet<IIlluminationPasses>()?.OccludesGathered(renderWorld, renderContext.Device) == true)
+        {
+            capture.Indirect = Indirect(MirrorRenderer.SizeFor(whole.Extent));
+            capture.AmbientOcclusion = windowUbo.AmbientOcclusion with { Z = 0, W = 0 };
+            bound.MirrorBinding = Upload(allocator, in capture, origin);
+        }
 
         // A render target drawing meshes through a camera of its own has its cascades fitted to
         // that camera, shared with the views near it, in a buffer of its own, since the window's
@@ -564,6 +574,13 @@ internal sealed class BoundProbes
 
     /// <summary>The window's lighting buffer with its light left linear, which a probe's faces are drawn with.</summary>
     public UniformBufferBinding? CaptureBinding;
+
+    /// <summary>
+    /// The buffer the view mirrored in a program's plane is drawn with, a probe's faces' own, or
+    /// where the voxel store lights the view one that says to read its gathered light and its
+    /// occlusion.
+    /// </summary>
+    public UniformBufferBinding? MirrorBinding;
 }
 
 /// <summary>

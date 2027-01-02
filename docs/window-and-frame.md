@@ -42,7 +42,10 @@ returns at once. Nothing drawn outlives the frame, so a shape drawn in one frame
 is gone, and a program draws its whole picture every frame.
 
 `ClearBackground` sets the color the frame starts from. Called anywhere in the frame it clears the
-whole of it, before anything is drawn.
+whole of it, before anything is drawn. Behind a lit 3D scene the clear is a part of that scene, so a
+clear brighter than about 231 is bent with the scene's highlights, white to 247, and
+`SetTonemap(Tonemap.Clamp)` shows it as it was given. What is drawn in 2D after the scene keeps its
+color.
 
 Once its first frames have run, a frame that draws nothing new allocates nothing on the managed
 heap of the program's thread, since the engine keeps what it makes for a frame and begins it again

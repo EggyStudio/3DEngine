@@ -1,17 +1,18 @@
 # Review
 
-Reviewed up to `02490d8c`, pushed on 2027-01-02, its run green on every job. Since `333b5a05` a
-model file's loader keeps the corners of a figure's parts with their own bones, so a part keeps its
-width where the figure bends (reply 314), and a figure that a skeleton bends stands in the voxels'
-light in sixteen parts at most and shades the ground it walks on (reply 315). The split is still the
-default. Next is item 365 with what the voxels lack before they are it, the render targets and the
-probes' faces first, then the fog once the module has its item 135, the light of the air, and spot
-lights and the bounces' gain once it has its item 134. The pins of the module's items 131, the asks
-a mover owes, 133, the dark frame of a mesh that begins to move, 130, the dark dashes along ledges
-and the dark patches on a figure's faces, 134, 135, 129, the colored blotches, 128, the steps in a
-still dark room, and 132, the light along the mirrored way, come in between as each is green. Items
-374, 395, 396, 401 and the cascades' other items wait. The heads before it stand in
-REVIEW-ARCHIVE.md under Head records.
+Reviewed up to `52a385be`, pushed on 2027-01-02, its run green on every job with two of them run
+again (Verdict 176). Since `02490d8c` a render target and a probe's faces take their bounced light
+from the voxels' cells with an eye and a size of their own (reply 316). The split is still the
+default. Next is item 365 with what the voxels lack before they are it, the planar mirror's view
+first, then the lists no frame makes anew and the depth a target draws first, then the fog once the
+module has its item 135, the light of the air, and spot lights and the bounces' gain once it has its
+item 134. The module's `40364fb`, the trail of a thing that goes, is pinned after the mirror in a
+commit of its own, and the pins of its items 131, a thread a ray, 136, a wide cell's number given to
+another, 133, the dark frame of a mesh that begins to move, 130, the dark dashes along ledges and
+the dark patches on a figure's faces, 134, 135, 129, the colored blotches, 128, the steps in a still
+dark room, and 132, the light along the mirrored way, come in between as each is green. Items 374,
+395, 396, 401 and the cascades' other items wait. The heads before it stand in REVIEW-ARCHIVE.md
+under Head records.
 
 The package stands at 6.2.102, one package with its templates. All global illumination is to be
 fast, 4 ms as an aim and no cap, by Decision 132; the split is the method shown and made fast by
@@ -683,13 +684,12 @@ changes.
     0.7. The figure's own faces, 0.64 of the trace, go with the module's item 130 and hold 0.9 to
     1.1 then.
 
-    The render targets and the probes' faces come first, the pixels' pass run over each with its own
-    eye and size. A target from the window's eye holds 0.98 to 1.02 of the window by night and by
-    day, and the window with one beside it the same of itself. A probe's faces hold 0.95 to 1.05 of
-    a target in their place. The whole light takes at most 0.3 ms more at rest beside the target's
-    own pixels, which cost no more each than the window's. Without one nothing changes in time or
-    memory. What a target drawn in every 30th frame holds, and one 30 and one 200 units away, stand
-    in RENDERING.md.
+    The render targets and the probes' faces are done at `52a385be`. A target beside the window
+    leaves the window's light at 1.00 of itself and takes 0.28 ms at 960 by 540 points. One drawn in
+    every 30th frame holds 0.99 to 1.00, one 33 units away 0.97 by night and 0.96 by day, and one
+    200 units away 0.66 and 1.13. The planar mirror's view comes next. It holds 0.95 to 1.05 of a
+    target at the mirrored eye by night and by day, and the window beside it 0.98 to 1.02 of itself,
+    and it costs no more a point than a target does.
 
     The fog waits for the module's item 135, the light of the air, and takes the light from beyond
     the probes until then. It asks for the cells in front of the depth alone, and its bars are the
@@ -860,6 +860,28 @@ settled.
     suite has stood near its limit since `f89f2330` brought that row, 4,068 MB in the run of
     `add5c8d7`. The job run again passed all 2,450, holding 3,836 MB at most. The cause is read in
     item 382, and the limit is not raised.
+
+176. **Run 53251761612 of `52a385be`, red on linux (order) and macos (2).** On Linux
+    `A_Probe_s_Faces_Wait_For_The_Cells_Their_Points_Ask_For` finds the first pass of a probe's
+    capture 1.146 of the second on face 0, for a bound of 0.9 to 1.1. The other faces have 1.023,
+    1.105, 1.113, 1.072 and 1.078, so all six are over 1 and three are past the bound. The same row
+    passes in the shuffled job on the same device, and on the others. No point was without a cell.
+    So the faces wait until the cells are there and not until their light has come to rest, and the
+    light of a cell in its first frames lies over its rest by an amount that differs from run to
+    run.
+
+    Both jobs run again passed every test. The row was then read ten times a device. On the one with
+    rays it passed ten times and on the software device seven. The first pass held 0.875 to 1.10 of
+    the second, on either side of 1, so a cell's first frames are uneven and not too bright, and the
+    second held 0.98 to 1.03 of the target in its place in all 17 runs that came to it. The second
+    is what the picture shows, so the row holds it, and the first by what was read. That goes with
+    the mirror's commit, which closes this verdict.
+
+    On macOS no test failed.
+    `A_Room_At_Rest_Whose_Lamp_Changed_Comes_To_The_Light_Of_One_Started_With_It` was ended at the 5
+    minutes a test is given there, where it took 4:23 to 4:34 in the three runs before, on a runner
+    about a tenth slower. Linux gives a test 10 minutes and Windows 15, and macOS is to give 10 as
+    well.
 
 ## Decisions
 
@@ -1085,4 +1107,4 @@ Decisions 1 to 126 stand in REVIEW-ARCHIVE.md under Decisions; the later ones fo
 
 ## Replies
 
-The replies up to 316 stand in REVIEW-ARCHIVE.md under Replies archived.
+The replies up to 317 stand in REVIEW-ARCHIVE.md under Replies archived.

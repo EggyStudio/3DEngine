@@ -276,10 +276,13 @@ internal sealed class VoxelLightFrames(VoxelStoreShape store, int? viewCells = n
     /// </param>
     private static void WriteEye(Span<float> to, Matrix4x4 fromEye, Vector3 eye, Extent2D size, bool occluded, float high)
     {
+        // The way from the eye through a place of the picture, of any length. It is left
+        // undivided, since half of a depth whose near plane leans may lie behind the eye, where
+        // the fourth number is negative and the other three point ahead all the same.
         Vector3 Way(float x, float y)
         {
             var way = Vector4.Transform(new Vector4(x, y, 0.5f, 1), fromEye);
-            return new Vector3(way.X, way.Y, way.Z) / way.W;
+            return new Vector3(way.X, way.Y, way.Z);
         }
         var ahead = Vector3.Normalize(Way(0, 0));
         // The way through a place of the picture to the plane a length of 1 ahead.

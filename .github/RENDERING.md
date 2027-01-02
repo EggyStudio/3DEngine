@@ -898,9 +898,10 @@ the plane and turned upside down, which keeps each face's order of corners, with
 replaced by the plane scaled to put the frustum's far corner at depth 1 (Lengyel's oblique near
 plane), so what lies under the plane is clipped rather than mirrored up through it, and a batch
 wholly under it is culled by that near plane before it is drawn (`ModelRenderer.Draw` with `depth`).
-They are lit as a probe's faces are (`ModelRenderer.ProbeCaptureLights`), by the window's lights and
-shadow maps with no ambient occlusion, into a half-float
-target at half the window's size with a depth of its own, cleared to the window's clear color in
+They are lit by the window's lights and shadow maps at the exposure of a probe's faces
+(`ModelRenderer.MirrorLights`), with the voxels' light and an occlusion of their own where the
+voxels light the window and with no ambient occlusion elsewhere, into a half-float target at half
+the window's size with a depth of its own, cleared to the window's clear color in
 linear light, the particles drawn over them, and the picture is copied into an image with its mips
 (`GraphicsDevice.RecordPlanarReflection`) at set 1's binding 38, white where no plane is drawn. The
 lighting buffer carries the plane, the image's last mip, how far off the plane a surface still takes
@@ -1701,9 +1702,23 @@ its own frame (`ModelRenderer.ShowsFaces`). At Bistro's corner they are given fo
 first pass of a capture and for three in the second, and the probe is ready after 33 frames, in
 which the light takes 2.4 to 2.7 ms.
 
-The fog and the view mirrored in a plane take the light from beyond the probes, and the glow lights
-light neither. The window takes that light too while the store is first filled and after a jump of
-the eye, and marches to the glow lights through the scene's field then.
+The view mirrored in a plane takes its light from the cells as a render target does
+(`MirrorRenderer`). Its depth, its occlusion and its gather stand at the mirrored view's own size,
+half of the window's each way, and it is kept between frames by the key it takes its lights by. Its
+camera's near plane lies along the program's plane, so neither the eye nor the height of the picture
+a unit away can be read off its matrix. The eye is the one the frame noted, the height is the
+window's, and the way the view looks is read off the matrix without the division by its fourth
+number, which is negative where the near plane leans behind the eye.
+
+At Bistro's corner, mirrored in a plane laid over the street, it holds 0.996 of the light a target
+at the mirrored eye takes by day and 0.999 by night, 98 of 100 small squares between 0.97 and 1.03.
+The window beside it holds the light it has without the plane to 2 parts in 10,000. At 1920 by 1080
+its light takes 0.2 ms, its depth and its occlusion 0.36 ms, and the pass that draws it about 0.1 ms
+less than it does without them.
+
+The fog takes the light from beyond the probes, and the glow lights do not light it. The window
+takes that light too while the store is first filled and after a jump of the eye, and marches to the
+glow lights through the scene's field then.
 
 Six things of its picture stand open. By night the light of many lamps lies in blotches of their
 colors on walls and floors, faint while the eye rests and far stronger for some frames after a walk.
@@ -2088,7 +2103,9 @@ from all around that reaches it, weighed by the cosine, over the horizons along 
 the eye's way, as Jimenez, Wu, Pesce and Jarabo's ground-truth ambient occlusion has it, each slice
 stepped four times a side out to the radius held to three tenths of the picture, the steps closer
 together nearer the texel, and a surface fading out of a horizon from 0.385 of the radius to the
-radius, as XeGTAO has it. The slices turn by interleaved gradient noise and the frame's number, and
+radius, as XeGTAO has it. A point met along a slice is put back from the middle of the texel its
+depth was taken at, since a mirrored view's depth changes so fast across the picture that a place
+half a texel away would lie off the surface. The slices turn by interleaved gradient noise and the frame's number, and
 a pass into one of two half-float histories keeps 0.9 of what each texel's point held the frame
 before, found through the frame before's view-projection where the depth along the view there is
 within 5% of the point's. Two passes then blur it across and down, nine taps each, weighed by how

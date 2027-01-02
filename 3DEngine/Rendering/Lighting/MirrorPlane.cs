@@ -24,13 +24,15 @@ internal sealed class ReflectionPlane
 /// The window's batches are drawn again through its view-projection mirrored in the plane, turned
 /// upside down so the mirror keeps each face's order of corners and the faces turned from the eye
 /// are still left out, with its near plane laid along the plane, so what lies under a water's
-/// surface is cut away rather than mirrored up through it (Lengyel's oblique depth projection, read
-/// straight off the view-projection, whose depth row it replaces). They are lit by the window's
-/// lights and its shadow maps, with no ambient occlusion, which the mirrored view does not have,
-/// its light kept linear, and the particles drawn over them. The shapes drawn by calls in the frame
-/// are left out. A batch wholly under the plane is passed over before it is drawn, the near plane
-/// culling as it clips. The picture is copied into an image with its mips, which a rough surface
-/// reads a blurred level of.
+/// surface is cut away rather than mirrored up through it (Lengyel's oblique depth projection,
+/// read straight off the view-projection, whose depth row it replaces). They are lit by the
+/// window's lights and its shadow maps, the light kept linear, and the particles drawn over them.
+/// Where the voxel store lights the window, the mirrored view's points take their light from the
+/// same cells over a depth of its own, darkened by an occlusion of its own, as a render target's
+/// do. Anywhere else it takes the light from beyond the probes with no occlusion. The shapes
+/// drawn by calls in the frame are left out. A batch wholly under the plane is passed over before
+/// it is drawn, the near plane culling as it clips. The picture is copied into an image with its
+/// mips, which a rough surface reads a blurred level of.
 /// </remarks>
 internal sealed class MirrorRenderer : IDisposable
 {
@@ -40,6 +42,12 @@ internal sealed class MirrorRenderer : IDisposable
     private GpuPlanarReflection? _planar;
     private readonly List<(long Frame, IDisposable Held)> _retired = [];
     private long _frame;
+
+    /// <summary>
+    /// The mirrored view's pixels for a window of <paramref name="window"/>, half of its own each
+    /// way.
+    /// </summary>
+    internal static Extent2D SizeFor(Extent2D window) => new(Math.Max(1, window.Width / 2), Math.Max(1, window.Height / 2));
 
     /// <summary>The picture drawn this frame, or none before the first.</summary>
     internal GpuPlanarReflection? Picture => _planar;
@@ -136,12 +144,22 @@ internal sealed class MirrorRenderer : IDisposable
             ? new ClearColor(BloomRenderer.SrgbToLinear(windowClear.R), BloomRenderer.SrgbToLinear(windowClear.G), BloomRenderer.SrgbToLinear(windowClear.B), 1)
             : ClearColor.Black;
         var target = _planar.Target;
+        // Its points ask for the cells of the voxel store and take their light, over its own
+        // depth. It is gathered by the eye the frame noted alone, since the middle of its near
+        // plane lies on the program's plane.
+        if (view.Turned is { } fromEye && renderWorld.TryGet<IIlluminationPasses>() is { MakesAsked: true } light)
+        {
+            renderWorld.TryGet<AmbientOcclusionRenderer>()?.DrawMirrored(renderContext, renderWorld, ModelRenderer.MirrorLights, target.Extent, viewProjection,
+                fromEye);
+            light.DrawTarget(renderContext, renderWorld, ModelRenderer.MirrorLights, target.Extent, viewProjection);
+        }
         var pass = renderContext.BeginTrackedRenderPass(new RenderPassDescriptor(
             target.RenderPass, target.Framebuffer, target.Extent, LoadOp.Clear, StoreOp.Store, clear));
         pass.SetViewport(0, 0, target.Extent.Width, target.Extent.Height, 0, 1);
         pass.SetScissor(0, 0, target.Extent.Width, target.Extent.Height);
-        // By a probe's faces' lights, its indirect light the light from beyond the probes alone,
-        // the split's gather standing on no depth of its own.
+        // By the window's lights at a probe's faces' exposure (BoundProbes.MirrorBinding), its
+        // indirect light the cells' where they gave it, and else the light from beyond the
+        // probes.
         models.Draw(pass, target.RenderPass, renderContext, renderWorld, 0, viewProjection, ModelRenderer.MirrorLights, depth: true, waitless: true);
         Whole |= !models.PipelinesPending;
         renderWorld.TryGet<ParticleRenderer>()?.Draw(pass, target.RenderPass, renderContext, renderWorld, ModelRenderer.MirrorLights, viewProjection, eye);

@@ -212,7 +212,7 @@ frame of 2D alone, as `textures_bunnymark` draws, draws none of it.
 | `SetAutoExposureSpeeds(3, 1)` | Moves the exposure at a speed of its own where the scene brightens and where it darkens |
 | `SetAutoExposureHistogram(0.4f, 0.9f)` | Measures only the light between the darkest 40% and the brightest 10% of the picture |
 | `SetTonemap(Tonemap.AgX)` | The curve that brings light past white under it, the engine's own, which leaves colors under 0.9 as they are, Narkowicz's fit of ACES, `Aces`, a cut at 1, `Clamp`, or one of the eight Bevy offers, below |
-| `SetHighlightKnee(0.8f, 1)` | Has the engine's own curve bend each channel past the knee toward 1 on its own, so a light bright in every channel goes toward white as a camera's film and a path-traced reference take it, on at 0.8 unless set and off at a strength of 0, colors under the knee shown as they are |
+| `SetHighlightKnee(0.8f, 1)` | Has the engine's own curve bend each channel past the knee toward 1 on its own, so a light bright in every channel goes toward white as a camera's film and a path-traced reference take it, on at 0.8 unless set and off at a strength of 0, colors under the knee shown as they are. The clear behind a lit 3D scene is bent with it where it is brighter than about 231, white to 247, and `Tonemap.Clamp` shows it as it was given |
 | `SetTonemapCurve(0.9f, 1.3f, 1.05f, 1)` | A curve set by four numbers, as the BSL shader draws it, below |
 | `SetTonemapShader(curve)` | Draws a shader of the program's own in the curve's place, below |
 | `SetTonemapLookup("resources/agx_powerful.ktx2")` | Looks the light up in a table read from a file, as Unity's HDRP does, below |
@@ -743,9 +743,11 @@ SetReflectionPlane(0, Vector3.UnitY);
 ```
 
 The mirrored view is drawn each frame at half the window's size, cut at the plane so nothing under
-it shows, and lit by the window's lights and shadows. Its indirect light is the light from beyond the
-probes alone, the environment's, since the split's store gathers no view
-of its own for it ([Global illumination](global-illumination.md)). A surface of the model pass's own
+it shows, and lit by the window's lights and shadows. Where the world kept as voxels gives the
+window its bounced light (`gi.voxels`), it gives the mirrored view its own too, over a depth and an
+ambient occlusion of that view. Elsewhere its indirect light is the light from beyond the probes
+alone, the environment's, since the split's store gathers no view of its own for it
+([Global illumination](global-illumination.md)). A surface of the model pass's own
 shader within a tenth of a unit of the plane, facing along its normal and with a roughness under a
 half takes it at its pixel's place, blurred as it grows rough, over the probe's and the
 environment's reflection. A blended surface takes it as an opaque one does, so water drawn
@@ -764,7 +766,8 @@ scene makes, as `./e3d command profile` shows under `mirror`. In `shaders_reflec
 to 0.27 ms of the GPU and 0.11 to 0.16 ms of the CPU. In a voxel world of 2,241 draws looking along
 a river at 1920 by 1080 it takes 2.2 to 2.8 ms of the GPU and 3.7 to 4.1 ms of the CPU, about what
 the window's depth pass takes for the same draws, so a program sets the plane while its water is in
-view and takes it away elsewhere. The pipelines it draws with are made on worker threads the first
+view and takes it away elsewhere. Where the voxels light the view, its depth, its occlusion and its
+light add about 0.5 ms of the GPU at 1920 by 1080. The pipelines it draws with are made on worker threads the first
 time a plane is set, the water reflecting as it does without one for the frames that takes, so
 setting it holds up no frame.
 

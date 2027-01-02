@@ -119,18 +119,20 @@ internal sealed partial class ModelRenderer
     // The pass's own shadow pipelines, by whether the material cuts the surface out, whether the
     // mesh is of positions alone, and whether depth is clamped, which a shadow map's is, so a
     // caster nearer the light than its box still shadows what the box holds, and the depth the
-    // ambient occlusion and the module's gather read is not, so what the camera's near plane clips
-    // stays out of it.
-    private readonly Dictionary<(bool Masked, VertexFormat? Positions, bool Clamp), IPipeline> _shadowPipelines = [];
+    // ambient occlusion and the module's gather read is not, so what the camera's near plane
+    // clips stays out of it, and by the faces left out, none but in a depth drawn with the model
+    // pass's.
+    private readonly Dictionary<(bool Masked, VertexFormat? Positions, bool Clamp, CullMode Cull), IPipeline> _shadowPipelines = [];
 
     // How the shadow pass draws a masked surface through a program's shader, the shader, how its
     // vertex stage reads the mesh's streams and CUSTOM0, and whether the mesh is of positions alone.
     private readonly record struct OwnShadow(int Shader, ShaderProgram Program, Streams Streams, StreamFeed? Feed, VertexFormat? Positions);
 
     // The program's shadowMain stages by ShaderStore id, and the pipelines its masked surfaces cast
-    // their shadows through, by the shader, how they read the mesh, and whether depth is clamped.
+    // their shadows through, by the shader, how they read the mesh, whether depth is clamped, and
+    // the faces left out.
     private readonly Dictionary<int, IShader> _shadowFragments = [];
-    private readonly Dictionary<(int Shader, Streams Streams, StreamFeed? Feed, VertexFormat? Positions, bool Clamp), IPipeline> _ownShadowPipelines = [];
+    private readonly Dictionary<(int Shader, Streams Streams, StreamFeed? Feed, VertexFormat? Positions, bool Clamp, CullMode Cull), IPipeline> _ownShadowPipelines = [];
 
     // Beside each of _shadowBatches, the program's way of drawing it, or null for the pass's own.
     private readonly List<OwnShadow?> _ownShadows = [];
@@ -138,21 +140,21 @@ internal sealed partial class ModelRenderer
     // The shadow pass's pipeline for a batch, solid or cut out by its material, reading the mesh's
     // whole vertex or, for a mesh of positions alone, its positions with the rest zeros at binding
     // 6, clamping depth for a shadow map, each made the first time it is drawn with.
-    private IPipeline ShadowPipeline(in Batch batch, bool clamp)
+    private IPipeline ShadowPipeline(in Batch batch, bool clamp, CullMode cull)
     {
         var masked = IsMasked(batch.Shadow);
         var positions = batch.Mesh.Positions;
         var (device, depthOnly, renderWorld) = _shadowMaking!.Value;
-        var key = (masked, positions, clamp);
+        var key = (masked, positions, clamp, cull);
         if (_shadowPipelines.TryGetValue(key, out var made)) return made;
         return _shadowPipelines[key] = MakePipeline(device, depthOnly, renderWorld,
-            _shadowVertexShader!, masked ? _shadowMaskShader : null, shadow: true, positions: positions, clamp: clamp)!;
+            _shadowVertexShader!, masked ? _shadowMaskShader : null, cull, shadow: true, positions: positions, clamp: clamp)!;
     }
 
     // A batch's pipeline for a shadow map (clamp) or the depth target, through a program's own
     // stages where own is given and the pass's otherwise, own read where it lies.
-    private IPipeline ShadowPipeline(in Batch batch, in OwnShadow? own, bool clamp) =>
-        own.HasValue ? OwnShadowPipeline(in Nullable.GetValueRefOrDefaultRef(in own), clamp) : ShadowPipeline(batch, clamp);
+    private IPipeline ShadowPipeline(in Batch batch, in OwnShadow? own, bool clamp, CullMode cull = CullMode.None) =>
+        own.HasValue ? OwnShadowPipeline(in Nullable.GetValueRefOrDefaultRef(in own), clamp, cull) : ShadowPipeline(batch, clamp, cull);
 
     // The view's batches, which its model pass draws after, those that cast a shadow gathered into
     // _shadowBatches as the kind of shadow their draws cast, a masked one with its maps, which its
@@ -198,9 +200,9 @@ internal sealed partial class ModelRenderer
 
     // The pipeline of a program's stages for a shadow map (clamp) or the depth target, made the
     // first time it is drawn with.
-    private IPipeline OwnShadowPipeline(in OwnShadow own, bool clamp)
+    private IPipeline OwnShadowPipeline(in OwnShadow own, bool clamp, CullMode cull)
     {
-        var key = (own.Shader, own.Streams, own.Feed, own.Positions, clamp);
+        var key = (own.Shader, own.Streams, own.Feed, own.Positions, clamp, cull);
         if (_ownShadowPipelines.TryGetValue(key, out var pipeline)) return pipeline;
         var (device, depthOnly, renderWorld) = _shadowMaking!.Value;
         var program = own.Program;
@@ -213,7 +215,7 @@ internal sealed partial class ModelRenderer
         return _ownShadowPipelines[key] = MakePipeline(device, depthOnly, renderWorld, modules.Vertex, fragment,
             material: program.OwnTextures(PassTextures).Count > 0 || program.Buffers.Count > 0 ? SetsFor(device, own.Shader, program).Layout : null,
             streams: own.Streams, inputs: hasVertex ? ShaderProgram.InputLocationSet(vertex!) : null, named: hasVertex ? program.VertexInputs : [],
-            shaderName: program.Name, feed: own.Feed, positions: own.Positions, clamp: clamp)!;
+            shaderName: program.Name, feed: own.Feed, positions: own.Positions, clamp: clamp, cull: cull)!;
     }
 
     // A batch's mesh and instances for a shadow or a depth, with the colors and second texture
@@ -238,18 +240,21 @@ internal sealed partial class ModelRenderer
     /// <summary>
     /// Draws the depth of the meshes that cast a shadow into <paramref name="target"/>, the
     /// window's unless another is named, into <paramref name="depth"/>, through the cameras they
-    /// were recorded with, ahead of that view's pass, for the ambient occlusion worked out from it
-    /// and the light the module gathers at its points. Each camera is followed by <paramref
+    /// were recorded with, ahead of that view's pass, for the ambient occlusion worked out from
+    /// it and the light the module gathers at its points. Each camera is followed by <paramref
     /// name="back"/> where it is given, which takes temporal antialiasing's move out of the
-    /// window's, and the meshes are drawn through <paramref name="viewProjection"/> in their place
-    /// where it is given, as a reflection probe's face draws the window's.
+    /// window's, and the meshes are drawn through <paramref name="viewProjection"/> in their
+    /// place where it is given, as a reflection probe's face draws the window's. Both sides of a
+    /// face are drawn, and with <paramref name="faced"/> only the one the model pass draws, and
+    /// nothing before the near plane, so a surface lying in that plane and seen from behind
+    /// leaves no depth.
     /// </summary>
     /// <remarks>
     /// It draws with the shadow pass's pipelines, whose depth-only pass is the same at any size, so a
     /// mesh that casts no shadow is left out, and a blended one keeps texels as often as it is opaque.
     /// </remarks>
     internal void DrawDepth(RenderContext renderContext, RenderWorld renderWorld, ShadowMap depth, int target = 0, Matrix4x4? back = null,
-        Matrix4x4? viewProjection = null)
+        Matrix4x4? viewProjection = null, bool faced = false)
     {
         var draws = renderWorld.TryGet<ModelDrawList>();
         var meshes = renderWorld.TryGet<GpuMeshes>();
@@ -275,10 +280,10 @@ internal sealed partial class ModelRenderer
             // A mesh drawn into the shadow maps alone is seen nowhere, so the view's depth holds none.
             if (IsAlone(batch.Shadow)) continue;
             ref readonly var through = ref viewProjection.HasValue ? ref Nullable.GetValueRefOrDefaultRef(in viewProjection) : ref batch.ViewProjection;
-            if (frustum is null || !frustum.IsOf(through)) frustum = new Frustum(Placed(through), through, depth: false);
+            if (frustum is null || !frustum.IsOf(through)) frustum = new Frustum(Placed(through), through, depth: faced);
             if (!frustum.SeesAny(batch, view.Blocks)) continue;
             ref readonly var own = ref ownShadows[i];
-            var pipeline = ShadowPipeline(batch, in own, clamp: false);
+            var pipeline = ShadowPipeline(batch, in own, clamp: false, faced ? batch.Cull : CullMode.None);
             if (!ReferenceEquals(pipeline, bound))
             {
                 pass.SetPipeline(pipeline);
